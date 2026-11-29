@@ -540,6 +540,24 @@ footer b{color:var(--cy)}
 .mp-pl{width:32px;height:32px;font-size:12px}
 .mp-btns{gap:14px}
 @media(max-width:820px){.mp-main{max-height:340px}.mp-bar{grid-template-columns:1fr auto}.cvw{width:76px;height:76px;margin-right:20px}.cvw img{width:76px!important;height:76px!important}.cvw .disc{width:68px;height:68px}.cvw.on .disc{left:26px}.mp-head{flex-direction:row;padding:14px}}
+/* taller virtual */
+.tv{position:absolute;inset:0;overflow:hidden}
+.tv-in{position:absolute;inset:0;animation:tvzoom 18s ease-in-out infinite alternate}
+.tv img{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.05) brightness(.82);display:block}
+.tv-go{right:14px;bottom:12px;pointer-events:auto;z-index:3}
+@keyframes tvzoom{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.12) translateX(-2%)}}
+.tv::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,rgba(2,3,10,.6),transparent);pointer-events:none;z-index:1}
+.tv-scan{position:absolute;left:0;right:0;height:2px;background:var(--ac);box-shadow:0 0 18px 4px color-mix(in srgb,var(--ac) 60%,transparent);animation:tvscan 3.4s linear infinite;z-index:1;opacity:.8}
+@keyframes tvscan{0%{top:-2%}100%{top:102%}}
+.tv-spots{position:absolute;inset:0;z-index:2}
+.tv-p{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;animation:tvpop .5s both}
+.tv-p i{width:14px;height:14px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 0 rgba(255,176,32,.7);animation:tvpulse 1.4s infinite}
+.tv-p.danado i{background:#ff2d4a;box-shadow:0 0 0 0 rgba(255,45,74,.8)}
+.tv-p em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;background:rgba(2,3,10,.75);border:1px solid currentColor;color:#ffb020;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tv-p.danado em{color:#ff6b7f}
+@keyframes tvpulse{70%{box-shadow:0 0 0 12px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+@keyframes tvpop{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+.hud .btn{text-decoration:none;display:inline-block}
 /* nav buttons */
 .nbtn{border:1px solid rgba(0,240,255,.25);background:transparent;color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;padding:6px 10px;border-radius:6px;cursor:pointer;transition:.2s;text-transform:uppercase}
 .nbtn:hover,.nbtn.on{color:#001014;background:var(--cy);border-color:var(--cy);box-shadow:0 0 14px rgba(0,240,255,.5)}
@@ -1263,6 +1281,26 @@ function applySite(base,S){
   return list.filter(a=>!a.oculta);
 }
 
+
+// TALLER VIRTUAL — foto real de la Razzer 300RR con escáner y puntos de las piezas marcadas
+function demoTaller(st,card){
+  const SPOTS={aceite:[.44,.78,'Aceite'],cadena:[.24,.73,'Cadena'],frenos:[.74,.74,'Frenos'],llantas:[.73,.88,'Llantas'],bateria:[.2,.4,'Batería'],tablero:[.56,.1,'Tablero'],tanque:[.43,.3,'Tanque'],escape:[.52,.84,'Escape'],posapies:[.38,.88,'Posapiés'],faro:[.64,.27,'Faro'],asiento:[.2,.32,'Asiento'],horquilla:[.67,.55,'Horquilla']};
+  st.innerHTML=`<div class="tv"><div class="tv-in"><img src="media/taller-moto.jpg" alt="Mi Razzer 300RR" loading="lazy"><div class="tv-spots"></div></div><div class="tv-scan"></div></div>
+  <div class="hud tl mono">ODÓMETRO <b class="tv-km">3,247 km</b></div><div class="hud tr mono tv-st">ESCANEANDO…</div>
+  <div class="hud tv-go"><a class="btn sm" href="/taller/">🏍 Abrir taller 3D</a></div>`;
+  const box=$('.tv-spots',st),kmEl=$('.tv-km',st),stEl=$('.tv-st',st),img=$('img',st);let last=null;
+  function place(){const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth||2047,ih=img.naturalHeight||907,k=Math.max(W/iw,H/ih),dx=(W-iw*k)/2,dy=(H-ih*k)/2;$$('.tv-p',box).forEach(e=>{e.style.left=(dx+(+e.dataset.x)*iw*k)+'px';e.style.top=(dy+(+e.dataset.y)*ih*k)+'px'})}
+  img.addEventListener('load',place);addEventListener('resize',place);
+  function pinta(D){const est=(D&&D.estados)||{aceite:'atencion',posapies:'danado'};
+    if(D&&+D.km)kmEl.textContent=(+D.km).toLocaleString('es-MX')+' km';
+    const ids=Object.keys(est).filter(k=>SPOTS[k]&&(est[k]==='atencion'||est[k]==='danado'));
+    box.innerHTML=ids.map((k,i)=>`<span class="tv-p ${est[k]}" data-x="${SPOTS[k][0]}" data-y="${SPOTS[k][1]}" style="animation-delay:${i*.4}s"><i></i><em>${SPOTS[k][2]}</em></span>`).join('');
+    const nd=ids.filter(k=>est[k]==='danado').length,na=ids.length-nd;
+    place();stEl.innerHTML=ids.length?`${nd?`<b style="color:#ff4d6a">${nd} DAÑADA${nd>1?'S':''}</b> `:''}${na?`<b style="color:#ffb020">${na} ATENCIÓN</b>`:''}`:'<b style="color:#c6ff3d">TODO BIEN</b>'}
+  pinta(null);
+  try{const sc=document.createElement('script');sc.src='/taller/datos.js?'+Date.now();sc.onload=()=>pinta(window.TALLER_DATOS);document.head.appendChild(sc)}catch(e){}
+}
+
 /* ============ CATÁLOGO ============ */
 // Para enlazar cada app, pon su dirección en "url" (ej. 'https://tarima.cybercadtm.com').
 const APPS=[
@@ -1277,6 +1315,7 @@ const APPS=[
   {id:'dojo',n:'Dojo de Entrenamiento',s:'Pelea 1 vs 1',cat:'juegos',ac:'#00f0ff',url:'',d:'Fel entrena contra el saco en el almacén. Usa J · K · L o los botones para armar combos.',t:['Combos','Animación'],f:demoDojo},
   {id:'cripta',n:'La Cripta Flotante',s:'Arena isométrica online',cat:'juegos',ac:'#a66bff',url:'',d:'Peleas en una arena flotante que mezcla 2D y 3D, entre Smash Bros y Ragnarok. Haz clic para moverte y atrapa al espectro.',t:['Isométrico','Online'],f:demoCripta},
   {id:'montacargas',n:'Panel de Montacargas',s:'Control y checklist',cat:'almacen',ac:'#ffb020',url:'',d:'Status de montacargas y cargadores, baterías, insumos y el checklist diario de seguridad.',t:['Baterías','Checklist'],f:demoMonta},
+  {id:'taller',n:'Taller Virtual',s:'Mi Razzer 300RR en 3D',cat:'vida',ac:'#ff3c4e',wide:1,url:'/taller/',d:'Mi moto en 3D ajustada a mis fotos: toca una pieza y ves dónde está, qué revisar y el paso a paso. Lleva el kilometraje, las piezas dañadas y la bitácora de servicios, que actualizo desde mi panel.',t:['3D','Mantenimiento','Bitácora'],f:demoTaller},
   {id:'pos',n:'Punto de Venta',s:'Jugos, pays y galletas',cat:'vida',ac:'#c6ff3d',url:'',d:'Caja rápida con ticket, cálculo de cambio e inventario que se descuenta solo. Pruébalo: toca productos y cobra.',t:['Ventas','Inventario'],f:demoPOS},
   {id:'idiomas',n:'Cuaderno de Idiomas',s:'Inglés + Italiano',cat:'vida',ac:'#c6ff3d',url:'',d:'Tarjetas de vocabulario en español, inglés e italiano con pronunciación en voz alta.',t:['Flashcards','Voz'],f:demoIdiomas},
   {id:'tarjetas',n:'Control de Tarjetas',s:'Pagos y fechas',cat:'vida',ac:'#ff2bd6',url:'',d:'Todas mis tarjetas en un solo lugar: fechas de pago, mínimos y uso de línea. Toca la pila para cambiar.',t:['Finanzas','Recordatorios'],f:demoTarjetas},
