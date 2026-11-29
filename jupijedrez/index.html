@@ -80,7 +80,7 @@ body.imm .hud.top,body.imm #caps{opacity:.55}
 #bmJoy{display:none;position:absolute;left:18px;bottom:6px;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.16));border:2px solid rgba(255,255,255,.25);pointer-events:auto;touch-action:none}
 #bmKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffcc4d 45%,#e08a1f);box-shadow:0 4px 12px rgba(0,0,0,.5);pointer-events:none}
 #bmBombB{position:absolute;right:22px;bottom:18px;width:104px;height:104px;border-radius:50%;font-size:46px;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 35% 30%,#ff8a5c,#e0304a 55%,#8a1020);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-#bmBombB:active{transform:scale(.92)}#bmFPB{position:fixed;z-index:7;top:96px;right:10px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(20,24,48,.75);color:#fff;font-size:22px;display:none}#bmMini{position:fixed;z-index:6;top:192px;right:10px;width:118px;height:104px;border-radius:10px;border:2px solid rgba(255,255,255,.3);display:none;pointer-events:none;image-rendering:pixelated}#bmLook{display:none;position:fixed;z-index:5;left:42%;right:0;top:90px;bottom:calc(84px + env(safe-area-inset-bottom));touch-action:none}#bmLook span{position:absolute;right:16px;bottom:150px;font-size:11px;color:rgba(255,255,255,.55);pointer-events:none;transition:opacity .6s}#bmLook.used span{opacity:0}#bmDet{display:none;position:absolute;right:136px;bottom:30px;width:78px;height:78px;border-radius:50%;font-size:28px;line-height:1;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 35% 30%,#ff9ad0,#ff3a8a 55%,#8a1050);color:#fff;pointer-events:auto;touch-action:none}#bmDet small{display:block;font-size:11px;font-weight:800}
+#bmBombB:active{transform:scale(.92)}#bmFPB{position:fixed;z-index:7;top:96px;right:10px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(20,24,48,.75);color:#fff;font-size:22px;display:none}#bmMini{position:fixed;z-index:6;top:192px;right:10px;width:118px;height:104px;border-radius:10px;border:2px solid rgba(255,255,255,.3);display:none;pointer-events:none;image-rendering:pixelated}#bmVig,#bmShV{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s}#bmVig{background:radial-gradient(ellipse at center,transparent 48%,rgba(255,40,10,.6) 100%)}#bmShV{box-shadow:inset 0 0 60px 14px rgba(77,217,255,.55)}#bmLook{display:none;position:fixed;z-index:5;left:42%;right:0;top:90px;bottom:calc(84px + env(safe-area-inset-bottom));touch-action:none}#bmLook span{position:absolute;right:16px;bottom:150px;font-size:11px;color:rgba(255,255,255,.55);pointer-events:none;transition:opacity .6s}#bmLook.used span{opacity:0}#bmDet{display:none;position:absolute;right:136px;bottom:30px;width:78px;height:78px;border-radius:50%;font-size:28px;line-height:1;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 35% 30%,#ff9ad0,#ff3a8a 55%,#8a1050);color:#fff;pointer-events:auto;touch-action:none}#bmDet small{display:block;font-size:11px;font-weight:800}
 #talkInd{position:fixed;z-index:9;left:50%;top:34%;transform:translate(-50%,-50%);background:rgba(20,10,30,.9);border:2px solid #e0304a;border-radius:18px;padding:12px 18px;font-weight:800;display:none;text-align:center}
 .tray{position:fixed;z-index:7;bottom:calc(138px + env(safe-area-inset-bottom));display:none;flex-wrap:wrap;gap:6px;max-width:300px;padding:8px;border-radius:18px;
   background:rgba(12,18,38,.92);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -249,7 +249,7 @@ body.cqmode #rxTray,body.cqmode #flagTray{bottom:auto;top:148px}
 <div class="pbar" id="rpBar"><span id="rpLbl"></span><button id="rpStart">⏮</button><button id="rpPlay">⏸</button><button id="rpStep">⏭</button><button id="rpExit">✖ Salir</button></div>
 <div id="cq"><div id="cqOpp"></div><div id="cqMid"></div><div id="cqMsg"></div><div id="cqMine"></div><div id="cqAct"></div><div id="cqHand"></div></div>
 <div class="ovl" id="dmo"><div id="dmoOpp"></div><div id="dmoTable"></div><div class="msg" id="dmoMsg"></div><div class="act" id="dmoAct"></div><div id="dmoHand"></div></div>
-<div id="bmBan"></div><div class="ovl" id="bmUI"><div class="msg" id="bmMsg"></div><div class="act" id="bmAct"></div></div><div id="bmTop"></div><div id="bmLook"><span>👆 Desliza aquí para mirar</span></div><button id="bmFPB" title="Primera persona">👁️</button><canvas id="bmMini" width="170" height="150"></canvas><div id="bmPad"><div id="bmJoy"><div id="bmKnob"></div></div><button id="bmBombB">💣</button><button id="bmDet">🎯<small>¡Boom!</small></button></div>
+<div id="bmBan"></div><div class="ovl" id="bmUI"><div class="msg" id="bmMsg"></div><div class="act" id="bmAct"></div></div><div id="bmTop"></div><div id="bmVig"></div><div id="bmShV"></div><div id="bmLook"><span>👆 Desliza aquí para mirar</span></div><button id="bmFPB" title="Primera persona">👁️</button><canvas id="bmMini" width="170" height="150"></canvas><div id="bmPad"><div id="bmJoy"><div id="bmKnob"></div></div><button id="bmBombB">💣</button><button id="bmDet">🎯<small>¡Boom!</small></button></div>
 <div class="ovl" id="ocaUI"><div id="ocaPl"></div><div class="msg" id="ocaMsg"></div><div class="act" id="ocaAct"></div><div id="immBar"></div></div><div id="immDice"></div>
 <div class="ovl" id="lot"><div id="lotOpp"></div><div id="lotCur"></div><div class="msg" id="lotMsg"></div><div id="lotBoard"></div><div class="act" id="lotAct"></div></div>
 <div class="tray" id="rxTray"></div>
@@ -1785,7 +1785,7 @@ function bmMove(p,dx,dy,dt){const d=p.spd*dt;if(!dx&&!dy)return;
   else{const rx=Math.round(p.x);if(Math.abs(p.x-rx)>.03){if(bmCellFree(rx,Math.round(p.y)+dy,p)||Math.abs(p.y-Math.round(p.y))>.03){const s=Math.sign(rx-p.x);p.x+=s*Math.min(d,Math.abs(rx-p.x));}return;}
     p.x=rx;const cy=Math.round(p.y);const ny=p.y+dy*d;if(!bmCellFree(rx,cy+dy,p)&&(ny-cy)*dy>0){p.y=cy;bmTryKick(p,rx,cy+dy,0,dy);}else p.y=Math.max(0,Math.min(BM.H-1,ny));p.face=Math.atan2(0,dy);}}
 function bmGK(b){return b.gk;}
-function bmTryKick(p,c,r,dx,dy){if(!p.kick||p.remote)return;const st=BM.st;const b=st.bombs.find(o=>o.c===c&&o.r===r&&!o.slide);if(!b)return;bmKickB(b,dx,dy);
+function bmTryKick(p,c,r,dx,dy){if(!p.kick||p.remote)return;const st=BM.st;const b=st.bombs.find(o=>o.c===c&&o.r===r&&!o.slide);if(!b)return;bmKickB(b,dx,dy);if(p.human)(BM.vmT=BM.vmT||{}).kick=performance.now();
   if(BM.net){BM.kicks.push({k:b.gk,c,r,dx,dy,n:(BM.kn=(BM.kn||0)+1)});BM.dirty=true;}tone(220,.06,'triangle',.08);}
 function bmKickB(b,dx,dy){b.slide={dx,dy};b.fx=b.c;b.fy=b.r;}
 function bmSlideOK(b,c,r){const st=BM.st;if(!bmIn(c,r)||st.grid[bmIdx(c,r)])return false;if(st.bombs.some(o=>o!==b&&o.c===c&&o.r===r))return false;if(st.pl.some(p=>p.alive&&Math.round(p.x)===c&&Math.round(p.y)===r))return false;if(st.pu.has(bmIdx(c,r)))return false;return true;}
@@ -1801,8 +1801,8 @@ function bmPlace(p,remoteB){const st=BM.st;if(!st||st.phase!=='play')return null
   const b={id:remoteB?'r'+id:id,gk:oi+':'+id,owner:p,c,r,rc,rng:remoteB?Math.max(1,Math.min(10,+remoteB.rng||2)):p.rng,t:remoteB?(rc?12:Math.max(.15,Math.min(2.6,+remoteB.left||L.fuse))):(rc?12:L.fuse),mesh:m,sp,mat};
   if(rc){sp.material=new THREE.MeshBasicMaterial({color:0xff3a8a});}
   for(const q of st.pl)if(Math.abs(q.x-c)<.8&&Math.abs(q.y-r)<.8)q.pass.add(b);st.bombs.push(b);tone(300,.06,'square',.05);
-  if(!remoteB&&BM.net&&!p.remote){BM.mine.push(b);BM.dirty=true;if(p.human)netPublish();}if(p.human)bmRender();return b;}
-function bmDetonate(){const st=BM.st;if(!st)return;const me=st.pl.find(p=>p.human);const L=st.bombs.filter(b=>b.owner===me&&b.rc);if(!L.length)return;for(const b of L){b.t=0;if(BM.net)BM.dets.push(b.gk);}BM.dirty=true;tone(1200,.05,'square',.06);}
+  if(!remoteB&&BM.net&&!p.remote){BM.mine.push(b);BM.dirty=true;if(p.human)netPublish();}if(p.human){bmRender();(BM.vmT=BM.vmT||{}).place=performance.now();}return b;}
+function bmDetonate(){const st=BM.st;if(!st)return;const me=st.pl.find(p=>p.human);const L=st.bombs.filter(b=>b.owner===me&&b.rc);if(!L.length)return;for(const b of L){b.t=0;if(BM.net)BM.dets.push(b.gk);}BM.dirty=true;tone(1200,.05,'square',.06);(BM.vmT=BM.vmT||{}).det=performance.now();}
 function bmBlast(b){const st=BM.st;const cells=[[b.c,b.r]];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=1;k<=b.rng;k++){const c=b.c+dx*k,r=b.r+dy*k;if(!bmIn(c,r))break;const v=st.grid[bmIdx(c,r)];if(v===1)break;cells.push([c,r]);if(v===2)break;if(st.bombs.some(o=>o!==b&&o.c===c&&o.r===r))break;}return cells;}
 function bmExplode(b){const st=BM.st;const i=st.bombs.indexOf(b);if(i>=0)st.bombs.splice(i,1);if(b.mesh)BM.dyn.remove(b.mesh);const cells=bmBlast(b);const ms=[];
   cells.forEach(([c,r],k)=>{const w=bmW(c,r);const center=c===b.c&&r===b.r;for(let j=0;j<(center?3:2);j++){const m=new THREE.Mesh(BM.fireGeo,BM.fireMat[center?j:1+j]);m.position.set(w.x+(Math.random()-.5)*.08,.22+j*.1,w.z+(Math.random()-.5)*.08);
@@ -1936,6 +1936,53 @@ function bmMini(){const st=BM.st,cv2=$('bmMini');if(!cv2||!st)return;const W=BM.
   for(const p of st.pl){if(!p.alive)continue;g.fillStyle='#'+p.col.toString(16).padStart(6,'0');const x=p.x*z+z/2,y=p.y*z+z/2;
     if(p.human&&BM.fpYaw!=null){g.save();g.translate(x,y);g.rotate(Math.atan2(Math.cos(BM.fpYaw),Math.sin(BM.fpYaw)));g.beginPath();g.moveTo(z*.6,0);g.lineTo(-z*.4,z*.4);g.lineTo(-z*.4,-z*.4);g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.restore();}
     else{g.beginPath();g.arc(x,y,z*.38,0,7);g.fill();if(BM.coop&&p.team!=='A'){g.strokeStyle='#fff';g.lineWidth=1;g.stroke();}}}}
+function bmVMBuild(){if(BM.vm)return BM.vm;if(!camera.parent)scene.add(camera);const g=new THREE.Group();g.visible=false;camera.add(g);
+  const skin=new THREE.MeshStandardMaterial({color:0xd9a273,roughness:.75}),sleeve=new THREE.MeshStandardMaterial({color:0xff5a5f,roughness:.6}),dark=new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:.35,metalness:.4});
+  const cyl=(r1,r2,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);
+  // mano derecha con bomba
+  const R=new THREE.Group();g.add(R);const arm=cyl(.022,.026,.16,sleeve);arm.rotation.x=Math.PI/2.4;arm.position.set(.012,-.05,.07);R.add(arm);
+  const cuff=cyl(.027,.027,.02,new THREE.MeshStandardMaterial({color:0xffffff}));cuff.rotation.x=arm.rotation.x;cuff.position.set(.01,-.03,.0);R.add(cuff);
+  const palm=new THREE.Mesh(new THREE.BoxGeometry(.055,.016,.05),skin);palm.position.set(0,-.012,-.025);palm.rotation.x=.15;R.add(palm);
+  for(let i=0;i<4;i++){const f=cyl(.0065,.006,.034,skin);f.position.set(-.02+i*.013,.0,-.058);f.rotation.x=-.9;R.add(f);}
+  const th=cyl(.007,.0065,.03,skin);th.position.set(-.032,.004,-.02);th.rotation.z=.9;th.rotation.x=-.4;R.add(th);
+  const B=new THREE.Group();B.position.set(0,.028,-.03);R.add(B);const bomb=new THREE.Mesh(new THREE.SphereGeometry(.036,20,16),dark);B.add(bomb);
+  const cap=cyl(.011,.011,.012,new THREE.MeshStandardMaterial({color:0x888888,metalness:.7,roughness:.3}));cap.position.y=.037;B.add(cap);
+  const fuse=cyl(.0025,.0025,.022,new THREE.MeshStandardMaterial({color:0xc9a26b}));fuse.position.set(.004,.05,0);fuse.rotation.z=-.3;B.add(fuse);
+  const spark=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),new THREE.MeshBasicMaterial({color:0xffc94a}));spark.position.set(.008,.062,0);B.add(spark);
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));shine.position.set(-.014,.014,.026);B.add(shine);
+  R.position.set(.085,-.085,-.17);
+  // mano izquierda con control remoto
+  const Lh=new THREE.Group();g.add(Lh);const arm2=cyl(.022,.026,.16,sleeve);arm2.rotation.x=Math.PI/2.4;arm2.position.set(-.01,-.05,.07);Lh.add(arm2);
+  const palm2=new THREE.Mesh(new THREE.BoxGeometry(.05,.016,.045),skin);palm2.position.set(0,-.012,-.02);Lh.add(palm2);
+  const rem=new THREE.Mesh(new THREE.BoxGeometry(.03,.014,.06),new THREE.MeshStandardMaterial({color:0x2d2f3a,roughness:.5}));rem.position.set(0,.004,-.035);Lh.add(rem);
+  const ant=cyl(.002,.002,.04,dark);ant.position.set(.01,.01,-.07);ant.rotation.x=-1.1;Lh.add(ant);
+  const btn=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.006,14),new THREE.MeshBasicMaterial({color:0xff3a8a}));btn.position.set(0,.013,-.045);Lh.add(btn);
+  const th2=cyl(.007,.0065,.028,skin);th2.position.set(.006,.018,-.03);th2.rotation.x=-1.2;Lh.add(th2);
+  Lh.position.set(-.09,-.09,-.17);Lh.visible=false;
+  // pie para patear
+  const F=new THREE.Group();g.add(F);const leg=cyl(.024,.028,.13,new THREE.MeshStandardMaterial({color:0x34495e,roughness:.8}));leg.scale.set(1.05,.3,1.05);leg.position.set(0,.02,.03);F.add(leg);const lace=new THREE.Mesh(new THREE.BoxGeometry(.03,.004,.03),new THREE.MeshStandardMaterial({color:0xffffff}));lace.position.set(0,.016,-.03);F.add(lace);const toe=new THREE.Mesh(new THREE.SphereGeometry(.026,14,10),sleeve);toe.scale.set(1,.6,1);toe.position.set(0,-.002,-.06);F.add(toe);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.085),sleeve);shoe.position.set(0,0,-.02);F.add(shoe);const sole=new THREE.Mesh(new THREE.BoxGeometry(.052,.01,.087),new THREE.MeshStandardMaterial({color:0xffffff}));sole.position.set(0,-.018,-.02);F.add(sole);
+  F.visible=false;
+  BM.vm={g,R,B,spark,Lh,btn,th2,F,sleeve,col:-1};return BM.vm;}
+function bmVM(dt,me){const V=bmVMBuild(),st=BM.st,T=BM.vmT||{},now=performance.now(),t=now/1000;if(V.col!==me.col){V.col=me.col;V.sleeve.color.setHex(me.col);}
+  const sw=me.moving?Math.sin(t*7.5):0,bobY=me.moving?-Math.abs(Math.cos(t*7.5))*.007:Math.sin(t*2)*.002;
+  const lookSway=BM.looking?.004:0;const hh=.17*Math.tan(camera.fov*Math.PI/360),hw=hh*camera.aspect,sc=Math.min(.5,hw/.085*.5);V.R.scale.setScalar(sc);V.Lh.scale.setScalar(sc);V.F.scale.setScalar(sc*1.3);
+  const RX=hw*.5,RY=-hh*.5,LX=-hw*.55,LY=-hh*.52;
+  for(const b of st.bombs)if(b.mesh)b.mesh.visible=camera.position.distanceTo(b.mesh.position)>.3;
+  // colocar bomba
+  const pk=T.place?(now-T.place)/450:9;const mine=st.bombs.filter(b=>b.owner===me).length;const has=mine<me.max;
+  let px=0,py=0,pz=0,rx=0;if(pk<1){const s=pk<.45?Math.sin(pk/.45*Math.PI/2):Math.cos((pk-.45)/.55*Math.PI/2);py=-.06*s;pz=-.05*s;rx=-.9*s;}
+  V.R.position.set(RX+sw*.006+lookSway,RY+bobY+py,-.17+pz);V.R.rotation.set(rx+Math.sin(t*2)*.02,sw*.05,sw*.04);
+  if(pk<.42){V.B.visible=true;V.B.scale.setScalar(1);}else if(pk<.8){V.B.visible=false;}else if(pk<1){V.B.visible=has;V.B.scale.setScalar(Math.max(.01,(pk-.8)/.2));}else{V.B.visible=has;V.B.scale.setScalar(1);}
+  V.spark.visible=Math.sin(now/45)>-.3;V.spark.scale.setScalar(.8+Math.random()*.6);V.spark.material.color.setHex(me.rc?0xff3a8a:0xffc94a);
+  // control remoto
+  V.Lh.visible=!!me.rc;if(me.rc){const dk=T.det?(now-T.det)/350:9;const ds=dk<1?Math.sin(dk*Math.PI):0;V.Lh.position.set(LX-sw*.006,LY+bobY-ds*.01,-.17);V.Lh.rotation.set(.1+Math.sin(t*2.2)*.02-ds*.2,-sw*.05,0);
+    V.btn.scale.y=1-ds*.7;V.btn.material.color.setHex(ds>0?0xffffff:0xff3a8a);V.th2.position.y=.018-ds*.006;}
+  // patada
+  const kk=T.kick?(now-T.kick)/520:9;V.F.visible=kk<1;if(kk<1){const s=Math.sin(kk*Math.PI);const up=kk<.35?kk/.35:1;const lift=Math.sin(Math.min(1,kk/.45)*Math.PI/2)*(kk>.65?1-(kk-.65)/.35:1);V.F.position.set(hw*.1,-hh*(1.7-1.45*lift),-.15-.05*s);V.F.rotation.set(.35-.75*s,-.55,.1);if(kk<.3)BM.cam.shake=Math.max(BM.cam.shake,.04);}
+  // peligro y escudo
+  if((BM.vigT=(BM.vigT||0)+dt)>.1){BM.vigT=0;const d=bmDanger(null,me);const c=Math.round(me.x),r=Math.round(me.y);let dg=d.has(bmIdx(c,r))?1:0;if(!dg){for(const[a,b2]of[[1,0],[-1,0],[0,1],[0,-1]])if(d.has(bmIdx(c+a,r+b2))){dg=.35;break;}}
+    $('bmVig').style.opacity=dg;$('bmShV').style.opacity=me.shield?.85:0;if(dg===1&&!BM.vigBeep){BM.vigBeep=1;tone(880,.05,'square',.04);}if(dg<1)BM.vigBeep=0;}}
 function bmCamFP(dt,me){const C=BM.cam;if(BM.fpYaw==null){const cx=(BM.W-1)/2,cy=(BM.H-1)/2;const dx=cx-me.x,dy=cy-me.y;BM.fpYaw=Math.abs(dx)>Math.abs(dy)?Math.atan2(Math.sign(dx),0):Math.atan2(0,Math.sign(dy));BM.fpPitch=-.06;BM.fpAuto=null;}
   const k=BM.keys;if(k.ArrowLeft||k.a)BM.fpYaw+=dt*2.6;if(k.ArrowRight||k.d)BM.fpYaw-=dt*2.6;
   if(BM.fpAuto!=null&&!BM.looking){let d=BM.fpAuto-BM.fpYaw;d=Math.atan2(Math.sin(d),Math.cos(d));BM.fpYaw+=d*Math.min(1,dt*6);if(Math.abs(d)<.01||!(me.path&&me.path.length))BM.fpAuto=null;}
@@ -1945,9 +1992,9 @@ function bmCamFP(dt,me){const C=BM.cam;if(BM.fpYaw==null){const cx=(BM.W-1)/2,cy
   C.roll+=(C.rollT-C.roll)*Math.min(1,dt*3);if(Math.abs(C.rollT)>.001)C.rollT*=Math.pow(.2,dt);
   const look=new THREE.Vector3(eye.x+fx*cp*2,eye.y+sp*2,eye.z+fz*cp*2);C.p.copy(eye);C.t.copy(look);camera.position.copy(eye);
   camera.up.set(-Math.cos(BM.fpYaw)*Math.sin(C.roll),Math.cos(C.roll),Math.sin(BM.fpYaw)*Math.sin(C.roll));camera.lookAt(look);camera.up.set(0,1,0);
-  if((BM.miniT=(BM.miniT||0)+dt)>.08){BM.miniT=0;bmMini();}}
+  if((BM.miniT=(BM.miniT||0)+dt)>.08){BM.miniT=0;bmMini();}bmVM(dt,me);}
 function bmCam(dt){const C0=BM.st;const fpOn=bmFPOn();const meP=C0&&C0.pl.find(p=>p.human);
-  if(fpOn!==!!BM.fpApplied){BM.fpApplied=fpOn;if(fpOn){camera.fov=camera.aspect<.8?78:66;camera.near=.03;}else{camera.near=.1;resize();}camera.updateProjectionMatrix();$('bmMini').style.display=fpOn?'block':'none';$('bmLook').style.display=fpOn?'block':'none';$('bmJoy').style.display=fpOn?'block':'';BM.joy={x:0,y:0};}
+  if(fpOn!==!!BM.fpApplied){BM.fpApplied=fpOn;if(fpOn){camera.fov=camera.aspect<.8?78:66;camera.near=.03;}else{camera.near=.1;resize();}camera.updateProjectionMatrix();$('bmMini').style.display=fpOn?'block':'none';$('bmLook').style.display=fpOn?'block':'none';bmVMBuild().g.visible=fpOn;if(!fpOn){$('bmVig').style.opacity=0;if(BM.st)for(const b of BM.st.bombs)if(b.mesh)b.mesh.visible=true;$('bmShV').style.opacity=0;}$('bmJoy').style.display=fpOn?'block':'';BM.joy={x:0,y:0};}
   if(meP&&meP.mesh&&meP.alive)meP.mesh.visible=!fpOn;
   if(fpOn){bmCamFP(dt,meP);return;}
   bmCamTop(dt);}
@@ -2940,7 +2987,7 @@ const HELP={
  loteria:['🎴 Lotería',`<ul><li>El gritón canta cartas al azar.</li><li>Si la carta está en tu tabla, <b>tócala</b> para ponerle un frijolito (o activa "Marcar solo").</li>
   <li>Cuando completes la figura (tabla llena, línea o 4 esquinas), grita <b>¡LOTERÍA!</b> antes que los demás.</li></ul><p>🌐 En línea, el que crea la sala es el gritón y pueden entrar varios amigos.</p>`]};
 HELP.oca[1]+='<p>🌐 También en línea: cada quien tira el dado desde su teléfono.</p>';
-HELP.bomb=['💣 Bombas','<p>Arena explosiva: muévete con el control de la izquierda y pon bombas con el botón 💣.</p><ul><li>La bomba explota en cruz a los 2 segundos y rompe las cajas de madera (los pilares no se rompen).</li><li>Dentro de algunas cajas hay poderes: <b>💣</b> una bomba más, <b>🔥</b> explosión más larga, <b>👟</b> más velocidad.</li><li>Si te toca una explosión, ¡quedas fuera! Gana el último en pie.</li><li>Poderes especiales: <b>🛡️</b> escudo que aguanta una explosión, <b>🦶</b> patada (camina contra una bomba y sale rodando) y <b>🎯</b> control remoto (tus bombas explotan cuando tocas ¡Boom!).</li><li>👁️ Botón de ojo: juega en primera persona, como si estuvieras dentro del laberinto (palanca izquierda para caminar, desliza el dedo a la derecha para mirar, como en Counter-Strike). El mapa chico te muestra dónde están todos.</li><li>💑 Modo equipo: Fel y Júpiter juntos contra los Bots; sus bombas no los lastiman. Sin internet, la IA hace de tu pareja.</li><li>Toca la casilla a la que quieres ir y tu avatar camina solo. Tócate a ti mismo o el botón 💣 para poner bomba.</li><li>Truco: pon la bomba y escóndete en una esquina.</li></ul><p>🏁 5 niveles: Base Júpiter, Volcanes de Ío (erupciones), Hielo de Europa (todo más rápido), Tormenta roja (meteoritos) y Anillos de Saturno (la arena se cierra). Gana un nivel para desbloquear el siguiente.</p><p>Contra la IA o 🌐 en línea 1 vs 1. En computadora: flechas o WASD y espacio.</p>'];
+HELP.bomb=['💣 Bombas','<p>Arena explosiva: muévete con el control de la izquierda y pon bombas con el botón 💣.</p><ul><li>La bomba explota en cruz a los 2 segundos y rompe las cajas de madera (los pilares no se rompen).</li><li>Dentro de algunas cajas hay poderes: <b>💣</b> una bomba más, <b>🔥</b> explosión más larga, <b>👟</b> más velocidad.</li><li>Si te toca una explosión, ¡quedas fuera! Gana el último en pie.</li><li>Poderes especiales: <b>🛡️</b> escudo que aguanta una explosión, <b>🦶</b> patada (camina contra una bomba y sale rodando) y <b>🎯</b> control remoto (tus bombas explotan cuando tocas ¡Boom!).</li><li>En primera persona ves tu mano con la bomba, el pie cuando pateas y el control remoto en la otra mano. La pantalla se pone roja si estás donde va a explotar algo y azul si traes escudo.</li><li>👁️ Botón de ojo: juega en primera persona, como si estuvieras dentro del laberinto (palanca izquierda para caminar, desliza el dedo a la derecha para mirar, como en Counter-Strike). El mapa chico te muestra dónde están todos.</li><li>💑 Modo equipo: Fel y Júpiter juntos contra los Bots; sus bombas no los lastiman. Sin internet, la IA hace de tu pareja.</li><li>Toca la casilla a la que quieres ir y tu avatar camina solo. Tócate a ti mismo o el botón 💣 para poner bomba.</li><li>Truco: pon la bomba y escóndete en una esquina.</li></ul><p>🏁 5 niveles: Base Júpiter, Volcanes de Ío (erupciones), Hielo de Europa (todo más rápido), Tormenta roja (meteoritos) y Anillos de Saturno (la arena se cierra). Gana un nivel para desbloquear el siguiente.</p><p>Contra la IA o 🌐 en línea 1 vs 1. En computadora: flechas o WASD y espacio.</p>'];
 HELP.snakes=['🐍 Serpientes y escaleras','<p>Tira el dado y avanza por el tablero del 1 al 100. Gana quien llegue <b>exacto</b> a la 100 (si te pasas, rebotas).</p><ul><li>🪜 Si caes al pie de una <b>escalera</b>, subes hasta arriba.</li><li>🐍 Si caes en la cabeza de una <b>serpiente</b>, bajas hasta su cola.</li><li>🎲 Si sacas <b>6</b>, tiras otra vez.</li></ul><p>2 a 4 jugadores contra la IA, en el mismo teléfono o 🌐 en línea.</p>'];
 function showHelp(g){const h=HELP[g||GAME]||HELP.chess;$('helpTitle').textContent=h[0];$('helpBody').innerHTML=h[1];$('helpModal').classList.add('show');$('flagTray').classList.remove('show');}
 /* ---- Conquián en línea (el anfitrión reparte y valida) ---- */
