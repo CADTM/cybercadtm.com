@@ -264,6 +264,7 @@ const FLAGS = {
   CL:['Chile', `<rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#D52B1E"/><rect width="10" height="10" fill="#0039A6"/><path d="M5 2.4l.9 2.7h2.8l-2.3 1.7.9 2.7L5 7.8l-2.3 1.7.9-2.7-2.3-1.7h2.8z" fill="#fff"/>`],
   NZ:['Nueva Zelanda', `<rect width="30" height="20" fill="#012169"/><path d="M0 0l15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0l15 10M15 0L0 10" stroke="#C8102E" stroke-width=".8"/><path d="M7.5 0v10M0 5h15" stroke="#fff" stroke-width="3"/><path d="M7.5 0v10M0 5h15" stroke="#C8102E" stroke-width="1.6"/>` + [[22,5],[19.5,10],[25,9.5],[22,16]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0-1.4l.4 1H1.4l-.8.6.3 1L0 .6l-.9.6.3-1-.8-.6H-.4z" fill="#C8102E" stroke="#fff" stroke-width=".25"/></g>`).join('')],
   TR:['Turquía', `<rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#E30A17"/><path d="M15.6 10l3.9-1.27-2.41 3.32V7.95l2.41 3.32z" fill="#fff"/>`],
+  PL:['Polonia', `<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>`],
   SG:['Singapur', `<rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.3" fill="#fff"/><circle cx="8.2" cy="5" r="3.1" fill="#EF3340"/>`]
 };
 const flag = (c, lg) => `<svg class="flag${lg?' lg':''}" viewBox="0 0 30 20" role="img" aria-label="${esc(FLAGS[c]?.[0]||c)}" preserveAspectRatio="none">${FLAGS[c]?.[1]||'<rect width="30" height="20" fill="#888"/>'}</svg>`;
@@ -282,6 +283,7 @@ if (!S.seedHK) { if (!S.dest.includes('HK')) S.dest.push('HK'); S.seedHK = 1; }
 if (!S.seedFlags2) { ['JP','FR','CN','SE','MX','CO','BR','DE','KR','HK','CL','GB','NZ'].forEach(c=>{ if (!S.dest.includes(c)) S.dest.push(c); }); S.seedFlags2 = 1; }
 if (!S.noFG) { S.models.forEach(m=>{ if (m.desc==='Finish Good') m.desc=''; }); S.noFG = 1; }
 if (!S.seedAU) { if (!S.dest.includes('AU')) S.dest.push('AU'); S.seedAU = 1; }
+if (!S.seedPL) { if (!S.dest.includes('PL')) S.dest.push('PL'); S.seedPL = 1; }
 if (!S.seedTR) { if (!S.dest.includes('TR')) S.dest.push('TR'); S.seedTR = 1; }
 if (!S.seed3) { if (!modelOf('181102676')) S.models.push({id:'181102676', desc:'', l:32, w:18, h:19, u:'in', pc:2, pat:''}); S.seed3 = 1; }
 const mTxt = id => { const m = modelOf(id); return id ? id + (m?.desc ? ' ('+m.desc+')' : '') : ''; };
