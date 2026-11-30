@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+ <radialGradient id="sky" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a1f4d"/><stop offset="1" stop-color="#0b1020"/></radialGradient>
+ <clipPath id="pl"><circle cx="256" cy="236" r="214"/></clipPath>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe6d6"/><stop offset="1" stop-color="#f1cdb6"/></linearGradient>
+ <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2c1e"/><stop offset="1" stop-color="#22130c"/></linearGradient>
+ <radialGradient id="iris" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#9a6a46"/><stop offset=".55" stop-color="#5a3420"/><stop offset="1" stop-color="#1e0f08"/></radialGradient>
+ <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0485a"/><stop offset="1" stop-color="#b8233a"/></linearGradient>
+ <pattern id="str" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)"><rect width="14" height="14" fill="#f4f6fb"/><rect width="14" height="6" fill="#4b6584"/></pattern>
+</defs>
+<rect width="512" height="512" fill="url(#sky)"/>
+<g opacity=".9">
+ <circle cx="256" cy="236" r="214" fill="#e9b77e"/>
+ <g clip-path="url(#pl)">
+  <rect x="0" y="40" width="512" height="34" fill="#c98a52"/><rect x="0" y="96" width="512" height="22" fill="#f3d3a4"/>
+  <rect x="0" y="140" width="512" height="40" fill="#b96f3c"/><rect x="0" y="200" width="512" height="20" fill="#f6dcb5"/>
+  <rect x="0" y="246" width="512" height="44" fill="#c47e47"/><rect x="0" y="318" width="512" height="26" fill="#f1cf9e"/>
+  <rect x="0" y="366" width="512" height="40" fill="#a9622f"/>
+  <ellipse cx="380" cy="300" rx="44" ry="22" fill="#b5442c" opacity=".85"/>
+  <circle cx="256" cy="236" r="214" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="40"/>
+ </g>
+</g>
+<!-- pelo de atrás -->
+<path d="M156 262 C142 176 192 116 262 114 C334 112 378 166 366 248 C362 284 352 312 338 330 C330 300 330 270 320 250 L196 250 C186 280 184 306 178 330 C166 312 158 290 156 262 Z" fill="url(#hair)"/>
+<path d="M158 250 C128 300 150 350 120 400 C108 420 118 440 132 446 C150 420 160 395 172 372 C178 350 176 320 186 290 Z" fill="#2c180f"/>
+<path d="M140 300 C118 335 138 368 112 398 M150 330 C140 360 156 384 140 420" stroke="#5a3624" stroke-width="5" fill="none" stroke-linecap="round"/>
+<!-- chongo -->
+<circle cx="214" cy="104" r="42" fill="url(#hair)"/>
+<path d="M186 92 C200 70 234 72 246 96" stroke="#6a4430" stroke-width="5" fill="none" stroke-linecap="round"/>
+<!-- cuello y hombros -->
+<path d="M226 360 L226 420 L286 420 L286 360 Z" fill="#efc9b1"/>
+<path d="M226 395 C228 410 250 418 256 418 C262 418 284 410 286 395 L286 380 C270 392 242 392 226 380 Z" fill="#e2b195" opacity=".6"/>
+<path d="M90 512 C96 460 140 432 200 428 C222 426 236 424 256 426 C276 424 290 426 312 428 C372 432 416 460 422 512 Z" fill="url(#skin)"/>
+<!-- collar -->
+<path d="M214 420 C230 446 282 446 298 420" stroke="#d9c08a" stroke-width="2.4" fill="none"/>
+<circle cx="256" cy="452" r="11" fill="#e2c27a" stroke="#a88638" stroke-width="2.5"/><path d="M251 452 l5 -6 l5 6 l-5 5z" fill="#a88638"/>
+<!-- blusa a rayas fuera del hombro -->
+<path d="M70 512 C80 488 120 474 170 476 C220 478 292 478 342 476 C392 474 432 488 442 512 Z" fill="url(#str)"/>
+<path d="M70 512 C80 488 120 474 170 476 C220 478 292 478 342 476 C392 474 432 488 442 512" stroke="#2f4560" stroke-width="2" fill="none"/>
+<path d="M342 476 L366 430" stroke="url(#str)" stroke-width="12"/><path d="M342 476 L366 430" stroke="#4b6584" stroke-width="12" stroke-dasharray="5 5"/>
+<!-- cara -->
+<path d="M180 250 C180 200 210 168 256 168 C302 168 332 200 332 250 C332 300 312 344 280 372 C268 382 244 382 232 372 C200 344 180 300 180 250 Z" fill="url(#skin)"/>
+<ellipse cx="184" cy="282" rx="12" ry="20" fill="#f1cdb6"/>
+<path d="M181 300 l-2 18" stroke="#d9c08a" stroke-width="2"/><circle cx="179" cy="322" r="4" fill="#e2c27a"/>
+<!-- rubor -->
+<ellipse cx="208" cy="318" rx="20" ry="9" fill="#ff8fa3" opacity=".42"/><ellipse cx="304" cy="318" rx="20" ry="9" fill="#ff8fa3" opacity=".42"/>
+<!-- ojos -->
+<g>
+ <path d="M238 286 C228 272 186 268 178 282 C188 300 226 302 238 286 Z" fill="#fff"/>
+ <clipPath id="e208"><path d="M238 286 C228 272 186 268 178 282 C188 300 226 302 238 286 Z"/></clipPath>
+ <g clip-path="url(#e208)"><ellipse cx="208" cy="288" rx="15" ry="17" fill="url(#iris)"/><ellipse cx="208" cy="290" rx="7" ry="8.5" fill="#120804"/><circle cx="214" cy="283" r="5" fill="#fff"/><circle cx="202" cy="294" r="2.4" fill="#fff" opacity=".9"/>
+ <path d="M240 280 C228 270 186 268 176 280 L176 268 L240 268Z" fill="#f1cdb6"/></g>
+ <path d="M241 287 C230 270 186 266 174 281" stroke="#1a0d08" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M239 285 C230 276 188 272 177 282" stroke="#b98872" stroke-width="2" fill="none"/>
+ <path d="M174 281 l-9 -5 M177 276 l-8 -8" stroke="#1a0d08" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M230 301 C216 305 198 304 186 298" stroke="#c48e74" stroke-width="2" fill="none"/>
+</g><g>
+ <path d="M274 286 C284 272 326 268 334 282 C324 300 286 302 274 286 Z" fill="#fff"/>
+ <clipPath id="e304"><path d="M274 286 C284 272 326 268 334 282 C324 300 286 302 274 286 Z"/></clipPath>
+ <g clip-path="url(#e304)"><ellipse cx="304" cy="288" rx="15" ry="17" fill="url(#iris)"/><ellipse cx="304" cy="290" rx="7" ry="8.5" fill="#120804"/><circle cx="298" cy="283" r="5" fill="#fff"/><circle cx="310" cy="294" r="2.4" fill="#fff" opacity=".9"/>
+ <path d="M272 280 C284 270 326 268 336 280 L336 268 L272 268Z" fill="#f1cdb6"/></g>
+ <path d="M271 287 C282 270 326 266 338 281" stroke="#1a0d08" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M273 285 C282 276 324 272 335 282" stroke="#b98872" stroke-width="2" fill="none"/>
+ <path d="M338 281 l9 -5 M335 276 l8 -8" stroke="#1a0d08" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M282 301 C296 305 314 304 326 298" stroke="#c48e74" stroke-width="2" fill="none"/>
+</g>
+<!-- cejas -->
+<path d="M182 254 C196 242 220 240 236 246" stroke="#2c180f" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M330 254 C316 242 292 240 276 246" stroke="#2c180f" stroke-width="5" fill="none" stroke-linecap="round"/>
+<!-- nariz -->
+<path d="M258 300 C262 314 262 322 254 326" stroke="#d8a48c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<!-- labios -->
+<path d="M234 344 C242 336 252 338 256 342 C260 338 270 336 278 344 C270 352 242 352 234 344 Z" fill="url(#lip)"/>
+<path d="M236 345 C246 362 266 362 276 345 C266 349 246 349 236 345 Z" fill="#c42c42"/>
+<ellipse cx="262" cy="351" rx="6" ry="2.2" fill="#fff" opacity=".55"/>
+<!-- lentes redondos -->
+<g fill="#fff" fill-opacity=".1" stroke="#2a2a33" stroke-width="5">
+ <circle cx="207" cy="286" r="40"/><circle cx="305" cy="286" r="40"/>
+</g>
+<path d="M246 280 C252 272 260 272 266 280" stroke="#2a2a33" stroke-width="5" fill="none"/>
+<path d="M166 276 L150 270 M346 276 L362 270" stroke="#2a2a33" stroke-width="5" stroke-linecap="round"/>
+<path d="M180 262 L204 248 M184 276 L216 256" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>
+<path d="M282 262 L306 248" stroke="#fff" stroke-width="5" opacity=".4" stroke-linecap="round"/>
+<!-- fleco -->
+<path d="M178 258 C168 196 204 148 262 146 C318 146 348 192 336 250 C330 230 322 216 312 206 C300 196 286 190 270 188 C252 200 232 214 212 222 C200 228 188 240 178 258 Z" fill="url(#hair)"/>
+<path d="M270 188 C256 206 236 220 214 226 C230 214 246 200 258 184 Z" fill="#2c180f"/>
+<path d="M226 160 C206 176 196 196 196 222 M300 164 C318 180 328 200 330 220" stroke="#6a4430" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M182 240 C170 266 178 292 168 318 C164 330 172 338 180 330" stroke="#2c180f" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M334 236 C344 258 338 284 346 304" stroke="#2c180f" stroke-width="6" fill="none" stroke-linecap="round"/>
+<!-- brillo de pelo -->
+<path d="M214 166 C234 156 262 154 284 160" stroke="#8a5a40" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+<!-- estrellitas -->
+<g fill="#ffe08a"><path d="M74 96 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M430 140 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><circle cx="440" cy="70" r="3"/><circle cx="60" cy="200" r="2.5"/></g>
+</svg>

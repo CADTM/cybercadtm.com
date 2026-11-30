@@ -1,5 +1,5 @@
 // Jupijedrez — service worker (@cybercadtm)
-const CACHE='jupijedrez-v2';
+const CACHE='jupijedrez-v3';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './vendor/three-0.128.0.min.js','./vendor/mqtt-5.16.1.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
