@@ -558,7 +558,7 @@ function reportHtml(rows, one, TH={}){
       <tr><th>Total delivery</th><th>${nf(totC(r))} cajas</th><th>${(r.pals||[]).length} pallet${(r.pals||[]).length>1?'s':''} · ${sizes(r).length} medida${sizes(r).length>1?'s':''}</th><th></th><th>${ra?esc(kgTxt(r)):'N/A'}</th></tr></tbody></table>
       <div class="thumbs">${(TH[r.id]||[]).map(t=>`<figure><img src="${t.img}" alt=""><figcaption>${esc(t.cap)}</figcaption></figure>`).join('')}</div></div>`;
   }
-  return h + `<div class="pf">@cybercadtm</div>`;
+  return h + `<div class="pf">Fisher &amp; Paykel Healthcare</div>`;
 }
 async function printReport(rows, btn){
   if (!rows.length) { toast('No hay deliveries para imprimir'); return; }
@@ -604,7 +604,7 @@ async function printReport(rows, btn){
       y += (th.length ? thh + 12 : 6) + 4;
     }
     const n = doc.internal.getNumberOfPages();
-    for (let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120); doc.text('@cybercadtm', W/2, H-8, {align:'center'}); doc.text(`${i}/${n}`, W-M, H-8, {align:'right'}); }
+    for (let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120); doc.text('Fisher & Paykel Healthcare', W/2, H-8, {align:'center'}); doc.text(`${i}/${n}`, W-M, H-8, {align:'right'}); }
     const filename = (one?'delivery-'+rows[0].del:'reporte-empacado-'+new Date().toISOString().slice(0,10))+'.pdf';
     await dl.save({filename, data: doc.output('blob')});
   } catch(e) { if (e?.code!=='declined') toast('No se pudo generar el PDF, intenta de nuevo'); }
