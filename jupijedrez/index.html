@@ -124,6 +124,7 @@ body.imm .hud.top,body.imm #caps{opacity:.55}
 .pz b{display:block;font-size:13px}.pz small{opacity:.7;font-size:11px}
 .pz.ok{border-color:#58d68d;background:rgba(88,214,141,.12)}
 textarea.copy{width:100%;height:160px;border-radius:12px;background:#0f1730;color:#fff;border:1px solid rgba(255,255,255,.2);padding:8px;font:12px/1.4 ui-monospace,monospace}
+.w3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}.w3 button{font:inherit;color:#fff;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:13px;line-height:1.1}.w3 button span{font-size:24px}.w3 button small{font-weight:600;opacity:.7;font-size:9.5px}.w3 button.on{border-color:#3cff9a;background:rgba(60,255,154,.13);box-shadow:0 0 16px rgba(60,255,154,.3)}
 .gsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 2px}
 .shHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.shHead h2{margin:0!important}
 .btn.sm{font-size:12px;padding:6px 10px}
@@ -260,6 +261,7 @@ body.cqmode #rxTray,body.cqmode #flagTray{bottom:auto;top:148px}
 <!-- Avatares / partida -->
 <div class="sheet" id="sheetAv">
   <div class="shHead"><h2>🎲 ¿A qué jugamos?</h2><button class="btn sm" id="bHelp">❓ Reglas</button></div>
+  <h3 style="margin-top:4px">¿Con quién?</h3><div class="w3" id="w3"></div><h3>¿Qué juego?</h3>
   <div class="gsel" id="gsel"><button data-g="chess"><span>♞</span>Ajedrez<small>3D clásico</small></button><button data-g="damas"><span>⛀</span>Damas<small>españolas</small></button><button data-g="conquian"><span>🃏</span>Conquián<small>baraja española</small></button><button data-g="domino"><span>🁫</span>Dominó<small>doble 6</small></button><button data-g="loteria"><span>🎴</span>Lotería<small>mexicana</small></button><button data-g="snakes"><span>🐍</span>Serpientes<small>y escaleras</small></button><button data-g="bomb"><span>💣</span>Bombas<small>arena explosiva</small></button><button data-g="alien"><span>👾</span>Mordida<small>alien robot</small></button></div>
   <h3>Opciones</h3>
   <div class="row">
@@ -1401,7 +1403,7 @@ function fillAvatars(){for(const[gid,key]of[['avMe','me'],['avRival','rival']]){
   const pvp=(GAME==='chess'||GAME==='damas'||ocaLike())&&cfg.mode==='pvp';$('lblMe').textContent='¿Quién usa este teléfono? (se queda guardado)';
   $('lblRival').textContent=pvp?'Jugador 2 · negras (lo verá el jugador 1)':'Avatar de la IA (lo verás tú)';
   const bd=GAME==='chess'||GAME==='damas';$('level').style.display=pvp||ocaLike()||GAME==='bomb'||GAME==='alien'?'none':'';$('side').style.display=pvp||!bd?'none':'';$('mode').style.display=bd||ocaLike()?'':'none';$('tc').style.display=bd?'':'none';
-  $('np').style.display=ocaLike()||GAME==='loteria'?'':'none';$('bmLv').style.display=GAME==='bomb'?'':'none';$('bmMode').style.display=GAME==='bomb'?'':'none';$('alN').style.display=GAME==='alien'?'':'none';$('alN').value=String(+cfg.alN||2);$('bmMode').value=['coop','story'].includes(cfg.bmMode)?cfg.bmMode:'ffa';if(GAME==='bomb')bmLvSel();{const bt=GAME==='domino'||GAME==='conquian';$('bet').style.display=bt?'':'none';$('chipBal').style.display=bt?'':'none';chipFix();chipBalUI();}$('dmode').style.display=GAME==='domino'?'':'none';for(const id of['lpat','lspd','lautoL'])$(id).style.display=GAME==='loteria'?'':'none';}
+  $('np').style.display=ocaLike()||GAME==='loteria'?'':'none';$('bmLv').style.display=GAME==='bomb'?'':'none';$('bmMode').style.display=GAME==='bomb'?'':'none';$('alN').style.display=GAME==='alien'?'':'none';$('alN').value=String(+cfg.alN||2);$('bmMode').value=['coop','story'].includes(cfg.bmMode)?cfg.bmMode:'ffa';if(GAME==='bomb')bmLvSel();{const bt=GAME==='domino'||GAME==='conquian';$('bet').style.display=bt?'':'none';$('chipBal').style.display=bt?'':'none';chipFix();chipBalUI();}$('dmode').style.display=GAME==='domino'?'':'none';for(const id of['lpat','lspd','lautoL'])$(id).style.display=GAME==='loteria'?'':'none';try{w3Render();}catch(_){}}
 function fillTune(){for(const s of['w','b']){const box=$('sw'+s.toUpperCase());box.innerHTML='';
     for(const c of SW){const d=document.createElement('div');d.className='sw'+(cfg[s+'Color']===c?' on':'');d.style.background=c;d.onclick=()=>{cfg[s+'Color']=c;save();buildMats();fillTune();};box.appendChild(d);}
     const ip=document.createElement('input');ip.type='color';ip.value=cfg[s+'Color'];ip.oninput=()=>{cfg[s+'Color']=ip.value;save();buildMats();};box.appendChild(ip);
@@ -1458,7 +1460,25 @@ function edLoop(t){if(!$('sheetEdit').classList.contains('show')){ED.run=false;r
   if(!(ED.hold>performance.now()))ED.yaw+=.008;if(ED.av){ED.av.g.rotation.y=ED.yaw;ED.av.g.position.y=Math.sin(t/600)*.04;}ED.r.render(ED.s,ED.c);requestAnimationFrame(edLoop);}
 $('lpat').onchange=e=>{cfg.lpat=e.target.value;save();};$('lspd').onchange=e=>{cfg.lspd=e.target.value;save();};$('lauto').onchange=e=>{cfg.lauto=e.target.checked;save();};
 $('side').onchange=e=>{cfg.side=e.target.value;save();placeAvatars();};
-$('bStart').onclick=()=>{openSheet(null);newGame();setTimeout(()=>{try{const sd=rivalSide();VLAST[avatars[sd]&&avatars[sd].key]=0;voiceSide(sd,'hi');}catch(_){}},1100);};
+function w3Mode(){return['ai','pair','open'].includes(cfg.playWith)?cfg.playWith:cfg.pair?'pair':'ai';}
+function w3Render(){const e=$('w3');if(!e)return;const m=w3Mode(),o=pairOther(),ps=pairState();
+  e.innerHTML=[['ai','🤖','Contra la IA',bdGame()?'o 2 en este teléfono':'aquí mismo'],['pair','💑','Con '+o,ps==='on'?'🟢 conectados':ps==='wait'?'🟡 en la sala':cfg.pair?'sala de pareja':'enlázate 1 vez'],['open','🌐','Invitación','link para quien sea']]
+    .map(([k,i,t,sub])=>`<button data-w="${k}" class="${m===k?'on':''}"><span>${i}</span>${t}<small>${sub}</small></button>`).join('');
+  e.querySelectorAll('button').forEach(b=>b.onclick=()=>{cfg.playWith=b.dataset.w;save();tone(700,.04,'sine',.05);fillAvatars();});
+  if(m!=='ai'){for(const id of['level','mode','side','tc'])$(id).style.display='none';$('lblRival').style.display='none';$('avRival').style.display='none';}
+  $('bStart').textContent=m==='ai'?'¡A jugar! ♟':m==='pair'?'💑 Jugar con '+o:'🌐 Crear invitación y compartir';}
+function bdGame(){return GAME==='chess'||GAME==='damas';}
+function w3WaitNet(cb,ms){const t0=Date.now();const f=()=>{if(NET.active&&NET.room){cb();return;}if(Date.now()-t0>(ms||12000)){toast('No se pudo conectar. Revisa tu internet');return;}setTimeout(f,300);};f();}
+function w3Pair(){const g=GAME,o=pairOther();if(!NET.ns){toast('En línea no disponible aquí');return;}
+  if(!cfg.pair){toast('💑 Primero enlázate con '+o+' (sólo una vez)');openSheet('sheetNet');try{renderNet();}catch(_){}return;}
+  openSheet(null);if(NET.active&&NET.code!==cfg.pair)netLeave(true);cfg.pairOn=true;save();pairConnect(true);
+  w3WaitNet(()=>{if(NET.code!==cfg.pair)return;if(NET.role==='host'){if(GAME!==g||!NET.gsN)netGo(g);else netGo(g);}else netPick(g);
+    toast(NET.oppHere?'💑 ¡A jugar '+GNAME[g]+' con '+o+'!':'💑 Listo · cuando '+o+' abra el juego entra directo a '+GNAME[g]);});}
+function w3Open(){const g=GAME;if(!NET.ns){toast('En línea no disponible aquí');return;}openSheet(null);if(NET.active)netLeave(true);cfg.pairOn=false;save();
+  netJoin(newCode(),'host',$('side').value==='b'?'b':'w').then(()=>w3WaitNet(()=>{netGo(g);setTimeout(()=>{try{$('netShare').onclick();}catch(_){toast('Código: '+NET.code.toUpperCase());}},400);}));}
+$('bStart').onclick=()=>{const m=w3Mode();if(m==='pair'){w3Pair();return;}if(m==='open'){w3Open();return;}
+  if(NET.active){if(NET.code===cfg.pair){cfg.pairOn=false;save();toast('🤖 Jugando contra la IA · la sala de pareja quedó en pausa');}netLeave(true);}
+  openSheet(null);newGame();setTimeout(()=>{try{const sd=rivalSide();VLAST[avatars[sd]&&avatars[sd].key]=0;voiceSide(sd,'hi');}catch(_){}},1100);};
 $('bNew').onclick=()=>{fillAvatars();openSheet('sheetAv');};
 $('endNew').onclick=()=>{$('endModal').classList.remove('show');if(isCard()){GI().start();return;}if(PUZ.on){if(PUZ.daily){exitModes();resetBoard();setCamSide(isAI()?human():'w');renderFabs();renderPuzzles();openSheet('sheetPuz');}else startPuzzle((PUZ.i+1)%PUZZLES.length);}else if(NET.active)netRematch();else newGame();};
 $('endClose').onclick=()=>$('endModal').classList.remove('show');
