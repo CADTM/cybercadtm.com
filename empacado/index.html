@@ -281,6 +281,7 @@ if (!S.seed2) { if (!modelOf('181102639-03')) S.models.push({id:'181102639-03', 
 if (!S.seedHK) { if (!S.dest.includes('HK')) S.dest.push('HK'); S.seedHK = 1; }
 if (!S.seedFlags2) { ['JP','FR','CN','SE','MX','CO','BR','DE','KR','HK','CL','GB','NZ'].forEach(c=>{ if (!S.dest.includes(c)) S.dest.push(c); }); S.seedFlags2 = 1; }
 if (!S.noFG) { S.models.forEach(m=>{ if (m.desc==='Finish Good') m.desc=''; }); S.noFG = 1; }
+if (!S.seedAU) { if (!S.dest.includes('AU')) S.dest.push('AU'); S.seedAU = 1; }
 if (!S.seedTR) { if (!S.dest.includes('TR')) S.dest.push('TR'); S.seedTR = 1; }
 if (!S.seed3) { if (!modelOf('181102676')) S.models.push({id:'181102676', desc:'', l:32, w:18, h:19, u:'in', pc:2, pat:''}); S.seed3 = 1; }
 const mTxt = id => { const m = modelOf(id); return id ? id + (m?.desc ? ' ('+m.desc+')' : '') : ''; };
