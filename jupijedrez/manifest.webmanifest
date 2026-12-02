@@ -1,7 +1,7 @@
 {
   "name": "Jupijedrez",
   "short_name": "Jupijedrez",
-  "description": "Jupijedrez: ajedrez, damas, Conquián, dominó, lotería, serpientes, Bombas y Mordida Alien en 3D frente a Júpiter — @cybercadtm",
+  "description": "Jupijedrez: ajedrez, damas, Conquián, dominó, lotería, serpientes, Bombas, Mordida Alien y No te Enojes en 3D frente a Júpiter — @cybercadtm",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
