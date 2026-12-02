@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jupijedrez">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="jupi-180.png">
+<link rel="icon" href="jupi-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1565,7 +1565,21 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const sqOf=t=>(8-+t[1])*8+FILES.indexOf(t[0]);
 function findMove(u,st){st=st||S;if(isDam(st))return DM.find(u,st);if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))return null;const f=sqOf(u.slice(0,2)),t=sqOf(u.slice(2,4));const pc=st.b[f];if(!pc||pc.c!==st.turn)return null;
   const m=legalFrom(st,f).find(x=>x.to===t);if(!m)return null;return m.promo?Object.assign({},m,{promo:u[4]||'q'}):m;}
-function netPublish(){if(!NET.room)return;{const a=myAvcStr();if(NET.avcS!==a){NET.avcS=a;NET.room.presence({avc:a?JSON.parse(a):null}).catch(()=>{});}const x=myVxStr();if(NET.vxS!==x){NET.vxS=x;NET.room.presence({vx:x?JSON.parse(x):null}).catch(()=>{});}const cm=clmStr();if(NET.clmS!==cm){NET.clmS=cm;NET.room.presence({clm:JSON.parse(cm)}).catch(()=>{});}const su=surStr();if(NET.surS!==su){NET.surS=su;NET.room.presence({sur:su?JSON.parse(su):null}).catch(()=>{});}netShareClips();}
+function liveData(){const g=GAME;
+  if(g==='conquian'&&CQ.st&&!CQ.guest)return{st:CQ.st,deal:CQ.deal,last:CQ.last,winner:CQ.winner||null,first:CQ.first,chip:{g:CHIP.g,cur:CHIP.cur}};
+  if(g==='domino'&&DMO.st&&!DMO.guest)return{st:DMO.st,deal:DMO.deal,winner:DMO.winner||null,chip:{g:CHIP.g,cur:CHIP.cur}};
+  if(g==='alien'&&AL.st&&AL.seat===0)return{st:AL.st};
+  if((g==='chess'||g==='damas')&&uci.length)return{uci:uci.slice(),gid:NET.gid};return null;}
+function liveSave(){if(!NET.active||NET.role!=='host')return;clearTimeout(liveSave.t);liveSave.t=setTimeout(()=>{try{const d=liveData();if(!d)return;localStorage.setItem('jupijedrez_live',JSON.stringify({code:NET.code,game:GAME,t:Date.now(),d}));}catch(_){}},400);}
+function liveRestore(){if(NET.role!=='host')return false;let L=null;try{L=JSON.parse(localStorage.getItem('jupijedrez_live')||'null');}catch(_){}
+  if(!L||String(L.code).toLowerCase()!==String(NET.code).toLowerCase()||L.game!==GAME||Date.now()-L.t>12*3600e3||!L.d)return false;const d=L.d;
+  try{if(GAME==='conquian'&&d.st&&d.st.phase!=='over'){Object.assign(CQ,{st:d.st,deal:d.deal,last:d.last,winner:d.winner,first:d.first||CQ.first,busy:false,on:true});CQ.sel.clear();CQ.tsel.clear();if(d.chip&&d.chip.g){CHIP.g=d.chip.g;CHIP.cur=d.chip.cur;}over=false;recorded=false;cqMsg('♻️ Partida recuperada');cqRender();}
+    else if(GAME==='domino'&&d.st&&d.st.phase!=='over'){Object.assign(DMO,{st:d.st,deal:d.deal,winner:d.winner,busy:false,sel:null});if(d.chip&&d.chip.g){CHIP.g=d.chip.g;CHIP.cur=d.chip.cur;}over=false;recorded=false;dmoMsg('♻️ Partida recuperada');dmoRender();}
+    else if(GAME==='alien'&&d.st&&d.st.phase!=='over'){AL.st=d.st;AL.st.anim=false;AL.evSeen=AL.st.ev.n;alRender();alHUD();}
+    else if((GAME==='chess'||GAME==='damas')&&Array.isArray(d.uci)&&d.uci.length){NET.gid=d.gid||NET.gid;rebuildFrom(d.uci);}
+    else return false;}catch(e){console.error(e);return false;}
+  toast('♻️ Partida recuperada: siguen donde se quedaron');netPublish();return true;}
+function netPublish(){if(!NET.room)return;liveSave();{const a=myAvcStr();if(NET.avcS!==a){NET.avcS=a;NET.room.presence({avc:a?JSON.parse(a):null}).catch(()=>{});}const x=myVxStr();if(NET.vxS!==x){NET.vxS=x;NET.room.presence({vx:x?JSON.parse(x):null}).catch(()=>{});}const cm=clmStr();if(NET.clmS!==cm){NET.clmS=cm;NET.room.presence({clm:JSON.parse(cm)}).catch(()=>{});}const su=surStr();if(NET.surS!==su){NET.surS=su;NET.room.presence({sur:su?JSON.parse(su):null}).catch(()=>{});}netShareClips();}
   if(GAME==='bomb'){NET.room.presence(Object.assign({v:1,game:'bomb',role:NET.role,color:null,av:cfg.me,nick:(cfg.nick||AVATARS[cfg.me].n).slice(0,16),gid:NET.gid,moves:''},bmPublic())).catch(()=>{});return;}
   if(GAME==='alien'){NET.room.presence({v:1,game:'alien',role:NET.role,color:null,av:cfg.me,nick:(cfg.nick||AVATARS[cfg.me].n).slice(0,16),gid:NET.gid,moves:'',al:NET.role==='host'?alPublic():null,ala:NET.role==='guest'?AL.act:null}).catch(()=>{});return;}
   if(ocaLike()){NET.room.presence(Object.assign({v:1,game:GAME,role:NET.role,color:null,av:cfg.me,nick:(cfg.nick||AVATARS[cfg.me].n).slice(0,16),gid:NET.gid,moves:''},ocaPublic())).catch(()=>{});return;}
@@ -1580,6 +1594,7 @@ function netSync(){if(isCard()&&NET.active&&GI().netSync){GI().netSync();return;
   if(og>NET.gid){NET.gid=og;resetBoard();netPublish();toast('¡Nueva partida!');}
   if(og!==NET.gid)return;
   const th=String(o.moves||'').split(' ').filter(Boolean);const n=Math.min(th.length,uci.length);let pre=true;for(let i=0;i<n;i++)if(th[i]!==uci[i]){pre=false;break;}
+  if(pre&&th.length>uci.length+1){rebuildFrom(th);netPublish();return;}
   if(pre&&th.length>uci.length){const m=findMove(th[uci.length]);if(m){const oc=S.turn;doMove(m,true);if(CLK.on&&o.tm&&typeof o.tm[oc]==='number'&&th.length===uci.length){CLK[oc]=Math.max(0,Math.min(CLK.min*60000,o.tm[oc]));renderClock();}return;}}
   if(!pre&&NET.role==='guest'&&th.length){rebuildFrom(th);netPublish();}}
 function onGamePeers(peers){const others=peers.filter(p=>!p.sameTab&&p.presence&&p.presence.v===1);NET.others=others;const mine=peers.find(p=>p.sameTab);if(mine)NET.myPeer=mine.peer;
@@ -1614,6 +1629,7 @@ async function netJoin(code,role,color){if(!NET.ns){toast('En línea no disponib
   let room;try{room=await NET.ns.join('g-'+code);}catch(e){toast('No se pudo entrar a la sala');return;}
   Object.assign(NET,{room,active:true,code,role,myColor:color,gid:1,opp:null,oppHere:false,oppAv:'boo',oppAvc:null,oppAvcS:'',avcS:'',surS:null,oppSurS:'',clmS:null,oppClmS:'',sentN:0,chunks:{},oppVx:null,oppVxS:'',vxS:'',oppClips:{},blobSent:new Set(),gsN:0,gsSeen:null,gqN:0,gqSeen:null,sayS:{},askS:{},oppNick:'Rival',tc:role==='host'?(+$('netTc').value||0):0});rxSeen={};drawSeen=0;
   if(isCard()&&GI().net){GI().netInit();setCamSide('w',true);}else{if(isCard())switchGame('chess',true);resetBoard();setCamSide(color);}
+  try{liveRestore();}catch(_){}
   if(room.onBlob)NET.unsubs.push(room.onBlob(gotBlob));
   NET.unsubs.push(room.onPeers(ch=>onGamePeers(ch.peers)));
   netPublish();renderHUD();renderNet();openSheet(null);toast(role==='host'?'Partida creada: '+code.toUpperCase():'Entrando a '+code.toUpperCase()+'…');}
@@ -2685,14 +2701,14 @@ function cqValid(cards){if(cards.length<3)return false;const r0=cR(cards[0]);
 const sortMeld=m=>{const r0=cR(m[0]);return m.every(c=>cR(c)===r0)?m.slice().sort():m.slice().sort((a,b)=>cI(a)-cI(b));};
 const cqName=id=>{const r=cR(id);return(CQ_FIG[r]?CQ_FIG[r][0].toLowerCase():r)+' de '+CQ_SN[cS(id)];};
 function cqShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
-const CQ={on:false,st:null,sel:new Set(),busy:false,last:null,turns:0,first:'me'};
+const CQ={on:false,st:null,sel:new Set(),tsel:new Set(),busy:false,last:null,turns:0,first:'me'};
 const otherP=w=>w==='me'?'ai':'me';
 function cqCardHTML(id,cls){const r=cR(id),su=cS(id),fig=CQ_FIG[r];
   return `<div class="cd ${cls||''}" data-id="${id}" style="--sc:${CQ_COL[su]}"><b class="tl">${r}</b><div class="mid">${fig?`<span class="fg">${fig[1]}</span><span class="sv sm">${SUIT_SVG[su]}</span><i>${fig[0]}</i>`:`<span class="sv">${SUIT_SVG[su]}</span>`}</div><b class="br">${r}</b></div>`;}
 const cqBack=cls=>`<div class="cd back ${cls||''}"><span>🪐</span></div>`;
 function cqStart(){chipLock('conquian');CQ.deal++;CQ.winner=null;const d=[];for(const su of CQ_S)for(const r of CQ_R)d.push(su+r);cqShuffle(d);
-  CQ.st={stock:d.slice(16),dead:[],hand:{me:d.slice(0,8),ai:d.slice(8,16)},melds:{me:[],ai:[]},active:null,phase:'offer'};
-  CQ.sel.clear();CQ.busy=false;CQ.turns=0;over=false;recorded=false;CQ.first=otherP(CQ.first);
+  CQ.st={stock:d.slice(16),dead:[],hand:{me:d.slice(0,8),ai:d.slice(8,16)},melds:{me:[],ai:[]},active:null,phase:'offer',bet:CHIP.cur||0};
+  CQ.sel.clear();CQ.tsel.clear();CQ.busy=false;CQ.turns=0;over=false;recorded=false;CQ.first=otherP(CQ.first);
   sortHand();placeAvatars();setCamSide('w',true);cqMsg(CQ.first==='me'?'Te toca voltear la primera carta':'Empieza '+rivalName());cqRender();
   setTimeout(()=>cqFlip(CQ.first),700);}
 function rivalName(){if(NET.active&&isCard())return NET.oppNick;const R=avatars.b;return R?AVATARS[R.key].n:'Rival';}
@@ -2712,21 +2728,28 @@ function cqPartition(pool){const memo=new Map();
     for(let k=2;k<=rest.length&&!res;k++)for(const cb of combos(rest,k)){const m=[f].concat(cb);if(!cqValid(m))continue;const r=rec(rest.filter(x=>!cb.includes(x)));if(r){res=[m].concat(r);break;}}
     memo.set(key,res);return res;};return rec(pool.slice().sort());}
 function cqRearr(who,cards){const st=CQ.st;const part=cqPartition(st.melds[who].flat().concat(cards));if(!part)return false;st.melds[who]=part.map(sortMeld);return true;}
-function cqTake(who,handCards,idx){const st=CQ.st,a=st.active;const cards=handCards.concat(a.card);
-  if(idx===-2){if(!cqRearr(who,cards))return false;}
+function cqManual(who,hc,tcs,act){const st=CQ.st;const all=st.melds[who].flat();if(!tcs.length||!tcs.every(c=>all.includes(c)))return 'x';const nm=hc.concat(tcs,act?[act]:[]);
+  const rem=st.melds[who].map(m=>m.filter(c=>!tcs.includes(c))).filter(m=>m.length);
+  if(cqValid(nm)&&rem.every(cqValid)){st.melds[who]=rem.map(sortMeld).concat([sortMeld(nm)]);return 'ok';}
+  const part=cqPartition(rem.flat().concat(nm));if(part){st.melds[who]=part.map(sortMeld);return 'auto';}return cqValid(nm)?'broke':'bad';}
+function cqWhy(r){return r==='broke'?'Si quitas esas cartas, uno de tus juegos se queda con menos de 3':'Esas cartas no forman juego: 3-4 del mismo número o escalera del mismo palo';}
+function cqTake(who,handCards,idx,tcs){const st=CQ.st,a=st.active;const cards=handCards.concat(a.card);
+  if(idx===-3){const r=cqManual(who,handCards,tcs||[],a.card);if(r!=='ok'&&r!=='auto'){CQ.why=r;return false;}}
+  else if(idx===-2){if(!cqRearr(who,cards))return false;}
   else if(idx>=0){const nm=st.melds[who][idx].concat(cards);if(!cqValid(nm))return false;st.melds[who][idx]=sortMeld(nm);}
   else{if(!cqValid(cards))return false;st.melds[who].push(sortMeld(cards));}
   st.hand[who]=st.hand[who].filter(c=>!handCards.includes(c));st.active=null;st.phase='discard';st.turn=who;CQ.last=a.card;placeSnd();
   mood(who==='me'?'b':'b',who==='me'?'shock':'happy',1200);if(who==='ai')voiceSide('b','happy');
   if(!st.hand[who].length){cqEnd(who,'bajó sus 9 cartas');return true;}
   cqRender();return true;}
-function cqMeld(who,handCards,idx){const st=CQ.st;
-  if(idx===-2){if(!cqRearr(who,handCards))return false;}
+function cqMeld(who,handCards,idx,tcs){const st=CQ.st;
+  if(idx===-3){const r=cqManual(who,handCards,tcs||[],null);if(r!=='ok'&&r!=='auto'){CQ.why=r;return false;}}
+  else if(idx===-2){if(!cqRearr(who,handCards))return false;}
   else if(idx>=0){const nm=st.melds[who][idx].concat(handCards);if(!cqValid(nm))return false;st.melds[who][idx]=sortMeld(nm);}
   else{if(!cqValid(handCards))return false;st.melds[who].push(sortMeld(handCards));}
   st.hand[who]=st.hand[who].filter(c=>!handCards.includes(c));placeSnd();
   if(!st.hand[who].length){cqEnd(who,'bajó sus 9 cartas');return true;}cqRender();return true;}
-function cqDiscard(who,c){const st=CQ.st;st.hand[who]=st.hand[who].filter(x=>x!==c);st.active={card:c,to:otherP(who),flip:null};st.phase='offer';CQ.last=c;cardSnd();
+function cqDiscard(who,c){const st=CQ.st;if(who==='me')CQ.tsel.clear();st.hand[who]=st.hand[who].filter(x=>x!==c);st.active={card:c,to:otherP(who),flip:null};st.phase='offer';CQ.last=c;cardSnd();
   cqMsg(who==='me'?`Tiraste <b>${cqName(c)}</b>`:`${rivalName()} tiró <b>${cqName(c)}</b>. ¿La usas?`);cqRender();if(who==='me')cqAI();}
 function cqEnd(winner,why){CQ.winner=winner;const st=CQ.st;st.phase='over';st.active=null;cqRender();over=winner?'fin':'tablas';
   const res=winner==='me'?'w':winner==='ai'?'l':'d';cqRecord(res);
@@ -2740,6 +2763,7 @@ function cqRecord(res){if(recorded)return;if(res==='w')setTimeout(()=>voiceSide(
   if(res==='w'){ST.w++;ST.streak=Math.max(0,ST.streak)+1;}else if(res==='l'){ST.l++;ST.streak=Math.min(0,ST.streak)-1;}else{ST.d++;ST.streak=0;}
   ST.best=Math.max(ST.best,ST.streak);const after=titleOf(ST.rating);if(after[1]!==before[1])setTimeout(()=>toast(`${after[2]} ¡Nuevo título: ${after[1]}!`),1600);
   ST.games.unshift(g);h2hAdd(g);chipSettle(g);ST.games=ST.games.slice(0,30);saveST();}
+const chipSnd=()=>{if(!cfg.sound)return;tone(2400,.03,'square',.04);setTimeout(()=>tone(2900,.03,'square',.035),55);setTimeout(()=>tone(2100,.03,'square',.03),110);};
 const cardSnd=()=>{if(!cfg.sound)return;noise(.08,.18);tone(900,.05,'triangle',.05,600);};
 const placeSnd=()=>{if(!cfg.sound)return;tone(520,.08,'sine',.12,780);setTimeout(()=>tone(780,.1,'sine',.1,1040),70);};
 /* ---- IA ---- */
@@ -2769,6 +2793,7 @@ function cqAI(){if(CQ.net)return;const st=CQ.st;if(!st.active||st.active.to!=='a
     else{CQ.busy=false;cqMsg(`${rivalName()} pasa <b>${cqName(c)}</b>`);cqPass('ai');}},1100);}
 /* ---- acciones del jugador ---- */
 function cqUse(){const st=CQ.st;if(!st||CQ.busy||!st.active||st.active.to!=='me')return;const sel=[...CQ.sel];
+  if(CQ.tsel.size){const tcs=[...CQ.tsel];if(CQ.guest){cqGuestAct({t:'use',cards:sel,idx:-3,tcs});CQ.tsel.clear();return;}if(!cqTake('me',sel,-3,tcs)){toast(cqWhy(CQ.why));return;}CQ.sel.clear();CQ.tsel.clear();toast('🔀 ¡Juego reacomodado!');if(st.phase!=='over'){cqMsg('¡Bien! Baja más juegos o <b>tira una carta</b>');cqRender();}return;}
   if(CQ.guest){let idx=null;if(sel.length&&cqValid(sel.concat(st.active.card)))idx=-1;else for(let i=0;i<st.melds.me.length;i++)if(cqValid(st.melds.me[i].concat(sel,st.active.card))){idx=i;break;}
     if(idx===null&&cqPartition(st.melds.me.flat().concat(sel,st.active.card)))idx=-2;
     if(idx===null){toast('Esa no forma juego: 3 o 4 del mismo número, o escalera del mismo palo');return;}cqGuestAct({t:'use',cards:sel,idx});return;}
@@ -2778,25 +2803,31 @@ function cqUse(){const st=CQ.st;if(!st||CQ.busy||!st.active||st.active.to!=='me'
   if(!ok){toast('Esa no forma juego: 3 o 4 del mismo número, o escalera del mismo palo');return;}
   CQ.sel.clear();if(st.phase!=='over'){cqMsg('¡Bien! Baja más juegos o <b>tira una carta</b>');cqRender();}}
 function cqLay(){const st=CQ.st;if(!st||st.phase!=='discard'||st.turn!=='me')return;const sel=[...CQ.sel];if(!sel.length){toast('Selecciona cartas de tu mano');return;}
+  if(CQ.tsel.size){const tcs=[...CQ.tsel];if(CQ.guest){cqGuestAct({t:'lay',cards:sel,idx:-3,tcs});CQ.tsel.clear();return;}if(!cqMeld('me',sel,-3,tcs)){toast(cqWhy(CQ.why));return;}CQ.sel.clear();CQ.tsel.clear();toast('🔀 ¡Juego reacomodado!');if(st.phase!=='over')cqRender();return;}
   if(CQ.guest){let idx=null;if(cqValid(sel))idx=-1;else for(let i=0;i<st.melds.me.length;i++)if(cqValid(st.melds.me[i].concat(sel))){idx=i;break;}if(idx===null&&cqPartition(st.melds.me.flat().concat(sel)))idx=-2;if(idx===null){toast('Esas cartas no forman juego');return;}cqGuestAct({t:'lay',cards:sel,idx});return;}
   let ok=cqValid(sel)&&cqMeld('me',sel,-1);for(let i=0;i<st.melds.me.length&&!ok;i++)if(cqValid(st.melds.me[i].concat(sel)))ok=cqMeld('me',sel,i);
   if(!ok&&st.melds.me.length){ok=cqMeld('me',sel,-2);if(ok&&st.phase!=='over')toast('🔀 Acomodé tus juegos para que quepa');}
   if(!ok){toast('Esas cartas no forman juego');return;}CQ.sel.clear();if(st.phase!=='over')cqRender();}
+function cqRaise(){const st=CQ.st;if(!st||st.phase==='over')return;if((ST.chips|0)<(st.bet|0)+25){toast('🪙 No te alcanzan las fichas para subir');return;}if(CQ.guest){cqGuestAct({t:'raise'});cqMsg('🪙 Subiendo la apuesta…');return;}cqDoRaise('me');}
+function cqDoRaise(who){const st=CQ.st;if(!st||st.phase==='over')return;st.bet=Math.min(1000,(st.bet|0)+25);CHIP.g='conquian';CHIP.cur=Math.min(st.bet,ST.chips);try{chipSnd();}catch(_){tone(1800,.04,'square',.05);setTimeout(()=>tone(2200,.04,'square',.05),60);}
+  CQ3.raiseFrom=who;toast(who==='me'?`🪙 Subiste la apuesta a ${st.bet} por cabeza`:`🪙 ${rivalName()} subió la apuesta a ${st.bet}`);
+  if(!CQ.net&&who==='me')setTimeout(()=>{try{voiceSide('b','taunt');}catch(_){}toast(`${rivalName()}: ¡Va, le igualo! 😏`);},900);cqRender();}
 function cqThrow(){const st=CQ.st;if(st.phase!=='discard'||st.turn!=='me')return;if(CQ.sel.size!==1){toast('Selecciona 1 carta para tirar');return;}
   const c=[...CQ.sel][0];CQ.sel.clear();if(CQ.guest){cqGuestAct({t:'throw',card:c});return;}cqDiscard('me',c);}
 function cqRender(){if(!CQ.on||!CQ.st)return;if(CQ.net&&!CQ.guest&&NET.room)setTimeout(netPublish,0);const st=CQ.st,A=st.active;const myOffer=A&&A.to==='me'&&!CQ.busy;const myDisc=st.phase==='discard'&&st.turn==='me';
   const melds=w=>st.melds[w].map((m,i)=>`<div class="ml" data-w="${w}" data-i="${i}">${m.map(c=>cqCardHTML(c,'sm'+(c===CQ.last?' new':''))).join('')}</div>`).join('')||'<span class="none">sin juegos</span>';
   $('cqOpp').innerHTML=`<span class="cq3chip">${(AVATARS[NET.active?NET.oppAv:cfg.rival]||AVATARS.boo).e} ${esc(rivalName())} · 🂠 ${st.hand.ai.length}</span>`;
-  $('cqMid').innerHTML=`<small>🂠 Mazo: ${st.stock.length}</small><small>${A?(A.to==='me'?'👉 La carta del centro es para ti':'La carta es para '+esc(rivalName())):st.phase==='over'?'Fin':'—'}</small><small>💀 Muertas: ${st.dead.length}</small>`;
-  $('cqMine').innerHTML=`<small class="cnt">En mesa: ${st.melds.me.flat().length}/9 · ${rivalName()}: ${st.melds.ai.flat().length}/9</small>`;
+  $('cqMid').innerHTML=`<small>🂠 ${st.stock.length}</small><small>🪙 ${(st.bet|0)*2}</small><small>${A?(A.to==='me'?'👉 La carta del centro es para ti':'La carta es para '+esc(rivalName())):st.phase==='over'?'Fin':'—'}</small><small>💀 ${st.dead.length}</small>`;
+  $('cqMine').innerHTML=`<small class="cnt">En mesa: ${st.melds.me.flat().length}/9 · ${esc(rivalName())}: ${st.melds.ai.flat().length}/9${CQ.tsel.size?` · <b style="color:#6cf">🔀 ${CQ.tsel.size} de la mesa</b>`:''}</small>`;
   $('cqHand').innerHTML='';try{cq3Render();}catch(e){console.error(e);}
   $('cqHand').querySelectorAll('.cd').forEach(el=>el.onclick=()=>{const id=el.dataset.id;if(CQ.sel.has(id))CQ.sel.delete(id);else CQ.sel.add(id);tone(800,.03,'sine',.05);cqRender();});
   $('cqAct').innerHTML=st.phase==='over'?'<button class="btn pri" id="cqAgain">🃏 Otra partida</button>':
     myOffer?`<button class="btn pri" id="cqUseB">✅ Usar carta</button><button class="btn" id="cqPassB">⏭ Pasar</button>`:
     myDisc?`<button class="btn" id="cqLayB">⬇ Bajar juego</button><button class="btn pri" id="cqThrowB">🗑 Tirar carta</button>`:
     `<span class="wait">⏳ Turno de ${rivalName()}…</span>`;
+  if(st.phase!=='over')$('cqAct').insertAdjacentHTML('beforeend','<button class="btn sm" id="cqRaiseB" title="Subir la apuesta">🪙 +25</button>');
   const bb=(id,f)=>{const e=$(id);if(e)e.onclick=f;};bb('cqUseB',cqUse);bb('cqPassB',()=>{if(!CQ.busy&&st.active&&st.active.to==='me'){CQ.sel.clear();cqPass('me');}});
-  bb('cqLayB',cqLay);bb('cqThrowB',cqThrow);bb('cqAgain',()=>{$('endModal').classList.remove('show');GAMES_INFO.conquian.start();});
+  bb('cqLayB',cqLay);bb('cqRaiseB',cqRaise);bb('cqThrowB',cqThrow);bb('cqAgain',()=>{$('endModal').classList.remove('show');GAMES_INFO.conquian.start();});
   renderHUD();}
 function cqHUD(){const st=CQ.st;const t=!st?'🃏 Conquián':st.phase==='over'?'🃏 Fin de la partida':(st.active&&st.active.to==='me')||(st.phase==='discard'&&st.turn==='me')?'🃏 Conquián · tu turno':'🃏 Conquián · turno de '+rivalName();
   $('status').innerHTML=t;$('rivalChip').innerHTML=`${AVATARS[cfg.me].e} Tú vs ${(AVATARS[NET.active?NET.oppAv:cfg.rival]||AVATARS.boo).e} ${esc(rivalName())}`;
@@ -2830,33 +2861,52 @@ function cq3Build(){if(CQ3.g)return;CQ3.g=new THREE.Group();CQ3.g.visible=false;
   const felt=new THREE.Mesh(new THREE.CircleGeometry(5.6,64),new THREE.MeshStandardMaterial({color:new THREE.Color(0x14523a).convertSRGBToLinear(),roughness:.95}));felt.rotation.x=-Math.PI/2;felt.position.y=-.29;felt.receiveShadow=true;CQ3.g.add(felt);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(5.6,.09,10,80),new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:.9,roughness:.25}));rim.rotation.x=Math.PI/2;rim.position.y=-.27;CQ3.g.add(rim);
   CQ3.dyn=new THREE.Group();CQ3.g.add(CQ3.dyn);CQ3.y0=-.29+CT/2+.002;}
+const CHIPV=[[100,'#18181d','#e6c26a'],[25,'#1e8f4e','#ffffff'],[5,'#c8202f','#ffffff'],[1,'#eeeeee','#2a5bd7']];
+function cq3ChipMats(v){CQ3.chipM=CQ3.chipM||{};if(CQ3.chipM[v])return CQ3.chipM[v];const[, base,acc]=CHIPV.find(x=>x[0]===v);
+  const side=canvasTex(256,32,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);x.fillStyle=acc;for(let i=0;i<8;i++)x.fillRect(i*32+4,0,14,h);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3);});
+  const top=canvasTex(256,256,(x,w,h)=>{x.fillStyle=base;x.beginPath();x.arc(128,128,128,0,7);x.fill();x.strokeStyle=acc;x.lineWidth=22;x.setLineDash([30,22]);x.beginPath();x.arc(128,128,112,0,7);x.stroke();x.setLineDash([]);
+    x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=4;x.beginPath();x.arc(128,128,82,0,7);x.stroke();x.fillStyle=acc;x.font='900 74px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(v,128,132);});
+  for(const t of[side,top])t.encoding=THREE.sRGBEncoding;const sm=new THREE.MeshStandardMaterial({map:side,roughness:.4}),tm=new THREE.MeshStandardMaterial({map:top,roughness:.35});return CQ3.chipM[v]=[sm,tm,tm];}
+function cq3Chip(v){const g=CQ3.chipG||(CQ3.chipG=new THREE.CylinderGeometry(.19,.19,.045,40));const m=new THREE.Mesh(g,cq3ChipMats(v));m.castShadow=true;m.receiveShadow=true;return m;}
+function cq3Pot(D,Y,bet){const pot=(bet|0)*2;if(!pot)return;let rem=pot;const stacks=[];for(const[v]of CHIPV){if(v===100&&pot<400)continue;let n=Math.floor(rem/v);rem-=n*v;while(n>0){const k=Math.min(n,10);stacks.push([v,k]);n-=k;}}
+  const spots=[[-1.3,-.24],[-.86,-.24],[-1.3,.22],[-.86,.22],[-1.08,.66],[-1.08,-.68],[-.62,.66],[-.62,-.68]];const G=new THREE.Group();D.add(G);
+  stacks.slice(0,spots.length).forEach(([v,k],si)=>{const[x,z]=spots[si];for(let i=0;i<k;i++){const c=cq3Chip(v);c.position.set(x+((i*37)%5-2)*.005,Y+.022+i*.046,z+((i*53)%5-2)*.005);c.rotation.y=i*.7;G.add(c);}});
+  if(CQ3.potSeen!=null&&pot>CQ3.potSeen){const from=CQ3.raiseFrom==='ai'?-4:4;for(let k=0;k<4;k++){const c=cq3Chip([25,5,25,1][k]);D.add(c);const tx=-1.2+(k%2)*.3,tz=(k>>1)*.3-.15;
+      tween(520+k*90,t=>{const e=1-(1-t)*(1-t);c.position.set(tx*e,Y+.6*Math.sin(e*Math.PI)+.03+e*.2,from*(1-e)+tz*e);c.rotation.x=(1-e)*4;},x=>x).then(()=>{c.parent&&c.parent.remove(c);try{chipSnd();}catch(_){}});}}
+  CQ3.potSeen=pot;}
 function cq3Melds(melds,z0,dir){const out=[];const maxW=camera.aspect<.8?4.6:7;let x=0,row=0,rowItems=[];const rows=[[]];
-  melds.forEach((m,i)=>{const w=CW+(m.length-1)*.27;if(rows[row].length&&x+w>maxW){row++;rows.push([]);x=0;}rows[row].push({m,i,x,w});x+=w+.22;});
-  rows.forEach((R,ri)=>{const tot=R.length?R[R.length-1].x+R[R.length-1].w:0;for(const it of R)it.m.forEach((c,k)=>out.push({id:c,x:-tot/2+it.x+CW/2+k*.27,z:z0+dir*ri*(CHh*.78),y:k*.004,mi:it.i}));});return out;}
+  melds.forEach((m,i)=>{const w=CW+(m.length-1)*.27;if(rows[row].length&&x+w>maxW){row++;rows.push([]);x=0;}rows[row].push({m,i,x,w});x+=w+.3;});
+  rows.forEach((R,ri)=>{const tot=R.length?R[R.length-1].x+R[R.length-1].w:0;for(const it of R){out.mats=out.mats||[];out.mats.push({x:-tot/2+it.x+it.w/2,z:z0+dir*ri*(CHh*1.12),w:it.w+.14});it.m.forEach((c,k)=>out.push({id:c,x:-tot/2+it.x+CW/2+k*.27,z:z0+dir*ri*(CHh*1.12),y:k*.004,mi:it.i}));}});return out;}
 function cq3Drop(m,id){if(id!==CQ.last||CQ3.seen.has(id+'@'+m.userData.where))return;CQ3.seen.add(id+'@'+m.userData.where);const y=m.position.y;tween(420,t=>{const e=1-(1-t)*(1-t);m.position.y=y+1.6*(1-e);m.rotation.z=.8*(1-e);},x=>x);}
 function cq3Render(){if(GAME!=='conquian'){if(CQ3.g)CQ3.g.visible=false;return;}cq3Build();CQ3.g.visible=true;const D=CQ3.dyn;while(D.children.length)D.remove(D.children[0]);CQ3.hand=[];CQ3.act=null;
-  const st=CQ.st;if(!st)return;if(CQ.deal!==CQ3.deal){CQ3.deal=CQ.deal;CQ3.seen=new Set();}const Y=CQ3.y0;
+  const st=CQ.st;if(!st)return;if(CQ.deal!==CQ3.deal){CQ3.deal=CQ.deal;CQ3.seen=new Set();CQ3.potSeen=null;CQ.tsel.clear();}const Y=CQ3.y0;
   // mazo y muertas
   const sn=Math.min(14,st.stock.length);for(let i=0;i<sn;i++){const m=cq3Card(null,false);m.position.set(-2.1,Y+i*CT*.9,0);m.rotation.y=((i*53)%9-4)*.01;D.add(m);}
   const dn=Math.min(12,st.dead.length);for(let i=0;i<dn;i++){const m=cq3Card(null,false);m.position.set(2.1,Y+i*CT*.9,0);m.rotation.y=.35+((i*31)%9-4)*.04;D.add(m);}
   const A=st.active;if(A){const m=cq3Card(A.card);m.scale.setScalar(1.22);m.position.set(0,Y+.02,0);m.userData.where='act';D.add(m);cq3Drop(m,A.card);CQ3.act=m;
     if(A.to==='me'&&st.phase!=='over'){const ring=new THREE.Mesh(new THREE.PlaneGeometry(CW*1.22+.18,CHh*1.22+.18),new THREE.MeshBasicMaterial({color:0x3cff9a,transparent:true,opacity:.6,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(0,Y-.004,0);D.add(ring);CQ3.pulse=ring;}else CQ3.pulse=null;}
   // juegos en mesa
-  for(const[w,z0,dir]of[['ai',-1.35,-1],['me',1.35,1]])for(const c of cq3Melds(st.melds[w],z0,dir)){const m=cq3Card(c.id);m.position.set(c.x,Y+c.y,c.z);m.userData.where=w+'m';D.add(m);cq3Drop(m,c.id);}
+  CQ3.tbl=[];const canT=st.phase!=='over'&&((A&&A.to==='me')||(st.phase==='discard'&&st.turn==='me'));
+  for(const[w,z0,dir]of[['ai',-1.3,-1],['me',1.4,1]]){const L=cq3Melds(st.melds[w],z0,dir);
+    for(const mt of L.mats||[]){const pm=new THREE.Mesh(new THREE.PlaneGeometry(mt.w,CHh+.16),new THREE.MeshStandardMaterial({color:w==='me'?0x0d3d2a:0x3a1f12,transparent:true,opacity:.55,roughness:1}));pm.rotation.x=-Math.PI/2;pm.position.set(mt.x,-.288,mt.z);pm.receiveShadow=true;D.add(pm);}
+    for(const c of L){const m=cq3Card(c.id);const ts=w==='me'&&CQ.tsel.has(c.id);m.position.set(c.x,Y+c.y+(ts?.16:0),c.z+(ts?-.12:0));m.userData.where=w+'m';D.add(m);cq3Drop(m,c.id);
+      if(w==='me'){m.userData.tid=c.id;if(canT)CQ3.tbl.push(m);if(ts){const gl=new THREE.Mesh(new THREE.PlaneGeometry(CW+.12,CHh+.12),new THREE.MeshBasicMaterial({color:0x4dc3ff,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));gl.rotation.x=-Math.PI/2;gl.position.y=-CT/2-.01;m.add(gl);}}}}
+  cq3Pot(D,Y,st.bet);
   // mano rival (de espaldas, parada)
   const on=st.hand.ai.length;for(let i=0;i<on;i++){const G=new THREE.Group();const m=cq3Card(null,false);m.rotation.y=Math.PI;G.add(m);G.rotation.x=-1.25;G.position.set((i-(on-1)/2)*.34,Y+CHh*.42,-4.5);D.add(G);}
   // mi mano (parada e inclinada)
   const H=st.hand.me,n=H.length,sp=Math.min(.56,(camera.aspect<.8?3.3:6)/Math.max(1,n));
-  H.forEach((id,i)=>{const sel=CQ.sel.has(id);const G=new THREE.Group();const m=cq3Card(id);G.add(m);G.rotation.x=1.0;G.rotation.z=-(i-(n-1)/2)*.02;
-    G.position.set((i-(n-1)/2)*sp,Y+CHh*.42+(sel?.32:0)+Math.abs(i-(n-1)/2)*-.01,4.3+i*.002);G.userData.hid=id;
+  H.forEach((id,i)=>{const sel=CQ.sel.has(id);const G=new THREE.Group();const m=cq3Card(id);G.add(m);const o=i-(n-1)/2;G.rotation.order='YXZ';G.rotation.x=1.0;G.rotation.y=-o*.035;G.rotation.z=-o*.045;
+    G.position.set(o*sp,Y+CHh*.42+(sel?.32:0)-o*o*.012,3.95+i*.004+o*o*.01);G.userData.hid=id;
     if(sel){const gl=new THREE.Mesh(new THREE.PlaneGeometry(CW+.12,CHh+.12),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));gl.rotation.x=-Math.PI/2;gl.position.y=-CT/2-.01;m.add(gl);}
     D.add(G);CQ3.hand.push(G);});}
 function cq3Cam(dt){const C=CQ3.cam||(CQ3.cam={p:camera.position.clone(),t:new THREE.Vector3(0,-.5,.8)});const yo=CAM.yaw||0,pi=CAM.pitch||0;const k=camera.aspect<.8?1.0:.9;
   const p=new THREE.Vector3(0,(8.4+pi*4)*k,7.2*k+1.3);const cy=Math.cos(yo),sy=Math.sin(yo);p.set(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);
-  C.p.lerp(p,Math.min(1,dt*3));C.t.lerp(new THREE.Vector3(0,-.6,.6),Math.min(1,dt*3));camera.position.copy(C.p);camera.lookAt(C.t);
+  C.p.lerp(p,Math.min(1,dt*3));C.t.lerp(new THREE.Vector3(0,-.6,.25),Math.min(1,dt*3));camera.position.copy(C.p);camera.lookAt(C.t);
   if(CQ3.pulse)CQ3.pulse.material.opacity=.35+.4*Math.abs(Math.sin(performance.now()/260));}
 function cq3Tap(x,y){if(!CQ3.g||!CQ.st)return false;const r=cv.getBoundingClientRect();mv.set((x-r.left)/r.width*2-1,-((y-r.top)/r.height)*2+1);ray.setFromCamera(mv,camera);
   const hh=ray.intersectObjects(CQ3.hand,true);if(hh.length){let o=hh[0].object;while(o&&!o.userData.hid)o=o.parent;if(o){const id=o.userData.hid;if(CQ.sel.has(id))CQ.sel.delete(id);else CQ.sel.add(id);tone(800,.03,'sine',.05);cqRender();return true;}}
+  if(CQ3.tbl&&CQ3.tbl.length){const ht=ray.intersectObjects(CQ3.tbl,true);if(ht.length){let o=ht[0].object;while(o&&!o.userData.tid)o=o.parent;if(o){const id=o.userData.tid;if(CQ.tsel.has(id))CQ.tsel.delete(id);else{CQ.tsel.add(id);if(CQ.tsel.size===1)toast('🔀 Tomas cartas de tus juegos: júntalas con cartas de tu mano y toca Usar o Bajar');}tone(600,.03,'sine',.05);cqRender();return true;}}}
   if(CQ3.act&&ray.intersectObject(CQ3.act,true).length){const A=CQ.st.active;if(A&&A.to==='me'&&!CQ.busy){cqUse();return true;}}return false;}
 
 /* =================== DOMINÓ (doble 6: 1 vs 1 con pozo, o 4 en parejas) =================== */
@@ -3355,27 +3405,30 @@ function cqNetInit(){CQ.net=true;CQ.guest=NET.role==='guest';CQ.st=null;CQ.sid=M
   ['cqOpp','cqMid','cqMine','cqHand','cqAct'].forEach(i=>$(i).innerHTML='');cqMsg(CQ.guest?'Conectando con el anfitrión…':'Esperando a que entre tu rival… comparte el código <b>'+NET.code.toUpperCase()+'</b>');}
 function cqNetOff(){CQ.net=false;CQ.guest=false;}
 function cqPublic(){const st=CQ.st;if(!st)return{deal:CQ.deal,waiting:true};
-  return{deal:CQ.deal,stockN:st.stock.length,deadN:st.dead.length,melds:st.melds,handN:{me:st.hand.me.length,ai:st.hand.ai.length},gh:st.hand.ai,active:st.active,phase:st.phase,turn:st.turn||null,last:CQ.last,over:st.phase==='over'?(CQ.winner||'x'):null};}
+  return{deal:CQ.deal,stockN:st.stock.length,deadN:st.dead.length,melds:st.melds,handN:{me:st.hand.me.length,ai:st.hand.ai.length},gh:st.hand.ai,active:st.active,phase:st.phase,turn:st.turn||null,last:CQ.last,bet:st.bet|0,over:st.phase==='over'?(CQ.winner||'x'):null};}
 function cqGuestAct(a){CQ.actN++;CQ.act=Object.assign({n:CQ.actN,sid:CQ.sid},a);CQ.sel.clear();if(NET.room)netPublish();cqMsg('⏳ Enviando…');}
 const swp=w=>w==='me'?'ai':w==='ai'?'me':w;
 function cqNetSync(){const P=NET.opp;if(!CQ.net)return;
   if(!CQ.guest){ // anfitrión
     if(!CQ.st&&NET.oppHere){cqStart();return;}
     const a=P&&P.cqa;if(!a||!CQ.st)return;if(a.sid!==CQ.seenSid){CQ.seenSid=a.sid;CQ.seenAct=0;}if(!(a.n>CQ.seenAct))return;CQ.seenAct=a.n;
-    const st=CQ.st,cards=Array.isArray(a.cards)?a.cards.filter(c=>typeof c==='string'&&st.hand.ai.includes(c)):[];const idx=Number.isInteger(a.idx)?a.idx:-1;
+    const st=CQ.st,cards=Array.isArray(a.cards)?a.cards.filter(c=>typeof c==='string'&&st.hand.ai.includes(c)):[];const idx=Number.isInteger(a.idx)?a.idx:-1;const tcs=Array.isArray(a.tcs)?a.tcs.filter(c=>typeof c==='string'&&st.melds.ai.flat().includes(c)):[];
+    if(a.t==='raise'){cqDoRaise('ai');return;}
     if(a.t==='rematch'){if(st.phase==='over'){$('endModal').classList.remove('show');cqStart();}return;}
     if(st.phase==='over')return;
-    if(a.t==='use'&&st.active&&st.active.to==='ai'){const c=st.active.card;if(cqTake('ai',cards,idx)&&st.phase!=='over'){cqMsg(`${rivalName()} usó <b>${cqName(c)}</b> y bajó juego`);cqRender();}}
+    if(a.t==='use'&&st.active&&st.active.to==='ai'){const c=st.active.card;if(cqTake('ai',cards,idx,tcs)&&st.phase!=='over'){cqMsg(`${rivalName()} usó <b>${cqName(c)}</b> y bajó juego`);cqRender();}}
     else if(a.t==='pass'&&st.active&&st.active.to==='ai')cqPass('ai');
-    else if(a.t==='lay'&&st.phase==='discard'&&st.turn==='ai'){if(cqMeld('ai',cards,idx)&&st.phase!=='over')cqRender();}
+    else if(a.t==='lay'&&st.phase==='discard'&&st.turn==='ai'){if(cqMeld('ai',cards,idx,tcs)&&st.phase!=='over')cqRender();}
     else if(a.t==='throw'&&st.phase==='discard'&&st.turn==='ai'&&st.hand.ai.includes(a.card))cqDiscard('ai',a.card);
     return;}
   // invitado: refleja el estado del anfitrión
   const H=P&&P.cq;if(!H||H.waiting){cqMsg('Esperando que el anfitrión reparta…');return;}
-  if(H.deal!==CQ.seenDeal){CQ.seenDeal=H.deal;recorded=false;over=false;$('endModal').classList.remove('show');CQ.sel.clear();CQ.prevOppM=0;}
+  if(H.deal!==CQ.seenDeal){CQ.seenDeal=H.deal;CQ.betSeenG=-1;CQ.tsel.clear();recorded=false;over=false;$('endModal').classList.remove('show');CQ.sel.clear();CQ.prevOppM=0;}
   const gh=(H.gh||[]).filter(c=>typeof c==='string').slice(0,12);
   CQ.st={stock:Array(H.stockN|0).fill(0),dead:Array(H.deadN|0).fill(0),hand:{me:gh,ai:Array((H.handN&&H.handN.me)|0).fill('x')},
-    melds:{me:(H.melds&&H.melds.ai)||[],ai:(H.melds&&H.melds.me)||[]},active:H.active?{card:H.active.card,to:swp(H.active.to),flip:H.active.flip?swp(H.active.flip):null}:null,phase:H.phase,turn:swp(H.turn)};
+    melds:{me:(H.melds&&H.melds.ai)||[],ai:(H.melds&&H.melds.me)||[]},active:H.active?{card:H.active.card,to:swp(H.active.to),flip:H.active.flip?swp(H.active.flip):null}:null,phase:H.phase,turn:swp(H.turn),bet:Math.max(0,Math.min(5000,+H.bet||0))};
+  if(CQ.st.bet>(CQ.betSeenG||0)&&CQ.st.phase!=='over'){CHIP.g='conquian';CHIP.cur=Math.min(CQ.st.bet,ST.chips);if(CQ.betSeenG!=null&&CQ.betSeenG>=0)toast('🪙 La apuesta subió a '+CQ.st.bet+' por cabeza');}CQ.betSeenG=CQ.st.bet;
+  {const mt=CQ.st.melds.me.flat();for(const c of[...CQ.tsel])if(!mt.includes(c))CQ.tsel.delete(c);}
   CQ.st.hand.me.sort((a,b)=>cS(a)===cS(b)?cI(a)-cI(b):CQ_S.indexOf(cS(a))-CQ_S.indexOf(cS(b)));
   for(const c of[...CQ.sel])if(!gh.includes(c))CQ.sel.delete(c);CQ.last=H.last;
   const om=CQ.st.melds.ai.flat().length;if(om>CQ.prevOppM){mood('b','happy',1200);}CQ.prevOppM=om;

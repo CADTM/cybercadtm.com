@@ -1,7 +1,7 @@
 {
   "name": "Jupijedrez",
   "short_name": "Jupijedrez",
-  "description": "Jupijedrez: ajedrez, damas, Conquián, dominó, oca y lotería en 3D frente a Júpiter — @cybercadtm",
+  "description": "Jupijedrez: ajedrez, damas, Conquián, dominó, lotería, serpientes, Bombas y Mordida Alien en 3D frente a Júpiter — @cybercadtm",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -11,16 +11,29 @@
   "lang": "es-MX",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "jupi-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "jupi-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "jupi-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "jupi-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./"
 }
