@@ -77,6 +77,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);-webkit-user
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-03 · Codos abajo y pegados al cuerpo (guardia y bloqueo); estatura y peso (BODY) afectan pasos, empuje, caídas e inercia; cuencas, pómulos, surco nasal, mentón; pelo de Murillo sin efecto gorra.
 // 2026-12-03 · Refinado: cajas redondeadas con normales suaves, articulaciones ocultas (hombro, codo, muñeca, cadera, rodilla), botas con caña/puntera/suela/agujetas, bastillas, cierre y cuello; ojos, párpados, labios, mandíbula, mechones y patillas; sombreado de 4 tonos.
 // 2026-12-03 · Nuevo peleador R. Murillo (boxeo, sin patadas); aguante/fatiga, aturdimiento por golpes fuertes y súper (rival aturdido + X + HP).
 // 2026-12-02 · Manos (Fel y dummies): el puño de caja se cambió por mano cerrada con palma, 4 nudillos, dedos doblados y pulgar; geometrías compartidas.
@@ -107,6 +108,8 @@ const BASE_MOVES = {
 BASE_MOVES.grab={name:'Agarre',startup:3,active:2,recovery:24,dmg:110,hitstun:0,blockstun:0,push:0,level:'throw',grab:true,range:82};
 BASE_MOVES.hook={name:'Gancho',startup:6,active:3,recovery:15,dmg:70,hitstun:21,blockstun:12,push:7,level:'mid',box:{x:22,y:-140,w:62,h:34},pose:'strong',counter:'stagger',step:[1,5,2.5]};
 BASE_MOVES.embestida={name:'Embestida',special:true,startup:10,active:8,recovery:22,dmg:85,hitstun:24,blockstun:14,push:10,level:'mid',lunge:[[8,18,9]],box:{x:10,y:-150,w:60,h:110},pose:'strong',hit:'kd'};
+// cuerpo de cada peleador: h = estatura relativa, w = peso relativo (afecta empuje, caídas, pasos y rebote)
+const BODY=f=>f.def.body||{h:1,w:1};
 const STR={hook:'M',embestida:'H',jab:'L',cjab:'L',short:'L',cshort:'L',airlp:'L',airlk:'L',mpunch:'M',cmp:'M',mkick:'M',cmk:'M',airmp:'M',airmk:'M',strong:'H',cstrong:'H',kick:'H',sweep:'H',airhp:'H',airhk:'H'};
 for(const k in BASE_MOVES)if(STR[k])BASE_MOVES[k].str=STR[k];
 BASE_MOVES.sweep.hit='kd';BASE_MOVES.kick.counter='kd';BASE_MOVES.strong.counter='crumple';BASE_MOVES.mpunch.counter='stagger';
@@ -179,7 +182,7 @@ const FEL_POSES={
   claw3:{fe:[44,-172],fh:[74,-148],be:[30,-152],bh:[58,-136],neck:[22,-138],head:[30,-156],fk:[30,-50],ff:[34,-14]}
 };
 const FIGHTERS = {
-  murillo:{name:'R. MURILLO', look:'murillo', mp:100, special:'metralla', super:'demoledor', combos:{mp:['onetwo','hook3']},
+  murillo:{name:'R. MURILLO', look:'murillo', body:{h:.97,w:1.3}, mp:100, special:'metralla', super:'demoledor', combos:{mp:['onetwo','hook3']},
     btn:{n:{lp:'jab',mp:'onetwo',hp:'bolado',lk:'bodyjab',mk:'bodycross',hk:'smash'},f:{lp:'djab',mp:'hook',hp:'strong',lk:'shovel',mk:'checkhook',hk:'bolo'},
       d:{lp:'cjab',mp:'cmp',hp:'cstrong',lk:'cjab',mk:'cmp',hk:'cstrong'},a:{lp:'airlp',mp:'airmp',hp:'airhp',lk:'airlp',mk:'airmp',hk:'airhp'}},
     labels:{lp:'JAB',mp:'1-2-3',hp:'VOLADO',lk:'CUERPO',mk:'RECTO',hk:'SMASH'},
@@ -187,7 +190,7 @@ const FIGHTERS = {
   dummyA:{name:'DUMMY A', mp:100, special:'embestida', super:'embestida', combos:{lp:['jab','mpunch','strong'],lk:['short','mkick','kick']}, color:'#f0a53a', shade:'#9a5f12', walk:3.3, back:2.6, jump:-16, gravity:.8, jumpX:3.9, maxFall:17, dash:9, backdash:8, health:1000, moves:BASE_MOVES},
   dummyB:{name:'DUMMY B', mp:100, special:'embestida', super:'embestida', combos:{lp:['jab','mpunch','strong'],lk:['short','mkick','kick']}, color:'#4fc3d9', shade:'#1f6f80', walk:3.3, back:2.6, jump:-16, gravity:.8, jumpX:3.9, maxFall:17, dash:9, backdash:8, health:1000, moves:BASE_MOVES},
   tarima:{name:'TARIMA', static:true, color:'#c99257', shade:'#6b4322', health:1100, walk:0, back:0, jump:0, gravity:0, jumpX:0, maxFall:0, dash:0, backdash:0, moves:{}},
-  fel:{name:'FEL', look:'fel', mp:100, special:'rafaga', super:'tormenta', labels:{lp:'JAB',mp:'1-2-3',hp:'VOLADO',lk:'BAJA',mk:'CUERPO',hk:'ALTA'}, combos:{mp:['onetwo','hook3']}, btn:{n:{lp:'jab',mp:'onetwo',hp:'bolado',lk:'short',mk:'mkick',hk:'kick'},f:{lp:'fjab',mp:'hook',hp:'strong',lk:'knee',mk:'teep',hk:'spinkick'}}, sprite:'fel2', color:'#e8a62a', shade:'#1c2340', stats:{hp:400,str:18,agi:20}, walk:2.6+20*.05, back:2.9, jump:-16, gravity:.8, jumpX:3.9, maxFall:17, dash:9, backdash:8, health:400*2.5,
+  fel:{name:'FEL', look:'fel', body:{h:1,w:1}, mp:100, special:'rafaga', super:'tormenta', labels:{lp:'JAB',mp:'1-2-3',hp:'VOLADO',lk:'BAJA',mk:'CUERPO',hk:'ALTA'}, combos:{mp:['onetwo','hook3']}, btn:{n:{lp:'jab',mp:'onetwo',hp:'bolado',lk:'short',mk:'mkick',hk:'kick'},f:{lp:'fjab',mp:'hook',hp:'strong',lk:'knee',mk:'teep',hk:'spinkick'}}, sprite:'fel2', color:'#e8a62a', shade:'#1c2340', stats:{hp:400,str:18,agi:20}, walk:2.6+20*.05, back:2.9, jump:-16, gravity:.8, jumpX:3.9, maxFall:17, dash:9, backdash:8, health:400*2.5,
     moves:FEL_MOVES, poses:FEL_POSES,}
 };
 
@@ -390,7 +393,7 @@ function step(f,inp,press){
       if(fwd||back){
         // caminar a pasos: avanza en impulsos (0 al plantar el pie, máximo a medio paso)
         const dir=fwd?1:-1;if(wasWalk!==dir)f.stepT=0;
-        const prevN=Math.floor(f.stepT*2+.1);f.stepT+=dir>0?1/16:1/20;const t=f.stepT%1;
+        const prevN=Math.floor(f.stepT*2+.1);f.stepT+=(dir>0?1/16:1/20)/Math.sqrt(BODY(f).w);const t=f.stepT%1;
         f.vx=(dir>0?D.walk:-D.back)*f.facing;f.walking=dir;
         if(Math.floor(f.stepT*2+.1)!==prevN){f.plant=5;const lead=(Math.floor(f.stepT*2+.1)%2===1)===(dir>0);burst(f.x+f.facing*(lead?16:-30),GY-2,2,DUST,.55);}
         if(back)f.blocking=true;
@@ -406,8 +409,8 @@ function step(f,inp,press){
     if(!f.ground){f.ground=true;f.vx=0;
       if(f.juggle){f.juggle=false;f.hitstun=0;f.down=34;f.downT=0;shake=Math.max(shake,4);burst(f.x,GY,8,DUST,2);}
       else if(f.move&&f.move.airMove){f.landLag=f.move.landLag||3;f.move=null;}
-      else if(f.hitstun<=0)f.landLag=3;
-      burst(f.x,GY,3,DUST,1);}
+      else if(f.hitstun<=0)f.landLag=Math.round(3*BODY(f).w);
+      {const w=BODY(f).w;burst(f.x,GY,Math.round(3*w*w),DUST,w);if(w>1.15)shake=Math.max(shake,2);}}
     f.y=GY;f.vy=0;
   }
   f.x=Math.max(LEFT,Math.min(RIGHT,f.x));
@@ -446,7 +449,7 @@ function applyHit(att,def,mv,px,py,fromShot){
   else if(!canBlock){if(def.move)ct=def.mf<=def.move.startup+def.move.active?'counter':'punish';else if(def.landLag>0||def.dash||def.jsq>0)ct='punish';}
   let adv=null;
   if(canBlock){
-    def.blockstun=mv.blockstun;def.bsMax=mv.blockstun;def.vx=dir*mv.push*.6;att.hitConf=true;def.lastBlock=0;
+    def.blockstun=mv.blockstun;def.bsMax=mv.blockstun;def.vx=dir*mv.push*.6/Math.pow(BODY(def).w,.8);att.hitConf=true;def.lastBlock=0;
     if(!fromShot&&(def.x<=LEFT+2||def.x>=RIGHT-2))att.vx=-dir*mv.push*.6;
     if(mv.chip)def.hp=Math.max(1,def.hp-mv.chip);
     def.guard-=mv.guard||{L:7,M:11,H:16}[mv.str]||10;
@@ -472,8 +475,8 @@ function applyHit(att,def,mv,px,py,fromShot){
     if(eff==='kd'&&def.ground)launch=launch||-5;
     if(def.crumple>0){def.crumple=Math.max(def.crumple,16);def.hitstun=0;}
     else if(eff==='crumple'&&def.ground&&!launch){def.crumple=50;def.hitstun=0;}
-    if(launch||!def.ground){def.crumple=0;def.juggle=true;def.ground=false;def.crouch=false;def.vy=launch||-6;def.vx=dir*(launch?2.2:2.5);if(def.y>=GY)def.y=GY-1;}
-    else def.vx=dir*mv.push*(eff==='stagger'?1.4:.7)*(1+.09*(def.combo-1));
+    if(launch||!def.ground){def.crumple=0;def.juggle=true;def.ground=false;def.crouch=false;def.vy=(launch||-6)/Math.sqrt(BODY(def).w);def.vx=dir*(launch?2.2:2.5)/BODY(def).w;if(def.y>=GY)def.y=GY-1;}
+    else def.vx=dir*mv.push*(eff==='stagger'?1.4:.7)*(1+.09*(def.combo-1))/Math.pow(BODY(def).w,.8);
     if(eff==='stagger')def.hitstun+=12;
     def.hsMax=Math.max(1,def.hitstun);def.hitEff=eff;
     att.hitConf=true;att.landed=true;if(!fromShot&&att.ground&&(def.x<=LEFT+2||def.x>=RIGHT-2))att.vx=-dir*mv.push*.7;
@@ -754,9 +757,9 @@ function r3Build(def){
     const lip2=r3Box(1,1,3.4,0xb5826a,L,0,.4);lip2.position.set(10.6,5.8,0);head.add(lip2);
   }
   if(isMur){
-    const hair=r3Sph(12.9,C.hair,L,1.2);hair.scale.set(1.0,.55,.97);hair.position.set(-1,21,0);head.add(hair);           // corte degradado
-    const top=r3Box(15,5,17,C.hair,L,1.1);top.position.set(2,25.5,0);top.rotation.z=-.12;head.add(top);
-    const fade=r3Sph(12.75,0x5a4a42,L,0);fade.scale.set(.99,.75,.95);fade.position.set(-1.4,15.5,0);head.add(fade);
+    const hair=r3Sph(12.7,C.hair,L,.9);hair.scale.set(.98,.6,.96);hair.position.set(-1.2,20.2,0);head.add(hair);           // corte degradado
+    const top=r3Box(11,3.2,15,C.hair,L,.8,1.5);top.position.set(3,24.6,0);top.rotation.z=-.18;head.add(top);
+    const fade=r3Sph(12.68,0x3a2e29,L,0);fade.scale.set(.99,.74,.955);fade.position.set(-1.5,15.2,0);head.add(fade);
     const beard=r3Box(11,8,22,C.hair,L,1);beard.position.set(5.5,4.2,0);head.add(beard);                                // barba
     const chin=r3Box(5,7,8,C.hair,L,1);chin.position.set(10.4,2.6,0);head.add(chin);
     const must=r3Box(1.8,1.8,6.4,C.hair,L,0);must.position.set(12.2,8.4,0);head.add(must);
@@ -770,6 +773,12 @@ function r3Build(def){
     const lip=r3Box(1.2,1.1,4.2,0x6e4034,L,0,.4);lip.position.set(12.1,6.6,0);head.add(lip);
     const chain=new T.Mesh(new T.TorusGeometry(7.2,.45,5,16),r3Mat(0xd9dde2,L));chain.rotation.x=Math.PI/2;chain.position.y=1;neck.add(chain);
   }
+  if(isFel||isMur){const sh=new T.Color(C.skin).multiplyScalar(.78).getHex(),fx=isMur?.6:0;
+    for(const z of[-4.7,4.7]){const so=r3Box(1,1.3,4.2,sh,L,0,.4);so.position.set(10.9+fx,15.6,z);head.add(so);            // cuenca bajo la ceja
+      const cb=r3Sph(2.4,C.skin,L,0);cb.scale.set(.55,.6,1);cb.position.set(8.6+fx,11,z*1.5);head.add(cb);}         // pómulos
+    const ph=r3Box(.8,1.6,1.2,sh,L,0,.3);ph.position.set(11.3+fx,8.3,0);head.add(ph);                                    // surco nasal
+    if(isFel){const ch=r3Box(3.4,3.2,6,C.skin,L,0,1.2);ch.position.set(9.8,3.2,0);head.add(ch);                          // mentón
+      const ad=r3Box(1.6,2.4,2,C.skin,L,0,.6);ad.position.set(4.6,-1,0);neck.add(ad);}}                                  // manzana de Adán
   // brazos: n = lado cercano a la cámara (brazo de atrás, derecho), f = lado lejano (brazo de adelante)
   const arm={},leg={};
   for(const side of['n','f']){const z=(side==='n'?1:-1)*DIM.shoulderZ;
@@ -812,7 +821,7 @@ function r3Build(def){
   for(const s of['n','f']){const q=new T.Object3D();q.position.y=-DIM.fore-7;arm[s].fo.add(q);probes.push(q);
     const k=new T.Object3D();k.position.set(4,0,0);leg[s].sh.add(k);probes.push(k);}
   for(const p of[[-14,-8,0],[14,-8,0],[-14,DIM.torso,0]]){const q=new T.Object3D();q.position.set(...p);(p[1]>0?spine:hips).add(q);probes.push(q);}
-  root.visible=false;R3.scene.add(root);
+  root.scale.setScalar((def.body&&def.body.h)||1);root.visible=false;R3.scene.add(root);
   return{root,hips,spine,neck,head,arm,leg,probes,mats:L,cur:null,lastF:-1};
 }
 // ---- poses (radianes). sp/hd: inclinación columna/cabeza (- = adelante); sy/hy: giro de torso/cadera (- = hombro de adelante al frente)
@@ -873,12 +882,12 @@ Object.assign(PZ,{
 // ---- estilo de cada peleador: guardia, vaivén y qué tan marcados son los golpes ----
 const STYLE={
   fel:{ // fajador estilo Ippo: peek-a-boo adelantado, puños a la barbilla, vaivén en 8 (Dempsey)
-    guard:{sp:-.3,hd:.22,sy:-.24,hy:-.14,aFu:1.0,aFf:2.3,aFx:.5,aNu:1.28,aNf:1.95,aNx:.6,lFt:.44,lFs:-.62,lNt:-.3,lNs:-.46,wrF:-.5,wrN:-.5},
-    block:{sp:-.42,hd:.32,sy:-.12,aFu:1.15,aFf:2.35,aFx:.5,aNu:1.42,aNf:2.0,aNx:.55},
+    guard:{sp:-.3,hd:.22,sy:-.24,hy:-.14,aFu:.95,aFf:2.38,aFx:.28,aNu:.85,aNf:2.45,aNx:.3,lFt:.44,lFs:-.62,lNt:-.3,lNs:-.46,wrF:-.5,wrN:-.5},
+    block:{sp:-.42,hd:.32,sy:-.12,aFu:1.2,aFf:2.32,aFx:.3,aNu:1.15,aNf:2.38,aNx:.32},
     weave:{sy:.26,sp:.1,spd:.085},amp:1.2,twist:1.2},
   murillo:{ // estilo Tyson: muy agachado, guantes pegados a las mejillas con los nudillos hacia la cara, bob & weave
-    guard:{sp:-.4,hd:.26,sy:-.18,hy:-.1,aFu:1.05,aFf:2.3,aFx:.55,aNu:1.38,aNf:1.92,aNx:.64,lFt:.56,lFs:-.86,lNt:-.3,lNs:-.62,wrF:1.45,wrN:1.45},
-    block:{sp:-.5,hd:.34,sy:-.1,aFu:1.1,aFf:2.45,aFx:.55,aNu:1.32,aNf:2.15,aNx:.6},
+    guard:{sp:-.4,hd:.26,sy:-.18,hy:-.1,aFu:1.02,aFf:2.42,aFx:.3,aNu:.95,aNf:2.48,aNx:.32,lFt:.56,lFs:-.86,lNt:-.3,lNs:-.62,wrF:1.45,wrN:1.45},
+    block:{sp:-.5,hd:.34,sy:-.1,aFu:1.25,aFf:2.34,aFx:.32,aNu:1.22,aNf:2.38,aNx:.34},
     weave:{sy:.34,sp:.14,spd:.11},amp:1.25,twist:1.28}};
 // golpe relativo a la guardia del estilo: conserva su agachado/guardia y marca más el movimiento
 function relP(f,P){const S=STYLE[f.def.look];if(!S||!P)return P;const c=S.cache||(S.cache=new Map());let r=c.get(P);if(r)return r;
@@ -925,7 +934,7 @@ function legIK(x,y){ // x adelante, y arriba (negativo = abajo), relativo a la a
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function walkPose(f){
   const G=guardOf(f),st=STY[f.def.look]||STY.dummy,dir=f.walking,u=((f.stepT%1)+1)%1;
-  const S=(dir>0?f.def.walk*16:f.def.back*20);           // avance real por ciclo (px) = lo que recorre el cuerpo
+  const S=(dir>0?f.def.walk*16:f.def.back*20)*Math.sqrt(BODY(f).w);           // avance real por ciclo (px) = lo que recorre el cuerpo
   const xF0=13,xN0=-31,H0=f.def.look==='murillo'?69:f.def.look==='fel'?71:74;                              // posición de los tobillos en guardia
   // adelante: pie de adelante da el paso (0–.45) y el de atrás lo alcanza (.5–.95). Atrás: al revés.
   const wF=dir>0?[0,.45]:[.5,.95],wN=dir>0?[.5,.95]:[0,.45];
@@ -990,7 +999,7 @@ function draw3D(f){
   r3Size();
   const tgt=pose3(f);
   if(!M.cur||M.lastF!==f){M.cur={...tgt};M.lastF=f;}
-  const a=f.walking&&f.ground&&!f.move?.9:f.move||f.hitstun>0||f.dodge?.62:.32;for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
+  const bw=BODY(f).w,a=f.walking&&f.ground&&!f.move?.9:(f.move||f.hitstun>0||f.dodge?.62:.32)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
   r3Apply(M,M.cur);
   const fl=f.flash>0?.38:0;for(const m of M.mats)m.emissive.setScalar(fl);
   for(const mm of R3.models.values())mm.root.visible=(mm===M);
