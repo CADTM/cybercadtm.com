@@ -310,7 +310,7 @@ body.cqmode #rxTray,body.cqmode #flagTray{bottom:auto;top:148px}
     <div class="row" id="swB"></div>
     <div class="row" style="margin-top:8px"><select id="stB"></select></div></div>
   <div class="tuneSide"><h3 style="margin-top:0">Escenario</h3>
-    <div class="row"><select id="sceneSel"><option value="jupiter">🪐 Júpiter (espacio)</option><option value="almacen">📦 Almacén</option><option value="jardin">🌳 Jardín</option><option value="clasico">🌙 Salón clásico</option></select></div></div>
+    <div class="row"><select id="sceneSel"><option value="jupiter">🪐 Júpiter (espacio)</option></select></div></div>
   <div class="tuneSide"><h3 style="margin-top:0">Tablero</h3>
     <div class="row"><select id="boardTheme">
       <option value="jupiter">Júpiter (bandas)</option><option value="madera">Madera clásica</option><option value="marmol">Mármol</option><option value="neon">Neón cyber</option><option value="esmeralda">Esmeralda</option><option value="caramelo">Caramelo</option></select></div></div>
@@ -563,11 +563,11 @@ const AVATARS={
   boo:{n:'Fanti',e:'👻',d:'Fantasmita travieso',body:0xf1f3ff,head:0xf1f3ff,belly:0xf1f3ff,kind:'ghost'},
   jupi:{n:'Jupi',e:'🪐',d:'Alien de Júpiter',body:0xe39a5a,head:0xf0c18c,belly:0xfbe6c8,kind:'jupi'},
   astro:{n:'Astro',e:'🧑‍🚀',d:'Astronauta valiente',body:0xf2f4f8,head:0xf2f4f8,belly:0xd8dde6,kind:'astro'},
-  monti:{n:'Monti',e:'🚜',d:'Montacargas chambeador',body:0xffc21a,head:0xffd23f,belly:0x222222,kind:'fork'},
+  monti:{n:'Rover',e:'🛸',d:'Vehículo explorador',body:0xffc21a,head:0xffd23f,belly:0x222222,kind:'fork'},
   bot1:{n:'Bot Rojo',e:'🤖',d:'Robot de práctica',body:0xe05a5a,head:0xf0c0c0,belly:0x31d0c4,kind:'robot'},
   bot2:{n:'Bot Azul',e:'🤖',d:'Robot de práctica',body:0x4a8ae0,head:0xc8dcf5,belly:0xffd23f,kind:'robot'},
   bot3:{n:'Bot Verde',e:'🤖',d:'Robot de práctica',body:0x4ab870,head:0xc8f0d4,belly:0xff8ac6,kind:'robot'},
-  fel:{n:'Fel',e:'🦺',d:'El chambeador del almacén',human:true,kind:'fel',skin:0xc68a5e,body:0x1b2a4a,sleeve:0xf2f2f2,hair:0x16110d,eye:0x3a2416,lip:0x7a3a30,head:0xc68a5e,belly:0},
+  fel:{n:'Fel',e:'🧑‍🚀',d:'Explorador espacial de Júpiter',human:true,kind:'fel',skin:0xc68a5e,body:0x1b2a4a,sleeve:0xf2f2f2,hair:0x16110d,eye:0x3a2416,lip:0x7a3a30,head:0xc68a5e,belly:0},
   jupiter:{n:'Júpiter',e:'👩‍🚀',d:'La reina del planeta',human:true,kind:'jupiterH',skin:0xd9a07a,body:0xe39a5a,sleeve:0xf3dcb2,hair:0x2a1810,eye:0x4a2a14,lip:0xc2456a,head:0xd9a07a,belly:0}
 };
 
@@ -623,7 +623,7 @@ function grassTex(){const t=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#5aa848';x.
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);return t;}
 const SCN={};
 function std(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));}
-function buildScenery(kind){if(scenery)scene.remove(scenery);scenery=new THREE.Group();scene.add(scenery);jupiter=null;moons=[];spinners=[];clouds=[];
+function buildScenery(kind){kind='jupiter';if(scenery)scene.remove(scenery);scenery=new THREE.Group();scene.add(scenery);jupiter=null;moons=[];spinners=[];clouds=[];
   const g=scenery;floor.visible=true;leg.visible=true;floor.material.map=null;floor.material.needsUpdate=true;
   table.material.metalness=.1;table.material.roughness=.55;
   if(kind==='jupiter'){
@@ -778,7 +778,7 @@ const AVC_DEF={fel:{hs:'corto',hc:0x16110d,sk:0xc68a5e,bc:0x1b2a4a},jupiter:{hs:
 const HS={corto:'Corto',rapado:'Rapado',chino:'Chino',afro:'Afro',lacio:'Lacio',chongo:'Chongo',coleta:'Cola de caballo',trenzas:'Trenzas'};
 const PAL={hc:[0x16110d,0x2a1810,0x5a3420,0x8a3a1c,0xc9a25a,0xb8b4ad,0x6a3a9a,0x2a5aa8,0xd0507a],sk:[0xf3d2b3,0xe8b890,0xd9a07a,0xc68a5e,0xa86b45,0x8a5434,0x6a3d22],bc:[0xe39a5a,0x1b2a4a,0xc0392b,0x2e8b57,0x7d3c98,0xe07aa0,0x2b2b2b,0xeeeeee,0x2a8ad0]};
 const ACC={lentes:{n:'Lentes de sol',e:'🕶️',p:80,sl:'eyes'},bigote:{n:'Bigote',e:'🥸',p:70,sl:'face'},corona:{n:'Corona',e:'👑',p:250,sl:'top'},vaquero:{n:'Sombrero vaquero',e:'🤠',p:150,sl:'top'},
-  casco:{n:'Casco de seguridad',e:'⛑️',p:120,sl:'top'},audif:{n:'Audífonos',e:'🎧',p:100,sl:'ears'},flor:{n:'Flor en el pelo',e:'🌺',p:60,sl:'side'},mono:{n:'Moño',e:'🎀',p:50,sl:'side'},aura:{n:'Aura de estrellas',e:'✨',p:300,sl:'fx'}};
+  casco:{n:'Casco de astronauta',e:'🪖',p:120,sl:'top'},audif:{n:'Audífonos',e:'🎧',p:100,sl:'ears'},flor:{n:'Flor en el pelo',e:'🌺',p:60,sl:'side'},mono:{n:'Moño',e:'🎀',p:50,sl:'side'},aura:{n:'Aura de estrellas',e:'✨',p:300,sl:'fx'}};
 function accClean(a){if(!Array.isArray(a))return[];const out=[],sl=new Set();for(const x of a)if(ACC[x]&&!sl.has(ACC[x].sl)){out.push(x);sl.add(ACC[x].sl);}return out.slice(0,6);}
 function buildAcc(head,list){const gm=new THREE.MeshStandardMaterial({color:0xffc94a,metalness:.7,roughness:.25});
   for(const id of list){const G=new THREE.Group();head.add(G);
@@ -839,10 +839,10 @@ function buildHuman(key,look){const c=avcOf(key,look);const A=Object.assign({},A
   R.arms=[];for(const sx of[-1,1]){const piv=new THREE.Group();piv.position.set(sx*.78,1.62,0);inner.add(piv);
     mesh(new THREE.CylinderGeometry(.15,.16,.75,16),sleeve,0,-.38,0,piv);mesh(new THREE.SphereGeometry(.15,14,12),skin,0,-.82,0,piv);
     piv.rotation.z=sx*.25;piv.userData.sx=sx;R.arms.push(piv);}
-  if(A.kind==='fel'){const vest=M(0xdcf23a,{roughness:.5,emissive:0x3a4a00,emissiveIntensity:.25});
-    const v=mesh(new THREE.CylinderGeometry(.63,.77,1.2,28,1,true,Math.PI*.1,Math.PI*1.8),M(0xdcf23a,{roughness:.5,side:THREE.DoubleSide,emissive:0x3a4a00,emissiveIntensity:.25}),0,1.08,0,inner);
+  if(A.kind==='fel'){const vest=M(0xe9eef5,{roughness:.35,metalness:.2});
+    const v=mesh(new THREE.CylinderGeometry(.63,.77,1.2,28,1,true,Math.PI*.1,Math.PI*1.8),M(0xe9eef5,{roughness:.35,metalness:.2,side:THREE.DoubleSide}),0,1.08,0,inner);
     const refl=M(0xe8e8e8,{metalness:.8,roughness:.25,emissive:0x666666,emissiveIntensity:.3});
-    for(const y of[.72,1.12]){const r=mesh(new THREE.CylinderGeometry(.665+(1.4-y)*.06,.675+(1.4-y)*.06,.08,28,1,true,Math.PI*.1,Math.PI*1.8),M(0xe8e8e8,{metalness:.8,roughness:.25,side:THREE.DoubleSide,emissive:0x666666,emissiveIntensity:.3}),0,y,0,inner);}
+    for(const y of[.72,1.12]){const r=mesh(new THREE.CylinderGeometry(.665+(1.4-y)*.06,.675+(1.4-y)*.06,.08,28,1,true,Math.PI*.1,Math.PI*1.8),M(0x37f0e0,{metalness:.3,roughness:.25,side:THREE.DoubleSide,emissive:0x1fb8c8,emissiveIntensity:.8}),0,y,0,inner);}
     const blk=M(0x111111,{roughness:.6});
     for(const sx of[-1,1]){const st=mesh(new THREE.BoxGeometry(.09,1.15,.04),blk,sx*.24,1.1,.72,inner);st.rotation.z=sx*.12;st.rotation.x=-.12;}
     const belt=mesh(new THREE.TorusGeometry(.73,.05,8,32),blk,0,.5,0,inner);belt.rotation.x=Math.PI/2;mesh(new THREE.BoxGeometry(.22,.16,.06),M(0x999999,{metalness:.9,roughness:.3}),0,.5,.76,inner);
@@ -1046,11 +1046,11 @@ const VLINES={
   lose:['No le crean, está loquito','¡No, costeño, no! Quiero la revancha','Fue pura suerte, costeño'],
   taunt:['¡Vas a ver, costeño!','Mua mua mua mua','No le crean, está loquito','¿Ya te rendiste, costeño?','Piénsale bien, costeño']},
  fel:{hi:['¡Qué onda! ¿Le entramos?','¡Ahí te voy, mi Jupi!','¡A darle, que se acaba el turno!'],
-  happy:['¡Órale!','¡Ahí te va!','¡Eso merito!','¡Directo a la tarima!','¡Ándale!','¡Cargado y acomodado!'],
-  sad:['¡Ay, no!','¡Híjole!','¡Me la aplicaste!','Uy, se me cayó la tarima','¡No manches!'],
-  win:['¡Ganamos, raza! Puro campeón del almacén','¡Ya quedó! Se fue en el tráiler','¡Ahí está! Turno completo'],
+  happy:['¡Órale!','¡Ahí te va!','¡Eso merito!','¡Directo a la órbita!','¡Ándale!','¡Despegue perfecto!'],
+  sad:['¡Ay, no!','¡Híjole!','¡Me la aplicaste!','Uy, me tumbó un asteroide','¡No manches!'],
+  win:['¡Ganamos, raza! Puro campeón de Júpiter','¡Ya quedó! Misión cumplida','¡Ahí está! Directo a las estrellas'],
   lose:['¡Ahorita me desquito!','¡Revancha, revancha!','Bueno, bueno… ganaste esta vez'],
-  taunt:['¡Ahí les va el montacargas!','Tranquila, que voy con todo','Échale ganas, ¿eh?','Mmm… ¿y si muevo aquí?']}};
+  taunt:['¡Ahí les va el cohete!','Tranquila, que voy con todo','Échale ganas, ¿eh?','Mmm… ¿y si muevo aquí?']}};
 const VOXC={};try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{for(const k in VOXC)delete VOXC[k];};}catch(_){}
 function pickVoice(g){if(g in VOXC)return VOXC[g];let r=null;try{const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
   const F=/paulina|m[oó]nica|helena|sabina|laura|luc[ií]a|elvira|dalia|marisol|francisca|paloma|conchita|pen[eé]lope|lupe|female|mujer|ximena|camila|elena|esperanza|renata|valentina|isabela|google espa/i,
@@ -2709,7 +2709,7 @@ function whoPick(k){cfg.me=k;cfg.rival=k==='fel'?'jupiter':'fel';cfg.whoSet=true
   if(cfg.pair&&NET.active&&NET.code===cfg.pair)setTimeout(()=>netJoin(cfg.pair,pairRole(),pairRole()==='host'?'w':'b'),60);}
 function whoAsk(){const m=document.createElement('div');m.className='modal show';m.id='whoModal';m.innerHTML=`<div class="mbox" style="text-align:center"><div style="font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800">¿Quién eres? 💑</div>
   <div style="font-size:13px;opacity:.85;margin:4px 0 12px">Se queda guardado en este teléfono. Lo puedes cambiar en 👤 Yo.</div>
-  <div class="row" style="justify-content:center;gap:12px"><button class="btn" data-who="fel" style="font-size:18px;padding:16px 18px">🦺<br>Fel</button><button class="btn" data-who="jupiter" style="font-size:18px;padding:16px 18px">👩‍🚀<br>Júpiter</button></div></div>`;
+  <div class="row" style="justify-content:center;gap:12px"><button class="btn" data-who="fel" style="font-size:18px;padding:16px 18px">🧑‍🚀<br>Fel</button><button class="btn" data-who="jupiter" style="font-size:18px;padding:16px 18px">👩‍🚀<br>Júpiter</button></div></div>`;
   document.body.appendChild(m);m.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{whoPick(b.dataset.who);m.remove();toast('¡Hola, '+AVATARS[cfg.me].n+'! '+AVATARS[cfg.me].e);setTimeout(()=>{try{dayCheck();}catch(_){}},1800);});}
 if(!cfg.whoSet)setTimeout(whoAsk,1800);$('meOk').onclick=()=>openSheet(null);
 $('bMore').onclick=()=>{$('bUndo').style.display=(GAME==='chess'||GAME==='damas')?'':'none';$('bCam').style.display=isCard()&&!ocaLike()?'none':'';openSheet('sheetMore');};$('moreOk').onclick=()=>openSheet(null);
