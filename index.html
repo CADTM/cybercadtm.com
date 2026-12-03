@@ -1284,11 +1284,11 @@ function applySite(base,S){
 
 // TALLER VIRTUAL — foto real de la Razzer 300RR con escáner y puntos de las piezas marcadas
 function demoTaller(st,card){
-  const SPOTS={aceite:[.44,.78,'Aceite'],cadena:[.24,.73,'Cadena'],frenos:[.74,.74,'Frenos'],llantas:[.73,.88,'Llantas'],bateria:[.2,.4,'Batería'],tablero:[.56,.1,'Tablero'],tanque:[.43,.3,'Tanque'],escape:[.52,.84,'Escape'],posapies:[.38,.88,'Posapiés'],faro:[.64,.27,'Faro'],asiento:[.2,.32,'Asiento'],horquilla:[.67,.55,'Horquilla']};
-  st.innerHTML=`<div class="tv"><div class="tv-in"><img src="media/taller-moto.jpg" alt="Mi Razzer 300RR" loading="lazy"><div class="tv-spots"></div></div><div class="tv-scan"></div></div>
+  const SPOTS={aceite:[.49,.61,'Aceite'],cadena:[.41,.57,'Cadena'],frenos:[.705,.74,'Frenos'],llantas:[.76,.8,'Llantas'],bateria:[.438,.448,'Batería'],tablero:[.648,.254,'Tablero'],tanque:[.558,.379,'Tanque'],escape:[.38,.65,'Escape'],posapies:[.467,.687,'Posapiés'],faro:[.685,.341,'Faro'],asiento:[.443,.367,'Asiento'],horquilla:[.683,.496,'Horquilla']};
+  st.innerHTML=`<div class="tv"><div class="tv-in"><img src="media/taller-moto-render.jpg" alt="Render 3D de mi Razzer 300RR" loading="lazy"><div class="tv-spots"></div></div><div class="tv-scan"></div></div>
   <div class="hud tl mono">ODÓMETRO <b class="tv-km">3,247 km</b></div><div class="hud tr mono tv-st">ESCANEANDO…</div>`;
   const box=$('.tv-spots',st),kmEl=$('.tv-km',st),stEl=$('.tv-st',st),img=$('img',st);let last=null;
-  function place(){const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth||2047,ih=img.naturalHeight||907,k=Math.max(W/iw,H/ih),dx=(W-iw*k)/2,dy=(H-ih*k)/2;$$('.tv-p',box).forEach(e=>{e.style.left=(dx+(+e.dataset.x)*iw*k)+'px';e.style.top=(dy+(+e.dataset.y)*ih*k)+'px'})}
+  function place(){const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth||2400,ih=img.naturalHeight||840,k=Math.max(W/iw,H/ih),dx=(W-iw*k)/2,dy=(H-ih*k)/2;$$('.tv-p',box).forEach(e=>{e.style.left=(dx+(+e.dataset.x)*iw*k)+'px';e.style.top=(dy+(+e.dataset.y)*ih*k)+'px'})}
   img.addEventListener('load',place);addEventListener('resize',place);
   function pinta(D){const est=(D&&D.estados)||{aceite:'atencion',posapies:'danado'};
     if(D&&+D.km)kmEl.textContent=(+D.km).toLocaleString('es-MX')+' km';
