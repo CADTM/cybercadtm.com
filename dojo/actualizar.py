@@ -17,7 +17,7 @@ head='''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05060c">
-<meta name="description" content="Dojo de Entrenamiento: pelea 1 vs 1 en 3D con Fel y R. Murillo en el almacén — @cybercadtm">
+<meta name="description" content="Dojo de Entrenamiento: pelea 1 vs 1 en 3D con Fel, R. Murillo y Emmanuel en el almacén — @cybercadtm">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
