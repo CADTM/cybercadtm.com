@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05060c">
-<meta name="description" content="Dojo de Entrenamiento: pelea 1 vs 1 en 3D con Fel y R. Murillo en el almacén — @cybercadtm">
+<meta name="description" content="Dojo de Entrenamiento: pelea 1 vs 1 en 3D con Fel, R. Murillo y Emmanuel en el almacén — @cybercadtm">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -77,6 +77,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);-webkit-user
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-03 · Nuevo peleador EMMANUEL (callejero, ataques sucios): agarre de gas que aturde, cabezazos, nalgada voladora, súper Colmillazo con provocación; lentes, rapado, candado canoso, guantes sin dedos y tatuajes.
 // 2026-12-03 · Codos abajo y pegados al cuerpo (guardia y bloqueo); estatura y peso (BODY) afectan pasos, empuje, caídas e inercia; cuencas, pómulos, surco nasal, mentón; pelo de Murillo sin efecto gorra.
 // 2026-12-03 · Refinado: cajas redondeadas con normales suaves, articulaciones ocultas (hombro, codo, muñeca, cadera, rodilla), botas con caña/puntera/suela/agujetas, bastillas, cierre y cuello; ojos, párpados, labios, mandíbula, mechones y patillas; sombreado de 4 tonos.
 // 2026-12-03 · Nuevo peleador R. Murillo (boxeo, sin patadas); aguante/fatiga, aturdimiento por golpes fuertes y súper (rival aturdido + X + HP).
@@ -171,6 +172,25 @@ const MUR_MOVES=(()=>{const F=FEL_MOVES,M={};
         {s:30,e:32,box:{x:16,y:-155,w:72,h:40},dmg:55},{s:38,e:40,box:{x:16,y:-118,w:70,h:44},dmg:50},{s:46,e:48,box:{x:16,y:-118,w:70,h:44},dmg:50},
         {s:54,e:56,box:{x:10,y:-195,w:66,h:105},dmg:60},{s:66,e:70,box:{x:14,y:-205,w:104,h:120},dmg:100,hit:'kd',push:18}]}});
   return M;})();
+const EMM_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};
+  for(const k of Object.keys(B))M[k]={...B[k]};
+  for(const k of['grab','knee','bolado','strong','cstrong'])M[k]={...F[k]};
+  Object.assign(M,{
+    jab:{...F.jab,name:'Piquete'},mpunch:{...B.mpunch,name:'Recto callejero'},
+    headbutt:{name:'Cabezazo',str:'H',pose:'strong',startup:9,active:4,recovery:20,dmg:110,hitstun:26,blockstun:14,push:11,guard:18,level:'mid',step:[2,9,3.2],box:{x:14,y:-172,w:62,h:42},counter:'crumple'},
+    stomp:{name:'Pisotón',str:'L',pose:'mkick',startup:6,active:3,recovery:12,dmg:45,hitstun:18,blockstun:10,push:4,level:'low',step:[1,5,2],box:{x:20,y:-26,w:52,h:26}},
+    butt:{name:'Nalgada voladora',str:'H',pose:'kick',startup:12,active:5,recovery:22,dmg:118,hitstun:27,blockstun:15,push:15,guard:20,level:'mid',step:[3,12,3],box:{x:2,y:-112,w:82,h:52},counter:'crumple'},
+    eyepoke:{name:'Piquete de ojos',str:'L',pose:'strong',startup:5,active:2,recovery:12,dmg:30,hitstun:24,blockstun:9,push:4,level:'high',step:[1,4,2],box:{x:28,y:-152,w:62,h:16},counter:'stagger'},
+    elbow:{name:'Codazo',str:'M',pose:'strong',startup:6,active:3,recovery:14,dmg:72,hitstun:21,blockstun:12,push:8,level:'mid',step:[1,5,3],box:{x:14,y:-142,w:50,h:36},counter:'stagger'},
+    haymaker:{...F.bolado,name:'Volado borracho',dmg:120},shin:{...F.short,name:'Patada a la espinilla'},knee:{...F.knee,name:'Rodillazo sucio'},
+    dhead:{name:'Doble cabezazo',str:'H',pose:'strong',startup:7,active:13,recovery:20,total:40,dmg:55,hitstun:22,blockstun:12,push:4,level:'mid',step:[1,18,2.6],
+      hits:[{s:7,e:9,box:{x:14,y:-170,w:58,h:40}},{s:17,e:20,box:{x:14,y:-170,w:64,h:44},dmg:70,push:13}],counter:'crumple'},
+    tope:{name:'Topetazo',special:true,str:'H',startup:10,active:12,recovery:20,dmg:95,hitstun:28,blockstun:14,push:16,level:'mid',inv:8,lunge:[[4,16,9]],box:{x:10,y:-170,w:70,h:60},hit:'kd'},
+    colmillazo:{name:'Colmillazo',special:true,super:true,str:'H',taunt:28,startup:30,active:58,recovery:24,total:112,dmg:50,hitstun:34,blockstun:14,push:2,level:'mid',inv:90,
+      lunge:[[26,32,7],[38,42,3],[50,54,3],[60,64,3],[72,78,3.5]],
+      hits:[{s:31,e:33,box:{x:12,y:-172,w:66,h:44},dmg:55},{s:42,e:45,box:{x:2,y:-115,w:84,h:54},dmg:65},{s:54,e:56,box:{x:12,y:-172,w:66,h:44},dmg:55},
+        {s:64,e:66,box:{x:12,y:-172,w:66,h:44},dmg:60},{s:78,e:82,box:{x:0,y:-120,w:96,h:64},dmg:110,hit:'kd',push:18}]}});
+  return M;})();
 const FEL_POSES={
   stand:{hip:[0,-80],neck:[12,-134],head:[18,-154],fe:[28,-106],fh:[36,-84],be:[0,-104],bh:[-4,-80],fk:[22,-40],ff:[30,0],bk:[-14,-40],bf:[-26,0]},
   crouch:{hip:[-4,-46],neck:[16,-94],head:[22,-113],fe:[34,-70],fh:[44,-56],be:[10,-66],bh:[14,-50],fk:[30,-30],ff:[26,0],bk:[-22,-24],bf:[-16,0]},
@@ -182,6 +202,10 @@ const FEL_POSES={
   claw3:{fe:[44,-172],fh:[74,-148],be:[30,-152],bh:[58,-136],neck:[22,-138],head:[30,-156],fk:[30,-50],ff:[34,-14]}
 };
 const FIGHTERS = {
+  emmanuel:{name:'EMMANUEL', look:'emmanuel', body:{h:.98,w:1.15}, mp:100, special:'tope', super:'colmillazo', gasGrab:true, combos:{mp:['mpunch','elbow','headbutt']},
+    btn:{n:{lp:'jab',mp:'mpunch',hp:'headbutt',lk:'stomp',mk:'mkick',hk:'butt'},f:{lp:'eyepoke',mp:'elbow',hp:'haymaker',lk:'shin',mk:'knee',hk:'dhead'}},
+    labels:{lp:'PIQUETE',mp:'RECTO',hp:'CABEZAZO',lk:'PISOTÓN',mk:'PATADA',hk:'NALGADA'},
+    color:'#d6f03c', shade:'#131316', stats:{hp:410,str:19,agi:18}, walk:3.1, back:2.7, jump:-15.5, gravity:.8, jumpX:3.8, maxFall:17, dash:9, backdash:8, health:410*2.5, moves:EMM_MOVES},
   murillo:{name:'R. MURILLO', look:'murillo', body:{h:.97,w:1.3}, mp:100, special:'metralla', super:'demoledor', combos:{mp:['onetwo','hook3']},
     btn:{n:{lp:'jab',mp:'onetwo',hp:'bolado',lk:'bodyjab',mk:'bodycross',hk:'smash'},f:{lp:'djab',mp:'hook',hp:'strong',lk:'shovel',mk:'checkhook',hk:'bolo'},
       d:{lp:'cjab',mp:'cmp',hp:'cstrong',lk:'cjab',mk:'cmp',hk:'cstrong'},a:{lp:'airlp',mp:'airmp',hp:'airhp',lk:'airlp',mk:'airmp',hk:'airhp'}},
@@ -507,6 +531,16 @@ function stepThrowing(f){
   const T=f.throwing,v=T.v;T.t++;
   if(!v.thrown||v.thrown.by!==f){f.throwing=null;return;}
   v.x=f.x+f.facing*(T.t<14?58:58-((T.t-14)*(T.back?14:0)));
+  if(f.def.gasGrab){v.x=f.x+f.facing*52;const GAS=['#9be15d','#c6f27a','#6fbf3a','#e3f7a8'];
+    if(T.t===9){pops.push({x:f.x-f.facing*30,y:f.y-225,t:0,txt:'¡PFFFT!',c:'#b6f06a'});shake=3;}
+    if(T.t>8&&T.t%2===0)burst(f.x-f.facing*6,f.y-78,4,GAS,1.8);
+    if(T.t===26){v.thrown=null;f.throwing=null;f.grabbed=false;f.landLag=10;
+      const st=f.def.stats,pw=st?st.str/18:1,dmg=Math.round(40*pw);
+      v.hp=Math.max(0,v.hp-dmg);v.lastHit=0;v.flash=6;v.combo=1;v.hitLv='high';v.dizzy=120;v.dizzyDone=true;v.stun=0;v.vx=f.facing*3;v.throwInv=0;
+      if(v.hp<=0&&!infLife)f.victory=160;burst(v.x,v.y-150,16,GAS,2.4);
+      pops.push({x:v.x,y:v.y-200,t:0,txt:'¡GASEADO!',c:'#b6f06a'});hitstop=6;
+      if(f===P1){stats={move:'Agarre de gas',dmg,combo:1,adv:null};renderStats();}}
+    return;}
   if(T.t===24){
     const dir=T.back?-f.facing:f.facing;
     if(T.back){v.x=f.x-f.facing*50;f.facing=-f.facing;v.facing=-v.facing;}
@@ -684,26 +718,27 @@ const r3Sph=(r,c,L,ink)=>r3Part(new R3.T.SphereGeometry(r,16,11),c,L,ink);
 const r3Cone=(r,h,c,L,ink=.9)=>r3Part(new R3.T.ConeGeometry(r,h,8),c,L,ink);
 const r3Cyl=(r,h,c,L,ink)=>r3Part(new R3.T.CylinderGeometry(r,r,h,14),c,L,ink);
 // ---- mano cerrada: palma + nudillos + dedos doblados + pulgar (geometrías compartidas para no cargar el celular) ----
-function r3Hand(c,L,side){const T=R3.T,G=R3.HG||(R3.HG={palm:new T.BoxGeometry(8,9,8.6),knu:new T.SphereGeometry(1.9,8,6),fin:new T.BoxGeometry(2.4,4.6,1.95),th:new T.CapsuleGeometry(1.55,3.6,3,6)});
+function r3Hand(c,L,side,fc){fc=fc??c;const T=R3.T,G=R3.HG||(R3.HG={palm:new T.BoxGeometry(8,9,8.6),knu:new T.SphereGeometry(1.9,8,6),fin:new T.BoxGeometry(2.4,4.6,1.95),th:new T.CapsuleGeometry(1.55,3.6,3,6)});
   const h=new T.Group(),y0=-DIM.fore-3,zi=side==='n'?-1:1;h.position.y=y0;
   const palm=r3Part(G.palm,c,L,1.1);h.add(palm);
   const zs=[-3.15,-1.05,1.05,3.15];
   for(let i=0;i<4;i++){const k=r3Part(G.knu,c,L,0);k.position.set(.9,-4.6+Math.abs(i-1.5)*.35,zs[i]);h.add(k);
-    const f=r3Part(G.fin,c,L,.45);f.position.set(-3.9,-2.4+Math.abs(i-1.5)*.4,zs[i]);h.add(f);}
-  const th=r3Part(G.th,c,L,.45);th.rotation.x=Math.PI/2;th.position.set(-4.6,.6,zi*1.2);h.add(th);
+    const f=r3Part(G.fin,fc,L,.45);f.position.set(-3.9,-2.4+Math.abs(i-1.5)*.4,zs[i]);h.add(f);}
+  const th=r3Part(G.th,fc,L,.45);th.rotation.x=Math.PI/2;th.position.set(-4.6,.6,zi*1.2);h.add(th);
   return h;}
 // ---- esqueleto: cadera → columna → cuello → cabeza; hombros → brazo → antebrazo → puño; cadera → muslo → espinilla → bota ----
 const DIM={thigh:42,shin:38,foot:7,torso:50,neck:8,upper:26,fore:24,shoulderZ:17,hipZ:9};
 function r3Build(def){
   const T=R3.T,L=[],root=new T.Group(),hips=new T.Group(),spine=new T.Group(),neck=new T.Group(),head=new T.Group();
-  const isFel=def.look==='fel',isMur=def.look==='murillo',W=isMur?1.12:1,AR=isMur?.9:0;
-  const C=isMur?{skin:0xb98460,hair:0x151111,shirt:0x1b2238,sleeve:0xb98460,vest:0xc8f031,refl:0xb4bac2,strap:0x111214,pants:0x4b4e56,boot:0x161618,dark:0x22252c,pocket:0x3e4148,tat:0x3a3d46}
+  const isFel=def.look==='fel',isMur=def.look==='murillo',isEmm=def.look==='emmanuel',isHum=isFel||isMur||isEmm,W=isMur?1.12:isEmm?1.06:1,AR=isMur?.9:isEmm?.6:0;
+  const C=isEmm?{skin:0xb07a58,hair:0x3d3631,shirt:0x131316,sleeve:0xb07a58,vest:0xd6f03c,refl:0xb8bcc2,strap:0x141416,pants:0x96948e,boot:0x1c1c1e,dark:0x24262b,pocket:0x9d9b94,tat:0x3c4048,glove:0xd8ea3a}
+    :isMur?{skin:0xb98460,hair:0x151111,shirt:0x1b2238,sleeve:0xb98460,vest:0xc8f031,refl:0xb4bac2,strap:0x111214,pants:0x4b4e56,boot:0x161618,dark:0x22252c,pocket:0x3e4148,tat:0x3a3d46}
     :isFel?{skin:0xc99a74,hair:0x17120f,shirt:0x1f2a52,sleeve:0xeef0f4,vest:0xc6f22e,refl:0xdde2e8,strap:0x121316,pants:0x676c76,boot:0x1b1b1d,dark:0x2b2f36,pocket:0x5a5f68}
     :(()=>{const c=new T.Color(def.color).getHex(),d=new T.Color(def.shade).getHex();return{skin:c,hair:d,shirt:c,sleeve:c,vest:c,refl:d,strap:d,pants:c,boot:d,dark:d,pocket:c};})();
   root.add(hips);hips.position.y=DIM.thigh+DIM.shin+DIM.foot;
   // cadera y cinturón
   hips.add(r3Box(28*W,16,22*W,C.pants,L));
-  if(isFel||isMur){const belt=r3Box(31,6,24,C.strap,L);belt.position.y=6;hips.add(belt);
+  if(isHum){const belt=r3Box(31,6,24,C.strap,L);belt.position.y=6;hips.add(belt);
     for(const z of[-8,8]){const p=r3Box(6,9,6,C.strap,L,1);p.position.set(15,1,z);hips.add(p);}
     const buckle=r3Box(2,4,5,C.refl,L,0);buckle.position.set(16,6,0);hips.add(buckle);}
   else{const j=r3Sph(7,C.dark,L);hips.add(j);}
@@ -718,6 +753,19 @@ function r3Build(def){
     const zip=r3Box(.8,34,1.2,0x8f9a2a,L,0,.2);zip.position.set(14.9,19,0);spine.add(zip);
     const hem=r3Box(29.4,2,25.4,0x9fbf22,L,0,.6);hem.position.y=2;spine.add(hem);
     const nec=new T.Mesh(new T.TorusGeometry(6.6,1.6,8,18),r3Mat(C.shirt,L));nec.rotation.x=Math.PI/2;nec.position.y=DIM.torso-.5;spine.add(nec);
+  }else if(isEmm){
+    const shirt=r3Box(29,DIM.torso,24,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
+    const up=r3Box(32,24,27,C.vest,L);up.position.y=35;spine.add(up);
+    const lo=r3Box(32,22,27,C.strap,L);lo.position.y=12;spine.add(lo);
+    const band=r3Box(32.6,3.4,27.6,C.refl,L,0,1);band.position.y=27;spine.add(band);
+    const zip=r3Box(.8,44,1.2,0x2a2a2a,L,0,.2);zip.position.set(16.2,24,0);spine.add(zip);
+    for(const z of[-7.5,7.5]){const pk=r3Box(1.6,8,8,0xc3dc30,L,.6,1);pk.position.set(16.4,34,z);spine.add(pk);
+      const pk2=r3Box(1.6,8,9,0x1e1e22,L,.6,1);pk2.position.set(16.4,11,z);spine.add(pk2);}
+    const badge=r3Box(.8,6,4,0xf2f2f2,L,.6,.5);badge.position.set(16.8,29,10.5);spine.add(badge);
+    const clip=r3Sph(1.4,0xc9ccd2,L,0);clip.position.set(16.8,35,10.5);spine.add(clip);
+    const red=r3Box(.6,2.4,4,0xc0392b,L,0,.3);red.position.set(17.1,28,10.5);spine.add(red);
+    const col=r3Box(14,4,20,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
+    const tip=r3Box(14.4,.8,20.4,0xf0f0f0,L,0,.3);tip.position.set(2,DIM.torso+1.6,0);spine.add(tip);
   }else if(isMur){
     const shirt=r3Box(30,DIM.torso,25,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(33,20,28,C.vest,L);up.position.y=36;spine.add(up);           // arnés/chaleco neón arriba
@@ -733,11 +781,11 @@ function r3Build(def){
     for(const y of[DIM.torso-3,DIM.torso-7]){const bn=r3Sph(.7,0xe8e8e8,L,0);bn.position.set(15.8,y,0);spine.add(bn);}
   }else{const t=r3Cap(12,DIM.torso-22,C.shirt,L);t.position.y=DIM.torso/2;spine.add(t);const dot=r3Sph(4,C.dark,L,0);dot.position.set(11,32,0);spine.add(dot);}
   spine.add(neck);neck.position.y=DIM.torso;
-  const nk=r3Cyl(isMur?6.2:5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
+  const nk=r3Cyl(isMur?6.2:isEmm?5.8:5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
   if(isFel){const hp=new T.Mesh(new T.TorusGeometry(8,2,8,18),r3Mat(C.dark,L));hp.rotation.x=Math.PI/2;hp.rotation.y=-.25;hp.position.y=1;neck.add(hp);
     for(const z of[-8,8]){const cup=r3Cyl(3.6,3,C.dark,L,1);cup.rotation.x=Math.PI/2;cup.position.set(1,1,z);neck.add(cup);}}
   neck.add(head);head.position.y=DIM.neck;
-  const sk=r3Sph(isMur?12.6:12,C.skin,L);sk.scale.set(.95,1.12,.92);sk.position.y=12;head.add(sk);
+  const sk=r3Sph(isMur?12.6:isEmm?12.3:12,C.skin,L);sk.scale.set(.95,1.12,.92);sk.position.y=12;head.add(sk);
   if(isFel){
     const hair=r3Sph(12.6,C.hair,L,1.4);hair.scale.set(1.02,.82,.96);hair.position.set(-1.8,17.5,0);head.add(hair);
     const quiff=r3Box(12,5,18,C.hair,L,1.2);quiff.position.set(5,25,0);quiff.rotation.z=-.25;head.add(quiff);
@@ -773,7 +821,23 @@ function r3Build(def){
     const lip=r3Box(1.2,1.1,4.2,0x6e4034,L,0,.4);lip.position.set(12.1,6.6,0);head.add(lip);
     const chain=new T.Mesh(new T.TorusGeometry(7.2,.45,5,16),r3Mat(0xd9dde2,L));chain.rotation.x=Math.PI/2;chain.position.y=1;neck.add(chain);
   }
-  if(isFel||isMur){const sh=new T.Color(C.skin).multiplyScalar(.78).getHex(),fx=isMur?.6:0;
+  if(isEmm){
+    const buzz=r3Sph(12.45,0x6e5a4c,L,.8);buzz.scale.set(.96,.86,.93);buzz.position.set(-1.2,15.6,0);head.add(buzz);        // rapado
+    for(const z of[-4.8,4.8]){const sc=r3Box(1.2,2.1,3.2,0xf2eee6,L,0,.5);sc.position.set(11.2,13.4,z);head.add(sc);
+      const ir=r3Box(1.2,1.9,1.8,0x1e130e,L,0,.4);ir.position.set(11.6,13.3,z+(z>0?-.4:.4));head.add(ir);
+      const br=r3Box(1.8,1.4,5.2,0x3a302a,L,0,.5);br.position.set(11.4,17.4,z);br.rotation.x=z>0?-.12:.12;head.add(br);
+      const fr=r3Box(1.4,5.2,7.4,0x0d0d0f,L,0,.9);fr.position.set(12.4,13.6,z);head.add(fr);                               // armazón de lentes
+      const ln=r3Box(.6,3.8,6,0x8fa4b8,L,0,.6);ln.position.set(13.2,13.6,z);head.add(ln);
+      const tm=r3Box(12,1.2,.9,0x0d0d0f,L,0,.3);tm.position.set(6,14.6,z>0?11.6:-11.6);head.add(tm);                      // patitas
+      const ear=r3Sph(2.8,C.skin,L,1);ear.scale.set(.6,1.2,.5);ear.position.set(-.6,12,z>0?11.9:-11.9);head.add(ear);}
+    const brg=r3Box(1.2,1.4,2.4,0x0d0d0f,L,0,.4);brg.position.set(12.8,14.4,0);head.add(brg);
+    const nose=r3Box(3.6,4.4,3.2,C.skin,L,.4,1.1);nose.position.set(12,10.6,0);nose.rotation.z=.12;head.add(nose);
+    const stub=r3Box(9,6,19,0x6d625a,L,0,2.4);stub.position.set(5.6,5,0);head.add(stub);                                 // barba de candado (rala)
+    const goat=r3Box(4.6,5,7,0x8a8079,L,.5,1.8);goat.position.set(10.4,3.2,0);head.add(goat);
+    const must=r3Box(1.6,1.6,6.2,0x7a6f68,L,0,.5);must.position.set(12,8.4,0);head.add(must);
+    const lip=r3Box(1.1,1,4.2,0x7a4a3c,L,0,.4);lip.position.set(11.6,6.8,0);head.add(lip);
+  }
+  if(isHum){const sh=new T.Color(C.skin).multiplyScalar(.78).getHex(),fx=isMur?.6:isEmm?.3:0;
     for(const z of[-4.7,4.7]){const so=r3Box(1,1.3,4.2,sh,L,0,.4);so.position.set(10.9+fx,15.6,z);head.add(so);            // cuenca bajo la ceja
       const cb=r3Sph(2.4,C.skin,L,0);cb.scale.set(.55,.6,1);cb.position.set(8.6+fx,11,z*1.5);head.add(cb);}         // pómulos
     const ph=r3Box(.8,1.6,1.2,sh,L,0,.3);ph.position.set(11.3+fx,8.3,0);head.add(ph);                                    // surco nasal
@@ -787,20 +851,23 @@ function r3Build(def){
     const ua=r3Cap(5+AR,DIM.upper-10,C.sleeve,L);ua.position.y=-DIM.upper/2-1;up.add(ua);
     const fo=new T.Group();fo.position.y=-DIM.upper;up.add(fo);
     const elJ=r3Sph(4.9+AR,isMur?C.skin:C.sleeve,L,0);fo.add(elJ);
-    const fa=r3Cap(4.6+AR,DIM.fore-9,isMur?C.skin:C.sleeve,L);fa.position.y=-DIM.fore/2;fo.add(fa);
+    const fa=r3Cap(4.6+AR,DIM.fore-9,isMur||isEmm?C.skin:C.sleeve,L);fa.position.y=-DIM.fore/2;fo.add(fa);
+    if(isEmm){const sl2=r3Cap(6.3,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);const rb=r3Cyl(6.4,1,0xf0f0f0,L,0);rb.position.y=-13.4;up.add(rb);
+      const tt=r3Cap(5.15,DIM.fore-14,C.tat,L,0);tt.position.y=-DIM.fore/2+1;fo.add(tt);const tu=r3Cap(5.5,5,C.tat,L,0);tu.position.y=-DIM.upper+6;up.add(tu);
+      const gs=r3Cyl(4.9,3.4,0x111111,L,.8);gs.position.y=-DIM.fore+1.5;fo.add(gs);}
     if(isMur){const sl2=r3Cap(6.6,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);
       if(side==='n'){const tt=r3Cap(5.75,DIM.fore-15,C.tat,L,0);tt.position.y=-DIM.fore/2+1;fo.add(tt);
         const br=new T.Mesh(new T.TorusGeometry(5.4,.55,5,14),r3Mat(0xd9dde2,L));br.rotation.x=Math.PI/2;br.position.y=-DIM.fore+3;fo.add(br);}}
     if(isFel&&side==='f'){const w=r3Cyl(5.2,3.6,C.dark,L,1);w.position.y=-DIM.fore+5;fo.add(w);}
     const wr=r3Sph(3.9+AR*.6,C.skin,L,0);wr.position.y=-DIM.fore+2;fo.add(wr);
     if(isFel){const cf=r3Cyl(5.1,3,C.sleeve,L,.8);cf.position.y=-DIM.fore+6.5;fo.add(cf);}
-    const hand=r3Hand(C.skin,L,side);fo.add(hand);
+    const hand=isEmm?r3Hand(C.glove,L,side,C.skin):r3Hand(C.skin,L,side);fo.add(hand);
     arm[side]={up,fo,hand};
     const th=new T.Group();th.position.set(0,-4,(side==='n'?1:-1)*DIM.hipZ);hips.add(th);
     const hpJ=r3Sph(7.9+AR,C.pants,L,0);th.add(hpJ);
     const tm=r3Cap(7.4+AR,DIM.thigh-14,C.pants,L);tm.position.y=-DIM.thigh/2;th.add(tm);
     if(isMur){const lp=r3Cyl(8.9,3.2,C.vest,L,1);lp.position.y=-9;lp.rotation.z=.25;th.add(lp);}
-    if(isFel||isMur){const pk=r3Box(9,11,2.2,C.pocket,L,1);pk.position.set(1,-DIM.thigh/2,(side==='n'?1:-1)*7.4);th.add(pk);
+    if(isHum){const pk=r3Box(9,11,2.2,C.pocket,L,1);pk.position.set(1,-DIM.thigh/2,(side==='n'?1:-1)*7.4);th.add(pk);
       const ln=r3Box(9.4,1.2,2.4,C.vest,L,0);ln.position.set(1,-DIM.thigh/2+5.6,(side==='n'?1:-1)*7.5);th.add(ln);}
     const sh=new T.Group();sh.position.y=-DIM.thigh;th.add(sh);
     const knJ=r3Sph(6.5+AR*.5,C.pants,L,0);sh.add(knJ);
@@ -809,9 +876,9 @@ function r3Build(def){
     const cuff=r3Cyl(7.4,3.6,C.pants,L,1);cuff.position.y=5;ft.add(cuff);                       // bastilla del pantalón
     const shaft=r3Box(13,10,12,C.boot,L,1.2,3.5);shaft.position.set(0,0,0);ft.add(shaft);           // caña de la bota
     const vamp=r3Box(15,7,12.4,C.boot,L,1.2,3.4);vamp.position.set(8,-2.6,0);ft.add(vamp);
-    const toe=r3Box(6,5.6,12.6,isFel||isMur?0x2a2b2e:C.boot,L,1,2.6);toe.position.set(14.2,-3.4,0);ft.add(toe);  // puntera
-    const sole=r3Box(25,2.4,13.6,isFel||isMur?0x3b3633:C.shade?new T.Color(def.shade).getHex():C.boot,L,1,.9);sole.position.set(5.5,-DIM.foot+1.2,0);ft.add(sole);
-    if(isFel||isMur){for(let i=0;i<3;i++){const lc=r3Box(1.4,.8,7,0xb9b4aa,L,0,.3);lc.position.set(4+i*2.8,1.1-i*1.3,0);lc.rotation.z=-.45;ft.add(lc);}
+    const toe=r3Box(6,5.6,12.6,isHum?0x2a2b2e:C.boot,L,1,2.6);toe.position.set(14.2,-3.4,0);ft.add(toe);  // puntera
+    const sole=r3Box(25,2.4,13.6,isHum?0x3b3633:C.shade?new T.Color(def.shade).getHex():C.boot,L,1,.9);sole.position.set(5.5,-DIM.foot+1.2,0);ft.add(sole);
+    if(isHum){for(let i=0;i<3;i++){const lc=r3Box(1.4,.8,7,0xb9b4aa,L,0,.3);lc.position.set(4+i*2.8,1.1-i*1.3,0);lc.rotation.z=-.45;ft.add(lc);}
       const heelB=r3Box(6,3,13.4,0x2a2624,L,0,.8);heelB.position.set(-3.5,-DIM.foot+2.4,0);ft.add(heelB);}
     const soleP=new T.Object3D();soleP.position.set(15,-DIM.foot,0);ft.add(soleP);const heel=new T.Object3D();heel.position.set(-5,-DIM.foot,0);ft.add(heel);
     leg[side]={th,sh,ft,sole:soleP,heel};}
@@ -877,6 +944,12 @@ Object.assign(PZ,{
   bodycross:pz({aNu:1.32,aNf:.06,aNx:.3,sy:.6,sp:-.52,hd:.15,lFt:.62,lFs:-.88,lNt:-.38,lNs:-.3,hy:.22,ftN:-1}),
   shovel:pz({aFu:.95,aFf:1.25,aFx:-.55,sy:.55,sp:-.5,hy:.15,lFt:.62,lFs:-.9,hd:.12}),
   smash:pz({aNu:1.95,aNf:1.05,aNx:-.25,sy:.62,sp:-.08,hd:.15,hy:.32,lFt:.3,lFs:-.3,lNt:-.2,lNs:-.1,ftN:-1.3}),
+  hbW:pz({sp:.25,hd:.38,sy:-.4,aFu:.4,aFf:1.8,aNu:.3,aNf:1.8,lFt:.3,lFs:-.4,lNt:-.35,lNs:-.3}),
+  hb:pz({sp:-.92,hd:-.3,sy:-.2,aFu:.15,aFf:1.2,aNu:.05,aNf:1.2,lFt:.75,lFs:-.95,lNt:-.4,lNs:-.2,ftN:-1.4}),
+  buttW:pz({sy:-1.6,hy:-1.5,sp:-.2,lFt:.5,lFs:-.7,lNt:-.2,lNs:-.5}),
+  butt:pz({sy:-2.95,hy:-3.0,sp:-.72,hd:.3,lFt:.65,lFs:-.95,lNt:-.05,lNs:-.75,aFu:.6,aFf:.4,aNu:.6,aNf:.4}),
+  elbowP:pz({aNu:1.45,aNf:2.85,aNx:-.3,sy:.75,hy:.3,sp:-.25,hd:.1}),
+  taunt:pz({sp:.1,hd:.22,sy:-.75,hy:-.3,aNu:.8,aNf:2.75,aNx:.45,aFu:.2,aFf:1.5,aFx:-.5,lFt:.2,lFs:-.15,lNt:-.15,lNs:-.1}),
   spinEnd:pz({sy:-.35-Math.PI*2,hy:-.18-Math.PI*2})
 });
 // ---- estilo de cada peleador: guardia, vaivén y qué tan marcados son los golpes ----
@@ -885,32 +958,38 @@ const STYLE={
     guard:{sp:-.3,hd:.22,sy:-.24,hy:-.14,aFu:.95,aFf:2.38,aFx:.28,aNu:.85,aNf:2.45,aNx:.3,lFt:.44,lFs:-.62,lNt:-.3,lNs:-.46,wrF:-.5,wrN:-.5},
     block:{sp:-.42,hd:.32,sy:-.12,aFu:1.2,aFf:2.32,aFx:.3,aNu:1.15,aNf:2.38,aNx:.32},
     weave:{sy:.26,sp:.1,spd:.085},amp:1.2,twist:1.2},
+  emmanuel:{ // callejero: guardia baja y confiada, se mece con valentía
+    guard:{sp:-.14,hd:.04,sy:-.45,hy:-.2,aFu:.55,aFf:2.15,aFx:.2,aNu:.38,aNf:2.25,aNx:.15,lFt:.36,lFs:-.42,lNt:-.3,lNs:-.3,wrF:0,wrN:0},
+    block:{sp:-.36,hd:.26,sy:-.15,aFu:1.15,aFf:2.4,aFx:.3,aNu:1.1,aNf:2.45,aNx:.32},
+    weave:{sy:.2,sp:.06,spd:.06},amp:1.25,twist:1.3},
   murillo:{ // estilo Tyson: muy agachado, guantes pegados a las mejillas con los nudillos hacia la cara, bob & weave
     guard:{sp:-.4,hd:.26,sy:-.18,hy:-.1,aFu:1.02,aFf:2.42,aFx:.3,aNu:.95,aNf:2.48,aNx:.32,lFt:.56,lFs:-.86,lNt:-.3,lNs:-.62,wrF:1.45,wrN:1.45},
     block:{sp:-.5,hd:.34,sy:-.1,aFu:1.25,aFf:2.34,aFx:.32,aNu:1.22,aNf:2.38,aNx:.34},
     weave:{sy:.34,sp:.14,spd:.11},amp:1.25,twist:1.28}};
 // golpe relativo a la guardia del estilo: conserva su agachado/guardia y marca más el movimiento
 function relP(f,P){const S=STYLE[f.def.look];if(!S||!P)return P;const c=S.cache||(S.cache=new Map());let r=c.get(P);if(r)return r;
-  const G=guardOf(f),B=PZ.guard;r={};for(const k in G){const d=(P[k]??B[k])-B[k];const amp=(k[0]==='l'||k==='ftF'||k==='ftN'||k==='rz')?1:(k==='sy'||k==='hy'||k==='sp')?S.twist:S.amp;r[k]=G[k]+d*amp;}
+  const G=guardOf(f),B=PZ.guard;r={};for(const k in G){const d=(P[k]??B[k])-B[k];const turn=Math.abs(P.hy??0)>1.4,amp=(k[0]==='l'||k==='ftF'||k==='ftN'||k==='rz'||(turn&&(k==='sy'||k==='hy')))?1:(k==='sy'||k==='hy'||k==='sp')?S.twist:S.amp;r[k]=G[k]+d*amp;}
   if(P===PZ.crouch||P===PZ.cblock)r.wrF=r.wrN=0;c.set(P,r);return r;}
 const blockOf=f=>{const S=STYLE[f.def.look];return S&&S.block?(S.B||(S.B={...guardOf(f),...S.block})):PZ.block;};
 const guardOf=f=>{const S=STYLE[f.def.look];return S?(S.G||(S.G=pz(S.guard))):PZ.guard;};
 function styleMove(f,p,base){const S=STYLE[f.def.look];if(!S)return p;const o={...p};
   const m=f.move;if(m&&(m.id==='rafaga'||m.super)){const w=Math.sin(f.mf*.32);o.sy+=.45*w;o.sp-=.18*Math.abs(w);o.hd+=.12*Math.abs(w);}
   o.aFf=Math.max(.02,Math.min(2.9,o.aFf));o.aNf=Math.max(.02,Math.min(2.9,o.aNf));
-  if(!(m&&m.id==='spinkick'))o.sy=Math.max(-1.05,Math.min(1.15,o.sy));
+  if(!(m&&/spinkick|butt|colmillazo/.test(m.id)))o.sy=Math.max(-1.05,Math.min(1.15,o.sy));
   return o;}
-const MOVE3={bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
+const MOVE3={headbutt:['hbW','hb'],butt:['buttW','butt','spinEnd'],stomp:['chamber','lowkick'],eyepoke:['jabW','jab'],elbow:['crossW','elbowP'],haymaker:['bolW','bolado'],shin:['chamber','lowkick'],tope:['hbW','hb'],bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
   short:['chamber','lowkick'],mkick:['chamber','bodykick'],kick:['chamber','highkick'],cjab:['crouch','cjab'],cmp:['crouch','ccross'],
   cshort:['crouch','cpoke'],cmk:['crouch','cpoke'],sweep:['crouch','sweep'],airlp:['jumpTop','airP'],airmp:['jumpTop','airP2'],airhp:['jumpTop','airElbow'],
   airlk:['jumpTop','airK'],airmk:['jumpTop','airK'],airhk:['jumpTop','airKnee'],grab:['guard','grab'],embestida:['crouch','ram']};
 const MULTI3={rafaga:{seq:['hookFB','hookNB','hookFB','upper'],mid:'charge'},onetwo:{seq:['jab','cross'],mid:'crossW'},djab:{seq:['jab','jab'],mid:'jabW'},
   metralla:{seq:['jab','cross','jab','cross','bodyjab','headhook'],mid:'guard2'},demoledor:{seq:['jab','jab','cross','headhook','hookFB','hookNB','upper','bolado'],mid:'charge'},
+  dhead:{seq:['hb','hb'],mid:'hbW'},colmillazo:{seq:['hb','butt','hb','hb','butt'],mid:'hbW'},
   tormenta:{seq:['jab','cross','hookFB','headhook','bodykick','upper','highkick'],mid:'charge'}};
 const mixP=(a,b,t)=>{const o={};for(const k in a)o[k]=a[k]+((b[k]??a[k])-a[k])*t;return o;};
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 function movePose(f,m){
   const t=f.mf,base=m.crouch?PZ.crouch:guardOf(f);
+  if(m.taunt&&t<m.taunt){const p={...PZ.taunt};p.hd+=.06*Math.sin(t*.9);p.aNf+=.08*Math.sin(t*1.3);return p;} // provoca: se agarra el colmillo
   if(MULTI3[m.id]){const seq=MULTI3[m.id].seq,MID=relP(f,PZ[MULTI3[m.id].mid]),ws=windows(m);
     if(t<ws[0].s)return mixP(base,MID,ease(t/Math.max(1,ws[0].s-2)));
     for(let i=0;i<ws.length;i++){const w=ws[i],nxt=ws[i+1];const P=relP(f,PZ[seq[i]]||PZ.jab);
@@ -925,7 +1004,7 @@ function movePose(f,m){
   return mixP(Hp,Rp,ease((t-s-a)/Math.max(1,m.recovery)));
 }
 // ---- caminado realista: pies plantados en el piso (no patinan), IK de pierna, peso y rebote según el estilo ----
-const STY={murillo:{lean:-.17,hd:.17,bob:5,liftF:6,liftN:4,roll:.14,weave:.09},fel:{lean:-.2,hd:.14,bob:4,liftF:8,liftN:5,roll:.1,weave:.06},dummy:{lean:-.1,hd:.04,bob:2.5,liftF:9,liftN:7,roll:.05,weave:0}};
+const STY={emmanuel:{lean:-.04,hd:0,bob:5,liftF:9,liftN:6,roll:.2,weave:.05},murillo:{lean:-.17,hd:.17,bob:5,liftF:6,liftN:4,roll:.14,weave:.09},fel:{lean:-.2,hd:.14,bob:4,liftF:8,liftN:5,roll:.1,weave:.06},dummy:{lean:-.1,hd:.04,bob:2.5,liftF:9,liftN:7,roll:.05,weave:0}};
 function legIK(x,y){ // x adelante, y arriba (negativo = abajo), relativo a la articulación de la cadera
   const L1=DIM.thigh,L2=DIM.shin;let d=Math.hypot(x,y);d=Math.min(L1+L2-.6,Math.max(20,d));
   const k=Math.acos(Math.max(-1,Math.min(1,(L1*L1+L2*L2-d*d)/(2*L1*L2))));
@@ -960,7 +1039,7 @@ function pose3(f){
   const G=guardOf(f);
   if(f.down>0)return f.down<14?mixP(PZ.kneel,G,ease(1-f.down/14)):(f.downT<6?mixP(PZ.juggle,PZ.down,f.downT/6):PZ.down);
   if(f.thrown)return PZ.hitHigh;
-  if(f.throwing)return f.throwing.t<12?PZ.grab:mixP(PZ.grab,PZ.throw,ease((f.throwing.t-12)/8));
+  if(f.throwing)return f.def.gasGrab?(f.throwing.t<8?PZ.grab:relP(f,PZ.butt)):f.throwing.t<12?PZ.grab:mixP(PZ.grab,PZ.throw,ease((f.throwing.t-12)/8));
   if(f.crumple>0)return mixP(PZ.hitMid,PZ.crumple,ease((50-f.crumple)/14));
   if(f.juggle)return PZ.juggle;
   if(f.dizzy>0){const p={...PZ.dizzy};p.rz=Math.sin(frame*.1)*.08;p.sp+=Math.sin(frame*.07)*.08;return p;}
@@ -1337,7 +1416,7 @@ function hitStatic(att,def,mv,px,py){
 // ===== Escenas: título → personaje → mapa → pelea → resultado =====
 let scene='title',mode='train',selP1='fel',selP2='dummyB',paused=false,introT=0,endT=0,timeLeft=0,result=null,menuMsg=null;
 let selCur=0,mapCur=0,titleCur=0,pauseCur=0,resCur=0,countT=0;
-const ROSTER=[{id:'fel'},{id:'murillo'},{id:'dummyA',covered:true},{lock:1},{lock:1},{lock:1},{lock:1},{lock:1}];
+const ROSTER=[{id:'fel'},{id:'murillo'},{id:'emmanuel'},{id:'dummyA',covered:true},{lock:1},{lock:1},{lock:1},{lock:1}];
 const MAPS=[{id:'almacen',name:'ALMACÉN'},{id:'patio',name:'PATIO DE CONTENEDORES'},{id:'grid',name:'CUADRÍCULA'}];
 const DUMMY_MODES=['parado','agachado','salta','bloquea','cpu'];
 const RETO_TIME=60*60;
