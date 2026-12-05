@@ -11,25 +11,25 @@
   "lang": "es-MX",
   "icons": [
     {
-      "src": "jupi-192.png",
+      "src": "pixi-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "jupi-512.png",
+      "src": "pixi-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "jupi-192.png",
+      "src": "pixi-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "jupi-512.png",
+      "src": "pixi-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
