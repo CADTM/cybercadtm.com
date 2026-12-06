@@ -1,0 +1,17 @@
+{
+  "name": "¿A ver si sabes…? — Juego de preguntas 3D",
+  "short_name": "A Ver Si Sabes",
+  "description": "Juego de dados y preguntas en 3D: cultura general, música, películas, inglés e italiano — @cybercadtm",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b1a12",
+  "theme_color": "#2b1a12",
+  "lang": "es-MX",
+  "categories": ["games", "education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
