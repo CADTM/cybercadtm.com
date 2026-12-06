@@ -2173,7 +2173,8 @@ function overlayFight(){
     ctx.font='22px "Russo One",sans-serif';ctx.fillStyle='#fff3d6';ctx.fillText(r.ko?'por K.O.':'por tiempo',W/2,210);ctx.restore();
     const canRe=mode!=='online'||NET.host;
     button(W/2-250,290,230,56,mode==='online'&&!NET.host?'ESPERANDO…':'REVANCHA',()=>{if(mode==='online')netRematch();else startFight();},resCur===0);
-    button(W/2+20,290,230,56,'MENÚ',()=>{if(mode==='online')netClose();else go('title');},resCur===1);return;}
+    button(W/2+20,290,230,56,'MENÚ',()=>{if(mode==='online')netClose();else go('title');},resCur===1);
+    if(LASTKO&&canRecord()&&mode==='vs')button(W/2-150,370,300,48,'● GUARDAR VIDEO DEL K.O.',saveKoVideo,false,{size:16,hi:'#ff4d6d'});return;}
   if(scene==='result'){shade(.55);const r=result;
     ctx.save();ctx.textAlign='center';ctx.font='50px "Russo One",sans-serif';ctx.lineWidth=10;ctx.strokeStyle='#0a0b16';
     const t=r.win?'¡TARIMA DESBARATADA!':'¡SE ACABÓ EL TIEMPO!';ctx.strokeText(t,W/2,170);ctx.fillStyle=r.win?'#f0a53a':'#ff4d6d';ctx.fillText(t,W/2,170);
@@ -2504,6 +2505,7 @@ function drawStory(){drawStage();shade(.78);
   const P=CPU_P[rid]||CPU_P._;ctx.font='15px "Barlow Condensed",sans-serif';ctx.fillStyle='#9a9cc0';if(P.line&&!boss)ctx.fillText(P.line,W/2+220,160);
   ctx.font='italic 20px "Barlow Condensed",sans-serif';ctx.fillStyle=boss?'#c9a6ff':'#ffd166';ctx.fillText('“'+(ARC_LINE[rid]||'')+'”',W/2,470);
   ctx.restore();
+  if(LASTKO&&canRecord()&&!ARC.lost)button(W/2+262,490,190,40,'● VIDEO DEL K.O.',()=>{saveKoVideo();REPLAY&&(REPLAY.back='story');},false,{size:14});
   if(ARC.lost){button(W/2-250,486,230,48,'CONTINUAR',arcFight,MC.story===0,{size:18});button(W/2+20,486,230,48,'MENÚ',arcExit,MC.story===1,{size:18});}
   else{button(W/2-250,486,230,48,'¡PELEAR!',arcFight,MC.story===0,{size:18});button(W/2+20,486,230,48,'MENÚ',arcExit,MC.story===1,{size:18});}}
 
@@ -2660,9 +2662,13 @@ function startRecording(){try{const st=cv.captureStream(30);
     const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
     const r=new MediaRecorder(st,type?{mimeType:type,videoBitsPerSecond:4e6}:{}),chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
     r.onstop=()=>{const blob=new Blob(chunks,{type:r.mimeType||'video/webm'}),ext=/mp4/.test(blob.type)?'mp4':'webm',name='dojo-ko-'+Date.now()+'.'+ext,file=new File([blob],name,{type:blob.type});
-      if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'K.O. en el Dojo del Almacén'}).catch(()=>dl(blob,name));else dl(blob,name);
-      toast('VIDEO GUARDADO','#7ee08a');};
+      (async()=>{const D=await claudeDownloads();
+        if(D){try{await D.save({filename:name,data:blob});toast('VIDEO GUARDADO','#7ee08a');}catch(e){toast(e&&e.code==='declined'?'NO SE GUARDÓ EL VIDEO':'NO SE PUDO GUARDAR AQUÍ','#ff7a7e');}return;}
+        if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'K.O. en el Dojo del Almacén'}).catch(()=>dl(blob,name));else dl(blob,name);
+        toast('VIDEO GUARDADO','#7ee08a');})();};
     r.start(200);return r;}catch(e){toast('ESTE NAVEGADOR NO PUEDE GRABAR VIDEO','#ff7a7e');return null;}}
+let DLNS;function claudeDownloads(){if(DLNS!==undefined)return Promise.resolve(DLNS);if(!(window.claude&&window.claude.use))return Promise.resolve(DLNS=null);
+  return Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]).then(d=>DLNS=d||null).catch(()=>DLNS=null);}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
 function stopRecording(r){try{r.stop();}catch(e){}}
 function saveKoVideo(){if(!LASTKO){toast('NO HAY K.O. QUE GUARDAR','#ff7a7e');return;}scene='fight';startReplay(LASTKO,true);}
