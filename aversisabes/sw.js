@@ -1,5 +1,5 @@
 // A Ver Si Sabes — service worker (@cybercadtm): funciona sin internet una vez instalado
-const CACHE='aversisabes-v2';
+const CACHE='aversisabes-v3';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',
   './vendor/three-0.128.0.min.js','./vendor/OrbitControls-0.128.0.js','./vendor/mqtt-5.16.1.min.js','./vendor/qrcode-generator-1.4.4.js',
   './preguntas.json','./musica.json','./peliculas.json','./ingles.json','./italiano.json'];
