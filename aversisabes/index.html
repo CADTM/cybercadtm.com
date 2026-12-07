@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Ver Si Sabes — @cybercadtm</title>
-<meta name="description" content="Juego de dados y preguntas en 3D: cultura general, música, películas, inglés e italiano. Jugadores en la misma pantalla, contra la compu o en línea.">
+<meta name="description" content="Juego de dados y preguntas en 3D: cultura general, música, películas, inglés, italiano, mitología y matemáticas. Jugadores en la misma pantalla, contra la compu o en línea.">
 <meta name="theme-color" content="#2b1a12"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -128,7 +128,7 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 </style>
 <div id="setup" class="ov"><div class="panel sp">
 <h1>¿A ver si sabes…?</h1>
-<p class="sub">Tira el dado, avanza por el tablero y contesta preguntas de cultura general, música, películas, inglés o italiano. Junta las medallas, llega al centro y acierta la pregunta final para ganar.</p>
+<p class="sub">Tira el dado, avanza por el tablero y contesta preguntas de cultura general, música, películas, idiomas, mitología o matemáticas. Junta las medallas, llega al centro y acierta la pregunta final para ganar.</p>
 <div class="seg" id="modes"><button data-m="local" class="on">En esta pantalla</button><button data-m="cpu">Contra la compu</button><button data-m="net">En línea</button></div>
 <div id="mLocal" class="sec"><div class="lab">Jugadores (2 a 6) · cada quien con su nivel y su ficha</div><div id="rows"></div><button class="btn ghost" id="addP">+ Agregar jugador</button></div>
 <div id="mNet" class="sec" hidden>
@@ -139,8 +139,8 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 </div>
 <div id="lobby" hidden><div class="lab">Código de la sala · compártelo con tus amigos</div><div id="code"></div><div id="share" hidden><div class="lab">Invita con este link o con el código QR</div><div class="shr"><div id="qr"></div><div class="shl"><input id="shLink" readonly aria-label="Link de la sala"><div class="shb"><button class="btn" id="copyB">Copiar link</button><a class="btn" id="waB" target="_blank" rel="noopener">Mandar por WhatsApp</a></div></div></div></div><ul id="lobbyList"></ul><button class="btn ghost" id="addCpuB">+ Agregar compu</button> <button class="btn ghost" id="leaveB">Salir de la sala</button><p class="note" id="lobbyMsg"></p></div>
 </div>
-<div class="sec" id="boardBox"><div class="lab">Tablero</div><div class="seg" id="boardS"><button data-v="clasico">⭕ Clásico</button><button data-v="montana">🏔️ Montaña</button><button data-v="piramide">🛕 Pirámide</button></div></div>
-<div class="sec" id="deckBox"><div class="lab">Tema de las preguntas</div><div class="seg" id="deckS"><button data-v="general">Cultura general</button><button data-v="musica">Música</button><button data-v="peliculas">Películas</button><button data-v="ingles">Inglés</button><button data-v="italiano">Italiano</button></div></div>
+<div class="sec" id="boardBox"><div class="lab">Tablero</div><div class="seg" id="boardS"><button data-v="clasico">⭕ Clásico</button><button data-v="montana">🏔️ Montaña</button><button data-v="piramide">🛕 Pirámide</button><button data-v="zodiaco">✨ Zodiaco</button><button data-v="nave">🚀 Nave</button><button data-v="castillo">🏰 Castillo</button></div></div>
+<div class="sec" id="deckBox"><div class="lab">Tema de las preguntas</div><div class="seg" id="deckS"><button data-v="general">Cultura general</button><button data-v="musica">Música</button><button data-v="peliculas">Películas</button><button data-v="ingles">Inglés</button><button data-v="italiano">Italiano</button><button data-v="mitologia">Mitología</button><button data-v="matematicas">Matemáticas</button></div></div>
 <div class="sec"><div class="lab">Leer preguntas en voz alta (en este dispositivo)</div><div class="seg" id="vozS"><button data-v="1">Sí, con voz</button><button data-v="0">Sin voz</button></div></div>
 <div class="opts sec" id="optsBox">
 <div><div class="lab">Forma de jugar</div><div class="seg" id="teamS"><button data-v="0">Cada quien</button><button data-v="1">Por equipos</button></div></div>
@@ -179,10 +179,10 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 <li>Elige la respuesta antes de que se acabe el tiempo. Si aciertas ganas una estrella de esa categoría y <b>vuelves a tirar</b>; si fallas, pasa el turno.</li>
 <li>Las casillas altas con gema son <b>casillas medalla</b>: si aciertas ahí ganas la medalla de esa categoría. También la ganas al juntar 3 estrellas del mismo color.</li>
 <li>Cuando juntes las medallas que pide la partida (3, 4 o 6), en tu siguiente turno vas al centro por la <b>pregunta final</b>. Si la aciertas, ¡ganas!</li>
-<li>Antes de empezar elige el <b>tema</b>: cultura general, música, películas, inglés o italiano. Cada tema tiene sus propias seis categorías en el tablero.</li>
+<li>Antes de empezar elige el <b>tema</b>: cultura general, música, películas, inglés, italiano, mitología o matemáticas. Cada tema tiene sus propias seis categorías en el tablero.</li>
 <li><b>Por equipos</b>: elige el equipo de cada jugador; los turnos se alternan y las estrellas y medallas son del equipo.</li>
 <li>Cada quien elige su <b>ficha</b>: Robot, Dino, Gato, Ajolote, Pirata, Mago o el peón. Celebran cuando aciertas y se lamentan cuando fallas.</li>
-<li>Elige el <b>tablero</b>: el clásico redondo, la montaña en espiral o la pirámide escalonada. En los dos últimos las fichas van subiendo hasta la cima, donde está la pregunta final.</li>
+<li>Elige el <b>tablero</b>: el clásico redondo, la montaña en espiral, la pirámide escalonada, la rueda del zodiaco, la nave espacial o el castillo. En la montaña y la pirámide las fichas suben hasta la cima; en la nave llegan a la cúpula y en el castillo a la torre del homenaje, donde está la pregunta final.</li>
 <li>Con la <b>voz</b> encendida, el juego lee la pregunta y las opciones; en inglés e italiano pronuncia las palabras con su acento.</li>
 <li><b>Modos rápidos</b>: ronda relámpago de 60 segundos con récords, reto del día con racha y repaso de tus errores en Estadísticas.</li>
 <li>Comodín <b>50/50</b>: una vez por partida puedes quitar dos respuestas incorrectas.</li>
@@ -211,7 +211,9 @@ const DECKS={general:{n:'Cultura general',f:'preguntas.json',c:['Geografía','Hi
  musica:{n:'Música',f:'musica.json',c:['Música mexicana','Rock y pop','Música latina','Clásica y ópera','Instrumentos','Teoría musical'],e:['🎺','🎸','💃','🎻','🥁','🎼']},
  peliculas:{n:'Películas',f:'peliculas.json',c:['Cine mexicano','Animación','Clásicos','Sagas y héroes','Premios','Actores y directores'],e:['🎬','🧸','🎞️','🦸','🏆','🎥']},
  ingles:{n:'Inglés',f:'ingles.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','✈️']},
- italiano:{n:'Italiano',f:'italiano.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','🍝']}};
+ italiano:{n:'Italiano',f:'italiano.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','🍝']},
+ mitologia:{n:'Mitología',f:'mitologia.json',c:['Griega','Romana','Nórdica','Egipcia','Mesoamericana y andina','Criaturas y héroes'],e:['🏛️','🏺','⚡','🔺','🌽','🐉']},
+ matematicas:{n:'Matemáticas',f:'matematicas.json',c:['Sumas y restas','Multiplicación y división','Fracciones y decimales','Geometría','Porcentajes y problemas','Lógica y álgebra'],e:['➕','✖️','🍕','📐','💯','🧩']}};
 let deck='general',CATS=DECKS.general.c.map((n,i)=>[n,COL[i]]);
 const LV=['','Niños','Jóvenes','Expertos'];
 const PCOL=['#e63946','#1d8cf0','#21b573','#ffb000','#8f5ae8','#ff6fb1'];
@@ -282,7 +284,7 @@ function init3d(){
  if(ctl){ctl.enablePan=false;ctl.minDistance=12;ctl.maxDistance=46;ctl.maxPolarAngle=1.32;ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.7}
  sc.add(new THREE.HemisphereLight('#fff4e0','#3a2418',.75));
  const dl=new THREE.DirectionalLight('#fff1d6',.95);dl.position.set(9,22,7);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-14,right:14,top:14,bottom:-14});dl.shadow.bias=-.0005;sc.add(dl);
- const tab=new THREE.Mesh(new THREE.CircleGeometry(70,64),new THREE.MeshStandardMaterial({map:woodTex(),roughness:.85}));tab.rotation.x=-Math.PI/2;tab.receiveShadow=true;sc.add(tab);
+ const tab=new THREE.Mesh(new THREE.CircleGeometry(70,64),new THREE.MeshStandardMaterial({map:woodTex(),roughness:.85}));tab.rotation.x=-Math.PI/2;tab.receiveShadow=true;sc.add(tab);G.tab=tab;
  const yaw=new THREE.Group(),die=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.3,1.3),[3,4,1,6,2,5].map(v=>new THREE.MeshStandardMaterial({map:dieTex(v),roughness:.4})));
  die.castShadow=true;yaw.add(die);yaw.position.set(0,1.6,0);sc.add(yaw);
  Object.assign(G,{rd,sc,cam,ctl,yaw,die,ok:true});
@@ -342,7 +344,7 @@ function avatarMesh(av,col){if(!AVB[av])return pawn(col);const g=new THREE.Group
  const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
  add(CYL(.42,.46,.1,24),M(col),0,.05,0);AVB[av]({M,add});return g}
 /* ---- tableros: clásico, montaña en espiral y pirámide escalonada ---- */
-const BOARDS={clasico:'Clásico',montana:'Montaña',piramide:'Pirámide'};
+const BOARDS={clasico:'Clásico',montana:'Montaña',piramide:'Pirámide',zodiaco:'Zodiaco',nave:'Nave',castillo:'Castillo'};
 let board=ls.get('avss_board','clasico');if(!BOARDS[board])board='clasico';
 const curBoard=()=>S&&S.board&&BOARDS[S.board]?S.board:board;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -356,7 +358,7 @@ function boardClassic(gr){const base=new THREE.Mesh(CYL(10.3,10.5,.5,80),new THR
   if(isMed(i)){const[x,z]=sqXZ(i,7.95);gemAt(gr,new THREE.Vector3(x,2.1,z),col)}}
  const hub=new THREE.Mesh(CYL(5.7,5.9,.45,80),[new THREE.MeshStandardMaterial({color:'#2a1a12'}),new THREE.MeshStandardMaterial({map:hubTex(),roughness:.7}),new THREE.MeshStandardMaterial({color:'#2a1a12'})]);
  hub.position.y=.72;hub.rotation.y=Math.PI/2;hub.castShadow=hub.receiveShadow=true;gr.add(hub);
- if(document.fonts)document.fonts.ready.then(()=>{hub.material[1].map=hubTex();hub.material[1].needsUpdate=true});
+ if(document.fonts)document.fonts.ready.then(()=>{hub.material[1].map=(hub.userData.tex||hubTex)();hub.material[1].needsUpdate=true});
  return{cd:1,ty:0,ts:1,die:new THREE.Vector3(0,1.6,0),
   sq:i=>{const[x,z]=sqXZ(i,7.95);return{v:new THREE.Vector3(x,.5+sqH(i),z),o:new THREE.Vector3(x,0,z).normalize(),sp:.52}},
   fin:j=>{const a=j*Math.PI/3+.4;return new THREE.Vector3(Math.cos(a)*2.6,.95,Math.sin(a)*2.6)}}}
@@ -390,9 +392,79 @@ function boardPyramid(gr){const HS=[10.2,8.1,6.0,3.9],TH2=1.45,TEMPLE=1.35,CNT=[
  return{cd:1.08,ty:2.6,ts:.95,die:new THREE.Vector3(0,yTop+1.5+.65,0),
   sq:i=>({v:L[i].v.clone(),o:L[i].o.clone(),sp:.28}),
   fin:j=>{const w=(HS[3]+TEMPLE)/2+.15,c=[[1,1],[-1,1],[-1,-1],[1,-1]][j%4],e=j>=4?.55:0;return new THREE.Vector3(c[0]*(w-e),yTop,c[1]*(w+e))}}}
+/* ---- tableros nuevos: zodiaco, nave espacial y castillo ---- */
+function starField(gr,n,R,seed){const r=rng(seed||7),p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=r()*2*Math.PI,v=Math.acos(1-r()*1.15),d=R*(.75+r()*.25);p[i*3]=d*Math.sin(v)*Math.cos(u);p[i*3+1]=d*Math.cos(v)-4;p[i*3+2]=d*Math.sin(v)*Math.sin(u)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const s=new THREE.Points(g,new THREE.PointsMaterial({color:'#ffffff',size:.35,sizeAttenuation:true,fog:false}));gr.add(s);return s}
+const ZOD=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+function zodTex(){return canvasTex(1024,1024,(x,w)=>{const c=w/2,gd=x.createRadialGradient(c,c,40,c,c,512);gd.addColorStop(0,'#2a3470');gd.addColorStop(1,'#0b1030');x.fillStyle=gd;x.fillRect(0,0,w,w);
+ const r=rng(11);for(let i=0;i<160;i++){x.fillStyle=`rgba(255,255,255,${.3+r()*.6})`;x.beginPath();x.arc(r()*w,r()*w,r()*2.2+.4,0,7);x.fill()}
+ x.strokeStyle='#e8c25a';x.lineWidth=10;[492,352].forEach(R=>{x.beginPath();x.arc(c,c,R,0,7);x.stroke()});x.lineWidth=4;
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;x.beginPath();x.moveTo(c+352*Math.cos(a),c+352*Math.sin(a));x.lineTo(c+492*Math.cos(a),c+492*Math.sin(a));x.stroke()}
+ x.fillStyle='#f6dc8a';x.textAlign='center';x.textBaseline='middle';x.font='800 78px "Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",serif';
+ ZOD.forEach((z,k)=>{const a=(k+.5)*Math.PI/6;x.save();x.translate(c+422*Math.cos(a),c+422*Math.sin(a));x.rotate(a+Math.PI/2);x.fillText(z+'︎',0,0);x.restore()});
+ const sg=x.createRadialGradient(c,c,10,c,c,170);sg.addColorStop(0,'#fff6c8');sg.addColorStop(.6,'#f2b83a');sg.addColorStop(1,'#c9801c');
+ x.fillStyle='#e8c25a';for(let k=0;k<16;k++){const a=k*Math.PI/8;x.beginPath();x.moveTo(c+150*Math.cos(a-.12),c+150*Math.sin(a-.12));x.lineTo(c+(k%2?230:290)*Math.cos(a),c+(k%2?230:290)*Math.sin(a));x.lineTo(c+150*Math.cos(a+.12),c+150*Math.sin(a+.12));x.fill()}
+ x.fillStyle=sg;x.beginPath();x.arc(c,c,165,0,7);x.fill()})}
+function boardZodiac(gr){const B=boardClassic(gr);gr.children[0].material.color.set('#1b2150');
+ const hub=gr.children.find(m=>Array.isArray(m.material));hub.userData.tex=zodTex;hub.material[1].map=zodTex();hub.material[0].color.set('#0b1030');
+ const gold=new THREE.MeshStandardMaterial({color:'#e8c25a',metalness:.7,roughness:.3});
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(10.45,.18,10,100),gold);rim.rotation.x=Math.PI/2;rim.position.y=.5;gr.add(rim);
+ for(let k=0;k<12;k++){const a=k*Math.PI/6,s=new THREE.Mesh(new THREE.OctahedronGeometry(.22),gold);s.position.set(Math.cos(a)*10.45,.75,Math.sin(a)*10.45);gr.add(s)}
+ starField(gr,900,80,3);return Object.assign(B,{bg:'#070b1f',table:false})}
+function boardShip(gr){const A=10,Bb=5.8,DY=1.4,n=2000,pts=[],cum=[0];
+ for(let k=0;k<=n;k++){const t=k/n*2*Math.PI;pts.push([A*Math.cos(t),-Bb*Math.sin(t)]);if(k)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]))}
+ const P=cum[n],L=[];let k=0;
+ for(let i=0;i<N;i++){const s=(i+.5)*P/N;while(cum[k+1]<s)k++;const[x,z]=pts[k],o=new THREE.Vector3(x/(A*A),0,z/(Bb*Bb)).normalize(),h=isMed(i)?.4:.22,v=new THREE.Vector3(x,DY+h,z);
+  L.push({v,o});tileAt(gr,i,v,Math.atan2(o.x,o.z),1.25,2.1,h+.15)}
+ const hullM=new THREE.MeshStandardMaterial({color:'#c9d2dc',metalness:.55,roughness:.35}),dk=new THREE.MeshStandardMaterial({color:'#4a5566',metalness:.6,roughness:.4});
+ const hull=new THREE.Mesh(CYL(1,.82,DY,72),hullM);hull.scale.set(A+1.7,1,Bb+1.7);hull.position.y=DY/2;hull.castShadow=hull.receiveShadow=true;gr.add(hull);
+ const belly=new THREE.Mesh(new THREE.SphereGeometry(1,48,16,0,Math.PI*2,Math.PI/2,Math.PI/2),dk);belly.scale.set(A+1.2,1.4,Bb+1.2);belly.position.y=.15;gr.add(belly);
+ const deck=new THREE.Mesh(CYL(1,1,.06,72),new THREE.MeshStandardMaterial({color:'#2d3646',metalness:.4,roughness:.6}));deck.scale.set(A-1.3,1,Bb-1.3);deck.position.y=DY+.03;gr.add(deck);
+ const lights=new THREE.MeshStandardMaterial({color:'#8ff3ff',emissive:'#38d8ff',emissiveIntensity:1.2});
+ for(let q=0;q<28;q++){const t=q/28*2*Math.PI,l=new THREE.Mesh(SPH(.14,8,6),lights);l.position.set((A+1.72)*Math.cos(t),DY*.55,(Bb+1.72)*Math.sin(t));gr.add(l)}
+ const nose=new THREE.Mesh(CONE(1.5,4,24),hullM);nose.rotation.z=-Math.PI/2;nose.position.set(A+3.3,.75,0);nose.scale.set(1,1,.7);gr.add(nose);
+ [-2.6,0,2.6].forEach((z,q)=>{const e=new THREE.Mesh(CYL(q===1?1.1:.85,q===1?1.3:1,3,24),dk);e.rotation.z=Math.PI/2;e.position.set(-A-2.4,.8,z);gr.add(e);
+  const f=new THREE.Mesh(CYL(q===1?.95:.72,q===1?.95:.72,.12,24),new THREE.MeshStandardMaterial({color:'#ff9a3c',emissive:'#ff6a00',emissiveIntensity:1.6}));f.rotation.z=Math.PI/2;f.position.set(-A-3.95,.8,z);gr.add(f)});
+ [-1,1].forEach(sd=>{const w=new THREE.Mesh(BOX(4.2,.18,2.4),dk);w.position.set(-3.5,.35,sd*(Bb+2.6));w.rotation.y=sd*.3;w.castShadow=true;gr.add(w)});
+ const fin=new THREE.Mesh(BOX(2.4,2,.2),dk);fin.position.set(-A-1.6,DY+.6,0);gr.add(fin);
+ const ring=new THREE.Mesh(CYL(3.6,3.8,.5,48),dk);ring.position.y=DY+.25;gr.add(ring);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(3.4,40,20,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#9fe8ff',transparent:true,opacity:.22,metalness:.2,roughness:.05,depthWrite:false}));dome.position.y=DY+.5;gr.add(dome);
+ const pad=new THREE.Mesh(CYL(.9,1,.25,24),dk);pad.position.y=DY+3.9+.1;gr.add(pad);
+ starField(gr,1100,80,5);
+ const pl=new THREE.Mesh(SPH(9,40,30),new THREE.MeshStandardMaterial({color:'#d9744a',roughness:.9,fog:false}));pl.position.set(-38,-2,-46);gr.add(pl);
+ const pr=new THREE.Mesh(new THREE.RingGeometry(11.5,15,64),new THREE.MeshBasicMaterial({color:'#e8c79a',side:THREE.DoubleSide,transparent:true,opacity:.6,fog:false}));pr.position.copy(pl.position);pr.rotation.set(1.2,.3,0);gr.add(pr);
+ const moon=new THREE.Mesh(SPH(3,24,16),new THREE.MeshStandardMaterial({color:'#b8c4d6',roughness:1,fog:false}));moon.position.set(42,6,-40);gr.add(moon);
+ return{cd:1.05,ty:1.2,ts:.82,bg:'#050816',table:false,die:new THREE.Vector3(0,DY+4.85,0),
+  sq:i=>({v:L[i].v.clone(),o:L[i].o.clone(),sp:.3}),
+  fin:j=>{const a=j*Math.PI/3+.3;return new THREE.Vector3(Math.cos(a)*1.9,DY+.5,Math.sin(a)*1.9)}}}
+function boardCastle(gr){const W=8,WH=3,WT=2.4,KH=6,KW=2.4,L=[];
+ const stone=new THREE.MeshStandardMaterial({color:'#b7ae9e',roughness:.95}),dark=new THREE.MeshStandardMaterial({color:'#8d8474',roughness:.95}),roofM=new THREE.MeshStandardMaterial({color:'#4b5fa8',roughness:.7});
+ const grass=new THREE.Mesh(new THREE.CircleGeometry(70,64),new THREE.MeshStandardMaterial({color:'#3f7a34',roughness:1}));grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;gr.add(grass);
+ const water=new THREE.MeshStandardMaterial({color:'#3a8fd6',roughness:.2,metalness:.1});
+ [[0,W+2.6,2*W+7.6,2.2],[0,-W-2.6,2*W+7.6,2.2],[W+2.6,0,2.2,2*W+3.2],[-W-2.6,0,2.2,2*W+3.2]].forEach(([x,z,w,d])=>{const m=new THREE.Mesh(BOX(w,.1,d),water);m.position.set(x,.03,z);m.receiveShadow=true;gr.add(m)});
+ const yard=new THREE.Mesh(BOX(2*W-WT,.1,2*W-WT),new THREE.MeshStandardMaterial({color:'#c9b98f',roughness:1}));yard.position.y=.05;yard.receiveShadow=true;gr.add(yard);
+ const sides=[[0,1],[1,0],[0,-1],[-1,0]];
+ sides.forEach(([ox,oz])=>{const m=new THREE.Mesh(BOX(ox?WT:2*W,WH,oz?WT:2*W),stone);m.position.set(ox*W,WH/2,oz*W);m.castShadow=m.receiveShadow=true;gr.add(m);
+  for(let q=-6;q<=6;q++){if(q%2)continue;const mm=new THREE.Mesh(BOX(ox?.35:.6,.55,oz?.35:.6),dark),u=q*1.02;mm.position.set(ox?ox*(W+WT/2-.18):u,WH+.27,oz?oz*(W+WT/2-.18):u);mm.castShadow=true;gr.add(mm)}});
+ const gate=new THREE.Mesh(BOX(2.2,2.2,.1),new THREE.MeshStandardMaterial({color:'#4a2e1a'}));gate.position.set(0,1.1,W+WT/2+.02);gr.add(gate);
+ const bridge=new THREE.Mesh(BOX(2.4,.18,3.6),new THREE.MeshStandardMaterial({color:'#8a5a33'}));bridge.position.set(0,.12,W+WT/2+1.8);gr.add(bridge);
+ [[1,1],[-1,1],[-1,-1],[1,-1]].forEach(([x,z])=>{const t=new THREE.Mesh(CYL(1.7,1.85,WH+1.8,20),stone);t.position.set(x*W,(WH+1.8)/2,z*W);t.castShadow=t.receiveShadow=true;gr.add(t);
+  const r=new THREE.Mesh(CONE(2.15,2.6,20),roofM);r.position.set(x*W,WH+1.8+1.3,z*W);r.castShadow=true;gr.add(r);
+  const fl=new THREE.Mesh(BOX(.05,.5,.8),new THREE.MeshStandardMaterial({color:'#e63946',side:THREE.DoubleSide}));fl.position.set(x*W,WH+4.6,z*W+.4);gr.add(fl);
+  const pole=new THREE.Mesh(CYL(.04,.04,1,6),dark);pole.position.set(x*W,WH+4.4,z*W);gr.add(pole)});
+ let i=0;sides.forEach(([ox,oz],sd)=>{const tx=-oz,tz=ox;
+  for(let q=0;q<9;q++){const u=-5.52+q*1.38,h=isMed(i)?.4:.22,v=new THREE.Vector3(ox*W+tx*u,WH+h,oz*W+tz*u),o=new THREE.Vector3(ox,0,oz);
+   L.push({v,o});tileAt(gr,i,v,Math.atan2(ox,oz),1.25,1.7,h+.15);i++}});
+ const keep=new THREE.Mesh(BOX(KW*2,KH,KW*2),stone);keep.position.y=KH/2;keep.castShadow=keep.receiveShadow=true;gr.add(keep);
+ for(let q=0;q<4;q++){const[ox,oz]=sides[q];for(let u=-2;u<=2;u+=1){if(Math.abs(u)===2&&q%2)continue;const mm=new THREE.Mesh(BOX(oz?.6:.35,.6,oz?.35:.6),dark);mm.position.set(ox?ox*(KW-.17):u*1.05,KH+.3,oz?oz*(KW-.17):u*1.05);mm.castShadow=true;gr.add(mm)}}
+ [[0,KW+.01],[KW+.01,0],[0,-KW-.01],[-KW-.01,0]].forEach(([x,z])=>{const wnd=new THREE.Mesh(BOX(z?.5:.05,.9,z?.05:.5),new THREE.MeshStandardMaterial({color:'#2b2018'}));wnd.position.set(x,KH*.62,z);gr.add(wnd)});
+ return{cd:1.22,ty:2.4,ts:.82,bg:'#6fa8dc',table:false,die:new THREE.Vector3(0,KH+1.25,0),
+  sq:i=>({v:L[i].v.clone(),o:L[i].o.clone(),sp:.3}),
+  fin:j=>{const c=[[1,1],[-1,1],[-1,-1],[1,-1]][j%4],e=j>=4?.45:0;return new THREE.Vector3(c[0]*(1.45-e),KH,c[1]*(1.45+e*.2))}}}
 function buildBoard(id){if(!G.sc)return;if(!BOARDS[id])id='clasico';if(G.bid===id&&G.B)return;
  if(G.board)G.sc.remove(G.board);G.gems=[];G.tokens.forEach(t=>G.sc.remove(t.m));G.tokens=[];
- const gr=new THREE.Group();G.board=gr;G.sc.add(gr);G.B=(id==='montana'?boardMountain:id==='piramide'?boardPyramid:boardClassic)(gr);G.bid=id;
+ const gr=new THREE.Group();G.board=gr;G.sc.add(gr);G.B=({montana:boardMountain,piramide:boardPyramid,zodiaco:boardZodiac,nave:boardShip,castillo:boardCastle}[id]||boardClassic)(gr);G.bid=id;
+ const bg=G.B.bg||'#2b1a12';G.sc.background.set(bg);G.sc.fog.color.set(bg);if(G.tab)G.tab.visible=G.B.table!==false;
  G.yaw.position.copy(G.B.die);if(G.ctl){G.ctl.target.set(0,G.B.ty,0);G.ctl.update()}G.fit&&G.fit();if(S)syncTokens()}
 function tokPos(j,p){const B=G.B;if(!B)return new THREE.Vector3();if(p<0)return B.fin(j);const q=B.sq(((p%N)+N)%N);return q.v.add(q.o.multiplyScalar((j-2.5)*q.sp))}
 
@@ -593,8 +665,8 @@ $('#flashB').onclick=()=>{qzOpen('⚡ Ronda relámpago');const st=$('#qzStart');
    $('#qzAgain').onclick=()=>$('#flashB').click();if(best)sfx.win();say([[`${name}, hiciste ${sc} aciertos${best?'. ¡Nuevo récord!':''}`,'es-MX']])}})}};
 
 /* 📅 reto del día */
-const DAYDECK=['general','musica','peliculas','ingles','italiano'];
-function dayInfo(){const t=today(),n=Math.round(new Date(t+'T12:00:00Z').getTime()/864e5);return{t,n,d:DAYDECK[n%5]}}
+const DAYDECK=['general','musica','peliculas','ingles','italiano','mitologia','matematicas'];
+function dayInfo(){const t=today(),n=Math.round(new Date(t+'T12:00:00Z').getTime()/864e5);return{t,n,d:DAYDECK[n%DAYDECK.length]}}
 function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function streakNow(){const I=ls.get('avss_daily',{});return I.last===today()||I.last===today(-1)?(I.streak|0):0}
 function refreshQuick(){const D=dayInfo(),I=ls.get('avss_daily',{}),k=streakNow(),done=I.done&&I.done[D.t]!==undefined;
@@ -607,7 +679,7 @@ $('#dailyB').onclick=()=>{const D=dayInfo(),I=ls.get('avss_daily',{}),done=I.don
   qzRun({name,count:5,next:n=>n<5?{d:D.d,i:list[n],r:B.a[list[n]]}:null,onEnd:sc=>{const J=ls.get('avss_daily',{});let note='';
    if(!done){J.done=J.done||{};J.done[D.t]=sc;J.streak=J.last===today(-1)?(J.streak|0)+1:J.last===D.t?(J.streak|0):1;J.last=D.t;J.best=Math.max(J.best|0,J.streak);const ks=Object.keys(J.done).sort();while(ks.length>40)delete J.done[ks.shift()];ls.set('avss_daily',J);note=`Racha: 🔥 ${J.streak} día${J.streak>1?'s':''}${J.streak>=J.best&&J.streak>1?' · ¡tu mejor racha!':''}`}
    else note='Repaso: tu resultado oficial de hoy no cambia.';
-   $('#qzInfo').textContent='';$('#qzEnd').innerHTML=`<div class="big">${sc} / 5</div><p class="sub" style="text-align:center">${esc(note)}</p><p class="note">Mañana habrá 5 preguntas nuevas de ${esc(DECKS[DAYDECK[(D.n+1)%5]].n)}.</p>`;if(sc===5)sfx.win();say([[`${sc} de 5. ${note}`,'es-MX']])}})}).catch(()=>toast('No se pudieron cargar las preguntas'))}};
+   $('#qzInfo').textContent='';$('#qzEnd').innerHTML=`<div class="big">${sc} / 5</div><p class="sub" style="text-align:center">${esc(note)}</p><p class="note">Mañana habrá 5 preguntas nuevas de ${esc(DECKS[DAYDECK[(D.n+1)%DAYDECK.length]].n)}.</p>`;if(sc===5)sfx.win();say([[`${sc} de 5. ${note}`,'es-MX']])}})}).catch(()=>toast('No se pudieron cargar las preguntas'))}};
 
 /* 📊 estadísticas */
 $('#statsB').onclick=()=>{qzOpen('📊 Estadísticas');const st=$('#qzStart');st.hidden=false;const ns=names();
