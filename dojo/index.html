@@ -100,6 +100,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-06 · GOLPES MARCADOS: más anticipación y extensión según la fuerza (EMP: chico 1.3, mediano 1.34, fuerte 1.45), salida explosiva, pausa en el impacto antes de regresar, y estela del puño/pie que golpea (blanca, amarilla o naranja según la fuerza). Hitboxes y tiempos sin cambios.
 // 2026-12-06 · ROSTROS Y CUERPOS MÁS REALES: cabeza esculpida por persona (cráneo, quijada, mentón, pómulos, arco de ceja; HEADP), narices con puente y aletas, barba de Murillo que sigue la quijada, candado y rapado de Emmanuel pegados al cráneo, chivo de Benja, sin la barbita de Jesús, brillo en los ojos, tonos de piel según las fotos; brazos y piernas con músculo (bíceps, antebrazo, muslo, pantorrilla) y trapecios.
 // 2026-12-06 · MOVILIDAD ESTILO KOF: 4 saltos (toque ↑ = salto corto rápido, mantener ↑ = salto normal, ↓ luego ↑ = súper salto corto / súper salto largo con estela de imágenes), CARRERA continua (→→ y mantén →: corre con braceo y polvo, se frena derrapando al soltar; desde la carrera puedes golpear con impulso, lanzar el especial o saltar lejos), despegue con polvo y cuerpo inclinado en los súper saltos. Nueva lección «MOVILIDAD KOF» y movimientos en la lista de golpes.
 // 2026-12-06 · Expresiones faciales (todos los humanos): boca que se abre con dientes y labio inferior (grita de dolor al recibir golpe, exhala «¡sh!» al soltar golpes fuertes, jadea con el aguante bajo, boca floja mareado y en el piso, grita al ganar); cejas que se fruncen al cargar y al cubrirse y se levantan con dolor o miedo. Cada peleador a su modo: Jesús ICT grita asustado y habla en «¿Bueno?», Benja apenas abre la boca (cigarro), Emmanuel sonríe al provocar.
@@ -1422,22 +1423,25 @@ const MULTI3={zarpas:{seq:['jab','cross','jab'],mid:'jabW'},taladro:{seq:['spin'
   tormenta:{seq:['jab','cross','hookFB','headhook','bodykick','upper','highkick'],mid:'charge'}};
 const mixP=(a,b,t)=>{const o={};for(const k in a)o[k]=a[k]+((b[k]??a[k])-a[k])*t;return o;};
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+// golpes marcados: más anticipación, más extensión (abiertos) y una pausa en el punto de impacto para que se distinga cada uno
+const EMP={L:1.3,M:1.34,H:1.45};
+function emph(base,P,k){if(k===1)return P;const o={...P},kl=1+(k-1)*.45;for(const key in P){const b=base[key];if(b===undefined||typeof P[key]!=='number')continue;o[key]=b+(P[key]-b)*(key[0]==='l'||key==='ftF'||key==='ftN'?kl:key==='sp'||key==='hd'?1+(k-1)*.35:k);}return o;}
 function movePose(f,m){
-  const t=f.mf,base=m.crouch?PZ.crouch:guardOf(f);
+  const t=f.mf,base=m.crouch?PZ.crouch:guardOf(f),EK=m.grab||m.prov||m.taunt&&t<m.taunt?1:EMP[m.str||STR[m.id]]||1.25;
   if(m.taunt&&t<m.taunt){const p={...(f.def.look==='inge'?PZ.answer:f.def.look==='benja'?PZ.light:PZ.taunt)};if(f.def.look==='benja'&&t===3)pops.push({x:f.x,y:f.y-215,t:0,txt:'*CLIC*',c:'#ffb74d'});if(f.def.look==='inge'&&t===2)pops.push({x:f.x,y:f.y-215,t:0,txt:'¿BUENO?',c:'#7fd3ff'});p.hd+=.06*Math.sin(t*.9);p.aNf+=.08*Math.sin(t*1.3);return p;} // provoca: se agarra el colmillo
   if(m.id==='lluvia'&&t<70){const k=(t-26)%7;return relP(f,k<3?PZ.phoneW:PZ.phone);}
   if(MULTI3[m.id]){const seq=MULTI3[m.id].seq,MID=relP(f,PZ[MULTI3[m.id].mid]),ws=windows(m);
     if(t<ws[0].s)return mixP(base,MID,ease(t/Math.max(1,ws[0].s-2)));
-    for(let i=0;i<ws.length;i++){const w=ws[i],nxt=ws[i+1];const P=relP(f,PZ[seq[i]]||PZ.jab);
+    for(let i=0;i<ws.length;i++){const w=ws[i],nxt=ws[i+1];const P=emph(base,relP(f,PZ[seq[i]]||PZ.jab),EK);
       if(t<=w.e)return t<w.s?mixP(MID,P,ease((t-(w.s-5))/5)):P;
       if(!nxt||t<nxt.s){if(!nxt)return mixP(P,base,ease((t-w.e)/Math.max(1,moveLen(m)-w.e)));return mixP(P,MID,ease((t-w.e)/Math.max(1,nxt.s-w.e)));}}
     return base;}
   const k=MOVE3[m.id];if(!k)return mixP(base,PZ.cross,.6);
-  const Wp=relP(f,PZ[k[0]]),Hp=relP(f,PZ[k[1]]),Rp=k[2]?relP(f,PZ[k[2]]):base,s=m.startup,a=m.active;
+  const Wp=emph(base,relP(f,PZ[k[0]]),1+(EK-1)*1.3),Hp=emph(base,relP(f,PZ[k[1]]),EK),Rp=k[2]?relP(f,PZ[k[2]]):base,s=m.startup,a=m.active;
   if(m.airMove){const u=ease(t/Math.max(1,s));return mixP(Wp,Hp,u);}
-  if(t<=s){const u=t/Math.max(1,s);return u<.62?mixP(base,Wp,ease(u/.62)):mixP(Wp,Hp,ease((u-.62)/.38));}
-  if(t<=s+a){if((m.str||STR[m.id])==='H'){const u=1-(t-s)/Math.max(1,a);return mixP(base,Hp,1+.14*u);}return Hp;}
-  return mixP(Hp,Rp,ease((t-s-a)/Math.max(1,m.recovery)));
+  if(t<=s){const u=t/Math.max(1,s);return u<.62?mixP(base,Wp,ease(u/.62)):mixP(Wp,Hp,Math.pow((u-.62)/.38,.6));}   // sale disparado
+  if(t<=s+a){if((m.str||STR[m.id])==='H'){const u=1-(t-s)/Math.max(1,a);return mixP(base,Hp,1+.1*u);}return Hp;}
+  const ur=(t-s-a)/Math.max(1,m.recovery);return ur<.3?Hp:mixP(Hp,Rp,ease((ur-.3)/.7));                      // se queda marcado un instante
 }
 // ---- caminado realista: pies plantados en el piso (no patinan), IK de pierna, peso y rebote según el estilo ----
 const STY={angel:{lean:-.12,hd:.1,bob:8,liftF:10,liftN:8,roll:.16,weave:.1},benja:{lean:.03,hd:.02,bob:3,liftF:5,liftN:5,roll:.08,weave:0,casual:true,pockets:true},inge:{lean:.02,hd:0,bob:3,liftF:7,liftN:7,roll:.12,weave:0,casual:true},emmanuel:{lean:-.04,hd:0,bob:5,liftF:9,liftN:6,roll:.2,weave:.05},murillo:{lean:-.17,hd:.17,bob:5,liftF:6,liftN:4,roll:.14,weave:.09},fel:{lean:-.2,hd:.14,bob:4,liftF:8,liftN:5,roll:.1,weave:.06},dummy:{lean:-.1,hd:.04,bob:2.5,liftF:9,liftN:7,roll:.05,weave:0}};
@@ -1608,11 +1612,28 @@ function draw3D(f){
   R3.gl.render(R3.scene,R3.cam);
   // sombra
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(f.x,GY+4,48*(1-(GY-f.y)/400),9,0,0,Math.PI*2);ctx.fill();
+  strikeTrail(f,M);
   ctx.save();ctx.translate(f.x,f.y);if(f.facing<0)ctx.scale(-1,1);
   r3TrailDraw(f);
   ctx.drawImage(R3.gl.domElement,-R3.ax,-R3.ay,R3.CW,R3.CH);ctx.restore();
   r3TrailCap(f);
 }
+// estela del golpe: sigue al puño o al pie que va al frente, con el color de la fuerza del golpe (chico blanco, mediano amarillo, fuerte naranja)
+const TRC={L:'225,242,255',M:'255,214,90',H:'255,120,50'};
+function strikeTrail(f,M){const m=f.move,T=f.str_||(f.str_=[]);
+  const on=m&&!m.grab&&!m.prov&&!(m.taunt&&f.mf<m.taunt)&&(()=>{const ws=windows(m);if(!ws.length)return false;const a=ws[0].s-3,b=ws[ws.length-1].e+2;return f.mf>=a&&f.mf<=b;})();
+  if(on&&f.strF!==frame){f.strF=frame;const v=new R3.T.Vector3(),c=R3.cam;let best=null;
+    const idx=[7,9,0,2];for(const i of idx){const q=M.probes[i];if(!q)continue;q.getWorldPosition(v);v.project(c);
+      const px=(v.x+1)/2*R3.CW-R3.ax,py=(1-v.y)/2*R3.CH-R3.ay,s=(BODY(f).h||1);if(i<4&&py>-40*s)continue;
+      if(!best||px>best.px)best={px,py};}
+    if(best){if(T.mv!==m||T.mf0>f.mf){T.length=0;T.mv=m;}T.mf0=f.mf;T.push({x:f.x+best.px*f.facing,y:f.y+best.py,t:frame});if(T.length>7)T.shift();T.col=TRC[m.str||STR[m.id]]||TRC.M;}}
+  if(!on&&T.length&&frame-T[T.length-1].t>5)T.length=0;
+  if(T.length<2)return;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i],age=frame-b.t,k=i/(T.length-1);if(age>8)continue;
+    ctx.strokeStyle='rgba('+T.col+','+(.55*k*(1-age/9)).toFixed(3)+')';ctx.lineWidth=2+k*(T.col===TRC.H?13:T.col===TRC.M?10:7);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  ctx.restore();}
 // estela de imágenes (súper salto y carrera rápida estilo KOF): copias tintadas del cuadro anterior, baratas para el celular
 function r3TrailCap(f){const T=f.trail||(f.trail=[]),on=(f.jt==='hyper'||f.jt==='hhop')&&!f.ground;
   if(on&&frame%3===0&&f.trailF!==frame){f.trailF=frame;let c=T.length>=3?T.shift().c:document.createElement('canvas');c.width=190;c.height=150;
