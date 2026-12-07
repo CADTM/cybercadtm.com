@@ -12,7 +12,7 @@
    PICTURE: el tablero 3D con su dado y sus fichas llena toda la pantalla
    COLOUR+TYPE: nogal, cartón crema y seis colores de categoría; Baloo 2 + Nunito
    LAYOUT: tablero a pantalla completa, paneles de cartón flotando encima */
-:root{color-scheme:light;--card:#fff8ea;--ink:#2a1a12;--mut:#7a6455;--line:#e7d6b6;--acc:#e0397a;--wood:#2b1a12}
+:root{color-scheme:light;--card:#fff8ea;--ink:#2a1a12;--mut:#7a6455;--line:#e7d6b6;--acc:#ff3d7f;--wood:#2b1a12}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--wood);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
 h1,h2,h3,.bal{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
@@ -102,20 +102,44 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 <div class="qf"><div id="qFeed"></div><button class="btn ghost" id="f50B">Comodín 50/50</button><button class="btn ghost" id="pronB">🔊 Pronunciar</button><button class="btn ghost" id="moreB">Saber más</button><button class="btn" id="nextB">Continuar</button></div></div></div></div>
 
 <style>
-#setup{background:radial-gradient(ellipse at center,rgba(43,26,18,.25),rgba(43,26,18,.85))}
-.sp{width:min(740px,96vw);padding:24px;margin:auto}
-.sp h1{font-size:clamp(34px,6vw,52px);color:var(--acc)}
+#setup{background:linear-gradient(135deg,rgba(255,94,155,.78),rgba(255,170,64,.72) 35%,rgba(64,206,190,.72) 68%,rgba(123,96,255,.8));background-size:300% 300%;animation:sky 18s ease infinite}
+@keyframes sky{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.floaty{position:fixed;inset:0;pointer-events:none;overflow:hidden}.floaty span{position:absolute;bottom:-60px;font-size:34px;opacity:.55;animation:flo 16s linear infinite;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.floaty span:nth-child(1){left:4%;animation-delay:0s}.floaty span:nth-child(2){left:14%;animation-delay:-5s;font-size:44px}.floaty span:nth-child(3){left:26%;animation-delay:-10s}.floaty span:nth-child(4){left:38%;animation-delay:-2s}.floaty span:nth-child(5){left:52%;animation-delay:-12s;font-size:40px}.floaty span:nth-child(6){left:64%;animation-delay:-7s}.floaty span:nth-child(7){left:74%;animation-delay:-14s;font-size:46px}.floaty span:nth-child(8){left:84%;animation-delay:-3s}.floaty span:nth-child(9){left:92%;animation-delay:-9s}.floaty span:nth-child(10){left:46%;animation-delay:-15s}
+@keyframes flo{from{transform:translateY(0) rotate(0)}to{transform:translateY(-120vh) rotate(360deg)}}
+.sp{width:min(760px,96vw);padding:28px 24px 22px;margin:auto;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(60,20,90,.35),inset 0 -5px 0 #f3e3c6}
+.sp::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,#ff3d7f,#ff9f1c,#ffd60a,#2ec4b6,#3a86ff,#8338ec)}
+.sp h1{font-size:clamp(36px,7vw,58px);color:var(--acc);text-shadow:0 3px 0 rgba(0,0,0,.12)}
+#ttl span{display:inline-block;animation:hop 2.6s ease-in-out infinite}
+@keyframes hop{0%,70%,100%{transform:none}80%{transform:translateY(-8px) rotate(-4deg)}90%{transform:translateY(0) rotate(3deg)}}
+.seg button i,.tc i{font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.seg button i{margin-right:6px}
+.seg button *,.tc *{pointer-events:none}
+#modes button{min-height:52px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cards.sm{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tc{font:inherit;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;background:#fff;border:3px solid var(--c);border-radius:16px;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 0 var(--c)}
+.tc i{grid-row:1/3;font-size:28px;line-height:1;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--c)}
+.tc b{font:800 17px "Baloo 2",sans-serif;line-height:1.1}.tc small{font-size:12px;color:var(--mut);line-height:1.2}
+.tc:hover{transform:translateY(-3px) rotate(-1deg)}
+.tc.on{background:var(--c);color:#fff;transform:translateY(-3px);box-shadow:0 7px 0 rgba(0,0,0,.25)}.tc.on i{background:rgba(255,255,255,.28);animation:wig .5s}.tc.on small{color:#fffe}
+@keyframes wig{25%{transform:rotate(-12deg) scale(1.15)}60%{transform:rotate(10deg) scale(1.1)}}
+.cards.sm .tc{grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:4px;padding:10px 6px}.cards.sm .tc i{grid-row:auto;width:44px;height:44px}.cards.sm .tc b{font-size:15px}
+details.more{border:3px dashed #f0d6a8;border-radius:16px;padding:0 14px}details.more[open]{padding-bottom:14px}
+details.more summary{cursor:pointer;font:800 18px "Baloo 2",sans-serif;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none}details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"▾";margin-left:auto;transition:transform .2s}details.more[open] summary::after{transform:rotate(180deg)}details.more summary small{font:700 13px Nunito,sans-serif;color:var(--mut)}
+#flashB{background:#fff4c7;border-color:#ffd60a}#dailyB{background:#d8f6f1;border-color:#2ec4b6}#statsB{background:#ece6ff;border-color:#8b6cf0}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.sm{grid-template-columns:repeat(3,minmax(0,1fr))}.tc small,details.more summary small{display:none}.tc{grid-template-rows:auto;padding:8px;column-gap:8px}.tc i{grid-row:auto;width:36px;height:36px;font-size:21px;border-radius:11px}.tc b{font-size:14.5px}}
 .sub{color:var(--mut);margin:8px 0 16px;max-width:60ch}
-.seg{display:flex;gap:6px;background:#efe2c8;padding:5px;border-radius:14px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;background:#fff0d4;padding:5px;border-radius:14px;flex-wrap:wrap}
 .seg button{flex:1;font:800 15px Nunito,sans-serif;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;padding:0 10px}
-.seg button.on{background:var(--ink);color:var(--card)}
-.sec{margin-top:16px}.lab{font-size:13px;font-weight:800;color:var(--mut);margin-bottom:6px}
+.seg button.on{background:var(--c,#7b4fd6);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.sec{margin-top:16px}.lab{font:800 16px "Baloo 2",sans-serif;color:var(--ink);margin-bottom:6px}
 .row{display:grid;grid-template-columns:14px minmax(0,1fr) 44px;gap:6px 8px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--line)}.rsel{grid-column:2/4;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .dot{width:14px;height:14px;border-radius:50%}
 .x{min-height:44px;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--mut)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .go{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
-#startB{font:800 22px "Baloo 2",sans-serif;min-height:56px;padding:0 28px;background:var(--acc);color:#fff}
+#startB{font:800 24px "Baloo 2",sans-serif;min-height:60px;padding:0 32px;background:linear-gradient(135deg,#ff3d7f,#ff9f1c);color:#fff;border-radius:16px;box-shadow:0 6px 0 #c2185b;animation:pulse 2s ease-in-out infinite}#startB:active{transform:translateY(4px);box-shadow:0 2px 0 #c2185b}
+@keyframes pulse{50%{transform:scale(1.05)}}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mut)}
 .netgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
 .box label{font-size:13px;font-weight:800;color:var(--mut);display:grid;gap:4px}
@@ -126,11 +150,12 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 #share{margin:10px 0}.shr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#qr svg{width:150px;height:150px;background:#fff;border-radius:10px;display:block}.shl{flex:1;display:grid;gap:8px;min-width:200px}.shb{display:flex;gap:8px;flex-wrap:wrap}a.btn{display:inline-flex;align-items:center;text-decoration:none}#waB{background:#1f9e5c;color:#fff}
 @media(max-width:600px){.opts,.netgrid,.quick{grid-template-columns:1fr}.sp{padding:18px}}
 </style>
-<div id="setup" class="ov"><div class="panel sp">
-<h1>¿A ver si sabes…?</h1>
-<p class="sub">Tira el dado, avanza por el tablero y contesta preguntas de cultura general, música, películas, idiomas, mitología o matemáticas. Junta las medallas, llega al centro y acierta la pregunta final para ganar.</p>
-<div class="seg" id="modes"><button data-m="local" class="on">En esta pantalla</button><button data-m="cpu">Contra la compu</button><button data-m="net">En línea</button></div>
-<div id="mLocal" class="sec"><div class="lab">Jugadores (2 a 6) · cada quien con su nivel y su ficha</div><div id="rows"></div><button class="btn ghost" id="addP">+ Agregar jugador</button></div>
+<div id="setup" class="ov"><div class="floaty" aria-hidden="true"><span>❓</span><span>🎲</span><span>⭐</span><span>🏆</span><span>🎵</span><span>🚀</span><span>❓</span><span>🎲</span><span>⭐</span><span>🧠</span></div><div class="panel sp">
+<h1 id="ttl">¿A ver si sabes…?</h1>
+<p class="sub">Tira el dado, junta las medallas y gana con la pregunta final. ¡A ver quién sabe más!</p>
+<div class="lab">🎮 ¿Cómo quieren jugar?</div>
+<div class="seg" id="modes"><button data-m="local" class="on" style="--c:#e83f8c"><i>👨‍👩‍👧</i>En esta pantalla</button><button data-m="cpu" style="--c:#f57c1f"><i>🤖</i>Contra la compu</button><button data-m="net" style="--c:#2f80ed"><i>🌐</i>En línea</button></div>
+<div id="mLocal" class="sec"><div class="lab">🧑‍🤝‍🧑 Jugadores (2 a 6) · cada quien con su nivel y su ficha</div><div id="rows"></div><button class="btn ghost" id="addP">+ Agregar jugador</button></div>
 <div id="mNet" class="sec" hidden>
 <p class="note" id="netNote">Buscando la conexión en línea…</p>
 <div class="netgrid" id="netForms">
@@ -139,29 +164,30 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 </div>
 <div id="lobby" hidden><div class="lab">Código de la sala · compártelo con tus amigos</div><div id="code"></div><div id="share" hidden><div class="lab">Invita con este link o con el código QR</div><div class="shr"><div id="qr"></div><div class="shl"><input id="shLink" readonly aria-label="Link de la sala"><div class="shb"><button class="btn" id="copyB">Copiar link</button><a class="btn" id="waB" target="_blank" rel="noopener">Mandar por WhatsApp</a></div></div></div></div><ul id="lobbyList"></ul><button class="btn ghost" id="addCpuB">+ Agregar compu</button> <button class="btn ghost" id="leaveB">Salir de la sala</button><p class="note" id="lobbyMsg"></p></div>
 </div>
-<div class="sec" id="boardBox"><div class="lab">Tablero</div><div class="seg" id="boardS"><button data-v="clasico">⭕ Clásico</button><button data-v="montana">🏔️ Montaña</button><button data-v="piramide">🛕 Pirámide</button><button data-v="zodiaco">✨ Zodiaco</button><button data-v="nave">🚀 Nave</button><button data-v="castillo">🏰 Castillo</button></div></div>
-<div class="sec" id="deckBox"><div class="lab">Tema de las preguntas</div><div class="seg" id="deckS"><button data-v="general">Cultura general</button><button data-v="musica">Música</button><button data-v="peliculas">Películas</button><button data-v="ingles">Inglés</button><button data-v="italiano">Italiano</button><button data-v="mitologia">Mitología</button><button data-v="matematicas">Matemáticas</button></div></div>
-<div class="sec"><div class="lab">Leer preguntas en voz alta (en este dispositivo)</div><div class="seg" id="vozS"><button data-v="1">Sí, con voz</button><button data-v="0">Sin voz</button></div></div>
+<div class="sec" id="deckBox"><div class="lab">📚 Elige el tema</div><div class="cards" id="deckS"><button class="tc" data-v="general" style="--c:#2f80ed"><i>🌎</i><b>Cultura general</b><small>Geografía, historia, ciencia…</small></button><button class="tc" data-v="musica" style="--c:#e83f8c"><i>🎵</i><b>Música</b><small>Cantantes, ritmos e instrumentos</small></button><button class="tc" data-v="peliculas" style="--c:#f57c1f"><i>🎬</i><b>Películas</b><small>Cine, caricaturas y series</small></button><button class="tc" data-v="idiomas" style="--c:#14a99a"><i>🗣️</i><b>Idiomas</b><small>Inglés o italiano</small></button><button class="tc" data-v="mitologia" style="--c:#7b4fd6"><i>🏛️</i><b>Mitología</b><small>Dioses, héroes y criaturas</small></button><button class="tc" data-v="matematicas" style="--c:#e5484d"><i>🔢</i><b>Matemáticas</b><small>Cuentas, figuras y acertijos</small></button></div><div id="langBox" class="sec" hidden><div class="lab">🗣️ ¿Qué idioma?</div><div class="seg" id="langS"><button data-v="ingles" style="--c:#14a99a"><i>🇺🇸</i>Inglés</button><button data-v="italiano" style="--c:#14a99a"><i>🇮🇹</i>Italiano</button></div></div></div>
+<div class="sec" id="boardBox"><div class="lab">🗺️ Elige el tablero</div><div class="cards sm" id="boardS"><button class="tc" data-v="clasico" style="--c:#e83f8c"><i>⭕</i><b>Clásico</b></button><button class="tc" data-v="montana" style="--c:#2f9e44"><i>🏔️</i><b>Montaña</b></button><button class="tc" data-v="piramide" style="--c:#d9822b"><i>🛕</i><b>Pirámide</b></button><button class="tc" data-v="zodiaco" style="--c:#3b3b98"><i>✨</i><b>Zodiaco</b></button><button class="tc" data-v="nave" style="--c:#1c7ed6"><i>🚀</i><b>Nave</b></button><button class="tc" data-v="castillo" style="--c:#7b4fd6"><i>🏰</i><b>Castillo</b></button></div></div>
+<details class="more sec" id="moreOpts"><summary>⚙️ Ajustes de la partida <small id="moreSum"></small></summary>
+<div class="sec"><div class="lab">🔊 Leer preguntas en voz alta (en este dispositivo)</div><div class="seg" id="vozS"><button data-v="1">Sí, con voz</button><button data-v="0">Sin voz</button></div></div>
 <div class="opts sec" id="optsBox">
-<div><div class="lab">Forma de jugar</div><div class="seg" id="teamS"><button data-v="0">Cada quien</button><button data-v="1">Por equipos</button></div></div>
-<div><div class="lab">Medallas para ganar</div><div class="seg" id="needS"><button data-v="3">3 · rápida</button><button data-v="4">4</button><button data-v="6">6 · completa</button></div></div>
-<div><div class="lab">Explicación de la respuesta</div><div class="seg" id="expS"><button data-v="1">Siempre</button><button data-v="0">Solo si la pido</button></div></div>
-<div><div class="lab">Tiempo por pregunta</div><div class="seg" id="limS"><button data-v="15">15 s</button><button data-v="25">25 s</button><button data-v="0">Sin límite</button></div></div>
-</div>
-<div class="sec" id="quickBox"><div class="lab">Modos rápidos</div><div class="quick">
+<div><div class="lab">👥 Forma de jugar</div><div class="seg" id="teamS"><button data-v="0">Cada quien</button><button data-v="1">Por equipos</button></div></div>
+<div><div class="lab">🏅 Medallas para ganar</div><div class="seg" id="needS"><button data-v="3">3 · rápida</button><button data-v="4">4</button><button data-v="6">6 · completa</button></div></div>
+<div><div class="lab">💡 Explicación de la respuesta</div><div class="seg" id="expS"><button data-v="1">Siempre</button><button data-v="0">Solo si la pido</button></div></div>
+<div><div class="lab">⏱️ Tiempo por pregunta</div><div class="seg" id="limS"><button data-v="15">15 s</button><button data-v="25">25 s</button><button data-v="0">Sin límite</button></div></div>
+</div></details>
+<div class="sec" id="quickBox"><div class="lab">🎯 Modos rápidos</div><div class="quick">
 <button class="qk" id="flashB"><b>⚡ Ronda relámpago</b><span>60 segundos para contestar todas las que puedas</span></button>
 <button class="qk" id="dailyB"><b>📅 Reto del día</b><span id="dailyInfo">5 preguntas, las mismas para todos</span></button>
 <button class="qk" id="statsB"><b>📊 Estadísticas</b><span>Tus aciertos por categoría y tus errores para repasar</span></button></div></div>
-<div class="go"><button class="btn ghost" id="rulesB">Reglas del juego</button><button class="btn" id="startB">¡A jugar!</button></div>
+<div class="go"><button class="btn ghost" id="rulesB">Reglas del juego</button><button class="btn" id="startB">🎲 ¡A jugar!</button></div>
 <div class="foot"><span id="bankInfo">Cargando preguntas…</span><span>@cybercadtm</span></div>
 </div></div>
 
 <style>
-#rules{background:rgba(25,12,6,.6)}.rp{width:min(640px,96vw);padding:22px}.rp h2{font-size:32px;margin-bottom:8px}
+#rules{background:rgba(70,25,110,.55)}.rp{width:min(640px,96vw);padding:22px}.rp h2{font-size:32px;margin-bottom:8px}
 .rp ol{padding-left:22px;margin:0 0 14px}.rp li{margin-bottom:8px}.cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.cats span{color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:8px}
 #win{background:rgba(25,12,6,.35);pointer-events:none}.wp{padding:26px 30px;text-align:center;pointer-events:auto;animation:pop .5s cubic-bezier(.2,1.4,.5,1)}
 .wp h2{font-size:clamp(34px,7vw,56px);color:var(--acc)}.wp p{color:var(--mut);margin:8px 0 16px}
-#quiz{background:rgba(25,12,6,.62)}.qz{width:min(680px,96vw);padding:18px 20px;margin:auto}.qzh{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.qzh b{font:800 26px "Baloo 2",sans-serif;flex:1}.qzh span{font-weight:800;color:var(--mut)}
+#quiz{background:rgba(70,25,110,.58)}.qz{width:min(680px,96vw);padding:18px 20px;margin:auto}.qzh{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.qzh b{font:800 26px "Baloo 2",sans-serif;flex:1}.qzh span{font-weight:800;color:var(--mut)}
 .qzq{font:800 22px/1.2 "Baloo 2",sans-serif;margin:0;text-wrap:balance}.qzf{min-height:24px;margin-top:12px;font-size:15px}.qzf b{font-family:"Baloo 2",sans-serif;font-size:18px}
 .fl{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--mut)}.recl{margin:6px 0 0;padding-left:24px}.recl li{margin:3px 0}.recl small{color:var(--mut)}
 .big{font:800 72px/1 "Baloo 2",sans-serif;color:var(--acc);text-align:center;margin-top:6px}
@@ -179,7 +205,7 @@ input,select{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;bord
 <li>Elige la respuesta antes de que se acabe el tiempo. Si aciertas ganas una estrella de esa categoría y <b>vuelves a tirar</b>; si fallas, pasa el turno.</li>
 <li>Las casillas altas con gema son <b>casillas medalla</b>: si aciertas ahí ganas la medalla de esa categoría. También la ganas al juntar 3 estrellas del mismo color.</li>
 <li>Cuando juntes las medallas que pide la partida (3, 4 o 6), en tu siguiente turno vas al centro por la <b>pregunta final</b>. Si la aciertas, ¡ganas!</li>
-<li>Antes de empezar elige el <b>tema</b>: cultura general, música, películas, inglés, italiano, mitología o matemáticas. Cada tema tiene sus propias seis categorías en el tablero.</li>
+<li>Antes de empezar elige el <b>tema</b>: cultura general, música, películas, idiomas (inglés o italiano), mitología o matemáticas. Cada tema tiene sus propias seis categorías en el tablero.</li>
 <li><b>Por equipos</b>: elige el equipo de cada jugador; los turnos se alternan y las estrellas y medallas son del equipo.</li>
 <li>Cada quien elige su <b>ficha</b>: Robot, Dino, Gato, Ajolote, Pirata, Mago o el peón. Celebran cuando aciertas y se lamentan cuando fallas.</li>
 <li>Elige el <b>tablero</b>: el clásico redondo, la montaña en espiral, la pirámide escalonada, la rueda del zodiaco, la nave espacial o el castillo. En la montaña y la pirámide las fichas suben hasta la cima; en la nave llegan a la cúpula y en el castillo a la torre del homenaje, donde está la pregunta final.</li>
@@ -210,8 +236,8 @@ const COL=['#2172d9','#d99a00','#7a4ce0','#1f9e5c','#e0397a','#f0661e'];
 const DECKS={general:{n:'Cultura general',f:'preguntas.json',c:['Geografía','Historia','Ciencia','Naturaleza','Arte y Letras','Deportes y Ocio'],e:['🌎','📜','🔬','🌿','🎭','🏆']},
  musica:{n:'Música',f:'musica.json',c:['Música mexicana','Rock y pop','Música latina','Clásica y ópera','Instrumentos','Teoría musical'],e:['🎺','🎸','💃','🎻','🥁','🎼']},
  peliculas:{n:'Películas',f:'peliculas.json',c:['Cine mexicano','Animación','Clásicos','Sagas y héroes','Premios','Actores y directores'],e:['🎬','🧸','🎞️','🦸','🏆','🎥']},
- ingles:{n:'Inglés',f:'ingles.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','✈️']},
- italiano:{n:'Italiano',f:'italiano.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','🍝']},
+ ingles:{n:'Idiomas · Inglés',f:'ingles.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','✈️']},
+ italiano:{n:'Idiomas · Italiano',f:'italiano.json',c:['Vocabulario','Frases','Gramática','Verbos','Números y tiempo','Comida y viajes'],e:['🔤','💬','📝','🏃','🕐','🍝']},
  mitologia:{n:'Mitología',f:'mitologia.json',c:['Griega','Romana','Nórdica','Egipcia','Mesoamericana y andina','Criaturas y héroes'],e:['🏛️','🏺','⚡','🔺','🌽','🐉']},
  matematicas:{n:'Matemáticas',f:'matematicas.json',c:['Sumas y restas','Multiplicación y división','Fracciones y decimales','Geometría','Porcentajes y problemas','Lógica y álgebra'],e:['➕','✖️','🍕','📐','💯','🧩']}};
 let deck='general',CATS=DECKS.general.c.map((n,i)=>[n,COL[i]]);
@@ -250,7 +276,7 @@ function loadDeck(id){if(BANKS[id])return Promise.resolve(BANKS[id]);
  return fetch(DECKS[id].f).then(r=>r.json()).then(a=>{const b={};a.forEach((q,i)=>{(b[q[0]+'-'+q[1]]=b[q[0]+'-'+q[1]]||[]).push(i)});return BANKS[id]={a,b}})}
 function setDeck(id,sel){if(!DECKS[id])id='general';deck=id;CATS=DECKS[id].c.map((n,i)=>[n,COL[i]]);
  $('#rulesCats').innerHTML=CATS.map(c=>`<span style="background:${c[1]}">${c[0]}</span>`).join('');$('#legend').innerHTML=CATS.map(c=>`<span style="background:${c[1]}">${c[0]}</span>`).join('');
- segSet('#deckS',id);BANK=[];buckets={};$('#bankInfo').textContent='Cargando preguntas…';
+ deckUI(id);BANK=[];buckets={};$('#bankInfo').textContent='Cargando preguntas…';
  loadDeck(id).then(k=>{if(deck!==id)return;BANK=k.a;buckets=k.b;$('#bankInfo').textContent=`${DECKS[id].n}: ${k.a.length} preguntas · ${CATS.map(c=>c[0]).join(', ')}`}).catch(()=>{$('#bankInfo').textContent='No se pudieron cargar las preguntas.'});
  if(sel)ls.set('avss_deck',id)}
 function pick(c,l){const b=buckets[c+'-'+l]||buckets[c+'-2']||[];const u=i=>deck+':'+i;let free=b.filter(i=>!used.has(u(i)));if(!free.length){b.forEach(i=>used.delete(u(i)));free=b.slice()}
@@ -572,7 +598,13 @@ $('#rows').addEventListener('click',e=>{if(!e.target.classList.contains('x'))ret
 $('#addP').onclick=()=>{if(setupP.length<6){const i=setupP.length;setupP.push({n:'Jugador '+(i+1),l:2,cpu:mode==='cpu'?1:0,av:AVK[i%6],tm:i%2});renderRows()}};
 function segSet(id,v){[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)))}
 $('#needS').onclick=e=>{const v=e.target.dataset.v;if(!v)return;need=+v;ls.set('avss_need',need);segSet('#needS',need);if(S&&S.ph==='lobby'){S.need=need;commit()}};
-$('#deckS').onclick=e=>{const v=e.target.dataset.v;if(!v||role==='guest')return;setDeck(v,1);if(S&&S.ph==='lobby'){S.deck=v;commit()}};
+function deckUI(id){const lang=!!FL[id];[...$('#deckS').children].forEach(b=>b.classList.toggle('on',b.dataset.v===id||(lang&&b.dataset.v==='idiomas')));$('#langBox').hidden=!lang;segSet('#langS',id);if(lang)ls.set('avss_lang',id)}
+function pickDeck(v){if(!v||role==='guest')return;if(v==='idiomas')v=FL[deck]?deck:ls.get('avss_lang','ingles');setDeck(v,1);if(S&&S.ph==='lobby'){S.deck=v;commit()}}
+$('#deckS').onclick=e=>{const b=e.target.closest('button');if(b)pickDeck(b.dataset.v)};
+$('#langS').onclick=e=>{const b=e.target.closest('button');if(b)pickDeck(b.dataset.v)};
+function moreSum(){const el=$('#moreSum');if(el)el.textContent=`· ${voz?'con voz':'sin voz'} · ${teams?'por equipos':'cada quien'} · ${need} medallas · ${lim?lim+' s':'sin límite'}`}
+document.addEventListener('click',e=>{if(e.target.closest('#moreOpts .seg'))setTimeout(moreSum)});
+{const h=$('#ttl'),cs=['#ff3d7f','#ff8a00','#f2a900','#14a99a','#2f80ed','#8338ec'];let k=0;h.setAttribute('aria-label',h.textContent);h.innerHTML=[...h.textContent].map(ch=>ch===' '?' ':`<span aria-hidden="true" style="color:${cs[k%6]};animation-delay:${(k++)*.08}s">${ch}</span>`).join('')}
 $('#boardS').onclick=e=>{const v=e.target.closest('button');if(!v||role==='guest')return;board=v.dataset.v;ls.set('avss_board',board);segSet('#boardS',board);buildBoard(board);if(S&&S.ph==='lobby'){S.board=board;commit()}};
 $('#teamS').onclick=e=>{const v=e.target.dataset.v;if(v===undefined||role==='guest')return;teams=+v;ls.set('avss_teams',teams);segSet('#teamS',teams);renderRows()};
 $('#vozS').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;setVoz(+v)};
@@ -583,7 +615,7 @@ $('#modes').onclick=e=>{const m=e.target.dataset.m;if(!m||role!=='local')return;
  if(m==='local'&&setupP.some(p=>p.cpu)){setupP.forEach((p,i)=>{if(p.cpu){p.cpu=0;p.n='Jugador '+(i+1)}});renderRows()}
  $('#mLocal').hidden=m==='net';$('#mNet').hidden=m!=='net';updStart()};
 function updStart(){const b=$('#startB');$('#optsBox').hidden=$('#deckBox').hidden=$('#boardBox').hidden=role==='guest';$('#quickBox').hidden=role!=='local'||mode==='net';
- if(mode!=='net'){b.hidden=false;b.disabled=false;b.textContent='¡A jugar!';return}
+ if(mode!=='net'){b.hidden=false;b.disabled=false;b.textContent='🎲 ¡A jugar!';return}
  b.hidden=role!=='host';b.disabled=!(S&&S.pl.length>=2);b.textContent='Empezar partida'}
 $('#startB').onclick=()=>{if(!BANK.length){toast('Todavía se están cargando las preguntas');return}
  if(role==='host'){if(S.pl.length<2)return;if(teams)S.pl.forEach((P,j)=>P.tm=j%2);else S.pl.forEach(P=>P.tm=-1);Object.assign(S,{ph:'roll',t:0,need,lim,exp,deck,board,msg:'',teams:teams?mkTeams():null});lastRn=null;commit();return}
@@ -755,7 +787,7 @@ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('room
 setTimeout(()=>{if(!room)updNet()},26000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-setDeck(ls.get('avss_deck','general'));segSet('#needS',need);segSet('#limS',lim);segSet('#expS',exp);segSet('#teamS',teams);segSet('#boardS',board);setVoz(voz);renderRows();updStart();refreshQuick();hashJoin();
+setDeck(ls.get('avss_deck','general'));segSet('#needS',need);segSet('#limS',lim);segSet('#expS',exp);segSet('#teamS',teams);segSet('#boardS',board);setVoz(voz);renderRows();updStart();refreshQuick();hashJoin();moreSum();
 init3d();render();
 }
 </script>
