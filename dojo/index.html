@@ -100,6 +100,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-07 · VELOCIDAD de la pelea (Opciones/pausa): RÁPIDA 100%, NORMAL 80% (nueva por defecto), TRANQUILA 66%; colchón de botones más largo para encadenar. GARNACHO en la presentación se ve serio (brazos cruzados, mirada fija) y al empezar dice «¡NAAA, ES BROMA!».
 // 2026-12-07 · GARNACHO: corre de pasarela (cadera de lado a lado, muñecas flojas); HP ahora son Cachetadas de molino (sin pastel); especial Tarima traicionera: pone una tarima y si el rival la pisa se la jala, le cae encima con una maroma de chango y se golpea el pecho como mandril (sin cáscara de plátano).
 // 2026-12-07 · MURILLO LÍDER DEL ALMACÉN: ↓+X Espalda del Demonio (abre los brazos estilo Yujiro, invulnerable ~2.5 s) y si el rival se acerca lo agarra: Derribe del Demonio (derribe, 4 golpes en el piso, patada que lo levanta y patada que lo manda arrastrándose por el piso); de victoria se fuma un cigarrito. GARNACHO camina agachadito, de puntitas y con las manos abiertas.
 // 2026-12-07 · NUEVO PELEADOR GARNACHO (el bufón): retrato de su foto, pelo cobre con copete, bigotito, chivo y arete, chaleco neón/negro, jeans y botas café; cachetadita, zape, pastelazo (le deja la cara con crema), trompetilla, jalón de oreja, martillazo de juguete (¡PIII!), patada de tope; especial cáscara de plátano (trampa: el rival se resbala), súper Función de martillazos, agarre Calzón chino.
@@ -970,7 +971,7 @@ function burst(x,y,n,pal,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*
 
 function update(){
   frame++;
-  for(const k of BTN){if(keys[k]&&!prev[k])buf[k]=ATK.includes(k)?12:8;prev[k]=keys[k];}
+  for(const k of BTN){if(keys[k]&&!prev[k])buf[k]=ATK.includes(k)?14:9;prev[k]=keys[k];}
   if(hitstop>0){hitstop--;return;}
   const press1={};for(const k of BTN)press1[k]=buf[k]>0;
   press1.throw=press1.hp||press1.hk;
@@ -1645,6 +1646,8 @@ function smokePose(f){const c=frame%150,u=c<50?ease(Math.min(1,c/14))*(c<38?1:1-
 Object.assign(PZ,{tuck:pz({sp:-.7,hd:.55,lFt:2.2,lFs:-2.4,lNt:2.1,lNs:-2.4,aFu:1.1,aFf:2.1,aNu:1.1,aNf:2.1}),
   beatA:pz({sp:.16,hd:-.28,sy:-.1,aFu:.85,aFf:2.65,aFx:.15,aNu:.55,aNf:1.0,aNx:.7,lFt:.75,lFs:-1.1,lNt:-.55,lNs:-1.0}),
   beatB:pz({sp:.16,hd:-.24,sy:.1,aNu:.85,aNf:2.65,aNx:.15,aFu:.55,aFf:1.0,aFx:.7,lFt:.75,lFs:-1.1,lNt:-.55,lNs:-1.0})});
+// Garnacho en la presentación: brazos cruzados, piernas abiertas, barbilla abajo y mirada fija
+Object.assign(PZ,{intim:pz({sp:.06,hd:.2,sy:-.12,hy:-.05,aFu:.75,aFf:2.55,aFx:-.45,aNu:.8,aNf:2.6,aNx:-.5,lFt:.32,lFs:-.18,lNt:-.3,lNs:-.16,wrF:.2,wrN:.2})});
 // serrucho de Benja: brazo de adelante estirado (empuja), recogido (jala) y tajo final
 Object.assign(PZ,{sawF:pz({aFu:1.5,aFf:.14,aFx:.1,sy:-.55,sp:-.18,hd:.06,aNu:.55,aNf:1.5}),sawB:pz({aFu:1.2,aFf:1.55,aFx:.25,sy:-.15,sp:-.05,aNu:.55,aNf:1.5}),sawF2:pz({aFu:1.85,aFf:.12,aFx:.05,sy:-.8,sp:-.32,hd:.1,aNu:.6,aNf:1.4})});
 const MOVE3={cachetada:['slapW','slap'],zape:['hamW','ham'],pastel:['pieW','pie'],pisoton:['chamber','lowkick'],trompetilla:['jabW','jab'],martillo:['hamW','ham'],tope:['teepW','teep'],platano:['jabW','jab'],sokTat:['crossW','elbowP'],khaoLoi:['chamber','knee'],mouse:['phoneW','slap'],escritorio:['jabW','grab'],zarpa:['jabW','jab'],rayo:['chamber','lowkick'],piquete:['jabW','bodyjab'],garra:['hookW','shovel'],barrida:['crouch','sweep'],rodillaA:['chamber','knee'],patvol:['teepW','teep'],ganchito:['lhW','lh'],bocanada:['lhW','puff'],patadita:['chamber','lowkick'],hombro:['guard','shove'],quemon:['crossW','cross'],higado:['hookW','hookFB'],rodilla:['chamber','knee'],cajetilla:['phoneW','phone'],slap:['slapW','slap'],phone:['phoneW','phone'],kicky:['chamber','lowkick'],shove:['guard','shove'],swing:['bolW','bolado'],poke:['jabW','jab'],knee2:['chamber','knee'],panic:['shove','shove'],headbutt:['hbW','hb'],butt:['buttW','butt','spinEnd'],stomp:['chamber','lowkick'],eyepoke:['jabW','jab'],elbow:['crossW','elbowP'],haymaker:['bolW','bolado'],shin:['chamber','lowkick'],tope:['hbW','hb'],bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
@@ -1750,6 +1753,7 @@ function downPose(f,G){
 }
 function pose3(f){
   const G=guardOf(f);
+  if(introT>0&&f.def.look==='garnacho'&&scene==='fight'&&!f.move){const P={...PZ.intim};P.sp+=.015*Math.sin(frame*.06);return P;}   // en la presentación: serio e intimidante
   if(f.down>0)return downPose(f,G);
   if(f.mount)return mountPose(f,G);
   if(f.swap){const k=f.swap.t/f.swap.len;return k<.6?mixP(G,PZ.grab,ease(Math.min(1,k/.25))):mixP(PZ.grab,G,ease((k-.6)/.4));}
@@ -2298,7 +2302,7 @@ function tick(){
   gamepadTick();if(REPLAY){replayTick();return;}
   if(scene==='fight'&&mode==='online'&&!NET.host){netGuestTick();return;}
   if(scene==='fight'&&(!paused||mode==='online')){
-    if(introT>0){introT--;frame++;if(introT===30)shake=6;return;}
+    if(introT>0){introT--;frame++;if(introT===30)shake=6;if(introT===1)for(const f of[P1,P2])if(f&&f.def.look==='garnacho')pops.push({x:f.x,y:f.y-215,t:0,txt:'¡NAAA, ES BROMA!',c:'#c86bff'});return;}
     if(KO){KO.t++;if(KO.t===150&&mode==='vs'&&REC.length>40){LASTKO=REC.slice(-220);startReplay(LASTKO);return;}if(KO.slow>0){KO.slow--;KO.acc+=.22;if(KO.slow===0){if(roundRes&&roundRes.winner)(roundRes.winner===1?P1:P2).victory=999;}
       if(KO.acc<1){frame++;for(const p of parts){p.x+=p.vx*.22;p.y+=p.vy*.22;p.l+=.22;}if(mode==='online'&&NET.host&&frame%2===0)netSend({t:'st',s:netSnap()});if(endT)endT--;return;}KO.acc-=1;}}
     else if(SLOW>0){SLOW--;slowAcc+=.34;   // esquiva perfecta: cámara lenta
@@ -2553,9 +2557,10 @@ function overlayFight(){
     const items=mode==='online'?[['REANUDAR',()=>{paused=false;}]]:[['REANUDAR',()=>{paused=false;}],['REINICIAR',()=>startFight()]];
     if(mode==='train')items.push(['RIVAL: '+dummyMode.toUpperCase(),()=>{dummyMode=DUMMY_MODES[(DUMMY_MODES.indexOf(dummyMode)+1)%DUMMY_MODES.length];}],
       ['HITBOXES: '+(showBoxes?'SÍ':'NO'),()=>{showBoxes=!showBoxes;}]);
+    if(mode!=='online')items.push(['VELOCIDAD: '+(SPEEDS[SAVE.opt.spd]||SPEEDS[1]).n,()=>{SAVE.opt.spd=(SAVE.opt.spd+1)%3;saveNow();}]);
     items.push(['SONIDO: '+(SAVE.opt.snd?'SÍ':'NO'),()=>{SAVE.opt.snd=!SAVE.opt.snd;saveNow();sndApply();}]);
     items.push(['SALIR AL MENÚ',()=>{if(mode==='online')netClose();else go('title');}]);
-    items.forEach(([l,fn],i)=>button(W/2-150,160+i*62,300,50,l,fn,i===pauseCur,{size:20}));pauseItems=items.length;}
+    const gp=items.length>5?52:62,bh=items.length>5?44:50;items.forEach(([l,fn],i)=>button(W/2-150,150+i*gp,300,bh,l,fn,i===pauseCur,{size:items.length>5?18:20}));pauseItems=items.length;}
   if(scene==='result'&&result&&result.vs){shade(.55);const r=result,wf=r.winner===1?P1:r.winner===2?P2:null;
     ctx.save();ctx.textAlign='center';ctx.font='54px "Russo One",sans-serif';ctx.lineWidth=10;ctx.strokeStyle='#0a0b16';
     const t=wf?'¡GANA '+wf.def.name+'!':'¡EMPATE!';ctx.strokeText(t,W/2,170);ctx.fillStyle='#f0a53a';ctx.fillText(t,W/2,170);
@@ -2588,7 +2593,9 @@ addEventListener('resize',fitCanvas);
 // =====================================================================
 const SAVE=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('dojo-save')||'{}')||{};}catch(e){}
   d.wins=d.wins||{};d.ach=d.ach||{};d.arc=d.arc||{};d.trials=d.trials||{};d.tut=d.tut||{};d.cnt=d.cnt||{};
-  d.opt=Object.assign({snd:true,mus:true,vib:true,cpu:1},d.opt||{});d.pad=Object.assign({s:1,o:.6,dx:0,dy:0,bx:0,by:0},d.pad||{});return d;})();
+  d.opt=Object.assign({snd:true,mus:true,vib:true,cpu:1,spd:1},d.opt||{});d.pad=Object.assign({s:1,o:.6,dx:0,dy:0,bx:0,by:0},d.pad||{});return d;})();
+const SPEEDS=[{v:1,n:'RÁPIDA'},{v:.8,n:'NORMAL'},{v:.66,n:'TRANQUILA'}];   // velocidad de la pelea: NORMAL deja tiempo de pensar y encadenar
+function fightSpeed(){return mode==='online'?.8:(SPEEDS[SAVE.opt.spd]||SPEEDS[1]).v;}
 function saveNow(){try{localStorage.setItem('dojo-save',JSON.stringify(SAVE));}catch(e){}}
 const ACH=[
   {id:'first',n:'Primera sangre',d:'Gana tu primera pelea'},
@@ -3031,6 +3038,7 @@ function drawOptions(){drawStage();shade(.78);heading('OPCIONES',60);
   const O=SAVE.opt,tg=(k)=>()=>{O[k]=!O[k];saveNow();sndApply();if(k==='vib'&&O.vib)vib(60);};
   vmenu([['SONIDO: '+(O.snd?'SÍ':'NO'),tg('snd')],['MÚSICA: '+(O.mus?'SÍ':'NO'),tg('mus')],['VIBRACIÓN: '+(O.vib?'SÍ':'NO'),tg('vib')],
     ['DIFICULTAD CPU: '+CPU_LV[O.cpu].name,()=>{O.cpu=(O.cpu+1)%3;cpuLevel=O.cpu;saveNow();}],
+    ['VELOCIDAD: '+(SPEEDS[O.spd]||SPEEDS[1]).n,()=>{O.spd=(O.spd+1)%3;saveNow();}],
     ['AJUSTAR CONTROLES TÁCTILES',padEditOpen,18],['← MENÚ',()=>go('title'),17]],MC.options,90,440,50,10);
   ctx.save();ctx.textAlign='center';ctx.font='16px "Barlow Condensed",sans-serif';ctx.fillStyle='#9a9cc0';
   ctx.fillText(GP.on?'Control conectado ✔  ·  X/Y/RB puños · A/B/RT patadas · LB especial · LT finta · Start pausa':'Control Bluetooth (Xbox/PlayStation): conéctalo al teléfono y presiona un botón',W/2,470);ctx.restore();signature();}
@@ -3332,7 +3340,7 @@ reset();go('title');
 
 // ===== Bucle de paso fijo =====
 let last=performance.now(),acc=0;
-function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){tick();acc-=1000/60;}render();requestAnimationFrame(loop);}
+function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fight'&&!paused&&!REPLAY?fightSpeed():1);while(acc>=st){tick();acc-=st;}render();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 </script>
 </html>
