@@ -100,6 +100,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-07 · GUÍA DE COMBOS en entrenamiento (qué botón sigue); MANTENER X saca el segundo especial (Murillo); BARRA DE VIDA: el daño se queda en blanco/rojo un momento antes de bajar; BOTONES más distintos (Murillo Gazelle punch, Benja zancadilla y patada floja, Jesús sin repetidos, Garnacho resbalón en LK, taladro de Angelito con patadas); MODO TORNEO 4/8 con nombres, CPU o persona, 2º jugador con 2º control o flechas+teclado numérico, y tabla de campeones.
 // 2026-12-07 · VELOCIDAD de la pelea (Opciones/pausa): RÁPIDA 100%, NORMAL 80% (nueva por defecto), TRANQUILA 66%; colchón de botones más largo para encadenar. GARNACHO en la presentación se ve serio (brazos cruzados, mirada fija) y al empezar dice «¡NAAA, ES BROMA!».
 // 2026-12-07 · GARNACHO: corre de pasarela (cadera de lado a lado, muñecas flojas); HP ahora son Cachetadas de molino (sin pastel); especial Tarima traicionera: pone una tarima y si el rival la pisa se la jala, le cae encima con una maroma de chango y se golpea el pecho como mandril (sin cáscara de plátano).
@@ -1118,6 +1119,7 @@ const R3={ok:false,models:new Map()};
     const g=new Uint8Array([78,78,78,255,112,112,112,255,152,152,152,255,192,192,192,255,226,226,226,255,255,255,255,255]);   // 6 tonos: transición más suave entre luz y sombra
     R3.grad=new T.DataTexture(g,6,1,T.RGBAFormat);R3.grad.minFilter=R3.grad.magFilter=T.NearestFilter;R3.grad.needsUpdate=true;
     R3.inkMat=new T.MeshBasicMaterial({color:0x120e18,side:T.BackSide});
+    R3.keyV=new T.Vector3(260,420,380).normalize().transformDirection(cam3.matrixWorldInverse);   // luz principal vista desde la cámara (brillo del metal)
   }catch(e){R3.ok=false;}
 })();
 function r3Size(){const res=Math.max(1.5,Math.min(3,(DPRK||1)*1.15));if(Math.abs(res-R3.res)>.05){R3.res=res;R3.gl.setSize(Math.round(R3.CW*res),Math.round(R3.CH*res),false);}}
@@ -1135,12 +1137,23 @@ const R3RIM=`
     outgoingLight+=rimC*rim*uRim*.42;
     outgoingLight+=diffuseColor.rgb*vec3(.30,.07,.02)*uSkin*smoothstep(.25,.75,fr);           // dispersión roja en orillas
     outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.05,.97,.93),uSkin*.6);              // subtono cálido
+    if(uRefl>0.){                                                                             // cinta reflejante: devuelve la luz hacia la cámara, con micro-esferas que destellan
+      float bead=fract(sin(dot(floor(vViewPosition.xy*.62),vec2(12.9898,78.233)))*43758.5453);
+      float ret=.62+.62*pow(ndv,2.);
+      vec3 tint=diffuseColor.rgb/max(.001,max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b));
+      vec3 tape=mix(vec3(.86,.9,.97),tint,.25)*ret+vec3(1.)*step(.93,bead)*.45*ndv;
+      outgoingLight=mix(outgoingLight,max(outgoingLight*1.08,tape),uRefl)+vec3(1.,1.,.94)*smoothstep(.86,1.,ndv)*.28*uRefl;
+    }
+    if(uMetal>0.){                                                                            // metal: contraste fuerte y destello duro de la luz
+      vec3 H=normalize(uKey+vd);float sp=pow(max(dot(normal,H),0.),42.);
+      outgoingLight=mix(outgoingLight,outgoingLight*(.45+.9*up),uMetal*.7)+vec3(1.,.98,.94)*sp*uMetal*.95;
+    }
   }
   #include <output_fragment>`;
 function r3Mat(c,list){const m=new R3.T.MeshToonMaterial({color:c,gradientMap:R3.grad});
-  m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};m.userData.sh=sh;
-    sh.fragmentShader='uniform float uSkin;\nuniform float uRim;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);};
-  m.customProgramCacheKey=()=>'r3rim1';list.push(m);return m;}
+  m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};sh.uniforms.uRefl={value:m.userData.refl||0};sh.uniforms.uMetal={value:m.userData.metal||0};sh.uniforms.uKey={value:R3.keyV||new R3.T.Vector3(0,.5,.8)};m.userData.sh=sh;
+    sh.fragmentShader='uniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);};
+  m.customProgramCacheKey=()=>'r3rim2';list.push(m);return m;}
 function r3Part(geo,c,list,ink=1.6,sz=null){const T=R3.T,gp=new T.Group(),m=new T.Mesh(geo,r3Mat(c,list));gp.add(m);
   if(ink){const o=new T.Mesh(geo,R3.inkMat);geo.computeBoundingBox();const b=geo.boundingBox,s=new T.Vector3();b.getSize(s);
     o.scale.set((s.x+ink*2)/s.x,(s.y+ink*2)/s.y,(s.z+ink*2)/s.z);o.position.copy(b.getCenter(new T.Vector3())).multiplyScalar(-(o.scale.x-1)*0);gp.add(o);}
@@ -1153,6 +1166,11 @@ function rbGeo(w,h,d,r){const k=w+','+h+','+d+','+r,M=R3.RB||(R3.RB=new Map());l
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);c.set(Math.max(-hw,Math.min(hw,v.x)),Math.max(-hh,Math.min(hh,v.y)),Math.max(-hd,Math.min(hd,v.z)));
     n.copy(v).sub(c);if(n.lengthSq()>1e-8){n.normalize();v.copy(c).addScaledVector(n,r);P.setXYZ(i,v.x,v.y,v.z);N.setXYZ(i,n.x,n.y,n.z);}}
   P.needsUpdate=N.needsUpdate=true;M.set(k,g);return g;}
+const r3Refl=g=>{(g.material||g.children[0].material).userData.refl=1;return g;};    // marca la pieza como cinta reflejante
+const r3Metal=g=>{(g.material||g.children[0].material).userData.metal=1;return g;};   // marca la pieza como metal (hebillas, argollas)
+// hebilla de arnés: marco metálico + pasador (geometría compartida por tamaño)
+function r3Buckle(L,x,y,z,par){const fr=r3Metal(r3Box(1.4,3.6,5.6,0x9ea4ac,L,.5,.5));fr.position.set(x,y,z);par.add(fr);
+  const bar=r3Metal(r3Box(1.6,.9,4.2,0x5d636b,L,0,.3));bar.position.set(x+.25,y,z);par.add(bar);return fr;}
 const r3Box=(w,h,d,c,L,ink,rad)=>{const m=Math.min(w,h,d),r=rad!=null?rad:Math.min(3.6,m*.32);return r3Part(r>.25?rbGeo(w,h,d,Math.min(r,m/2-.01)):new R3.T.BoxGeometry(w,h,d),c,L,ink);};
 const r3Sph=(r,c,L,ink)=>r3Part(new R3.T.SphereGeometry(r,16,11),c,L,ink);
 const r3Cone=(r,h,c,L,ink=.9)=>r3Part(new R3.T.ConeGeometry(r,h,8),c,L,ink);
@@ -1226,15 +1244,15 @@ function r3Build(def){
   if(isInge){const badge=r3Box(2,10,7,0xf4f4f4,L,.6,.6);badge.position.set(6,-6,13.5);hips.add(badge);const bc=r3Box(1.2,3,2,0x111111,L,0,.3);bc.position.set(6,1,13.5);hips.add(bc);}
   if(isHum){const belt=r3Box(31,6,24,C.strap,L);belt.position.y=6;hips.add(belt);
     for(const z of[-8,8]){const p=r3Box(6,9,6,C.strap,L,1);p.position.set(15,1,z);hips.add(p);}
-    const buckle=r3Box(2,4,5,C.refl,L,0);buckle.position.set(16,6,0);hips.add(buckle);}
+    const buckle=r3Metal(r3Box(2,4,5,C.refl,L,0));buckle.position.set(16,6,0);hips.add(buckle);}
   else{const j=r3Sph(7,C.dark,L);hips.add(j);}
   hips.add(spine);spine.position.y=7;
   // torso
   if(isFel){
     const shirt=r3Box(26,DIM.torso,22,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const vest=r3Box(29,36,25,C.vest,L);vest.position.y=19;spine.add(vest);
-    for(const y of[11,24]){const s=r3Box(29.6,3,25.6,C.refl,L,0);s.position.y=y;spine.add(s);}
-    for(const z of[-6.5,6.5]){const s=r3Box(1.6,40,3.6,C.strap,L,0);s.position.set(15,20,z);spine.add(s);const b=r3Box(1.6,40,3.6,C.strap,L,0);b.position.set(-15,20,z);spine.add(b);}
+    for(const y of[11,24]){const s=r3Refl(r3Box(29.6,3,25.6,C.refl,L,0));s.position.y=y;spine.add(s);}
+    for(const z of[-6.5,6.5]){const s=r3Box(1.6,40,3.6,C.strap,L,0);s.position.set(15,20,z);spine.add(s);const b=r3Box(1.6,40,3.6,C.strap,L,0);b.position.set(-15,20,z);spine.add(b);r3Buckle(L,15.9,29,z,spine);}
     const radio=r3Box(2.5,7,5,C.strap,L,0);radio.position.set(15.6,30,-8);spine.add(radio);
     const zip=r3Box(.8,34,1.2,0x8f9a2a,L,0,.2);zip.position.set(14.9,19,0);spine.add(zip);
     const hem=r3Box(29.4,2,25.4,0x9fbf22,L,0,.6);hem.position.y=2;spine.add(hem);
@@ -1252,7 +1270,7 @@ function r3Build(def){
     const shirt=r3Box(27,DIM.torso,22,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(29.5,20,24.5,C.vest,L);up.position.y=35;spine.add(up);
     const lo=r3Box(29.5,25,24.5,C.strap,L);lo.position.y=13;spine.add(lo);
-    const band=r3Box(30,3.2,25,C.refl,L,0,1);band.position.y=25.5;spine.add(band);
+    const band=r3Refl(r3Box(30,3.2,25,C.refl,L,0,1));band.position.y=25.5;spine.add(band);
     const zip=r3Box(.6,.8,12,0xc9a640,L,0,.2);zip.position.set(15.2,14,2);zip.rotation.x=.12;spine.add(zip);
     const walkie=r3Box(3.4,10,5,0xe8692a,L,1);walkie.position.set(16.2,31,-6);spine.add(walkie);
     const ant=r3Box(1.2,7,1.2,0x111214,L,0);ant.position.set(16.2,39,-4.8);spine.add(ant);
@@ -1261,10 +1279,10 @@ function r3Build(def){
     const shirt=r3Box(27,DIM.torso,22,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(29.5,22,24.5,C.vest,L);up.position.y=34;spine.add(up);
     const lo=r3Box(29.5,22,24.5,C.strap,L);lo.position.y=13;spine.add(lo);
-    const band=r3Box(30,3,25,C.refl,L,0,1);band.position.y=24;spine.add(band);
+    const band=r3Refl(r3Box(30,3,25,C.refl,L,0,1));band.position.y=24;spine.add(band);
     for(const z of[-6.5,6.5]){const st=r3Box(1.8,46,4,C.vest,L,0);st.position.set(15.2,22,z);spine.add(st);const sb=r3Box(1.8,46,4,C.vest,L,0);sb.position.set(-15.2,22,z);spine.add(sb);}
-    const cross=r3Box(1.8,4,14,C.vest,L,0);cross.position.set(15.4,30,0);spine.add(cross);
-    const ring=new T.Mesh(new T.TorusGeometry(2.6,.8,6,12),r3Mat(0x9aa0a8,L));ring.position.set(15.9,12,4);ring.rotation.y=Math.PI/2;spine.add(ring);
+    const cross=r3Box(1.8,4,14,C.vest,L,0);cross.position.set(15.4,30,0);spine.add(cross);for(const z of[-6.5,6.5])r3Buckle(L,16.3,38,z,spine);
+    const ring=new T.Mesh(new T.TorusGeometry(2.6,.8,6,12),r3Mat(0x9aa0a8,L));ring.position.set(15.9,12,4);ring.rotation.y=Math.PI/2;r3Metal(ring);spine.add(ring);
     const walkie=r3Box(3.4,10,5,0xe8692a,L,1);walkie.position.set(16.2,31,-8);spine.add(walkie);
     const ant=r3Box(1.2,7,1.2,0x111214,L,0);ant.position.set(16.2,39,-6.8);spine.add(ant);
     const scr=r3Box(.5,3,3,0x1d2a30,L,0,.3);scr.position.set(18,33,-8);spine.add(scr);
@@ -1275,8 +1293,8 @@ function r3Build(def){
     const belly=r3Sph(12.5,C.strap,L,1.1);belly.scale.set(.6,.9,1.05);belly.position.set(9,13,0);spine.add(belly);
     const up=r3Box(33.5,24,28.5,C.vest,L);up.position.y=35;spine.add(up);
     const lo=r3Box(33.5,22,28.5,C.strap,L);lo.position.y=12;spine.add(lo);
-    const band=r3Box(34,3.4,29,C.refl,L,0,1);band.position.y=26;spine.add(band);
-    const band2=r3Box(34,3,29,C.refl,L,0,1);band2.position.y=40;spine.add(band2);
+    const band=r3Refl(r3Box(34,3.4,29,C.refl,L,0,1));band.position.y=26;spine.add(band);
+    const band2=r3Refl(r3Box(34,3,29,C.refl,L,0,1));band2.position.y=40;spine.add(band2);
     const zip=r3Box(.8,44,1.2,0x2a2a2a,L,0,.2);zip.position.set(17,24,0);spine.add(zip);
     const pk=r3Box(1.6,7,10,0x1e1e22,L,.6,1);pk.position.set(17.2,12,-7);spine.add(pk);
     const col=r3Box(14,4,20,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
@@ -1284,7 +1302,7 @@ function r3Build(def){
     const shirt=r3Box(29,DIM.torso,24,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(32,24,27,C.vest,L);up.position.y=35;spine.add(up);
     const lo=r3Box(32,22,27,C.strap,L);lo.position.y=12;spine.add(lo);
-    const band=r3Box(32.6,3.4,27.6,C.refl,L,0,1);band.position.y=27;spine.add(band);
+    const band=r3Refl(r3Box(32.6,3.4,27.6,C.refl,L,0,1));band.position.y=27;spine.add(band);
     const zip=r3Box(.8,44,1.2,0x2a2a2a,L,0,.2);zip.position.set(16.2,24,0);spine.add(zip);
     for(const z of[-7.5,7.5]){const pk=r3Box(1.6,8,8,0xc3dc30,L,.6,1);pk.position.set(16.4,34,z);spine.add(pk);
       const pk2=r3Box(1.6,8,9,0x1e1e22,L,.6,1);pk2.position.set(16.4,11,z);spine.add(pk2);}
@@ -1297,9 +1315,9 @@ function r3Build(def){
     const shirt=r3Box(30,DIM.torso,25,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(33,20,28,C.vest,L);up.position.y=36;spine.add(up);           // arnés/chaleco neón arriba
     const lo=r3Box(33,24,28,C.strap,L);lo.position.y=14;spine.add(lo);          // parte negra abajo
-    for(const y of[30,19]){const b=r3Box(33.6,3,28.6,C.refl,L,0);b.position.y=y;spine.add(b);}
-    for(const z of[-7.5,7.5]){const st=r3Box(1.8,46,4.2,C.vest,L,0);st.position.set(17,22,z);spine.add(st);}
-    const ring=new T.Mesh(new T.TorusGeometry(3.2,.9,6,12),r3Mat(0x9aa0a8,L));ring.position.set(17.6,26,-2);ring.rotation.y=Math.PI/2;spine.add(ring);
+    for(const y of[30,19]){const b=r3Refl(r3Box(33.6,3,28.6,C.refl,L,0));b.position.y=y;spine.add(b);}
+    for(const z of[-7.5,7.5]){const st=r3Box(1.8,46,4.2,C.vest,L,0);st.position.set(17,22,z);spine.add(st);r3Buckle(L,18.1,24.5,z,spine);}
+    const ring=new T.Mesh(new T.TorusGeometry(3.2,.9,6,12),r3Mat(0x9aa0a8,L));ring.position.set(17.6,26,-2);ring.rotation.y=Math.PI/2;r3Metal(ring);spine.add(ring);
     const walkie=r3Box(3.4,10,5.2,0xe8692a,L,1);walkie.position.set(17.8,33,10);spine.add(walkie);
     const ant=r3Box(1.2,6,1.2,0x111214,L,0);ant.position.set(17.8,40,11.6);spine.add(ant);
     const radio=r3Box(3,12,5,0x0f1012,L,1);radio.position.set(17.8,16,-9);spine.add(radio);
@@ -3429,6 +3447,7 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 requestAnimationFrame(loop);
 </script>
 </html>
+
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
