@@ -101,6 +101,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script>
 // MEJORAS 3D:
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
+// 2026-12-08 · ANTI-TRABE: si una secuencia de agarre (Ráfaga, Derribe del Demonio) se corta, el rival se suelta solo; si alguien lleva más de ~3 s sin poder moverse por golpes, mareo o caídas, deja de recibir golpes hasta que se recupera («¡SE ZAFA!»).
 // 2026-12-08 · ANGELITO: se quitó el Remolino de garras; nuevo especial RÁFAGA DEL DIABLILLO (X): corre agachado con los brazos colgando; si conecta lo engancha en una serie de 10 puños y patadas y remata con doble patada voladora que lo tumba.
 // 2026-12-08 · GOLPES A LA CABEZA: todos los puños y las patadas fuertes apuntan a la cabeza del rival (el brazo/la pierna sube o baja según su estatura y si está agachado); los golpes al hígado/cuerpo siguen yendo al cuerpo; la patada mediana alterna cabeza y cuerpo y la chica alterna cuerpo y pierna. CHOQUE: si los dos tiran el mismo tipo de golpe (puño con puño o patada con patada, misma fuerza) y se encuentran, chocan y ambos salen empujados hacia atrás sin daño.
 // 2026-12-08 · CAÍDAS REALISTAS: ya nadie sale volando; los golpes fuertes, el que manda volar, los agarres y el K.O. hacen que el rival pierda el balance, trastabille hacia atrás con los brazos al aire y caiga de espaldas al piso; en el aire solo se desploma con gravedad normal; si trastabilla contra la orilla choca de espaldas y se desliza.
@@ -572,7 +573,14 @@ function startDodge(f,dir){const o=f===P1?P2:P1,cost=dir===0?13:dir>0?11:9,tired
   if(!f.def.static){f.st=Math.max(0,f.st-cost);f.restT=40;if(f.st<=0&&!(f.gassed>0)){f.gassed=110;pops.push({x:f.x,y:f.y-205,t:0,txt:'¡AGOTADO!',c:'#ff9d3d'});}}
   if(dir>0&&!tired&&!o.def.static&&o.ground&&!o.down&&Math.abs(o.x-f.x)<175){   // →+A: se agacha y pasa por debajo hasta la espalda del rival
     const tx=Math.max(LEFT,Math.min(RIGHT,o.x+f.facing*82));f.dodge.under={sx:f.x,tx};f.dodge.len=26;f.dodge.inv=22;}}
+const LOCKMAX=200;
+function seqHolds(o,f){return !!(o&&o.move&&(o.move.daimonSeq||o.move.angelSeq)&&o.dm&&o.dm.o===f);}
 function step(f,inp,press){
+  {const o=f===P1?P2:P1;   // anti-trabe: si la secuencia del rival se cortó, se suelta solo
+    if(f.daimonHeld&&!seqHolds(o,f)){f.daimonHeld=false;if(f.down>900)f.down=30;f.hitstun=Math.min(f.hitstun||0,10);}
+    if(f.dm&&!(f.move&&(f.move.daimonSeq||f.move.angelSeq)))f.dm=null;
+    if(!f.def.static){if(actionable(f)||f.move||f.dodge||f.dash)f.lockT=0;else if(f.hitstun>0||f.dizzy>0||f.crumple>0||f.down>0||f.juggle){f.lockT=(f.lockT||0)+1;
+      if(f.lockT===LOCKMAX+1&&mode!=='train')pops.push({x:f.x,y:f.y-230,t:0,txt:'¡SE ZAFA!',c:'#9be7ff'});}}}
   if(f.daimonHeld){f.vx=0;f.vy=0;if(f.down>0)f.downT=Math.min(f.downT||0,20);return;}
   slideTick(f);
   hist(f,inp);fatigueTick(f);if(f.flT<99)f.flT++;
@@ -677,8 +685,8 @@ function step(f,inp,press){
         EV('link',f);if(f===P1)pops.push({x:f.x+f.facing*40,y:f.y-170,t:0,txt:'ENLACE',c:'#9fe8ff'});}}
     if(f.move&&f.mf<=3&&!f.hitConf){const PR={lp:'lk',lk:'lp',hp:'hk',hk:'hp'},b=f.moveBtn,o=f===P1?P2:P1;   // margen de 3 cuadros para botones dobles
       if(b&&PR[b]&&press[PR[b]]&&f.ground){const pair=b==='lp'||b==='lk'?'roll':'blow';f.move=null;f.moveBtn=null;if(pair==='roll')startRoll(f,(f.facing===1?inp.left:inp.right)?-1:1);else startMove(f,'blowback');}
-      else if(f.move&&f.move.special&&!f.move.super&&press.dg&&f.mp+SP_COST>=STOCK&&!(f.maxT>0)){f.mp+=SP_COST;f.spCD=0;f.move=null;startMAX(f);}}
-    if(f.move&&f.move.special&&!f.move.super&&f.hitConf&&press.sp){const o=f===P1?P2:P1;
+      else if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&press.dg&&f.mp+SP_COST>=STOCK&&!(f.maxT>0)){f.mp+=SP_COST;f.spCD=0;f.move=null;startMAX(f);}}
+    if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.angelRun&&f.hitConf&&press.sp){const o=f===P1?P2:P1;
       if(press.hp&&f.mp>=STOCK&&f.def.super){f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'SUPER CANCEL',c:'#ffd04d'});}
       else if(f.maxT>0&&f.mf>f.move.startup+2){const prev=f.move;f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'MAX CANCEL',c:'#ffd04d'});else f.move=prev;}}
     if(f.move&&f.mf>=moveLen(f.move)&&!f.move.airMove)f.move=null;
@@ -744,6 +752,7 @@ function step(f,inp,press){
 }
 function hurt(f){
   if(f.dodge&&f.dodge.t<=f.dodge.inv)return null;
+  if((f.lockT||0)>LOCKMAX&&mode!=='train'&&!f.def.static)return null;   // anti-trabe: después de mucho tiempo sin poder moverse ya no lo pueden seguir pegando
   return hurtRaw(f);}
 function hurtRaw(f){
   if(f.swap||f.pinned)return null;
@@ -3549,7 +3558,7 @@ function netRecv(d){if(!d||!d.t)return;
 function netInput2(){const k=NET.rk||{},inp={left:k.left|0,right:k.right|0,up:k.up|0,down:k.down|0};
   for(const b of BTN){if(k[b]&&!NET.rprev[b])NET.rbuf[b]=ATK.includes(b)?12:8;NET.rprev[b]=k[b];inp[b]=NET.rbuf[b]>0?1:0;if(NET.rbuf[b]>0)NET.rbuf[b]--;}
   return inp;}
-const FKEYS=['aimY','aimD','aimK','altM','altL','crK','crL','maxT','spCD','hpHold','chLand','daimonHeld','pieT','flT','flA','koed','x','y','vx','vy','facing','ground','crouch','mf','hitstun','blockstun','blocking','hp','shown','mp','st','stun','dizzy','down','downT','crumple','juggle','walking','stepT','flash','combo','hitLv','landLag','jsq','gassed','superT','victory','lastHit','guard','landed','jt','jg'];
+const FKEYS=['lockT','aimY','aimD','aimK','altM','altL','crK','crL','maxT','spCD','hpHold','chLand','daimonHeld','pieT','flT','flA','koed','x','y','vx','vy','facing','ground','crouch','mf','hitstun','blockstun','blocking','hp','shown','mp','st','stun','dizzy','down','downT','crumple','juggle','walking','stepT','flash','combo','hitLv','landLag','jsq','gassed','superT','victory','lastHit','guard','landed','jt','jg'];
 function netF(f){const o={};for(const k of FKEYS)o[k]=f[k];o.mv=f.move?f.move.id:null;o.dash=f.dash||null;o.dodge=f.dodge||null;
   o.thr=f.throwing?{t:f.throwing.t,back:f.throwing.back}:null;o.thn=f.thrown?{t:f.thrown.t}:null;
   o.mnt=f.mount?{t:f.mount.t,len:f.mount.len,n:f.mount.n,dmg:f.mount.dmg}:null;o.pin=f.pinned?{t:f.pinned.t,mash:f.pinned.mash}:null;o.swp=f.swap?{t:f.swap.t,len:f.swap.len,dx:f.swap.dx,ax:f.swap.ax}:null;return o;}
