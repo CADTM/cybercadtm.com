@@ -265,6 +265,7 @@ const FLAGS = {
   NZ:['Nueva Zelanda', `<rect width="30" height="20" fill="#012169"/><path d="M0 0l15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0l15 10M15 0L0 10" stroke="#C8102E" stroke-width=".8"/><path d="M7.5 0v10M0 5h15" stroke="#fff" stroke-width="3"/><path d="M7.5 0v10M0 5h15" stroke="#C8102E" stroke-width="1.6"/>` + [[22,5],[19.5,10],[25,9.5],[22,16]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0-1.4l.4 1H1.4l-.8.6.3 1L0 .6l-.9.6.3-1-.8-.6H-.4z" fill="#C8102E" stroke="#fff" stroke-width=".25"/></g>`).join('')],
   TR:['Turquía', `<rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#E30A17"/><path d="M15.6 10l3.9-1.27-2.41 3.32V7.95l2.41 3.32z" fill="#fff"/>`],
   PL:['Polonia', `<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>`],
+  TW:['Taiwán', `<rect width="30" height="20" fill="#FE0000"/><rect width="15" height="10" fill="#000095"/>` + Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${(7.5+3.6*Math.cos(a)).toFixed(2)} ${(5+3.6*Math.sin(a)).toFixed(2)}L${(7.5+2.2*Math.cos(a+.26)).toFixed(2)} ${(5+2.2*Math.sin(a+.26)).toFixed(2)}L${(7.5+2.2*Math.cos(a-.26)).toFixed(2)} ${(5+2.2*Math.sin(a-.26)).toFixed(2)}z" fill="#fff"/>`}).join('') + `<circle cx="7.5" cy="5" r="2.1" fill="#000095"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/>`],
   SG:['Singapur', `<rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.3" fill="#fff"/><circle cx="8.2" cy="5" r="3.1" fill="#EF3340"/>`]
 };
 const flag = (c, lg) => `<svg class="flag${lg?' lg':''}" viewBox="0 0 30 20" role="img" aria-label="${esc(FLAGS[c]?.[0]||c)}" preserveAspectRatio="none">${FLAGS[c]?.[1]||'<rect width="30" height="20" fill="#888"/>'}</svg>`;
@@ -284,6 +285,7 @@ if (!S.seedFlags2) { ['JP','FR','CN','SE','MX','CO','BR','DE','KR','HK','CL','GB
 if (!S.noFG) { S.models.forEach(m=>{ if (m.desc==='Finish Good') m.desc=''; }); S.noFG = 1; }
 if (!S.seedAU) { if (!S.dest.includes('AU')) S.dest.push('AU'); S.seedAU = 1; }
 if (!S.seedPL) { if (!S.dest.includes('PL')) S.dest.push('PL'); S.seedPL = 1; }
+if (!S.seedTW) { if (!S.dest.includes('TW')) S.dest.push('TW'); S.seedTW = 1; }
 if (!S.seedTR) { if (!S.dest.includes('TR')) S.dest.push('TR'); S.seedTR = 1; }
 if (!S.seed3) { if (!modelOf('181102676')) S.models.push({id:'181102676', desc:'', l:32, w:18, h:19, u:'in', pc:2, pat:''}); S.seed3 = 1; }
 const mTxt = id => { const m = modelOf(id); return id ? id + (m?.desc ? ' ('+m.desc+')' : '') : ''; };
@@ -564,13 +566,18 @@ function reportHtml(rows, one, TH={}){
   }
   return h + `<div class="pf">Fisher &amp; Paykel Healthcare</div>`;
 }
+function docName(rows){
+  const safe = t => String(t).replace(/[\\/:*?"<>|]+/g,' ').trim();
+  if (rows.length && rows.length <= 3) return safe(rows.map(r=>`${dname(r.dest)} ${r.del}`).join(' - '));
+  return 'Reporte empacado ' + new Date().toISOString().slice(0,10);
+}
 async function printReport(rows, btn){
   if (!rows.length) { toast('No hay deliveries para imprimir'); return; }
   const one = btn && btn.dataset.act==='pr';
   const dl = await getDl();
   const t0 = btn.textContent; btn.textContent = 'Preparando…'; btn.disabled = true;
   const TH = await thumbs(rows);
-  if (!dl) { $('print').innerHTML = reportHtml(rows, one, TH); btn.textContent = t0; btn.disabled = false; window.print(); return; }
+  if (!dl) { $('print').innerHTML = reportHtml(rows, one, TH); btn.textContent = t0; btn.disabled = false; const t1 = document.title; document.title = docName(rows); addEventListener('afterprint', () => { document.title = t1; }, {once:true}); window.print(); setTimeout(()=>{ document.title = t1; }, 60000); return; }
   btn.textContent = 'Preparando PDF…';
   try {
     if (!window.jspdf) { await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'); }
@@ -578,7 +585,7 @@ async function printReport(rows, btn){
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
     const imgs = {}; for (const c of new Set(rows.map(r=>r.dest))) imgs[c] = await flagPng(c);
     const ink = [20,24,31], kraft = [243,230,207];
-    doc.setFillColor(255,106,19); doc.rect(0,0,W,4,'F');
+    doc.setProperties({title: docName(rows)}); doc.setFillColor(255,106,19); doc.rect(0,0,W,4,'F');
     doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.text(one?'Reporte de delivery '+rows[0].del:'Reporte de empacado', M, 15);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90); doc.text('Generado '+new Date().toLocaleString('es-MX'), M, 20.5); doc.setTextColor(0);
     let y = 27;
@@ -609,7 +616,7 @@ async function printReport(rows, btn){
     }
     const n = doc.internal.getNumberOfPages();
     for (let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120); doc.text('Fisher & Paykel Healthcare', W/2, H-8, {align:'center'}); doc.text(`${i}/${n}`, W-M, H-8, {align:'right'}); }
-    const filename = (one?'delivery-'+rows[0].del:'reporte-empacado-'+new Date().toISOString().slice(0,10))+'.pdf';
+    const filename = docName(rows)+'.pdf';
     await dl.save({filename, data: doc.output('blob')});
   } catch(e) { if (e?.code!=='declined') toast('No se pudo generar el PDF, intenta de nuevo'); }
   finally { btn.textContent = t0; btn.disabled = false; }
