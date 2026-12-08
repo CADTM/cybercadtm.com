@@ -101,6 +101,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script>
 // MEJORAS 3D:
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
+// 2026-12-08 · CAÍDAS REALISTAS: ya nadie sale volando; los golpes fuertes, el que manda volar, los agarres y el K.O. hacen que el rival pierda el balance, trastabille hacia atrás con los brazos al aire y caiga de espaldas al piso; en el aire solo se desploma con gravedad normal; si trastabilla contra la orilla choca de espaldas y se desliza.
 // 2026-12-08 · ESTILO KOF 2002: POWER de 3 niveles; súper con 1 nivel (gratis con rival mareado); MAX MODE (X+A, 1 nivel, ~10 s: +20% daño, súper MAX +50%, especiales sin gasto ni recarga y MAX CANCEL); SUPER CANCEL de especial a súper; RODADA (LP+LK); GOLPE QUE MANDA VOLAR (HP+HK); GUARD CANCEL rodada o golpe desde el bloqueo (1 nivel); EQUIPOS 3 VS 3 (el ganador se queda con su vida y recupera un poco, el POWER pasa); lección «ESTILO KOF 2002».
 // 2026-12-08 · GOLPES CON TÉCNICA: ganchos abiertos (codo a la altura del hombro, arco lejos del cuerpo) para boxeo y muay thai; límite de torsión en todos los golpes y Angelito sin exageración (ya no se deforma). FINTA neutral: se hace hacia atrás y es invulnerable más tiempo. ESPECIALES con barra de RECARGA visible (~6 s) además de la energía.
 // 2026-12-07 · GUÍA DE COMBOS en entrenamiento (qué botón sigue); MANTENER X saca el segundo especial (Murillo); BARRA DE VIDA: el daño se queda en blanco/rojo un momento antes de bajar; BOTONES más distintos (Murillo Gazelle punch, Benja zancadilla y patada floja, Jesús sin repetidos, Garnacho resbalón en LK, taladro de Angelito con patadas); MODO TORNEO 4/8 con nombres, CPU o persona, 2º jugador con 2º control o flechas+teclado numérico, y tabla de campeones.
@@ -581,7 +582,7 @@ function step(f,inp,press){
   if(f.down>0){f.downT=(f.downT||0)+1;
     if(f.downT<=16&&f.down>16&&!f.qr&&BTN.some(k=>press[k])){f.down=16;f.qr=true;pops.push({x:f.x,y:f.y-120,t:0,txt:'LEVANTADA RÁPIDA',c:'#7ee08a'});}
     if(!f.koed)f.down--;f.vx=0;if(f.down===0){f.invuln=10;f.throwInv=12;f.downT=0;f.qr=false;}}
-  else if(f.crumple>0){f.crumple--;f.vx*=.85;if(f.crumple===0){f.down=46;f.downT=0;shake=Math.max(shake,4);burst(f.x,GY,8,DUST,2);}}
+  else if(f.crumple>0){f.crumple--;f.vx*=f.crK==='back'?.9:.85;if(f.crumple===0&&f.crK==='back'){f.crK=null;sfx('fall');}if(f.crumple===0){f.down=46;f.downT=0;shake=Math.max(shake,4);burst(f.x,GY,8,DUST,2);}}
   else if(f.dizzy>0){f.dizzy--;f.vx=0;if(frame%6===0)burst(f.x,f.y-175,1,SPARK,1.2);}
   else if(f.hitstun>0||f.juggle){if(!f.juggle){f.hitstun--;if(f.hitstun===0&&f.ground&&((f.combo>=5&&!f.dizzyDone)||f.stun>=100)){const big=f.stun>=100;f.dizzy=big?150:80;EV('dizzy',f);f.dizzyDone=true;f.stun=0;pops.push({x:f.x,y:f.y-200,t:0,txt:big?'¡ATURDIDO!':'¡MAREADO!',c:'#ff7ad9'});}}if(f.ground)f.vx*=.82;}
   else if(f.blockstun>0&&f.mp>=STOCK&&f.blockstun<f.bsMax-2&&((press.lp&&press.lk)||(press.hp&&press.hk))){f.mp-=STOCK;f.blockstun=0;f.blocking=false;
@@ -710,7 +711,9 @@ function step(f,inp,press){
     f.wb=true;EV('wall',f);f.vx=-f.vx*.7;f.vy=Math.min(f.vy,-7.5);f.hp=Math.max(infLife?1:f.koed?0:1,f.hp-16);f.flash=5;f.flT=0;f.flA={k:1.1,s:1};
     burst(f.x,f.y-110,12,DUST,2.6);burst(f.x,f.y-110,6,SPARK,1.8);shake=9;hitstop=Math.max(hitstop,7);camKick=Math.max(camKick||0,.08);
     pops.push({x:f.x+(f.x<=LEFT?60:-60),y:f.y-190,t:0,txt:stageId==='patio'?'¡CONTRA EL CONTENEDOR!':'¡REBOTE!',c:'#ffb347'});}
-  if(f.ground)f.wb=false;
+  if(f.crK==='back'&&f.crumple>0&&!f.wb&&Math.abs(f.vx)>1.2&&(f.x<=LEFT||f.x>=RIGHT)&&!f.def.static){f.wb=true;EV('wall',f);f.vx=-f.vx*.25;f.hp=Math.max(infLife?1:f.koed?0:1,f.hp-16);f.flash=5;shake=Math.max(shake,7);hitstop=Math.max(hitstop,6);
+    pops.push({x:f.x+(f.x<=LEFT?60:-60),y:f.y-190,t:0,txt:stageId==='patio'?'¡CONTRA EL CONTENEDOR!':'¡CONTRA LA PARED!',c:'#ffb347'});}   // choca de espaldas contra la orilla y se desliza al piso
+  if(f.ground&&!(f.crumple>0))f.wb=false;
   if(f.ground&&Math.abs(f.vx)>.1)f.walkT+=Math.abs(f.vx)*.05;
   if(f.flash>0)f.flash--;
   if(f.plant>0)f.plant--;
@@ -776,11 +779,13 @@ function applyHit(att,def,mv,px,py,fromShot){
     if(!def.ground&&mv.airLaunch)launch=mv.airLaunch;
     if(eff==='kd'&&def.ground)launch=launch||-5;
     if(def.crumple>0){def.crumple=Math.max(def.crumple,16);def.hitstun=0;}
-    else if(eff==='crumple'&&def.ground&&!launch){def.crumple=50;def.hitstun=0;}
-    if(launch||!def.ground){def.crumple=0;def.juggle=true;def.ground=false;def.crouch=false;def.vy=(launch||-6)/Math.sqrt(BODY(def).w);def.vx=dir*(mv.blow?6.5:launch?2.2:2.5)/BODY(def).w;if(def.y>=GY)def.y=GY-1;}
+    else if(eff==='crumple'&&def.ground&&!launch&&!koHit){def.crumple=50;def.crK=null;def.hitstun=0;}
+    const BW=BODY(def).w;
+    if(def.ground&&(launch||koHit)){if(!(def.crumple>0&&def.crK==='back')){def.crK='back';def.crL=koHit?40:mv.blow?34:28;def.crumple=def.crL;}def.hitstun=0;def.crouch=false;def.vx=dir*(mv.blow?5.2:koHit?4:2.8)/Math.pow(BW,.8);}   // trastabilla hacia atrás y se cae, sin volar
+    else if(!def.ground){def.crumple=0;def.juggle=true;def.crouch=false;def.vy=Math.max(Math.min(def.vy,0),-2.5)/Math.sqrt(BW);def.vx=dir*1.6/BW;}   // en el aire: solo se desploma con gravedad normal
     else def.vx=dir*mv.push*(eff==='stagger'?1.4:.7)*(1+.09*(def.combo-1))/Math.pow(BODY(def).w,.8);
     if(eff==='stagger')def.hitstun+=12;
-    if(koHit){def.crumple=0;def.juggle=true;def.ground=false;def.crouch=false;def.vy=-11/Math.sqrt(BODY(def).w);def.vx=dir*5.5/BODY(def).w;if(def.y>=GY)def.y=GY-1;def.koed=true;}
+    if(koHit)def.koed=true;
     def.hsMax=Math.max(1,def.hitstun);def.hitEff=eff;
     att.hitConf=true;att.landed=true;if(!fromShot&&att.ground&&(def.x<=LEFT+2||def.x>=RIGHT-2))att.vx=-dir*mv.push*.7;
     if(timed&&!def.juggle&&!def.crumple)adv=def.hitstun-(moveLen(mv)-att.mf);
@@ -845,7 +850,7 @@ function stepThrowing(f){
     v.thrown=null;f.throwing=null;f.grabbed=false;f.landLag=14;
     const st=f.def.stats,pw=st?st.str/18:1,dmg=Math.round(f.def.moves.grab.dmg*pw);
     v.hp=Math.max(0,v.hp-dmg);v.lastHit=0;v.flash=6;v.combo=1;v.hitLv='high';
-    v.juggle=true;v.ground=false;v.vy=-9;v.vx=dir*4.2;v.y=GY-1;v.throwInv=0;
+    v.juggle=false;v.crK='back';v.crL=26;v.crumple=26;v.hitstun=0;v.vx=dir*3.6;v.throwInv=0;
     if(v.hp<=0&&!infLife)f.victory=160;
     pops.push({x:v.x,y:v.y-120,t:0,txt:String(dmg),c:'#ffd166'});burst(v.x,v.y-90,12,SPARK,2.6);shake=7;hitstop=8;
     if(f===P1){stats={move:'Agarre'+(T.back?' atrás':''),dmg,combo:1,adv:null};renderStats();}
@@ -959,8 +964,8 @@ function daimonStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
   else if(t===14){o.x=f.x+f.facing*72;o.y=GY;o.down=999;o.downT=8;daimonHit(f,o,50,'¡DERRIBE!');shake=13;hitstop=9;burst(o.x,GY-8,18,DUST,3);sfx('fall');}
   else if(t<78){o.x=f.x+f.facing*72;o.y=GY;o.ground=true;
     if([26,38,50,62].includes(t)){daimonHit(f,o,22);burst(o.x+f.facing*-6,GY-26,8,SPARK,2.2);shake=6;hitstop=4;}}
-  else if(t===78){o.daimonHeld=false;o.down=0;o.downT=0;o.juggle=true;o.ground=false;o.y=GY-24;o.vy=-13.5;o.vx=f.facing*.8;daimonHit(f,o,30,'¡ARRIBA!');hitstop=6;burst(o.x,GY-30,8,DUST,2);}
-  else if(t===97){o.juggle=true;o.ground=false;o.vx=f.facing*15.5;o.vy=-4.5;o.slideK=60;o.slideV=13;o.slideDir=f.facing;daimonHit(f,o,62,'¡FUERA DE MI ALMACÉN!');shake=14;hitstop=10;camKick=Math.max(camKick||0,.1);burst(o.x,o.y-120,16,SPARK,3);}
+  else if(t===78){o.daimonHeld=false;o.down=0;o.downT=0;o.juggle=true;o.ground=false;o.y=GY-14;o.vy=-7.5;o.vx=f.facing*.8;daimonHit(f,o,30,'¡ARRIBA!');hitstop=6;burst(o.x,GY-30,8,DUST,2);}
+  else if(t===97){o.juggle=true;o.ground=false;o.vx=f.facing*12;o.vy=-1.5;o.slideK=60;o.slideV=13;o.slideDir=f.facing;daimonHit(f,o,62,'¡FUERA DE MI ALMACÉN!');shake=14;hitstop=10;camKick=Math.max(camKick||0,.1);burst(o.x,o.y-120,16,SPARK,3);}
   if(t>=f.move.total-1){o.daimonHeld=false;f.dm=null;}}
 function slideTick(f){if(!(f.slideK>0))return;if(f.ground||f.down>0){f.slideK--;f.x+=f.slideDir*f.slideV;f.slideV*=.94;f.x=Math.max(LEFT,Math.min(RIGHT,f.x));
     if(frame%2===0)burst(f.x-f.slideDir*30,GY-6,3,DUST,1.6);if(f.slideV<.6)f.slideK=0;}}
@@ -1598,6 +1603,7 @@ Object.assign(PZ,{
   hitHigh:pz({sp:.5,hd:.55,sy:.2,aFu:.4,aFf:1.4,aNu:.28,aNf:1.2,lFt:.2,lFs:-.2}),
   hitMid:pz({sp:-.62,hd:.2,aFu:.18,aFf:1.7,aNu:.12,aNf:1.85,lFt:.48,lFs:-.62,lNt:-.15,lNs:-.4}),
   hitLow:pz({lFt:.65,lFs:-1.05,sp:-.18,hd:.12,aFu:.5,aFf:1.9}),
+  stagB:pz({sp:.75,hd:.6,sy:.1,aFu:1.35,aFf:.7,aFx:-.25,aNu:1.1,aNf:.6,aNx:-.25,lFt:-.35,lFs:-.35,lNt:.45,lNs:-.5}),
   crumple:pz({lFt:1.55,lFs:-2.62,lNt:1.2,lNs:-2.6,sp:-.95,hd:.35,aFu:.25,aFf:2.0,aNu:.2,aNf:2.0,sy:0}),
   down:pz({rz:1.5,sp:.12,hd:.25,sy:0,hy:0,aFu:.5,aFf:.4,aFx:-.5,aNu:.2,aNf:.3,aNx:-.4,lFt:.38,lFs:-.62,lNt:.1,lNs:-.12}),
   kneel:pz({lFt:1.5,lFs:-2.5,lNt:.4,lNs:-2.2,sp:-.35,hd:.2,aFu:.6,aFf:1.6,aNu:.3,aNf:1.2}),
@@ -1823,6 +1829,9 @@ function pose3(f){
   if(f.throwing&&f.def.smokeGrab)return relP(f,PZ.puff);
   if(f.throwing&&f.def.phoneGrab)return f.throwing.t<8?PZ.grab:f.throwing.t<14?PZ.phoneW:PZ.phone;
   if(f.throwing)return f.def.gasGrab?(f.throwing.t<8?PZ.grab:relP(f,PZ.butt)):f.throwing.t<12?PZ.grab:mixP(PZ.grab,PZ.throw,ease((f.throwing.t-12)/8));
+  if(f.crumple>0&&f.crK==='back'){const L=f.crL||28,k=1-f.crumple/L;
+    if(k<.5){const p=mixP(PZ.hitHigh,PZ.stagB,ease(k/.5));p.aFu+=.25*Math.sin(k*9);p.aNu+=.25*Math.sin(k*9+1.3);return p;}   // pierde el balance, brazos al aire
+    const u=(k-.5)/.5,p=mixP(PZ.stagB,PZ.downR,ease(u)),b=Math.sin(Math.PI*u);p.lFt+=.35*b;p.lFs-=.7*b;p.lNt+=.2*b;p.lNs-=.5*b;p.aFu+=.5*b;p.aNu+=.45*b;p.hd+=.2*b;return p;}   // rodillas que ceden y brazos que se sueltan al caer                                                                     // se va de espaldas al piso
   if(f.crumple>0)return mixP(PZ.hitMid,PZ.crumple,ease((50-f.crumple)/14));
   if(f.juggle)return PZ.juggle;
   if(f.dizzy>0){const p={...PZ.dizzy};p.rz=Math.sin(frame*.1)*.08;p.sp+=Math.sin(frame*.07)*.08;return p;}
@@ -2014,6 +2023,7 @@ function fel2Frame(f){
   const idle=x=>FELW.naturalWidth?{...r,w:true,i:FWI.idle+Math.floor(frame/9)%FWN.idle,...(x||{})}:S('crouch',0,x),low=x=>S('crouch',8,x);
   // derribado / lanzado / agarre (sin sprite propio todavía)
   if(f.down>0)return f.down<14?S('crouch',f.down<7?12:10):low({rot:-1.45,dx:-26,dy:-6});
+  if(f.crumple>0&&f.crK==='back')return low({rot:-.25-1.2*Math.max(0,1-f.crumple/(f.crL||28)-.5)*2});
   if(f.juggle)return S('jump',7,{rot:-.6});
   if(f.thrown)return idle({rot:-.2,dx:-6});
   if(f.throwing)return idle({dx:10,rot:f.throwing.t<12?.08:-.15});
@@ -3477,7 +3487,7 @@ function netRecv(d){if(!d||!d.t)return;
 function netInput2(){const k=NET.rk||{},inp={left:k.left|0,right:k.right|0,up:k.up|0,down:k.down|0};
   for(const b of BTN){if(k[b]&&!NET.rprev[b])NET.rbuf[b]=ATK.includes(b)?12:8;NET.rprev[b]=k[b];inp[b]=NET.rbuf[b]>0?1:0;if(NET.rbuf[b]>0)NET.rbuf[b]--;}
   return inp;}
-const FKEYS=['maxT','spCD','hpHold','chLand','daimonHeld','pieT','flT','flA','koed','x','y','vx','vy','facing','ground','crouch','mf','hitstun','blockstun','blocking','hp','shown','mp','st','stun','dizzy','down','downT','crumple','juggle','walking','stepT','flash','combo','hitLv','landLag','jsq','gassed','superT','victory','lastHit','guard','landed','jt','jg'];
+const FKEYS=['crK','crL','maxT','spCD','hpHold','chLand','daimonHeld','pieT','flT','flA','koed','x','y','vx','vy','facing','ground','crouch','mf','hitstun','blockstun','blocking','hp','shown','mp','st','stun','dizzy','down','downT','crumple','juggle','walking','stepT','flash','combo','hitLv','landLag','jsq','gassed','superT','victory','lastHit','guard','landed','jt','jg'];
 function netF(f){const o={};for(const k of FKEYS)o[k]=f[k];o.mv=f.move?f.move.id:null;o.dash=f.dash||null;o.dodge=f.dodge||null;
   o.thr=f.throwing?{t:f.throwing.t,back:f.throwing.back}:null;o.thn=f.thrown?{t:f.thrown.t}:null;
   o.mnt=f.mount?{t:f.mount.t,len:f.mount.len,n:f.mount.n,dmg:f.mount.dmg}:null;o.pin=f.pinned?{t:f.pinned.t,mash:f.pinned.mash}:null;o.swp=f.swap?{t:f.swap.t,len:f.swap.len,dx:f.swap.dx,ax:f.swap.ax}:null;return o;}
