@@ -101,6 +101,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script>
 // MEJORAS 3D:
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
+// 2026-12-08 · ANGELITO: se quitó el Remolino de garras; nuevo especial RÁFAGA DEL DIABLILLO (X): corre agachado con los brazos colgando; si conecta lo engancha en una serie de 10 puños y patadas y remata con doble patada voladora que lo tumba.
 // 2026-12-08 · GOLPES A LA CABEZA: todos los puños y las patadas fuertes apuntan a la cabeza del rival (el brazo/la pierna sube o baja según su estatura y si está agachado); los golpes al hígado/cuerpo siguen yendo al cuerpo; la patada mediana alterna cabeza y cuerpo y la chica alterna cuerpo y pierna. CHOQUE: si los dos tiran el mismo tipo de golpe (puño con puño o patada con patada, misma fuerza) y se encuentran, chocan y ambos salen empujados hacia atrás sin daño.
 // 2026-12-08 · CAÍDAS REALISTAS: ya nadie sale volando; los golpes fuertes, el que manda volar, los agarres y el K.O. hacen que el rival pierda el balance, trastabille hacia atrás con los brazos al aire y caiga de espaldas al piso; en el aire solo se desploma con gravedad normal; si trastabilla contra la orilla choca de espaldas y se desliza.
 // 2026-12-08 · ESTILO KOF 2002: POWER de 3 niveles; súper con 1 nivel (gratis con rival mareado); MAX MODE (X+A, 1 nivel, ~10 s: +20% daño, súper MAX +50%, especiales sin gasto ni recarga y MAX CANCEL); SUPER CANCEL de especial a súper; RODADA (LP+LK); GOLPE QUE MANDA VOLAR (HP+HK); GUARD CANCEL rodada o golpe desde el bloqueo (1 nivel); EQUIPOS 3 VS 3 (el ganador se queda con su vida y recupera un poco, el POWER pasa); lección «ESTILO KOF 2002».
@@ -344,8 +345,8 @@ const ANG_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};   // ANGELITO: estilo
     barrida:{...F.sweep,name:'Barrida'},
     rodillaA:{...F.knee,name:'Rodilla al vuelo',hop:[3,-5]},
     patvol:{...F.teep,name:'Patada voladora',hop:[4,-7],dmg:68,push:18},
-    remolino:{name:'Remolino de garras',special:true,str:'H',startup:6,active:30,recovery:18,total:54,dmg:26,hitstun:20,blockstun:10,push:2,level:'mid',inv:10,hop:[6,-5],lunge:[[4,32,6]],
-      hits:[{s:8,e:9,box:box(4,-160,96,70)},{s:13,e:14,box:box(4,-160,96,70)},{s:18,e:19,box:box(4,-160,96,70)},{s:23,e:24,box:box(4,-160,96,70)},{s:30,e:33,box:box(0,-170,104,80),dmg:70,hit:'kd',push:16}]},
+    rafaga:{name:'Ráfaga del diablillo',special:true,angelRun:true,str:'H',startup:8,active:28,recovery:22,total:58,dmg:20,hitstun:22,blockstun:14,push:10,level:'mid',lunge:[[8,35,9.5]],box:box(8,-125,74,95)},
+    rafagaSeq:{name:'Ráfaga del diablillo',special:true,angelSeq:true,str:'H',startup:0,active:0,recovery:0,total:122,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:122,box:box(-900,-1,1,1)},
     huracan:{name:'Huracán del Ángel',special:true,super:true,str:'H',taunt:22,startup:24,active:62,recovery:24,total:110,dmg:34,hitstun:34,blockstun:14,push:2,level:'mid',inv:92,hop:[74,-13],
       lunge:[[22,30,8],[34,36,3],[42,44,3],[50,52,3],[58,60,3],[66,72,3]],
       hits:[{s:26,e:27,box:box(6,-160,96,70)},{s:33,e:34,box:box(6,-150,96,70)},{s:40,e:41,box:box(6,-160,96,70)},{s:47,e:48,box:box(6,-150,96,70)},{s:54,e:55,box:box(6,-160,96,70)},
@@ -368,7 +369,7 @@ const FIGHTERS = {
     btn:{n:{lp:'cachetada',mp:'zape',hp:'molino',lk:'resbalon',mk:'pisoton',hk:'burro'},f:{lp:'trompetilla',mp:'oreja',hp:'martillo',lk:'tobillo',mk:'rodillaT',hk:'tope'}},
     labels:{lp:'CACHETADA',mp:'ZAPE',hp:'MOLINO',lk:'RESBALÓN',mk:'PISOTÓN',hk:'BURRO'},
     color:'#c86bff', shade:'#1b2240', stats:{hp:390,str:16,agi:21}, walk:3.5, back:3.1, jump:-16, gravity:.82, jumpX:4.1, maxFall:17, dash:10, backdash:9, health:390*4, moves:GAR_MOVES},
-  angel:{name:'ANGELITO', look:'angel', body:{h:.84,w:.86}, mp:100, special:'remolino', super:'huracan', combos:{mp:['zarpas','taladro']},
+  angel:{name:'ANGELITO', look:'angel', body:{h:.84,w:.86}, mp:100, special:'rafaga', super:'huracan', combos:{mp:['zarpas','taladro']},
     btn:{n:{lp:'zarpa',mp:'zarpas',hp:'taladro',lk:'rayo',mk:'doble',hk:'tornado'},f:{lp:'piquete',mp:'garra',hp:'corte',lk:'barrida',mk:'rodillaA',hk:'patvol'}},
     labels:{lp:'ZARPA',mp:'ZARPAZOS',hp:'TALADRO',lk:'RELÁMPAGO',mk:'DOBLE',hk:'TORNADO'},
     color:'#ff6a3d', shade:'#1b2240', stats:{hp:370,str:15,agi:25}, walk:3.8, back:3.3, jump:-17, gravity:.8, jumpX:4.4, maxFall:17, dash:11, backdash:9.5, health:370*4, moves:ANG_MOVES},
@@ -647,6 +648,8 @@ function step(f,inp,press){
       if(f.mf>m.startup&&frame%3===0)parts.push({x:f.x+(Math.random()-.5)*90,y:f.y-40-Math.random()*170,vx:(Math.random()-.5)*.8,vy:-1.6,l:0,m:26,s:8,pal:['#ffd0d0','#ff4a4a','#b0101a','#3a0408']});
       if(f.mf>=m.startup+10&&f.mf<m.total-8&&Math.abs(o.x-f.x)<118&&o.y>GY-130&&!o.def.static&&!(o.down>0)&&!o.thrown&&!o.daimonHeld&&!o.koed)daimonStart(f,o);}
     if(m.daimonSeq)daimonStep(f);
+    if(m.angelRun&&f.landed&&f.mf>=m.startup){const o=f===P1?P2:P1;if(!o.koed&&!o.def.static&&!o.daimonHeld&&!(o.down>0)&&o.hp>0)angelStart(f,o);}
+    if(m.angelSeq)angelStep(f);
     if(m.cgrab&&f.mf===m.startup+1){const o=f===P1?P2:P1;
       if(Math.abs(o.x-f.x)<105&&o.ground&&!(o.down>0)&&!o.thrown&&!(o.invuln>0)&&!(o.dodge&&o.dodge.t<o.dodge.inv)&&!o.def.static)deskGrab(f,o);
       else pops.push({x:f.x+f.facing*60,y:f.y-170,t:0,txt:'¿Y EL REPORTE?',c:'#7fd3ff'});}
@@ -980,6 +983,34 @@ function daimonStart(f,o){const m=f.def.moves.daimon;f.move={...m,id:'daimon'};f
 function daimonHit(f,o,n,txt){n=Math.round(n*((f.def.stats?f.def.stats.str:20)/20));o.hp=Math.max(infLife?1:0,o.hp-n);o.flash=5;o.flT=0;o.flA={k:1,s:1};
   pops.push({x:o.x,y:(o.down>0?GY-60:o.y-180),t:0,txt:''+n,c:'#ffd166'});if(txt)pops.push({x:o.x,y:o.y-225,t:0,txt,c:'#ff6b4a'});
   if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+2);if(o.hp<=0&&!infLife&&mode!=='train'&&!KO)startKO(f,o);}
+// ===== ÁNGELITO: Ráfaga del diablillo — corre agachado con los brazos colgando; si conecta: serie de puños y patadas y remate con doble patada voladora =====
+const ANG_SEQ=[[8,'jab','P'],[14,'jab','P'],[20,'cross','P'],[27,'bodykick','K'],[34,'hook','P'],[41,'lowkick','K'],[48,'upper','P'],[55,'highkick','K'],[62,'knee','K'],[69,'cross','P']];
+function angelStart(f,o){const m=f.def.moves.rafagaSeq;f.move={...m,id:'rafagaSeq'};f.mf=0;f.hitDone={};f.dm={o};f.vx=0;f.landed=false;
+  o.daimonHeld=true;o.move=null;o.dash=null;o.dodge=null;o.juggle=false;o.vx=0;o.vy=0;o.hitstun=8;o.hitLv='mid';o.blockstun=0;o.crouch=false;o.dizzy=0;o.crumple=0;
+  pops.push({x:(f.x+o.x)/2,y:f.y-215,t:0,txt:'¡RÁFAGA!',c:'#ff7ad9'});hitstop=8;shake=6;sfx('hit');
+  if(f===P1||o===P1){stats={move:'Ráfaga del diablillo',dmg:0,combo:0,adv:null};renderStats();}}
+function angelStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
+  if(o.daimonHeld){o.x=f.x+f.facing*(t<80?60:Math.max(52,60-(t-80)*.5));o.y=GY;o.ground=true;if(o.hitstun>0)o.hitstun--;
+    const h=ANG_SEQ.find(q=>q[0]===t);
+    if(h){const head=h[1]==='jab'||h[1]==='cross'||h[1]==='hook'||h[1]==='upper'||h[1]==='highkick';daimonHit(f,o,h[2]==='K'?13:11);o.hitstun=7;o.hitLv=head?'high':'mid';o.combo=(o.lastHit<45?o.combo||1:1)+1;o.lastHit=0;
+      burst(o.x-f.facing*20,o.y-(head?150:100),7,SPARK,2);shake=4;hitstop=3;sfx(h[2]==='K'?'kick':'hit');}
+    if(t===88){daimonHit(f,o,28);o.combo=(o.combo||1)+1;o.lastHit=0;o.hitstun=8;o.hitLv='high';burst(o.x-f.facing*20,o.y-160,10,SPARK,2.5);shake=8;hitstop=6;sfx('kick');}
+    if(t===94){o.daimonHeld=false;o.hitstun=0;o.crK='back';o.crL=38;o.crumple=38;o.vx=f.facing*5/Math.pow(BODY(o).w,.8);
+      daimonHit(f,o,46,'¡DOBLE PATADA VOLADORA!');o.combo=(o.combo||1)+1;o.lastHit=0;burst(o.x-f.facing*20,o.y-170,18,SPARK,3);shake=13;hitstop=11;camKick=Math.max(camKick||0,.1);sfx('kick');}}
+  if(t>=80&&t<=96)f.x+=f.facing*1.2;
+  if(t>=f.move.total-1){if(o.daimonHeld){o.daimonHeld=false;o.hitstun=0;}f.dm=null;}}
+function angelRunPose(f,m,base){const t=f.mf,ph=frame*.45,a=ease(Math.min(1,t/6)),e=t>m.startup+m.active?ease(Math.max(0,1-(t-m.startup-m.active)/m.recovery)):1;
+  const R={...PZ.lowRun};R.lFt+=.55*Math.sin(ph);R.lNt-=.55*Math.sin(ph);R.lFs-=.35*Math.max(0,Math.cos(ph));R.lNs-=.35*Math.max(0,-Math.cos(ph));R.aFu+=.18*Math.sin(ph+1);R.aNu-=.18*Math.sin(ph+1);R.by=(R.by||0)+3*Math.abs(Math.sin(ph));
+  return mixP(base,R,a*e);}
+function angelSeqPose(f,m,base){const t=f.mf,sw=(P)=>({...P,aFu:P.aNu,aFf:P.aNf,aFx:P.aNx,aNu:P.aFu,aNf:P.aFf,aNx:P.aFx,lFt:P.lNt,lFs:P.lNs,lFx:P.lNx,lNt:P.lFt,lNs:P.lFs,lNx:P.lFx});
+  if(t<78){const i=ANG_SEQ.findIndex(q=>t<=q[0]+3);if(i<0)return mixP(base,PZ.crouch,ease((t-72)/6));const [n,k]=ANG_SEQ[i];let S=PZ[k]||PZ.jab;if(i===1)S=sw(S);
+    const u=t<n?ease(Math.max(0,1-(n-t)/4)):1-Math.max(0,(t-n-1)/3)*.6;return mixP(base,S,u);}
+  if(t<82)return mixP(PZ.crouch,PZ.tuck,ease((t-78)/4));
+  const up=t<104?Math.sin(Math.PI*(t-80)/24):0;let P;
+  if(t<86)P=mixP(PZ.tuck,PZ.airK,ease((t-82)/4));else if(t<91)P={...PZ.airK};else if(t<94)P=mixP(PZ.airK,sw(PZ.airK),ease((t-91)/3));else if(t<100)P=sw(PZ.airK);
+  else if(t<104)P=mixP(sw(PZ.airK),PZ.jumpFall,ease((t-100)/4));else P=mixP(PZ.crouch,base,ease((t-104)/16));
+  if(t>=104&&t<108)P=mixP(PZ.jumpFall,PZ.crouch,(t-104)/4);
+  f.seqBy=95*up;return P;}
 function daimonStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
   if(t<14){o.x=f.x+f.facing*50;o.y=GY-34*Math.sin(t/14*Math.PI);o.ground=true;}
   else if(t===14){o.x=f.x+f.facing*72;o.y=GY;o.down=999;o.downT=8;daimonHit(f,o,50,'¡DERRIBE!');shake=13;hitstop=9;burst(o.x,GY-8,18,DUST,3);sfx('fall');}
@@ -1627,6 +1658,7 @@ Object.assign(PZ,{
   hitHigh:pz({sp:.5,hd:.55,sy:.2,aFu:.4,aFf:1.4,aNu:.28,aNf:1.2,lFt:.2,lFs:-.2}),
   hitMid:pz({sp:-.62,hd:.2,aFu:.18,aFf:1.7,aNu:.12,aNf:1.85,lFt:.48,lFs:-.62,lNt:-.15,lNs:-.4}),
   hitLow:pz({lFt:.65,lFs:-1.05,sp:-.18,hd:.12,aFu:.5,aFf:1.9}),
+  lowRun:pz({sp:-.78,hd:-.35,sy:.05,aFu:-.25,aFf:.15,aFx:.12,aNu:-.4,aNf:.1,aNx:.12,lFt:.95,lFs:-1.25,lNt:-.25,lNs:-.9}),   // agachado, brazos colgando
   stagB:pz({sp:.75,hd:.6,sy:.1,aFu:1.35,aFf:.7,aFx:-.25,aNu:1.1,aNf:.6,aNx:-.25,lFt:-.35,lFs:-.35,lNt:.45,lNs:-.5}),
   crumple:pz({lFt:1.55,lFs:-2.62,lNt:1.2,lNs:-2.6,sp:-.95,hd:.35,aFu:.25,aFf:2.0,aNu:.2,aNf:2.0,sy:0}),
   down:pz({rz:1.5,sp:.12,hd:.25,sy:0,hy:0,aFu:.5,aFf:.4,aFx:-.5,aNu:.2,aNf:.3,aNx:-.4,lFt:.38,lFs:-.62,lNt:.1,lNs:-.12}),
@@ -1762,11 +1794,13 @@ function aimPose(f,m,P){if(!f.aimD||f.aimY==null)return;const ws=windows(m),w0=w
   const k=t<w0.s?ease(t/Math.max(1,w0.s)):t<=wl.e?1:Math.max(0,1-(t-wl.e)/10),d=f.aimD*k;if(!d)return;
   if(f.aimK==='P'){const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,s=eF>=eN?'F':'N';P['a'+s+'u']=(P['a'+s+'u']||0)+d;P.sp=(P.sp||0)+d*.15;P.hd=(P.hd||0)-d*.2;}
   else{const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P['l'+s+'t']=(P['l'+s+'t']||0)+d*1.5;if(d>0)P['l'+s+'s']=(P['l'+s+'s']||0)*(1-.5*Math.min(1,d/.6));const L='l'+s+'t',over=Math.max(0,P[L]-2.45);if(over>0){const r=Math.min(.26,over*.35);P.rz=(P.rz||0)+r;P.sp=(P.sp||0)-r*.7;}}}   // patada alta: la cadera se inclina para subir más la pierna
-function movePose(f,m){const P=movePose0(f,m);if(!P||m.monkey||m.daimonSeq)return P;aimPose(f,m,P);const c=(k,a,b)=>{if(typeof P[k]==='number')P[k]=Math.max(a,Math.min(b,P[k]));};
+function movePose(f,m){const P=movePose0(f,m);if(!P||m.monkey||m.daimonSeq||m.angelSeq||m.angelRun)return P;aimPose(f,m,P);const c=(k,a,b)=>{if(typeof P[k]==='number')P[k]=Math.max(a,Math.min(b,P[k]));};
   c('sy',-1.05,1.05);c('hy',-.6,.6);c('sp',-.95,.5);c('hd',-.5,.6);for(const s of['F','N']){c('a'+s+'u',-.9,2.7);c('a'+s+'f',0,2.8);c('a'+s+'x',-1.1,1.6);}return P;}
 function movePose0(f,m){
   if(m.blow==='P'){const t=f.mf,W=relP(f,PZ.crossW),Hh=emph(guardOf(f),relP(f,PZ.cross),1.45);return t<=m.startup?mixP(guardOf(f),t<8?W:Hh,t<8?ease(t/8):ease((t-8)/(m.startup-8))):mixP(Hh,guardOf(f),Math.max(0,(t-m.startup-m.active)/m.recovery));}
   if(m.monkey)return changoPose(f,m,guardOf(f));
+  if(m.angelRun)return angelRunPose(f,m,guardOf(f));
+  if(m.angelSeq)return angelSeqPose(f,m,guardOf(f));
   if(m.demon||m.daimonSeq)return demonPose(f,m,m.crouch?PZ.crouch:guardOf(f));
   const t=f.mf,base=m.crouch?PZ.crouch:guardOf(f),EK=m.grab||m.prov||m.taunt&&t<m.taunt?1:EMP[m.str||STR[m.id]]||1.25;
   if(m.taunt&&t<m.taunt){const p={...(f.def.look==='inge'?PZ.answer:f.def.look==='benja'?PZ.light:PZ.taunt)};if(f.def.look==='benja'&&t===3)pops.push({x:f.x,y:f.y-215,t:0,txt:'*CLIC*',c:'#ffb74d'});if(f.def.look==='inge'&&t===2)pops.push({x:f.x,y:f.y-215,t:0,txt:'¿BUENO?',c:'#7fd3ff'});p.hd+=.06*Math.sin(t*.9);p.aNf+=.08*Math.sin(t*1.3);return p;} // provoca: se agarra el colmillo
@@ -1869,7 +1903,7 @@ function pose3(f){
     if(f.dodge.dir!==0||t<11)return b;const g=(t-13+40)%5,J=relP(f,(Math.floor((t-11)/5)%2)?PZ.cross:PZ.jab);   // golpes fantasma: amagos rápidos desde abajo
     return mixP(b,J,g<2?.62:g<3?.35:.12);}
   if(f.blockstun>0||(f.blocking&&!f.move&&Math.abs(f.vx)<1))return f.crouch?PZ.cblock:blockOf(f);
-  if(f.move)return styleMove(f,movePose(f,f.move),f.move.crouch?PZ.crouch:guardOf(f));
+  if(f.move){f.seqBy=0;const P=styleMove(f,movePose(f,f.move),f.move.crouch?PZ.crouch:guardOf(f));if(f.seqBy)P.by=(P.by||0)+f.seqBy;return P;}
   if(f.jsq>0)return mixP(G,PZ.crouch,.45);
   if(f.landLag>0)return mixP(G,PZ.crouch,.5);
   if(!f.ground){const D=f.def,u=Math.max(0,Math.min(1,(f.vy-D.jump)/(-2*D.jump)));let p=u<.45?mixP(PZ.jumpUp,PZ.jumpTop,u/.45):mixP(PZ.jumpTop,PZ.jumpFall,(u-.45)/.55);
@@ -2921,7 +2955,7 @@ const CPU_P={
   inge:{aggr:.7,range:150,grab:.5,jump:.4,flee:1,spec:1.3,dodge:.6,line:'Huye asustado y pega cuando te acercas'},
   benja:{aggr:.55,range:110,grab:.8,jump:.2,flee:.3,spec:1.6,dodge:.3,line:'Flojo pero impredecible: humo y cajetillas'},
   garnacho:{aggr:1,range:100,grab:1.2,jump:1.2,flee:0,spec:1.5,dodge:1,line:'Bufón: cáscaras, pastelazos y martillazos'},
-  angel:{aggr:1.3,range:120,grab:.5,jump:2.6,flee:0,spec:1.4,dodge:1.6,line:'Brincón: entra volando con remolinos'},
+  angel:{aggr:1.3,range:120,grab:.5,jump:2.6,flee:0,spec:1.4,dodge:1.6,line:'Brincón: entra agachado como diablillo y te suelta la ráfaga'},
   _:{aggr:1,range:100,grab:1,jump:1,flee:0,spec:1,dodge:1}};
 let cpuLevel=SAVE.opt.cpu;
 const spOK=(f,d)=>{const m=f.def.special&&f.def.moves[f.def.special];return!!m&&!(f.spCD>0)&&(!m.cgrab||d<100);};
