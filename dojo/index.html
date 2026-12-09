@@ -103,6 +103,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-08 · LOOK ARCADE/CONSOLA: corte de súper con retrato cruzando; público del almacén que anima (más con golpes fuertes y K.O.) y montacargas que pasa al fondo; piso con manchas, brillo y reflejo de los peleadores; luz de contorno y tono de color por escenario; siluetas en primer plano; destello y onda en el piso en golpes fuertes; parpadeo rojo al recibir golpe fuerte; HUD con marco metálico, reloj grande y contador de combo que salta; frases en la presentación VS y tarjeta del ganador; pantalla PRESIONA START y demo automática tras ~28 s sin tocar nada; opción MODO MAQUINITA (CRT); jadeo visible al estar cansado.
 // 2026-12-08 · ANTI-TRABE: si una secuencia de agarre (Ráfaga, Derribe del Demonio) se corta, el rival se suelta solo; si alguien lleva más de ~3 s sin poder moverse por golpes, mareo o caídas, deja de recibir golpes hasta que se recupera («¡SE ZAFA!»).
@@ -1323,6 +1324,16 @@ function r3Hand(c,L,side,fc){fc=fc??c;const T=R3.T,G=R3.HG||(R3.HG={palm:new T.B
     const f=r3Part(G.fin,fc,L,.45);f.position.set(-3.9,-2.4+Math.abs(i-1.5)*.4,zs[i]);h.add(f);}
   const th=r3Part(G.th,fc,L,.45);th.rotation.x=Math.PI/2;th.position.set(-4.6,.6,zi*1.2);h.add(th);
   return h;}
+// ---- rodilla con tela: rótula que asoma bajo el pantalón, pliegues en abanico arriba de la rodilla y arruga detrás (corva) ----
+function r3KneeCloth(T,L,pc,th,sh,AR,ironed){const K=R3.KG||(R3.KG=new Map()),arc=(r,a)=>{const k=r.toFixed(2)+'/'+a;if(!K.has(k)){const g=new T.TorusGeometry(r,.42,4,14,a);g.rotateZ(-a/2);g.rotateX(Math.PI/2);g.scale(1,1.15,1);K.set(k,g);}return K.get(k);};
+  if(!K.has('cap'))K.set('cap',new T.SphereGeometry(1,10,8));
+  const dk=new T.Color(pc).multiplyScalar(.6).getHex(),M=L._crease&&L._crease.c===dk?L._crease.m:(L._crease={c:dk,m:r3Mat(dk,L)}).m,mc=L._crease.mc||(L._crease.mc=r3Mat(pc,L));
+  const cap=new T.Mesh(K.get('cap'),mc);cap.scale.set(1.5,2.5,3.2);cap.position.set(4.9+AR*.3,-1.2,0);sh.add(cap);            // rótula
+  const r=6.4+AR*.5,top=-DIM.thigh;
+  const c1=new T.Mesh(arc(r+.1,1.9),M);c1.position.set(.3,top+6.2,0);c1.rotation.z=-.16;th.add(c1);       // pliegues arriba de la rodilla
+  if(!ironed){const c2=new T.Mesh(arc(r+.3,1.5),M);c2.position.set(.3,top+9.6,0);c2.rotation.z=-.1;th.add(c2);}
+  const c3=new T.Mesh(arc(6.2,1.7),M);c3.rotation.y=Math.PI;c3.position.set(-.2,-3,0);sh.add(c3);          // corva
+  const c4=new T.Mesh(arc(6.3,1.5),M);c4.position.set(.2,-6.8,0);c4.rotation.z=.12;sh.add(c4);}             // arruga bajo la rodilla
 // ---- esqueleto: cadera → columna → cuello → cabeza; hombros → brazo → antebrazo → puño; cadera → muslo → espinilla → bota ----
 const DIM={thigh:42,shin:38,foot:7,torso:50,neck:8,upper:26,fore:24,shoulderZ:17,hipZ:9};
 function r3Build(def){
@@ -1616,13 +1627,14 @@ function r3Build(def){
     arm[side]={up,fo,hand};
     const th=new T.Group();th.position.set(0,-4,(side==='n'?1:-1)*DIM.hipZ);hips.add(th);
     const hpJ=r3Sph(7.9+AR,C.pants,L,0);th.add(hpJ);
-    const tm=isHum?r3Limb(8+AR,6.4+AR*.5,DIM.thigh-12,.3,.5,C.pants,L):r3Cap(7.4+AR,DIM.thigh-14,C.pants,L);tm.position.y=-DIM.thigh/2;th.add(tm);
+    const tm=isHum?r3Limb(8+AR,6.5+AR*.5,DIM.thigh-5,.26,.5,C.pants,L):r3Cap(7.4+AR,DIM.thigh-14,C.pants,L);tm.position.y=isHum?-DIM.thigh/2-2.5:-DIM.thigh/2;th.add(tm);   // muslo que llega hasta la rodilla (sin cintura de muñeco)
     if(isMur){const lp=r3Cyl(8.9,3.2,C.vest,L,1);lp.position.y=-9;lp.rotation.z=.25;th.add(lp);}
     if(isHum){const pk=r3Box(9,11,2.2,C.pocket,L,1);pk.position.set(1,-DIM.thigh/2,(side==='n'?1:-1)*7.4);th.add(pk);
       const ln=r3Box(9.4,1.2,2.4,C.vest,L,0);ln.position.set(1,-DIM.thigh/2+5.6,(side==='n'?1:-1)*7.5);th.add(ln);}
     const sh=new T.Group();sh.position.y=-DIM.thigh;th.add(sh);
-    const knJ=r3Sph(6.5+AR*.5,C.pants,L,0);sh.add(knJ);
-    const sm=isHum?r3Limb(6.4,5.6,DIM.shin-10,.3,.7,C.pants,L):r3Cap(6.4,DIM.shin-12,C.pants,L);sm.position.y=-DIM.shin/2;sh.add(sm);
+    const knJ=r3Sph(isHum?6.45+AR*.5:6.5+AR*.5,C.pants,L,0);sh.add(knJ);
+    const sm=isHum?r3Limb(6.5+AR*.3,5.6,DIM.shin-10,.3,.7,C.pants,L):r3Cap(6.4,DIM.shin-12,C.pants,L);sm.position.y=-DIM.shin/2;sh.add(sm);
+    if(isHum)r3KneeCloth(T,L,C.pants,th,sh,AR,isInge);   // rótula bajo la tela y pliegues del pantalón (sin bola de muñeco)
     const ft=new T.Group();ft.position.y=-DIM.shin;sh.add(ft);
     const cuff=r3Cyl(7.4,3.6,C.pants,L,1);cuff.position.y=5;ft.add(cuff);                       // bastilla del pantalón
     const shaft=r3Box(13,isInge?6:10,12,C.boot,L,1.2,isInge?2.6:3.5);shaft.position.set(0,0,0);ft.add(shaft);           // caña de la bota
@@ -3701,6 +3713,8 @@ requestAnimationFrame(loop);
 </script>
 </html>
 
+</body>
+</html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
