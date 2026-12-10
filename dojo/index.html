@@ -106,6 +106,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-10 · LUIS ALBERTO y GARNACHO con el estilo de RAMÓN (KOF 2002): guardia de luchador; chop, codazo, chop fuerte, Rolling Sobat (→ patada otra vez: Flying Body Attack); →: Tiger Neck Chancery (agarre que cambia de lado), Feint Step, Tiger Road, Teiku Drop Kick, Somersault, Flying Body Attack. Conservan sus especiales.
 // 2026-12-10 · SAMUEL (9.º peleador): boxeo estilista (philly shell: de lado, mano baja, hombro arriba, rebote), jab largo, uno-dos, gancho de contra, Hombro y contra (esquiva y pega); X = Taladro (perfora con chispas, 6 golpes y tumba); ↓X o mantener X = «¡A veces haaay sííí!» (te llama con el cigarrito y carga barra y aguante); súper Taladro industrial; festeja fumando.
 // 2026-12-10 · PUÑO A LA CARA: en la montada, el Derribe del Demonio, la Ráfaga/Chain Drive, el jalón de greñas y los agarres, el brazo se ajusta con IK midiendo la mano y la cara reales del modelo 3D para que el golpe llegue al rostro (ya no al aire); en el Derribe el rival queda con la cara frente a los puños.
 // 2026-12-09 · TEMPORADA Y EXTRAS: escenario POSADA (luces, papel picado, árbol, piñatas que se rompen con 3 golpes y dan dulces: aguante y barra al rival… ¡o a ti!); traje NAVIDEÑO con gorro de Santa (en diciembre o al ganar un round en diciembre); CONTROLES FÁCILES (machacando un botón sale el combo y remata con el especial); RETOS DEL DÍA (3 por día) y RÉCORDS en Logros; ENTRENAMIENTO: grabar al rival 5 s y que lo repita, historial de botones; CALIDAD GRÁFICA baja/media/alta; EN LÍNEA: indicador de conexión (ms) y modo SOLO VER para espectadores.
@@ -316,6 +317,23 @@ const BEN_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};
     lluvia:{name:'Lluvia de cajetillas',special:true,super:true,str:'H',taunt:26,startup:28,active:56,recovery:24,total:108,dmg:30,hitstun:34,blockstun:14,push:2,level:'mid',inv:90,smoke:true,smokeFrom:66,
       packs:[30,37,44,51,58],hits:[{s:70,e:80,box:{x:10,y:-190,w:130,h:110},dmg:110,hit:'kd',push:18}]}});
   return M;})();
+// ESTILO RAMÓN (KOF 2002): luchador mexicano — chops de mano abierta, codazo, Rolling Sobat (→ Flying Body Attack), Tiger Neck Chancery (agarre que cambia de lado),
+// Feint Step, Teiku Drop Kick, Somersault (rodada) y Tiger Road (corre y remata con Cross Chop)
+const RAMON_SET=()=>{const box=(x,y,w,h)=>({x,y,w,h});return{
+  rChop:{name:'Chop (A)',str:'L',startup:4,active:3,recovery:9,dmg:32,hitstun:14,blockstun:9,push:5,level:'high',box:box(22,-158,60,30)},
+  rElbow:{name:'Codazo (C cercano)',str:'M',startup:5,active:3,recovery:13,dmg:54,hitstun:18,blockstun:11,push:6,level:'high',step:[1,5,2],box:box(16,-150,58,36)},
+  rBigChop:{name:'Chop de lucha (C)',str:'H',startup:9,active:4,recovery:18,dmg:84,hitstun:24,blockstun:14,push:10,level:'high',step:[2,9,2.6],box:box(18,-190,76,70),counter:'crumple'},
+  rLowKick:{name:'Patadita baja (B)',str:'L',startup:4,active:3,recovery:9,dmg:32,hitstun:15,blockstun:8,push:5,level:'low',box:box(22,-46,70,28)},
+  rMidKick:{name:'Patada de lucha (D)',str:'M',startup:6,active:4,recovery:14,dmg:56,hitstun:18,blockstun:11,push:8,level:'mid',step:[1,6,1.6],box:box(20,-120,84,30)},
+  rSobat:{name:'Rolling Sobat',str:'H',startup:8,active:4,recovery:20,dmg:88,hitstun:26,blockstun:14,push:14,level:'mid',inv:5,step:[1,8,3.2],box:box(14,-170,96,52),hit:'kd',followUps:{K:'rFlyBody'}},
+  rFlyBody:{name:'Flying Body Attack',str:'H',startup:9,active:8,recovery:20,dmg:80,hitstun:26,blockstun:14,push:8,level:'high',hop:[3,-11],lunge:[[3,16,6]],box:box(0,-150,96,90),hit:'kd'},
+  rNeck:{name:'Tiger Neck Chancery',cgrab:true,neck:true,str:'H',startup:5,active:4,recovery:24,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:5,box:box(-900,-1,1,1)},
+  rFeint:{name:'Feint Step',str:'L',startup:0,active:0,recovery:0,total:18,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:12,lunge:[[0,10,-7],[10,16,3]],box:box(-900,-1,1,1)},
+  rTigerRoad:{name:'Tiger Road (Cross Chop)',str:'H',startup:14,active:6,recovery:22,dmg:96,hitstun:26,blockstun:16,push:14,guard:16,level:'high',lunge:[[2,20,9.5]],box:box(10,-180,90,90),hit:'kd',counter:'crumple'},
+  rDropKick:{name:'Teiku Drop Kick',str:'M',startup:7,active:6,recovery:22,dmg:66,hitstun:22,blockstun:12,push:16,level:'low',hop:[3,-5],lunge:[[3,14,6.5]],box:box(10,-70,100,40),hit:'kd'},
+  rSomer:{name:'Somersault (rodada)',str:'M',startup:6,active:12,recovery:16,dmg:58,hitstun:22,blockstun:12,push:10,level:'low',inv:6,lunge:[[2,18,7]],box:box(4,-60,80,56),hit:'kd'}};};
+const RAMON_BTN={n:{lp:'rChop',mp:'rElbow',hp:'rBigChop',lk:'rLowKick',mk:'rMidKick',hk:'rSobat'},f:{lp:'rNeck',mp:'rFeint',hp:'rTigerRoad',lk:'rDropKick',mk:'rSomer',hk:'rFlyBody'}};
+const RAMON_LBL={lp:'CHOP',mp:'CODAZO',hp:'CHOP FUERTE',lk:'PATADA B',mk:'PATADA',hk:'ROLLING SOBAT'};
 const GAR_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};   // GARNACHO: el bufón del grupo — cachetaditas, zapes, pastelazos, martillo de juguete y cáscaras de plátano
   for(const k of Object.keys(B))M[k]={...B[k]};M.grab={...F.grab,name:'Calzón chino'};
   const box=(x,y,w,h)=>({x,y,w,h});
@@ -340,7 +358,7 @@ const GAR_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};   // GARNACHO: el buf
       lunge:[[24,30,7],[36,38,2],[44,46,2],[52,54,2],[60,62,2],[68,72,3]],
       hits:[{s:28,e:29,box:box(10,-200,80,80)},{s:36,e:37,box:box(10,-200,80,80)},{s:44,e:45,box:box(10,-200,80,80)},{s:52,e:53,box:box(10,-200,80,80)},
         {s:60,e:61,box:box(10,-200,80,80),dmg:50},{s:72,e:78,box:box(4,-210,96,110),dmg:120,hit:'kd',push:18}]}});
-  return M;})();
+  Object.assign(M,RAMON_SET());return M;})();
 // FEL con el estilo de K' (KOF 2002): frío y relajado, golpes largos y secos, fuego en los especiales
 const SAM_MOVES=(()=>{const U=MUR_MOVES,M={};for(const k of Object.keys(U))M[k]={...U[k]};   // SAMUEL: boxeo estilista (rápido, largo, elegante) + su taladro
   const box=(x,y,w,h)=>({x,y,w,h}),qk=(m,o)=>({...m,...o,box:m.box?{...m.box,w:m.box.w+10}:m.box});
@@ -405,7 +423,7 @@ const LUI_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,G=GAR_MOVES,U=MUR_MOVES,M={
       lunge:[[24,30,7],[34,36,2],[40,42,2],[46,48,2],[52,54,2],[58,60,2],[64,66,2],[72,76,3]],
       hits:[{s:28,e:29,box:box(10,-180,80,60)},{s:34,e:35,box:box(10,-180,80,60)},{s:40,e:41,box:box(10,-180,80,60)},{s:46,e:47,box:box(10,-180,80,60)},
         {s:52,e:53,box:box(10,-180,80,60)},{s:58,e:59,box:box(10,-180,80,60)},{s:64,e:65,box:box(10,-180,80,60),dmg:40},{s:74,e:80,box:box(4,-200,96,100),dmg:120,hit:'kd',push:18}]}});
-  return M;})();
+  Object.assign(M,RAMON_SET());return M;})();
 const ANG_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};   // ANGELITO: estilo Choi Bounge — chiquito, hiperactivo, garras, remolinos y taladros
   for(const k of Object.keys(B))M[k]={...B[k]};M.grab={...F.grab};
   const box=(x,y,w,h)=>({x,y,w,h});
@@ -447,13 +465,11 @@ const FEL_POSES={
   claw3:{fe:[44,-172],fh:[74,-148],be:[30,-152],bh:[58,-136],neck:[22,-138],head:[30,-156],fk:[30,-50],ff:[34,-14]}
 };
 const FIGHTERS = {
-  garnacho:{name:'GARNACHO', look:'garnacho', body:{h:1.0,w:.92}, mp:100, special:'tarimaT', super:'funcion', combos:{mp:['zape','molino']},
-    btn:{n:{lp:'cachetada',mp:'zape',hp:'molino',lk:'resbalon',mk:'pisoton',hk:'burro'},f:{lp:'trompetilla',mp:'oreja',hp:'martillo',lk:'tobillo',mk:'rodillaT',hk:'tope'}},
-    labels:{lp:'CACHETADA',mp:'ZAPE',hp:'MOLINO',lk:'RESBALÓN',mk:'PISOTÓN',hk:'BURRO'},
+  garnacho:{name:'GARNACHO', look:'garnacho', body:{h:1.0,w:.92}, mp:100, special:'tarimaT', super:'funcion', combos:{mp:['rElbow','rBigChop']},
+    btn:RAMON_BTN, labels:RAMON_LBL,
     color:'#c86bff', shade:'#1b2240', stats:{hp:390,str:16,agi:21}, walk:3.5, back:3.1, jump:-16, gravity:.82, jumpX:4.1, maxFall:17, dash:10, backdash:9, health:390*4, moves:GAR_MOVES},
-  luis:{name:'LUIS ALBERTO', look:'luis', body:{h:1.05,w:1.22}, mp:100, special:'silla', special2:'abrazo', super:'junta', combos:{mp:['zape','molino']},
-    btn:{n:{lp:'cachetada',mp:'onetwo',hp:'molino',lk:'tobillo',mk:'bodycross',hk:'burro'},f:{lp:'jab',mp:'zape',hp:'bolado',lk:'pisoton',mk:'hook',hk:'tope'}},
-    labels:{lp:'MANOTAZO',mp:'UNO-DOS',hp:'MOLINO',lk:'PUNTAPIÉ',mk:'A LA PANZA',hk:'BURRO'},
+  luis:{name:'LUIS ALBERTO', look:'luis', body:{h:1.05,w:1.22}, mp:100, special:'silla', special2:'abrazo', super:'junta', combos:{mp:['rElbow','rBigChop']},
+    btn:RAMON_BTN, labels:RAMON_LBL,
     color:'#4fa3ff', shade:'#141820', stats:{hp:415,str:18,agi:15}, walk:2.9, back:2.5, jump:-14.5, gravity:.82, jumpX:3.5, maxFall:17, dash:8.5, backdash:7.5, health:415*4, moves:LUI_MOVES},
   samuel:{name:'SAMUEL', look:'samuel', body:{h:1.05,w:.97}, mp:100, special:'samTaladro', special2:'samBurla', super:'samTaladroMax', combos:{mp:['onetwo','checkhook']},
     btn:{n:{lp:'jab',mp:'onetwo',hp:'checkhook',lk:'bodyjab',mk:'shovel',hk:'smash'},f:{lp:'djab',mp:'hook',hp:'bolado',lk:'bodycross',mk:'gazelle',hk:'samHombro'},
@@ -767,8 +783,8 @@ function step(f,inp,press){
     if(m.drill&&f.mf>=m.startup&&f.mf<=m.startup+m.active&&f.mf%2===0){parts.push({x:f.x+f.facing*(96+Math.random()*12),y:f.y-122+(Math.random()-.5)*10,vx:f.facing*(1+Math.random()*3),vy:-(Math.random()*3),l:0,m:10,s:4,pal:SPARK});if(f.mf%6===0)sfx('squeak');}
     if(m.pelosSeq)pelosStep(f);
     if(m.cgrab&&f.mf===m.startup+1){const o=f===P1?P2:P1;
-      if(Math.abs(o.x-f.x)<105&&o.ground&&!(o.down>0)&&!o.thrown&&!(o.invuln>0)&&!(o.dodge&&o.dodge.t<o.dodge.inv)&&!o.def.static)(m.id==='silla'?sillaStart(f,o):deskGrab(f,o));
-      else pops.push({x:f.x+f.facing*60,y:f.y-170,t:0,txt:'¿Y EL REPORTE?',c:'#7fd3ff'});}
+      if(Math.abs(o.x-f.x)<105&&o.ground&&!(o.down>0)&&!o.thrown&&!(o.invuln>0)&&!(o.dodge&&o.dodge.t<o.dodge.inv)&&!o.def.static)(m.neck?neckStart(f,o):m.id==='silla'?sillaStart(f,o):deskGrab(f,o));
+      else if(!m.neck)pops.push({x:f.x+f.facing*60,y:f.y-170,t:0,txt:'¿Y EL REPORTE?',c:'#7fd3ff'});}
     if(m.projectile&&f.mf===m.startup)spawnShot(f,m);
     if(m.ghostRun&&f.mf<=12&&f.mf%2===0)parts.push({x:f.x-f.facing*20,y:f.y-110,vx:0,vy:0,l:0,m:12,s:16,pal:['#e8eef8','#aab6c8','#5a6476']});
     if(m.hop&&f.mf===m.hop[0]&&f.ground){f.vy=m.hop[1];f.ground=false;f.y=Math.min(f.y,GY-1);}
@@ -995,11 +1011,13 @@ function stepThrowing(f){
       pops.push({x:v.x,y:v.y-200,t:0,txt:mash>=6?'¡SE ZAFÓ!':'¡GASEADO!',c:'#b6f06a'});hitstop=6;
       if(f===P1){stats={move:'Agarre de gas',dmg,combo:1,adv:null};renderStats();}}
     return;}
+  if(T.neck){v.x=f.x+f.facing*(T.t<16?50-T.t*2:18);if(T.t>4&&T.t<20)f.y=GY-Math.sin((T.t-4)/16*Math.PI)*70;if(T.t===20){f.y=GY;shake=6;burst(v.x,v.y-30,12,['#ffffff','#e8d9b0','#b9a88a'],3);}
+    if(T.t===22){f.x=f.x+f.facing*40;}}
   if(T.t===24){
     const dir=T.back?-f.facing:f.facing;
     if(T.back){v.x=f.x-f.facing*50;f.facing=-f.facing;v.facing=-v.facing;}
     v.thrown=null;f.throwing=null;f.grabbed=false;f.landLag=14;
-    const st=f.def.stats,pw=st?st.str/18:1,dmg=Math.round(f.def.moves.grab.dmg*pw);
+    const st=f.def.stats,pw=st?st.str/18:1,dmg=Math.round((T.neck?130:f.def.moves.grab.dmg)*pw);
     v.hp=Math.max(0,v.hp-dmg);v.lastHit=0;v.flash=6;v.combo=1;v.hitLv='high';
     v.juggle=false;v.crK='back';v.crL=26;v.crumple=26;v.hitstun=0;v.vx=dir*3.6;v.throwInv=0;
     if(v.hp<=0&&!infLife)f.victory=160;
@@ -1084,6 +1102,9 @@ function drawPieFace(f){if(!(f.pieT>0))return;const h=(BODY(f).h||1),x=f.x+f.fac
   ctx.beginPath();ctx.ellipse(x,y,15*h,17*h,0,0,6.3);ctx.fill();ctx.stroke();for(const d of[-8,0,7])if(f.down<=0){ctx.beginPath();ctx.ellipse(x+d*h,y+16*h+Math.abs(d)*.3,2.6,5+((f.pieT+d)%9)*.4,0,0,6.3);ctx.fill();}
   ctx.fillStyle='#d8202c';ctx.beginPath();ctx.arc(x+4,y-12*h,3,0,6.3);ctx.fill();ctx.restore();}
 let DESKS=[];
+function neckStart(a,d){a.move=null;a.grabbed=true;a.throwing={t:0,v:d,back:1,neck:true};d.move=null;d.dash=null;d.dodge=null;d.thrown={t:0,by:a};d.x=a.x+a.facing*50;d.crouch=false;d.blocking=false;
+  pops.push({x:(a.x+d.x)/2,y:a.y-215,t:0,txt:'¡TIGER NECK CHANCERY!',c:'#ffd166'});hitstop=7;sfx('grab');
+  if(a===P1||d===P1){stats={move:'Tiger Neck Chancery',dmg:0,combo:0,adv:null};renderStats();}}
 function deskGrab(a,o){o.move=null;o.dash=null;o.dodge=null;o.vx=0;o.hitstun=46;o.blockstun=0;o.crouch=false;o.flT=0;o.flA={k:.8,s:1};
   DESKS.push({x:o.x,y:GY-560,vy:0,t:0,st:0,o,a,fc:o.facing});pops.push({x:o.x,y:o.y-230,t:0,txt:'¿YA ENVIASTE EL TICKET?',c:'#7fd3ff'});hitstop=8;
   if(a===P1||o===P1){stats={move:'¿Ya enviaste el ticket?',dmg:0,combo:0,adv:null};renderStats();}}
@@ -2059,6 +2080,10 @@ const STYLE={
 // LUIS ALBERTO: guardia y vaivén mezcla de Murillo (boxeador agachado) y Garnacho (bufón)
 {const mix=(a,b)=>{const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=typeof a[k]==='number'&&typeof b[k]==='number'?(a[k]+b[k])/2:(a[k]??b[k]);return o;};
   const A=STYLE.murillo,Bq=STYLE.garnacho;STYLE.luis={guard:mix(A.guard,Bq.guard),block:mix(A.block,Bq.block),weave:mix(A.weave,Bq.weave),amp:(A.amp+Bq.amp)/2,twist:(A.twist+Bq.twist)/2};}
+// ESTILO RAMÓN (KOF 2002): luchador — agachadito y abierto, brazos al frente con las manos abiertas listas para agarrar, rebotando de puntitas
+{const RG={guard:{sp:-.36,hd:.24,sy:-.36,hy:-.16,aFu:1.2,aFf:1.25,aFx:.28,aNu:.95,aNf:1.35,aNx:.34,lFt:.55,lFs:-.85,lNt:-.4,lNs:-.75,wrF:.55,wrN:.5},
+  block:{sp:-.42,hd:.32,sy:-.12,aFu:1.22,aFf:2.35,aFx:.3,aNu:1.18,aNf:2.4,aNx:.32},weave:{sy:.26,sp:.1,spd:.14},amp:1.2,twist:1.25};
+ STYLE.garnacho=RG;STYLE.luis={...RG,amp:1.15};}
 // golpe relativo a la guardia del estilo: conserva su agachado/guardia y marca más el movimiento
 function relP(f,P){const S=STYLE[f.def.look];if(!S||!P)return P;const c=S.cache||(S.cache=new Map());let r=c.get(P);if(r)return r;
   const G=guardOf(f),B=PZ.guard;r={};for(const k in G){const d=(P[k]??B[k])-B[k];const turn=Math.abs(P.hy??0)>1.4,amp=(k[0]==='l'||k==='ftF'||k==='ftN'||k==='rz'||(turn&&(k==='sy'||k==='hy')))?1:(k==='sy'||k==='hy'||k==='sp')?S.twist:S.amp;r[k]=G[k]+d*amp;}
@@ -2096,7 +2121,7 @@ Object.assign(PZ,{tuck:pz({sp:-.7,hd:.55,lFt:2.2,lFs:-2.4,lNt:2.1,lNs:-2.4,aFu:1
 Object.assign(PZ,{intim:pz({sp:.06,hd:.2,sy:-.12,hy:-.05,aFu:.75,aFf:2.55,aFx:-.45,aNu:.8,aNf:2.6,aNx:-.5,lFt:.32,lFs:-.18,lNt:-.3,lNs:-.16,wrF:.2,wrN:.2})});
 // serrucho de Benja: brazo de adelante estirado (empuja), recogido (jala) y tajo final
 Object.assign(PZ,{sawF:pz({aFu:1.5,aFf:.14,aFx:.1,sy:-.55,sp:-.18,hd:.06,aNu:.55,aNf:1.5}),sawB:pz({aFu:1.2,aFf:1.55,aFx:.25,sy:-.15,sp:-.05,aNu:.55,aNf:1.5}),sawF2:pz({aFu:1.85,aFf:.12,aFx:.05,sy:-.8,sp:-.32,hd:.1,aNu:.6,aNf:1.4})});
-const MOVE3={samTaladro:['jab','jab'],samTaladroMax:['jabW','jab'],samHombro:['crossW','cross'],kJab:['jabW','jab'],kStraight:['crossW','cross'],kUpper:['upW','upper'],kLowKick:['chamber','lowkick'],kMidKick:['chamber','bodykick'],kHighKick:['chamber','highkick'],blackout:['crouch','crouch'],oneInch:['jabW','cross'],secondShell:['crouch','upper'],kSweep:['crouch','sweep'],secondShoot:['spinW','highkick'],minuteSpike:['teepW','teep'],narrowSpike:['jumpTop','airK'],einTrigger:['crossW','cross'],crowBites:['upW','upper'],kHook:['hookW','headhook'],kKnee:['chamber','knee'],blowback:['teepW','teep'],gazelle:['upW','upper'],shin:['crouch','sweep'],zancadilla:['crouch','sweep'],pataFloja:['teepW','teep'],cachetada:['slapW','slap'],zape:['hamW','ham'],pastel:['pieW','pie'],pisoton:['chamber','lowkick'],trompetilla:['jabW','jab'],martillo:['hamW','ham'],tope:['teepW','teep'],platano:['jabW','jab'],sokTat:['crossW','elbowP'],khaoLoi:['chamber','knee'],mouse:['phoneW','slap'],escritorio:['jabW','grab'],zarpa:['jabW','jab'],rayo:['chamber','lowkick'],piquete:['jabW','bodyjab'],garra:['hookW','shovel'],barrida:['crouch','sweep'],rodillaA:['chamber','knee'],patvol:['teepW','teep'],ganchito:['lhW','lh'],bocanada:['lhW','puff'],patadita:['chamber','lowkick'],hombro:['guard','shove'],quemon:['crossW','cross'],higado:['hookW','hookFB'],rodilla:['chamber','knee'],cajetilla:['phoneW','phone'],slap:['slapW','slap'],phone:['phoneW','phone'],kicky:['chamber','lowkick'],shove:['guard','shove'],swing:['bolW','bolado'],poke:['jabW','jab'],knee2:['chamber','knee'],panic:['shove','shove'],headbutt:['hbW','hb'],butt:['buttW','butt','spinEnd'],stomp:['chamber','lowkick'],eyepoke:['jabW','jab'],elbow:['crossW','elbowP'],haymaker:['bolW','bolado'],shin:['chamber','lowkick'],tope:['hbW','hb'],bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
+const MOVE3={rChop:['slapW','slap'],rElbow:['crossW','elbowP'],rBigChop:['hbW','hb'],rLowKick:['chamber','lowkick'],rMidKick:['chamber','bodykick'],rSobat:['spinW','highkick'],rFlyBody:['jumpUp','airP'],rNeck:['jabW','grab'],rFeint:['dodge','dodge'],rTigerRoad:['lowRun','hb'],rDropKick:['jumpUp','airK'],rSomer:['crouch','sweep'],samTaladro:['jab','jab'],samTaladroMax:['jabW','jab'],samHombro:['crossW','cross'],kJab:['jabW','jab'],kStraight:['crossW','cross'],kUpper:['upW','upper'],kLowKick:['chamber','lowkick'],kMidKick:['chamber','bodykick'],kHighKick:['chamber','highkick'],blackout:['crouch','crouch'],oneInch:['jabW','cross'],secondShell:['crouch','upper'],kSweep:['crouch','sweep'],secondShoot:['spinW','highkick'],minuteSpike:['teepW','teep'],narrowSpike:['jumpTop','airK'],einTrigger:['crossW','cross'],crowBites:['upW','upper'],kHook:['hookW','headhook'],kKnee:['chamber','knee'],blowback:['teepW','teep'],gazelle:['upW','upper'],shin:['crouch','sweep'],zancadilla:['crouch','sweep'],pataFloja:['teepW','teep'],cachetada:['slapW','slap'],zape:['hamW','ham'],pastel:['pieW','pie'],pisoton:['chamber','lowkick'],trompetilla:['jabW','jab'],martillo:['hamW','ham'],tope:['teepW','teep'],platano:['jabW','jab'],sokTat:['crossW','elbowP'],khaoLoi:['chamber','knee'],mouse:['phoneW','slap'],escritorio:['jabW','grab'],zarpa:['jabW','jab'],rayo:['chamber','lowkick'],piquete:['jabW','bodyjab'],garra:['hookW','shovel'],barrida:['crouch','sweep'],rodillaA:['chamber','knee'],patvol:['teepW','teep'],ganchito:['lhW','lh'],bocanada:['lhW','puff'],patadita:['chamber','lowkick'],hombro:['guard','shove'],quemon:['crossW','cross'],higado:['hookW','hookFB'],rodilla:['chamber','knee'],cajetilla:['phoneW','phone'],slap:['slapW','slap'],phone:['phoneW','phone'],kicky:['chamber','lowkick'],shove:['guard','shove'],swing:['bolW','bolado'],poke:['jabW','jab'],knee2:['chamber','knee'],panic:['shove','shove'],headbutt:['hbW','hb'],butt:['buttW','butt','spinEnd'],stomp:['chamber','lowkick'],eyepoke:['jabW','jab'],elbow:['crossW','elbowP'],haymaker:['bolW','bolado'],shin:['chamber','lowkick'],tope:['hbW','hb'],bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
   short:['chamber','lowkick'],mkick:['chamber','bodykick'],kick:['chamber','highkick'],cjab:['crouch','cjab'],cmp:['crouch','ccross'],
   cshort:['crouch','cpoke'],cmk:['crouch','cpoke'],sweep:['crouch','sweep'],airlp:['jumpTop','airP'],airmp:['jumpTop','airP2'],airhp:['jumpTop','airElbow'],
   airlk:['jumpTop','airK'],airmk:['jumpTop','airK'],airhk:['jumpTop','airKnee'],grab:['guard','grab'],embestida:['crouch','ram']};
@@ -2154,7 +2179,8 @@ function movePose0(f,m){
 }
 // ---- caminado realista: pies plantados en el piso (no patinan), IK de pierna, peso y rebote según el estilo ----
 const STY={samuel:{lean:.02,hd:.1,bob:5,liftF:9,liftN:8,roll:.12,weave:.08},garnacho:{lean:-.06,hd:.12,bob:5,liftF:12,liftN:10,roll:.14,weave:.08,sneak:1,sashay:1},angel:{lean:-.12,hd:.1,bob:8,liftF:10,liftN:8,roll:.16,weave:.1},benja:{lean:.03,hd:.02,bob:3,liftF:5,liftN:5,roll:.08,weave:0,casual:true,pockets:true},inge:{lean:.02,hd:0,bob:3,liftF:7,liftN:7,roll:.12,weave:0,casual:true},emmanuel:{lean:-.04,hd:0,bob:5,liftF:9,liftN:6,roll:.2,weave:.05},murillo:{lean:-.17,hd:.17,bob:5,liftF:6,liftN:4,roll:.14,weave:.09},fel:{lean:.04,hd:.06,bob:2,liftF:7,liftN:6,roll:.1,weave:0},dummy:{lean:-.1,hd:.04,bob:2.5,liftF:9,liftN:7,roll:.05,weave:0}};
-{const a=STY.murillo,b=STY.garnacho,o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=typeof a[k]==='number'&&typeof b[k]==='number'?(a[k]+b[k])/2:(a[k]??b[k]);o.sashay=1;o.sneak=0;STY.luis=o;}   // Luis: vaivén de boxeador con caminado meneadito
+{const a=STY.murillo,b=STY.garnacho,o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=typeof a[k]==='number'&&typeof b[k]==='number'?(a[k]+b[k])/2:(a[k]??b[k]);o.sashay=1;o.sneak=0;STY.luis=o;}
+STY.garnacho={...STY.garnacho,lean:-.1,bob:8,roll:.16};STY.luis={...STY.luis,lean:-.1,bob:7};   // rebote de luchador (Ramón)   // Luis: vaivén de boxeador con caminado meneadito
 function legIK(x,y){ // x adelante, y arriba (negativo = abajo), relativo a la articulación de la cadera
   const L1=DIM.thigh,L2=DIM.shin;let d=Math.hypot(x,y);d=Math.min(L1+L2-.6,Math.max(20,d));
   const k=Math.acos(Math.max(-1,Math.min(1,(L1*L1+L2*L2-d*d)/(2*L1*L2))));
@@ -4155,14 +4181,14 @@ function netInput2(){const k=NET.rk||{},inp={left:k.left|0,right:k.right|0,up:k.
   return inp;}
 const FKEYS=['walkMom','airHit','redT','lockT','aimY','aimD','aimK','altM','altL','crK','crL','maxT','spCD','hpHold','chLand','daimonHeld','pieT','flT','flA','koed','x','y','vx','vy','facing','ground','crouch','mf','hitstun','blockstun','blocking','hp','shown','mp','st','stun','dizzy','down','downT','crumple','juggle','walking','stepT','flash','combo','hitLv','landLag','jsq','gassed','superT','victory','lastHit','guard','landed','jt','jg'];
 function netF(f){const o={};for(const k of FKEYS)o[k]=f[k];o.mv=f.move?f.move.id:null;o.dash=f.dash||null;o.dodge=f.dodge||null;
-  o.thr=f.throwing?{t:f.throwing.t,back:f.throwing.back}:null;o.thn=f.thrown?{t:f.thrown.t}:null;
+  o.thr=f.throwing?{t:f.throwing.t,back:f.throwing.back,neck:f.throwing.neck}:null;o.thn=f.thrown?{t:f.thrown.t}:null;
   o.mnt=f.mount?{t:f.mount.t,len:f.mount.len,n:f.mount.n,dmg:f.mount.dmg}:null;o.pin=f.pinned?{t:f.pinned.t,mash:f.pinned.mash}:null;o.swp=f.swap?{t:f.swap.t,len:f.swap.len,dx:f.swap.dx,ax:f.swap.ax}:null;return o;}
 function netSnap(){const np=[];for(const p of parts)if(!p.n){p.n=1;const i=NET.PALS.indexOf(p.pal);np.push([Math.round(p.x),Math.round(p.y),+p.vx.toFixed(2),+p.vy.toFixed(2),Math.round(p.m),p.s,i>=0?i:p.pal]);}
   return{ko:KO?{t:KO.t,slow:KO.slow,w:KO.w===P1?1:KO.w===P2?2:0,l:KO.l===P1?1:2}:null,mt:match,rr:roundRes,im:introMax,a:netF(P1),b:netF(P2),hs:hitstop,sl:SLOW,dk:DESKS.map(d=>({x:d.x,y:d.y,t:d.t,st:d.st})),tp:TRAPS.map(q=>({x:q.x,o:q.o,t:q.t,kind:q.kind,yank:q.yank})),sk:+shake.toFixed(1),tl:timeLeft,it:introT,et:endT,fr:frame,
     sh:shots.map(s=>({k:s.kind,x:s.x,y:s.y,r:s.r,rot:s.rot||0,w:s.w,h:s.h,vx:s.vx,o:s.owner===P1?1:2})),po:pops.map(p=>[p.x,p.y,p.t,p.txt,p.c]),np};}
 function netApplyF(f,o,other){for(const k of FKEYS)f[k]=o[k];
   if(o.mv){if(!f.move||f.move.id!==o.mv)f.move={...f.def.moves[o.mv],id:o.mv};}else f.move=null;
-  f.dash=o.dash;f.dodge=o.dodge;f.throwing=o.thr?{t:o.thr.t,back:o.thr.back,v:other}:null;f.thrown=o.thn?{t:o.thn.t,by:other}:null;
+  f.dash=o.dash;f.dodge=o.dodge;f.throwing=o.thr?{t:o.thr.t,back:o.thr.back,neck:o.thr.neck,v:other}:null;f.thrown=o.thn?{t:o.thn.t,by:other}:null;
   f.mount=o.mnt?{...o.mnt,v:other}:null;f.pinned=o.pin?{...o.pin,by:other}:null;f.swap=o.swp?{...o.swp,v:other}:null;}
 function netApply(s){KO=s.ko?{t:s.ko.t,slow:s.ko.slow,w:s.ko.w===1?P1:s.ko.w===2?P2:null,l:s.ko.l===1?P1:P2,acc:0}:null;match=s.mt;roundRes=s.rr;introMax=s.im;netApplyF(P1,s.a,P2);netApplyF(P2,s.b,P1);hitstop=s.hs;SLOW=s.sl||0;DESKS=s.dk||[];TRAPS=s.tp||[];shake=s.sk;timeLeft=s.tl;introT=s.it;endT=s.et;
   shots=s.sh.map(q=>({kind:q.k,x:q.x,y:q.y,r:q.r,rot:q.rot,w:q.w,h:q.h,vx:q.vx,owner:q.o===1?P1:P2,mv:{}}));
