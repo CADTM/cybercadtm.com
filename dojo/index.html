@@ -103,6 +103,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · UNIONES SIN CUBOS: piezas grandes (torso, chaleco, cadera) redondeadas según su tamaño, pelvis redonda, cintura que une torso y cadera, y unión de la cadera con el muslo más llena.
@@ -1460,16 +1461,45 @@ function r3LimbGeo(r1,r2,len,bp,ba){const M=R3.HD||(R3.HD=new Map()),k='l'+[r1,r
   pts.push(new T.Vector2(0.01,-len/2-r2*.9));pts.reverse();
   const g=new T.LatheGeometry(pts,14);g.computeVertexNormals();M.set(k,g);return g;}
 const r3Limb=(r1,r2,len,bp,ba,c,L,ink)=>r3Part(r3LimbGeo(r1,r2,len,bp,ba),c,L,ink);
-// ---- mano cerrada: palma + nudillos + dedos doblados + pulgar (geometrías compartidas para no cargar el celular) ----
-function r3Hand(c,L,side,fc,open){fc=fc??c;const T=R3.T,G=R3.HG||(R3.HG={palm:new T.BoxGeometry(8,9,8.6),knu:new T.SphereGeometry(1.9,8,6),fin:new T.BoxGeometry(2.4,4.6,1.95),th:new T.CapsuleGeometry(1.55,3.6,3,6),finO:new T.BoxGeometry(2.1,7.2,1.9)});
-  const h=new T.Group(),y0=-DIM.fore-3,zi=side==='n'?-1:1;h.position.y=y0;
-  const palm=r3Part(G.palm,c,L,1.1);h.add(palm);
-  const zs=[-3.15,-1.05,1.05,3.15];
-  if(open){palm.scale.set(.72,1,1);for(let i=0;i<4;i++){const f=r3Part(G.finO,fc,L,.45);f.position.set(-.4,-7.6-(i===1||i===2?.6:0)+Math.abs(i-1.5)*.2,zs[i]*.95);f.rotation.z=.12;h.add(f);}   // mano abierta para el manotazo
-    const th=r3Part(G.th,fc,L,.45);th.rotation.x=.9*zi;th.position.set(-1.4,-2.2,zi*5);h.add(th);return h;}
-  for(let i=0;i<4;i++){const k=r3Part(G.knu,c,L,0);k.position.set(.9,-4.6+Math.abs(i-1.5)*.35,zs[i]);h.add(k);
-    const f=r3Part(G.fin,fc,L,.45);f.position.set(-3.9,-2.4+Math.abs(i-1.5)*.4,zs[i]);h.add(f);}
-  const th=r3Part(G.th,fc,L,.45);th.rotation.x=Math.PI/2;th.position.set(-4.6,.6,zi*1.2);h.add(th);
+// ---- mano con anatomía: palma redondeada, nudillos de distinto tamaño, dedos con falanges doblados y pulgar que abraza el puño ----
+// todo se funde en 2 geometrías por mano (dorso/palma y dedos) + su contorno inflado por normales: menos piezas que antes y sin cajas
+function r3Merge(parts){const T=R3.T,pos=[],nor=[],idx=[];let o=0;const v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3();
+  for(const [g,m] of parts){const P=g.attributes.position,N=g.attributes.normal;nm.getNormalMatrix(m);
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);n.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();pos.push(v.x,v.y,v.z);nor.push(n.x,n.y,n.z);}
+    if(g.index)for(let i=0;i<g.index.count;i++)idx.push(g.index.getX(i)+o);else for(let i=0;i<P.count;i++)idx.push(i+o);o+=P.count;}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);return g;}
+function r3Inflate(g,w){const T=R3.T,c=g.clone(),P=c.attributes.position,N=c.attributes.normal;
+  for(let i=0;i<P.count;i++)P.setXYZ(i,P.getX(i)+N.getX(i)*w,P.getY(i)+N.getY(i)*w,P.getZ(i)+N.getZ(i)*w);P.needsUpdate=true;return c;}
+function r3HandGeo(side,open){const K=R3.HG||(R3.HG=new Map()),key=side+(open?'o':'c');if(K.has(key))return K.get(key);
+  const T=R3.T,zi=side==='n'?-1:1,cap=new Map(),sph=new T.SphereGeometry(1,10,8);
+  const C=(r,len)=>{const k=r+'/'+len;if(!cap.has(k))cap.set(k,new T.CapsuleGeometry(r,len,3,8));return cap.get(k);};
+  const up=new T.Vector3(0,1,0),M=(p,s,dir,sx,sy,sz)=>{const m=new T.Matrix4(),q=new T.Quaternion();if(dir)q.setFromUnitVectors(up,dir.clone().normalize());
+    return m.compose(new T.Vector3(...p),q,new T.Vector3(sx??1,sy??1,sz??1));};
+  // segmento entre dos puntos (falange)
+  const seg=(r,a,b)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),L=Math.max(.2,d.length()-r*2*.35);return [C(r,+L.toFixed(2)),M(A.clone().add(B).multiplyScalar(.5).toArray(),0,d)];};
+  const zs=[3.1,1.03,-1.03,-3.05].map(z=>z*zi),fr=[1.22,1.26,1.17,1.02],kr=[1.85,1.95,1.75,1.5],fl=[1,1.06,1,.8];   // índice, medio, anular, meñique
+  const back=[],fing=[];
+  if(!open){
+    back.push([rbGeo(7.4,8.6,8.3,2.7),M([0,.4,0])]);                                                // palma y dorso (redondeados)
+    back.push([sph,M([-1.4,2.2,zi*3.2],0,0,2.6,2.9,2.4)]);                                           // eminencia del pulgar (tenar)
+    for(let i=0;i<4;i++){const y=-3.9+Math.abs(i-1.2)*.28;back.push([sph,M([1.5,y,zs[i]],0,0,kr[i],kr[i]*.95,kr[i]*.92)]);}   // nudillos
+    for(let i=0;i<4;i++){const y=-5.05+Math.abs(i-1.2)*.3,L=fl[i];
+      fing.push(seg(fr[i],[1.3,y,zs[i]],[-2.9*L,y-.35,zs[i]*1.02]));                                  // falange proximal: cara plana del puño
+      fing.push(seg(fr[i]*.95,[-3.3*L,y-.2,zs[i]],[-4.35,y+3.1*L,zs[i]*.98]));}                        // falange media doblada hacia la palma
+    fing.push(seg(1.55,[-2.6,2.4,zi*4.5],[-4.9,-1.3,zi*4.3]));                                        // pulgar: metacarpo
+    fing.push(seg(1.35,[-5.6,-2.2,zi*4.2],[-6.1,-2.5,zi*.2]));                                        // pulgar: falange que cruza sobre índice y medio
+  }else{
+    back.push([rbGeo(5.8,8.8,8.2,2.3),M([0,.3,0])]);back.push([sph,M([-1.2,1.6,zi*3.3],0,0,2.1,2.6,2.2)]);
+    for(let i=0;i<4;i++){const y=-4.3+Math.abs(i-1.3)*.35,L=fl[i];back.push([sph,M([.9,y,zs[i]*.95],0,0,kr[i]*.8,kr[i]*.8,kr[i]*.78)]);
+      fing.push(seg(fr[i]*.92,[.3,y-.3,zs[i]*.97],[-.1,y-4.2*L,zs[i]*1.02]));
+      fing.push(seg(fr[i]*.85,[-.2,y-4.5*L,zs[i]*1.03],[-1.1,y-7.6*L,zs[i]*1.04]));}
+    fing.push(seg(1.4,[-1.6,-.4,zi*4.5],[-2.4,-3.8,zi*5.6]));fing.push(seg(1.2,[-2.5,-4.2,zi*5.7],[-3.2,-6.6,zi*5.9]));
+  }
+  const gb=r3Merge(back),gf=r3Merge(fing),res={gb,gf,ib:r3Inflate(gb,.62),inf:r3Inflate(gf,.42)};K.set(key,res);return res;}
+function r3Hand(c,L,side,fc,open){fc=fc??c;const T=R3.T,G=r3HandGeo(side,!!open);
+  const h=new T.Group();h.position.y=-DIM.fore-3;
+  const mb=r3Mat(c,L),mf=fc===c?mb:r3Mat(fc,L);
+  h.add(new T.Mesh(G.gb,mb),new T.Mesh(G.gf,mf),new T.Mesh(G.ib,R3.inkMat),new T.Mesh(G.inf,R3.inkMat));
   return h;}
 // ---- rodilla con tela: rótula que asoma bajo el pantalón, pliegues en abanico arriba de la rodilla y arruga detrás (corva) ----
 function r3KneeCloth(T,L,pc,th,sh,AR,ironed){const K=R3.KG||(R3.KG=new Map()),arc=(r,a)=>{const k=r.toFixed(2)+'/'+a;if(!K.has(k)){const g=new T.TorusGeometry(r,.42,4,14,a);g.rotateZ(-a/2);g.rotateX(Math.PI/2);g.scale(1,1.15,1);K.set(k,g);}return K.get(k);};
@@ -3941,6 +3971,8 @@ requestAnimationFrame(loop);
 </script>
 </html>
 
+</body>
+</html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
