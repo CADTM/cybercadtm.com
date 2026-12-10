@@ -105,6 +105,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // MEJORAS 3D:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
+// 2026-12-09 · UNIONES SIN CUBOS: piezas grandes (torso, chaleco, cadera) redondeadas según su tamaño, pelvis redonda, cintura que une torso y cadera, y unión de la cadera con el muslo más llena.
 // 2026-12-09 · LUIS: segundo especial (↓X o mantener X) «Brazos abiertos del líder» (invulnerable, como el de Murillo); si te acercas: Jalón de greñas — rodillazos a la cabeza cambiándote de lado 3 veces, remolino y te avienta lejos arrastrando por el piso.
 // 2026-12-09 · FEL = K' SIN FUEGO: Ein Trigger es un recto que entra; si conecta, patada = Second Shoot y puño = Second Shell; Minute Spike en el aire + patada = Narrow Spike; súper Chain Drive (entra con patada y si conecta: serie de golpes); combos tipo K': ↓LK ↓LK LP → Ein Trigger → Second Shoot (→ Chain Drive).
 // 2026-12-09 · FEL ESTILO K' (KOF 2002): guardia relajada medio de lado; Jab, Recto largo, Uppercut, patadas B/B lejana/D; → + botón: Blackout, One Inch, Second Shell, barrida, Second Shoot, Minute Spike; X = Ein Trigger (bola de fuego), ↓X o mantener X = Crow Bites, X+HP = Heat Drive (bola de fuego gigante). Los proyectiles ya se lanzan y se dibujan.
@@ -1416,7 +1417,7 @@ const r3Metal=g=>{(g.material||g.children[0].material).userData.metal=1;return g
 // hebilla de arnés: marco metálico + pasador (geometría compartida por tamaño)
 function r3Buckle(L,x,y,z,par){const fr=r3Metal(r3Box(1.4,3.6,5.6,0x9ea4ac,L,.5,.5));fr.position.set(x,y,z);par.add(fr);
   const bar=r3Metal(r3Box(1.6,.9,4.2,0x5d636b,L,0,.3));bar.position.set(x+.25,y,z);par.add(bar);return fr;}
-const r3Box=(w,h,d,c,L,ink,rad)=>{const m=Math.min(w,h,d),r=rad!=null?rad:Math.min(3.6,m*.32);return r3Part(r>.25?rbGeo(w,h,d,Math.min(r,m/2-.01)):new R3.T.BoxGeometry(w,h,d),c,L,ink);};
+const r3Box=(w,h,d,c,L,ink,rad)=>{const m=Math.min(w,h,d),r=rad!=null?rad:m>=12?Math.min(m*.4,10):Math.min(3.6,m*.32);return r3Part(r>.25?rbGeo(w,h,d,Math.min(r,m/2-.01)):new R3.T.BoxGeometry(w,h,d),c,L,ink);};
 const r3Sph=(r,c,L,ink)=>r3Part(new R3.T.SphereGeometry(r,16,11),c,L,ink);
 const r3Cone=(r,h,c,L,ink=.9)=>r3Part(new R3.T.ConeGeometry(r,h,8),c,L,ink);
 const r3Cyl=(r,h,c,L,ink)=>r3Part(new R3.T.CylinderGeometry(r,r,h,14),c,L,ink);
@@ -1499,6 +1500,8 @@ function r3Build(def){
   root.add(hips);hips.position.y=DIM.thigh+DIM.shin+DIM.foot;
   // cadera y cinturón
   hips.add(r3Box(28*W,16,22*W,C.pants,L));
+  if(isHum){const pel=r3Sph(15,C.pants,L,0);pel.scale.set(1.02*W,.62,.86*W);pel.position.y=-3;hips.add(pel);   // pelvis redonda (glúteos y cadera)
+    const wa=r3Sph(14.5,C.shirt,L,0);wa.scale.set(.98*W,.34,.84*W);wa.position.y=8;hips.add(wa);}   // cintura: une el torso con la cadera
   if(isInge){const badge=r3Box(2,10,7,0xf4f4f4,L,.6,.6);badge.position.set(6,-6,13.5);hips.add(badge);const bc=r3Box(1.2,3,2,0x111111,L,0,.3);bc.position.set(6,1,13.5);hips.add(bc);}
   if(isHum){const belt=r3Box(31,6,24,C.strap,L);belt.position.y=6;hips.add(belt);
     if(!isLui)for(const z of[-8,8]){const p=r3Box(6,9,6,C.strap,L,1);p.position.set(15,1,z);hips.add(p);}
@@ -1803,7 +1806,7 @@ function r3Build(def){
     if(isInge&&side==='n'){const ph=r3Box(2,13,6.4,0x111216,L,.8,1);ph.position.set(3.5,-3,0);hand.add(ph);const scr=r3Box(.4,11,5,0x2b4a6b,L,0,.4);scr.position.set(4.6,-3,0);hand.add(scr);}
     arm[side]={up,fo,hand};
     const th=new T.Group();th.position.set(0,-4,(side==='n'?1:-1)*DIM.hipZ);hips.add(th);
-    const hpJ=r3Sph(7.9+AR,C.pants,L,0);th.add(hpJ);
+    const hpJ=r3Sph(isHum?8.8+AR:7.9+AR,C.pants,L,0);if(isHum){hpJ.scale.set(1,1.15,1);hpJ.position.y=1;}th.add(hpJ);   // unión de la cadera con el muslo, sin hueco
     const tm=isHum?r3Limb(8+AR,6.5+AR*.5,DIM.thigh-5,.26,.5,C.pants,L):r3Cap(7.4+AR,DIM.thigh-14,C.pants,L);tm.position.y=isHum?-DIM.thigh/2-2.5:-DIM.thigh/2;th.add(tm);   // muslo que llega hasta la rodilla (sin cintura de muñeco)
     if(isMur){const lp=r3Cyl(8.9,3.2,C.vest,L,1);lp.position.y=-9;lp.rotation.z=.25;th.add(lp);}
     if(isHum){const pk=r3Box(9,11,2.2,C.pocket,L,1);pk.position.set(1,-DIM.thigh/2,(side==='n'?1:-1)*7.4);th.add(pk);
