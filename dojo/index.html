@@ -105,6 +105,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // MEJORAS 3D:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
+// 2026-12-09 · LUIS: segundo especial (↓X o mantener X) «Brazos abiertos del líder» (invulnerable, como el de Murillo); si te acercas: Jalón de greñas — rodillazos a la cabeza cambiándote de lado 3 veces, remolino y te avienta lejos arrastrando por el piso.
 // 2026-12-09 · FEL = K' SIN FUEGO: Ein Trigger es un recto que entra; si conecta, patada = Second Shoot y puño = Second Shell; Minute Spike en el aire + patada = Narrow Spike; súper Chain Drive (entra con patada y si conecta: serie de golpes); combos tipo K': ↓LK ↓LK LP → Ein Trigger → Second Shoot (→ Chain Drive).
 // 2026-12-09 · FEL ESTILO K' (KOF 2002): guardia relajada medio de lado; Jab, Recto largo, Uppercut, patadas B/B lejana/D; → + botón: Blackout, One Inch, Second Shell, barrida, Second Shoot, Minute Spike; X = Ein Trigger (bola de fuego), ↓X o mantener X = Crow Bites, X+HP = Heat Drive (bola de fuego gigante). Los proyectiles ya se lanzan y se dibujan.
 // 2026-12-09 · FINTA Y MONTADA: sin golpe fantasma; A = esquiva con la cabeza, →+A rueda hacia adelante, ←+A rueda hacia atrás (si te pegan rodando hacia atrás, contra y cambio de lado); montada con ↘ + A o puño. Golpes con giro de cadera y hombros y más alcance.
@@ -379,6 +380,8 @@ const LUI_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,G=GAR_MOVES,U=MUR_MOVES,M={
     hook:{...U.hook,name:'Gancho al hígado'},
     tope:{...G.tope,name:'Patada de tope'},
     silla:{name:'Procesando envíos (silla)',special:true,cgrab:true,str:'H',startup:6,active:4,recovery:30,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',box:box(-900,-1,1,1)},
+    abrazo:{...U.demonio,name:'Brazos abiertos del líder',grabSeq:'pelos',stanceTxt:'¡VEN PA\'CÁ!'},
+    pelosSeq:{name:'Jalón de greñas',special:true,pelosSeq:true,str:'H',startup:0,active:0,recovery:0,total:164,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:164,box:box(-900,-1,1,1)},
     sillaSeq:{name:'Procesando envíos',special:true,sillaSeq:true,str:'H',startup:0,active:0,recovery:0,total:156,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:156,box:box(-900,-1,1,1)},
     junta:{name:'Junta urgente de cachetadas',special:true,super:true,str:'H',taunt:24,startup:26,active:56,recovery:24,total:106,dmg:26,hitstun:34,blockstun:14,push:1,level:'mid',inv:86,
       lunge:[[24,30,7],[34,36,2],[40,42,2],[46,48,2],[52,54,2],[58,60,2],[64,66,2],[72,76,3]],
@@ -430,7 +433,7 @@ const FIGHTERS = {
     btn:{n:{lp:'cachetada',mp:'zape',hp:'molino',lk:'resbalon',mk:'pisoton',hk:'burro'},f:{lp:'trompetilla',mp:'oreja',hp:'martillo',lk:'tobillo',mk:'rodillaT',hk:'tope'}},
     labels:{lp:'CACHETADA',mp:'ZAPE',hp:'MOLINO',lk:'RESBALÓN',mk:'PISOTÓN',hk:'BURRO'},
     color:'#c86bff', shade:'#1b2240', stats:{hp:390,str:16,agi:21}, walk:3.5, back:3.1, jump:-16, gravity:.82, jumpX:4.1, maxFall:17, dash:10, backdash:9, health:390*4, moves:GAR_MOVES},
-  luis:{name:'LUIS ALBERTO', look:'luis', body:{h:1.05,w:1.22}, mp:100, special:'silla', super:'junta', combos:{mp:['zape','molino']},
+  luis:{name:'LUIS ALBERTO', look:'luis', body:{h:1.05,w:1.22}, mp:100, special:'silla', special2:'abrazo', super:'junta', combos:{mp:['zape','molino']},
     btn:{n:{lp:'cachetada',mp:'onetwo',hp:'molino',lk:'tobillo',mk:'bodycross',hk:'burro'},f:{lp:'jab',mp:'zape',hp:'bolado',lk:'pisoton',mk:'hook',hk:'tope'}},
     labels:{lp:'MANOTAZO',mp:'UNO-DOS',hp:'MOLINO',lk:'PUNTAPIÉ',mk:'A LA PANZA',hk:'BURRO'},
     color:'#4fa3ff', shade:'#141820', stats:{hp:415,str:18,agi:15}, walk:2.9, back:2.5, jump:-14.5, gravity:.82, jumpX:3.5, maxFall:17, dash:8.5, backdash:7.5, health:415*4, moves:LUI_MOVES},
@@ -651,12 +654,12 @@ function startDodge(f,dir){const o=f===P1?P2:P1,cost=dir===0?13:dir>0?11:9,tired
   if(dir>0&&!tired&&!o.def.static&&o.ground&&!o.down&&Math.abs(o.x-f.x)<175){   // →+A: se agacha y pasa por debajo hasta la espalda del rival
     const tx=Math.max(LEFT,Math.min(RIGHT,o.x+f.facing*82));f.dodge.under={sx:f.x,tx};f.dodge.len=26;f.dodge.inv=22;}}
 const LOCKMAX=200;
-function seqHolds(o,f){return !!(o&&o.move&&(o.move.daimonSeq||o.move.angelSeq||o.move.sillaSeq)&&o.dm&&o.dm.o===f);}
+function seqHolds(o,f){return !!(o&&o.move&&(o.move.daimonSeq||o.move.angelSeq||o.move.sillaSeq||o.move.pelosSeq)&&o.dm&&o.dm.o===f);}
 function step(f,inp,press){
   if(f.redT>0)f.redT--;
   {const o=f===P1?P2:P1;   // anti-trabe: si la secuencia del rival se cortó, se suelta solo
     if(f.daimonHeld&&!seqHolds(o,f)){f.daimonHeld=false;if(f.down>900)f.down=30;f.hitstun=Math.min(f.hitstun||0,10);}
-    if(f.dm&&!(f.move&&(f.move.daimonSeq||f.move.angelSeq||f.move.sillaSeq)))f.dm=null;
+    if(f.dm&&!(f.move&&(f.move.daimonSeq||f.move.angelSeq||f.move.sillaSeq||f.move.pelosSeq)))f.dm=null;
     if(!f.def.static){if(actionable(f)||f.move||f.dodge||f.dash)f.lockT=0;else if(f.hitstun>0||f.dizzy>0||f.crumple>0||f.down>0||f.juggle){f.lockT=(f.lockT||0)+1;
       if(f.lockT===LOCKMAX+1&&mode!=='train')pops.push({x:f.x,y:f.y-230,t:0,txt:'¡SE ZAFA!',c:'#9be7ff'});}}}
   if(f.daimonHeld){f.vx=0;f.vy=0;if(f.down>0)f.downT=Math.min(f.downT||0,20);return;}
@@ -729,13 +732,14 @@ function step(f,inp,press){
     if(m.trapAt&&f.mf===m.trapAt){const k=f===P1?1:2;TRAPS=TRAPS.filter(q=>q.o!==k);TRAPS.push({x:Math.max(LEFT+40,Math.min(RIGHT-40,f.x+f.facing*165)),o:k,t:0,kind:'tarima'});pops.push({x:f.x+f.facing*70,y:f.y-195,t:0,txt:'¡PÁSALE, PÁSALE!',c:'#ffd166'});burst(f.x+f.facing*165,GY-6,6,DUST,1.4);}
     if(m.monkey)changoStep(f);
     if(m.demon){const o=f===P1?P2:P1;f.vx=0;
-      if(f.mf===m.startup){pops.push({x:f.x,y:f.y-245,t:0,txt:'¡ESPALDA DEL DEMONIO!',c:'#ff3b3b'});shake=6;}
+      if(f.mf===m.startup){pops.push({x:f.x,y:f.y-245,t:0,txt:m.stanceTxt||'¡ESPALDA DEL DEMONIO!',c:'#ff3b3b'});shake=6;}
       if(f.mf>m.startup&&frame%3===0)parts.push({x:f.x+(Math.random()-.5)*90,y:f.y-40-Math.random()*170,vx:(Math.random()-.5)*.8,vy:-1.6,l:0,m:26,s:8,pal:['#ffd0d0','#ff4a4a','#b0101a','#3a0408']});
-      if(f.mf>=m.startup+10&&f.mf<m.total-8&&Math.abs(o.x-f.x)<118&&o.y>GY-130&&!o.def.static&&!(o.down>0)&&!o.thrown&&!o.daimonHeld&&!o.koed)daimonStart(f,o);}
+      if(f.mf>=m.startup+10&&f.mf<m.total-8&&Math.abs(o.x-f.x)<118&&o.y>GY-130&&!o.def.static&&!(o.down>0)&&!o.thrown&&!o.daimonHeld&&!o.koed)(m.grabSeq==='pelos'?pelosStart(f,o):daimonStart(f,o));}
     if(m.daimonSeq)daimonStep(f);
     if(m.angelRun&&f.landed&&f.mf>=m.startup){const o=f===P1?P2:P1;if(!o.koed&&!o.def.static&&!o.daimonHeld&&!(o.down>0)&&o.hp>0)angelStart(f,o);}
     if(m.angelSeq)angelStep(f);
     if(m.sillaSeq)sillaStep(f);
+    if(m.pelosSeq)pelosStep(f);
     if(m.cgrab&&f.mf===m.startup+1){const o=f===P1?P2:P1;
       if(Math.abs(o.x-f.x)<105&&o.ground&&!(o.down>0)&&!o.thrown&&!(o.invuln>0)&&!(o.dodge&&o.dodge.t<o.dodge.inv)&&!o.def.static)(m.id==='silla'?sillaStart(f,o):deskGrab(f,o));
       else pops.push({x:f.x+f.facing*60,y:f.y-170,t:0,txt:'¿Y EL REPORTE?',c:'#7fd3ff'});}
@@ -768,8 +772,8 @@ function step(f,inp,press){
         EV('link',f);if(f===P1)pops.push({x:f.x+f.facing*40,y:f.y-170,t:0,txt:'ENLACE',c:'#9fe8ff'});}}
     if(f.move&&f.mf<=3&&!f.hitConf){const PR={lp:'lk',lk:'lp',hp:'hk',hk:'hp'},b=f.moveBtn,o=f===P1?P2:P1;   // margen de 3 cuadros para botones dobles
       if(b&&PR[b]&&press[PR[b]]&&f.ground){const pair=b==='lp'||b==='lk'?'roll':'blow';f.move=null;f.moveBtn=null;if(pair==='roll')startRoll(f,(f.facing===1?inp.left:inp.right)?-1:1);else startMove(f,'blowback');}
-      else if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.sillaSeq&&press.dg&&f.mp+SP_COST>=STOCK&&!(f.maxT>0)){f.mp+=SP_COST;f.spCD=0;f.move=null;startMAX(f);}}
-    if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.sillaSeq&&!f.move.angelRun&&f.hitConf&&press.sp){const o=f===P1?P2:P1;
+      else if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.sillaSeq&&!f.move.pelosSeq&&press.dg&&f.mp+SP_COST>=STOCK&&!(f.maxT>0)){f.mp+=SP_COST;f.spCD=0;f.move=null;startMAX(f);}}
+    if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.sillaSeq&&!f.move.pelosSeq&&!f.move.angelRun&&f.hitConf&&press.sp){const o=f===P1?P2:P1;
       if(press.hp&&f.mp>=STOCK&&f.def.super){f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'SUPER CANCEL',c:'#ffd04d'});}
       else if(f.maxT>0&&f.mf>f.move.startup+2){const prev=f.move;f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'MAX CANCEL',c:'#ffd04d'});else f.move=prev;}}
     if(f.move&&f.mf>=moveLen(f.move)&&!f.move.airMove)f.move=null;
@@ -1144,6 +1148,29 @@ function drawSillas(){for(const f of [P1,P2]){if(!f||!f.move||!f.move.sillaSeq)c
       ctx.fillStyle='#7fd3ff';ctx.globalAlpha=.55+.25*Math.sin(t*.5);ctx.beginPath();ctx.moveTo(-18,-2);ctx.lineTo(-7,-26);ctx.lineTo(-5,-25);ctx.lineTo(-16,-1);ctx.fill();ctx.restore();
       for(let k=0;k<SIL.n;k++){const s=t-(SIL.first+k*SIL.every);if(s<0||s>26)continue;const bx=lx+d*(20+s*5),by=ly-20-s*7+s*s*.38;
         ctx.save();ctx.translate(bx,by);ctx.rotate(s*.12*d);ctx.fillStyle='#c99257';ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2;ctx.fillRect(-10,-8,20,16);ctx.strokeRect(-10,-8,20,16);ctx.fillStyle='#e8d9b0';ctx.fillRect(-10,-2,20,3);ctx.restore();}}}}
+// ===== LUIS ALBERTO: «Jalón de greñas» — brazos abiertos (invulnerable); si te acercas te agarra de las greñas, rodillazos a la cabeza cambiándote de lado 3 veces, remolino y te avienta lejos =====
+const PEL={round:30,first:10,spin:100,thr:142};
+function pelosStart(f,o){const m=f.def.moves.pelosSeq;f.move={...m,id:'pelosSeq'};f.mf=0;f.hitDone={};f.dm={o,side:Math.sign(o.x-f.x)||f.facing};f.vx=0;
+  o.daimonHeld=true;o.move=null;o.dash=null;o.dodge=null;o.juggle=false;o.vx=0;o.vy=0;o.hitstun=10;o.hitLv='mid';o.blockstun=0;o.crouch=false;o.dizzy=0;o.crumple=0;o.down=0;
+  pops.push({x:(f.x+o.x)/2,y:f.y-235,t:0,txt:'¡DE LAS GREÑAS!',c:'#ff3b3b'});hitstop=10;shake=8;sfx('grab');daimonHit(f,o,10);
+  if(f===P1||o===P1){stats={move:'Jalón de greñas',dmg:0,combo:0,adv:null};renderStats();}}
+function pelosStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
+  if(o.daimonHeld){o.ground=true;o.y=GY;o.vx=0;
+    if(t<PEL.spin){const r=Math.min(2,Math.floor(Math.max(0,t-PEL.first)/PEL.round)),s=PEL.first+r*PEL.round,u=t-s;   // rodillazos y cambio de lado
+      if(o.hitstun<6)o.hitstun=8;o.hitLv=(u>=6&&u<10)||(u>=14&&u<18)?'high':'mid';
+      if(t>=PEL.first&&(u===6||u===14)){daimonHit(f,o,18);burst(o.x-f.facing*8,o.y-150,8,SPARK,2.2);shake=6;hitstop=4;sfx('kick');o.combo=(o.lastHit<45?o.combo||1:1)+1;o.lastHit=0;}
+      if(t>=PEL.first&&u>=20&&u<28){const k=ease((u-20)/8),sd=D.side*(1-2*k);f.x=o.x-sd*58;if(u===24){D.side=-D.side;f.facing=Math.sign(o.x-f.x)||f.facing;o.facing=-f.facing;pops.push({x:o.x,y:o.y-215,t:0,txt:'¡PA\'L OTRO LADO!',c:'#ffb347'});}}
+      else f.x=o.x-D.side*58;f.facing=Math.sign(o.x-f.x)||f.facing;o.facing=-f.facing;}
+    else if(t<PEL.thr){const u=(t-PEL.spin)/(PEL.thr-PEL.spin),a=Math.PI*5*u*u;o.x=f.x+Math.cos(a)*64*D.side;o.y=GY-26*Math.abs(Math.sin(a));o.hitstun=10;o.hitLv='high';   // remolino
+      f.facing=Math.cos(a)*D.side>=0?1:-1;o.facing=-f.facing;if(t%3===0)burst(f.x,GY-4,3,DUST,1.4);if(t===PEL.spin)pops.push({x:f.x,y:f.y-240,t:0,txt:'¡REMOLINO!',c:'#ffd166'});}
+    if(t===PEL.thr){const dir=Math.sign(o.x-f.x)||f.facing;o.daimonHeld=false;o.hitstun=0;o.y=GY;o.crK='back';o.crL=50;o.crumple=50;o.vx=dir*26/Math.pow(BODY(o).w,.8);o.facing=-dir;f.facing=dir;
+      daimonHit(f,o,55,'¡A VOLAR, MIJO!');shake=12;hitstop=8;sfx('crash');burst(o.x,GY-60,14,DUST,2.8);camKick=Math.max(camKick||0,.08);}}
+  if(t>=f.move.total-1){if(o.daimonHeld){o.daimonHeld=false;o.hitstun=0;o.y=GY;}f.dm=null;}}
+function pelosPose(f,m,base){const t=f.mf,H=PZ.grab||PZ.jab;
+  if(t<PEL.first)return mixP(base,H,ease(Math.min(1,t/5)));
+  if(t<PEL.spin){const u=(t-PEL.first)%PEL.round;if(u<20){const k=u<6?u/6:u<10?1-(u-6)/4*.6:u<14?(u-10)/4:u<18?1-(u-14)/4:0,P=mixP(H,PZ.knee||PZ.chamber,ease(Math.min(1,Math.max(0,k))));return P;}return H;}   // rodillazos con la cabeza agarrada
+  if(t<PEL.thr){const P={...H};P.aFu=1.5;P.aNu=1.4;P.aFf=.4;P.aNf=.4;P.sp=(P.sp||0)+.15;return P;}   // girando con los brazos estirados
+  return mixP(H,base,ease(Math.min(1,(t-PEL.thr)/14)));}
 function daimonStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
   if(t<14){o.x=f.x+f.facing*50;o.y=GY-34*Math.sin(t/14*Math.PI);o.ground=true;}
   else if(t===14){o.x=f.x+f.facing*72;o.y=GY;o.down=999;o.downT=8;daimonHit(f,o,50,'¡DERRIBE!');shake=13;hitstop=9;burst(o.x,GY-8,18,DUST,3);sfx('fall');}
@@ -1981,7 +2008,7 @@ function aimPose(f,m,P){if(!f.aimD||f.aimY==null)return;const ws=windows(m),w0=w
   const k=t<w0.s?ease(t/Math.max(1,w0.s)):t<=wl.e?1:Math.max(0,1-(t-wl.e)/10),d=f.aimD*k;if(!d)return;
   if(f.aimK==='P'){const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,s=eF>=eN?'F':'N';P['a'+s+'u']=(P['a'+s+'u']||0)+d;P.sp=(P.sp||0)+d*.15;P.hd=(P.hd||0)-d*.2;}
   else{const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P['l'+s+'t']=(P['l'+s+'t']||0)+d*1.5;if(d>0)P['l'+s+'s']=(P['l'+s+'s']||0)*(1-.5*Math.min(1,d/.6));const L='l'+s+'t',over=Math.max(0,P[L]-2.45);if(over>0){const r=Math.min(.26,over*.35);P.rz=(P.rz||0)+r;P.sp=(P.sp||0)-r*.7;}}}   // patada alta: la cadera se inclina para subir más la pierna
-function movePose(f,m){const P=movePose0(f,m);if(!P||m.monkey||m.daimonSeq||m.angelSeq||m.angelRun||m.sillaSeq)return P;aimPose(f,m,P);
+function movePose(f,m){const P=movePose0(f,m);if(!P||m.monkey||m.daimonSeq||m.angelSeq||m.angelRun||m.sillaSeq||m.pelosSeq)return P;aimPose(f,m,P);
   if(!m.special&&!m.super&&!m.grab&&!m.prov&&!m.taunt&&!m.airMove&&f.ground){const ws=windows(m);if(ws.length&&ws[0].box){const a=ws[0],z=ws[ws.length-1],t=f.mf,E=m.str==='H'?1:m.str==='M'?.75:.5,   // giro de cadera y hombros: el golpe sale del cuerpo
       k=(t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/10))*E;
       if(k>0){if(f.aimK==='K'||/kick|teep|knee|spin|sweep/.test((MOVE3[m.id]||[])[1]||m.pose||'')){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P.hy=(P.hy||0)+(s==='N'?.42:.22)*k;P.sy=(P.sy||0)+(s==='N'?.3:.12)*k;}
@@ -1995,6 +2022,7 @@ function movePose0(f,m){
   if(m.angelRun)return angelRunPose(f,m,guardOf(f));
   if(m.angelSeq)return angelSeqPose(f,m,guardOf(f));
   if(m.sillaSeq)return sillaPose(f,m,guardOf(f));
+  if(m.pelosSeq)return pelosPose(f,m,guardOf(f));
   if(m.demon||m.daimonSeq)return demonPose(f,m,m.crouch?PZ.crouch:guardOf(f));
   const t=f.mf,base=m.crouch?PZ.crouch:guardOf(f),EK=m.grab||m.prov||m.taunt&&t<m.taunt?1:EMP[m.str||STR[m.id]]||1.25;
   if(m.taunt&&t<m.taunt){const p={...(f.def.look==='inge'?PZ.answer:f.def.look==='benja'?PZ.light:PZ.taunt)};if(f.def.look==='benja'&&t===3)pops.push({x:f.x,y:f.y-215,t:0,txt:'*CLIC*',c:'#ffb74d'});if(f.def.look==='inge'&&t===2)pops.push({x:f.x,y:f.y-215,t:0,txt:'¿BUENO?',c:'#7fd3ff'});p.hd+=.06*Math.sin(t*.9);p.aNf+=.08*Math.sin(t*1.3);return p;} // provoca: se agarra el colmillo
