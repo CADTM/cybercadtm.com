@@ -106,6 +106,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-10 · PUÑO A LA CARA: en la montada, el Derribe del Demonio, la Ráfaga/Chain Drive, el jalón de greñas y los agarres, el brazo se ajusta con IK midiendo la mano y la cara reales del modelo 3D para que el golpe llegue al rostro (ya no al aire); en el Derribe el rival queda con la cara frente a los puños.
 // 2026-12-09 · TEMPORADA Y EXTRAS: escenario POSADA (luces, papel picado, árbol, piñatas que se rompen con 3 golpes y dan dulces: aguante y barra al rival… ¡o a ti!); traje NAVIDEÑO con gorro de Santa (en diciembre o al ganar un round en diciembre); CONTROLES FÁCILES (machacando un botón sale el combo y remata con el especial); RETOS DEL DÍA (3 por día) y RÉCORDS en Logros; ENTRENAMIENTO: grabar al rival 5 s y que lo repita, historial de botones; CALIDAD GRÁFICA baja/media/alta; EN LÍNEA: indicador de conexión (ms) y modo SOLO VER para espectadores.
 // 2026-12-09 · UNIONES SIN CUBOS: piezas grandes (torso, chaleco, cadera) redondeadas según su tamaño, pelvis redonda, cintura que une torso y cadera, y unión de la cadera con el muslo más llena.
 // 2026-12-09 · LUIS: segundo especial (↓X o mantener X) «Brazos abiertos del líder» (invulnerable, como el de Murillo); si te acercas: Jalón de greñas — rodillazos a la cabeza cambiándote de lado 3 veces, remolino y te avienta lejos arrastrando por el piso.
@@ -1111,7 +1112,7 @@ function angelRunPose(f,m,base){const t=f.mf,ph=frame*.45,a=ease(Math.min(1,t/6)
   return mixP(base,R,a*e);}
 function angelSeqPose(f,m,base){const t=f.mf,sw=(P)=>({...P,aFu:P.aNu,aFf:P.aNf,aFx:P.aNx,aNu:P.aFu,aNf:P.aFf,aNx:P.aFx,lFt:P.lNt,lFs:P.lNs,lFx:P.lNx,lNt:P.lFt,lNs:P.lFs,lNx:P.lFx});
   if(t<78){const i=ANG_SEQ.findIndex(q=>t<=q[0]+3);if(i<0)return mixP(base,PZ.crouch,ease((t-72)/6));const [n,k]=ANG_SEQ[i];let S=PZ[k]||PZ.jab;if(i===1)S=sw(S);
-    const u=t<n?ease(Math.max(0,1-(n-t)/4)):1-Math.max(0,(t-n-1)/3)*.6;return mixP(base,S,u);}
+    const u=t<n?ease(Math.max(0,1-(n-t)/4)):1-Math.max(0,(t-n-1)/3)*.6;if(ANG_SEQ[i][2]==='P'&&f.dm&&f.dm.o&&t>=n-2)f.ikT={o:f.dm.o,side:(k==='cross'||k==='upper')!==(i===1)?'n':'f',w:t<n?.6:Math.max(0,1-(t-n)/4)};return mixP(base,S,u);}
   if(t<82)return mixP(PZ.crouch,PZ.tuck,ease((t-78)/4));
   const up=t<104?Math.sin(Math.PI*(t-80)/24):0;let P;
   if(t<86)P=mixP(PZ.tuck,PZ.airK,ease((t-82)/4));else if(t<91)P={...PZ.airK};else if(t<94)P=mixP(PZ.airK,sw(PZ.airK),ease((t-91)/3));else if(t<100)P=sw(PZ.airK);
@@ -1175,16 +1176,18 @@ function pelosStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
       daimonHit(f,o,55,'¡A VOLAR, MIJO!');shake=12;hitstop=8;sfx('crash');burst(o.x,GY-60,14,DUST,2.8);camKick=Math.max(camKick||0,.08);}}
   if(t>=f.move.total-1){if(o.daimonHeld){o.daimonHeld=false;o.hitstun=0;o.y=GY;}f.dm=null;}}
 function pelosPose(f,m,base){const t=f.mf,H=PZ.grab||PZ.jab;
+  if(f.dm&&f.dm.o&&t<PEL.thr)f.ikT={o:f.dm.o,side:'f',w:Math.min(.9,t/6),dy:-10,dx:-f.facing*4};   // la mano agarra las greñas de verdad
   if(t<PEL.first)return mixP(base,H,ease(Math.min(1,t/5)));
   if(t<PEL.spin){const u=(t-PEL.first)%PEL.round;if(u<20){const k=u<6?u/6:u<10?1-(u-6)/4*.6:u<14?(u-10)/4:u<18?1-(u-14)/4:0,P=mixP(H,PZ.knee||PZ.chamber,ease(Math.min(1,Math.max(0,k))));return P;}return H;}   // rodillazos con la cabeza agarrada
   if(t<PEL.thr){const P={...H};P.aFu=1.5;P.aNu=1.4;P.aFf=.4;P.aNf=.4;P.sp=(P.sp||0)+.15;return P;}   // girando con los brazos estirados
   return mixP(H,base,ease(Math.min(1,(t-PEL.thr)/14)));}
 function daimonStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
   if(t<14){o.x=f.x+f.facing*50;o.y=GY-34*Math.sin(t/14*Math.PI);o.ground=true;}
-  else if(t===14){o.x=f.x+f.facing*72;o.y=GY;o.down=999;o.downT=8;daimonHit(f,o,50,'¡DERRIBE!');shake=13;hitstop=9;burst(o.x,GY-8,18,DUST,3);sfx('fall');}
-  else if(t<78){o.x=f.x+f.facing*72;o.y=GY;o.ground=true;
+  else if(t===14){o.facing=f.facing;o.x=f.x+f.facing*(56+74*(BODY(o).h||1));o.y=GY;o.down=999;o.downT=8;daimonHit(f,o,50,'¡DERRIBE!');shake=13;hitstop=9;burst(o.x,GY-8,18,DUST,3);sfx('fall');}
+  else if(t<78){o.facing=f.facing;o.x=f.x+f.facing*(56+74*(BODY(o).h||1));o.y=GY;o.ground=true;   // la cara del rival queda frente a los puños
+
     if([26,38,50,62].includes(t)){daimonHit(f,o,22);burst(o.x+f.facing*-6,GY-26,8,SPARK,2.2);shake=6;hitstop=4;}}
-  else if(t===78){o.daimonHeld=false;o.down=0;o.downT=0;o.juggle=true;o.ground=false;o.y=GY-14;o.vy=-7.5;o.vx=f.facing*.8;daimonHit(f,o,30,'¡ARRIBA!');hitstop=6;burst(o.x,GY-30,8,DUST,2);}
+  else if(t===78){o.facing=-f.facing;o.x=f.x+f.facing*72;o.daimonHeld=false;o.down=0;o.downT=0;o.juggle=true;o.ground=false;o.y=GY-14;o.vy=-7.5;o.vx=f.facing*.8;daimonHit(f,o,30,'¡ARRIBA!');hitstop=6;burst(o.x,GY-30,8,DUST,2);}
   else if(t===97){o.juggle=true;o.ground=false;o.vx=f.facing*12;o.vy=-1.5;o.slideK=60;o.slideV=13;o.slideDir=f.facing;daimonHit(f,o,62,'¡FUERA DE MI ALMACÉN!');shake=14;hitstop=10;camKick=Math.max(camKick||0,.1);burst(o.x,o.y-120,16,SPARK,3);}
   if(t>=f.move.total-1){o.daimonHeld=false;f.dm=null;}}
 function slideTick(f){if(!(f.slideK>0))return;if(f.ground||f.down>0){f.slideK--;f.x+=f.slideDir*f.slideV;f.slideV*=.94;f.x=Math.max(LEFT,Math.min(RIGHT,f.x));
@@ -2016,7 +2019,7 @@ Object.assign(PZ,{demon:pz({sp:.22,hd:-.2,sy:.15,hy:0,aFu:2.05,aFf:.55,aFx:1.0,a
 function demonPose(f,m,base){const t=f.mf;if(m.demon){const a=ease(Math.min(1,t/m.startup)),b=t>m.total-10?ease((m.total-t)/10):1,P=mixP(base,PZ.demon,a*b);P.sp+=.02*Math.sin(frame*.08);return P;}
   if(t<14)return mixP(base,PZ.grab||PZ.demon,ease(Math.min(1,t/6)));
   if(t<72){const k=[26,38,50,62],n=k.find(x=>t<=x+5)||62,i=k.indexOf(n),u=t<n?Math.max(0,1-(n-t)/6):Math.max(0,1-(t-n)/5);let P=mixP(PZ.gpW,PZ.gp,t<n?u*.2:u);
-    if(i%2){P={...P,aFu:P.aNu,aFf:P.aNf,aNu:P.aFu,aNf:P.aFf};}return t<20?mixP(PZ.gpW,P,(t-14)/6):P;}
+    if(i%2){P={...P,aFu:P.aNu,aFf:P.aNf,aNu:P.aFu,aNf:P.aFf};}if(t>=n-2&&f.dm&&f.dm.o)f.ikT={o:f.dm.o,side:i%2?'n':'f',w:u};return t<20?mixP(PZ.gpW,P,(t-14)/6):P;}
   if(t<78)return mixP(PZ.gpW,PZ.chamber,(t-72)/6);
   if(t<90)return mixP(PZ.chamber,PZ.highkick,Math.min(1,(t-77)/3));
   if(t<97)return mixP(PZ.highkick,PZ.teepW||PZ.chamber,(t-90)/7);
@@ -2135,6 +2138,7 @@ function mountPose(f,G){const M=f.mount,t=M.t,S=mountOf(f),K=relP(f,PZ[S.k]||PZ.
   const fin=t>=M.len-12,ph=fin?Math.max(0,t-(M.len-6)):(t-22)%S.every,H=PZ[fin?S.hit[2]||S.hit[0]:S.hit[M.n%S.hit.length]]||PZ.jab;
   const ext=fin?(t<M.len-6?0:Math.max(0,1-ph/5)):ph<3?1-ph/3:0,cock=fin?(t<M.len-6?ease((t-(M.len-12))/6):0):ph>S.every-4?(ph-(S.every-4))/4:0;
   const p={...PZ.mount};for(const k of ARMK)p[k]=PZ.mount[k]+((H[k]||0)-PZ.mount[k])*ext;
+  if(ext>0)f.ikT={o:M.v,side:(H.aNu||0)>(H.aFu||0)?'n':'f',w:ext};
   p.sp+=-.25*ext*(fin?1.6:1)+.22*cock;p.hd+=.12*cock;p.sy+=(-.45)*cock;                               // carga hacia atrás y descarga con el torso
   p.rz=Math.sin(frame*.25)*.03;return p;}
 function downPose(f,G){
@@ -2150,13 +2154,25 @@ function downPose(f,G){
   if(f.koed&&t>36){p.sp+=.035*Math.sin(frame*.07);p.hd+=.02*Math.sin(frame*.07-.6);}       // K.O.: solo respira
   return p;
 }
+// ===== PUÑO A LA CARA: el brazo que pega se ajusta (IK) para que el puño llegue al rostro real del rival =====
+// las poses de secuencias (montada, derribe, ráfaga, greñas) marcan f.ikT={o:rival,side:'f'|'n',w:0..1}; draw3D mide mano y cara del modelo 3D y corrige brazo, codo y torso
+const IKV=[];
+function r3Img(obj,lx,ly,lz){const v=IKV[0]||(IKV[0]=new R3.T.Vector3());v.set(lx,ly,lz);obj.localToWorld(v);v.project(R3.cam);return{x:(v.x+1)/2*R3.CW,y:(1-v.y)/2*R3.CH};}
+function r3FacePos(f,M){const q=r3Img(M.head,11,11,0);return{x:f.x+(q.x-R3.ax)*f.facing,y:f.y+(q.y-R3.ay)};}
+function r3IK(f,M,T){const o=T.o,tg=o&&o.headG;if(!tg)return null;const s=T.side==='n'?'N':'F',A=M.arm[T.side==='n'?'n':'f'];
+  const tx=(tg.x+(T.dx||0)-f.x)*f.facing+R3.ax,ty=tg.y+(T.dy||0)-f.y+R3.ay,P={...M.cur};P['a'+s+'f']=Math.min(P['a'+s+'f']||0,.6);
+  const err=()=>{r3Apply(M,P);M.root.updateMatrixWorld(true);const h=r3Img(A.hand,0,-4,0);return Math.hypot(h.x-tx,h.y-ty);};
+  const keys=['a'+s+'u','a'+s+'f','sp','a'+s+'x'];let best=err(),st=.3;
+  for(let it=0;it<7&&best>2;it++){let imp=false;for(const k of keys){for(const d of[st,-st]){const old=P[k]||0;P[k]=old+(k==='sp'?d*.6:k.endsWith('x')?d*.5:d);const e=err();if(e<best-.3){best=e;imp=true;}else P[k]=old;}}if(!imp)st*=.5;}
+  return P;}
 function pose3(f){
-  const G=guardOf(f);
+  const G=guardOf(f);f.ikT=null;
   if(introT>0&&f.def.look==='garnacho'&&scene==='fight'&&!f.move){const P={...PZ.intim};P.sp+=.015*Math.sin(frame*.06);return P;}   // en la presentación: serio e intimidante
   if(f.down>0)return downPose(f,G);
   if(f.mount)return mountPose(f,G);
   if(f.swap){const k=f.swap.t/f.swap.len;return k<.6?mixP(G,PZ.grab,ease(Math.min(1,k/.25))):mixP(PZ.grab,G,ease((k-.6)/.4));}
   if(f.thrown)return PZ.hitHigh;
+  if(f.throwing&&f.throwing.t<14){const o=f===P1?P2:P1;f.ikT={o,side:'f',w:Math.min(.85,f.throwing.t/5),dy:34};}   // agarre: la mano va al cuello del rival
   if(f.throwing&&f.def.smokeGrab)return relP(f,PZ.puff);
   if(f.throwing&&f.def.phoneGrab)return f.throwing.t<8?PZ.grab:f.throwing.t<14?PZ.phoneW:PZ.phone;
   if(f.throwing)return f.def.gasGrab?(f.throwing.t<8?PZ.grab:relP(f,PZ.butt)):f.throwing.t<12?PZ.grab:mixP(PZ.grab,PZ.throw,ease((f.throwing.t-12)/8));
@@ -2259,6 +2275,8 @@ function draw3D(f){
   if(!M.cur||M.lastF!==f){M.cur={...tgt};M.lastF=f;}
   const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move||f.hitstun>0||f.dodge?.62:.32)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
   r3Apply(M,M.cur);
+  if(f.ikT&&f.ikT.w>.02&&f.ikT.o&&f.ikT.o.headG){const P=r3IK(f,M,f.ikT);if(P){const w=Math.min(1,f.ikT.w),Q={...M.cur};for(const k of['aFu','aFf','aFx','aNu','aNf','aNx','sp'])if(P[k]!=null)Q[k]=(M.cur[k]||0)+(P[k]-(M.cur[k]||0))*w;r3Apply(M,Q);}}
+  M.root.updateMatrixWorld(true);f.headG=r3FacePos(f,M);
   if(M.saw)M.saw.visible=!!(f.move&&f.move.saw);if(M.mouse)M.mouse.visible=!!(f.move&&f.move.mouseW);if(M.pie)M.pie.visible=!!(f.move&&f.move.pie);if(M.cig)M.cig.visible=f.victory>0;if(M.ham)M.ham.visible=!!(f.move&&f.move.hammer);
   if(M.lids)r3Eyes(f,M);
   if(M.brows)r3Face(f,M);
