@@ -105,6 +105,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // MEJORAS 3D:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
+// 2026-12-09 · FINTA Y MONTADA: sin golpe fantasma; A = esquiva con la cabeza, →+A rueda hacia adelante, ←+A rueda hacia atrás (si te pegan rodando hacia atrás, contra y cambio de lado); montada con ↘ + A o puño. Golpes con giro de cadera y hombros y más alcance.
 // 2026-12-09 · GOLPES Y SALTO: los puños van rectos a la barbilla (sin salirse de la zona de daño, ya no fallan con los altos); patadas fuertes con más alcance, más tiempo activas, más empuje y pierna bien estirada; golpes en el aire activos hasta caer, con caja que baja en diagonal; la caída da peso (más daño y aturdimiento si conecta bajando) y al aterrizar tras conectar no hay retraso para seguir el combo; salto con impulso si vienes caminando hacia adelante; subida rápida y bajada pesada.
 // 2026-12-09 · LUIS ALBERTO (8.º peleador): mezcla de Garnacho y Murillo; especial «Procesando envíos»: agarre, te pone una silla encima, se sienta con la laptop y procesa envíos; sin frases. Jesús: el agarre ahora es «¿Ya enviaste el ticket?». Nuevo escenario OFICINAS (cubículos, ventanales, pizarrón de tickets).
 // 2026-12-08 · LOOK ARCADE/CONSOLA: corte de súper con retrato cruzando; público del almacén que anima (más con golpes fuertes y K.O.) y montacargas que pasa al fondo; piso con manchas, brillo y reflejo de los peleadores; luz de contorno y tono de color por escenario; siluetas en primer plano; destello y onda en el piso en golpes fuertes; parpadeo rojo al recibir golpe fuerte; HUD con marco metálico, reloj grande y contador de combo que salta; frases en la presentación VS y tarjeta del ganador; pantalla PRESIONA START y demo automática tras ~28 s sin tocar nada; opción MODO MAQUINITA (CRT); jadeo visible al estar cansado.
@@ -332,6 +333,7 @@ const GAR_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};   // GARNACHO: el buf
       hits:[{s:28,e:29,box:box(10,-200,80,80)},{s:36,e:37,box:box(10,-200,80,80)},{s:44,e:45,box:box(10,-200,80,80)},{s:52,e:53,box:box(10,-200,80,80)},
         {s:60,e:61,box:box(10,-200,80,80),dmg:50},{s:72,e:78,box:box(4,-210,96,110),dmg:120,hit:'kd',push:18}]}});
   return M;})();
+const DEF_BTN0={lp:'jab',mp:'mpunch',hp:'strong',lk:'short',mk:'mkick',hk:'kick'};
 const LUI_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,G=GAR_MOVES,U=MUR_MOVES,M={};   // LUIS ALBERTO: líder de almacén — mezcla del bufón (Garnacho) y el boxeador (Murillo): manotazos, zapes y molino con jab, uno-dos, volado y gancho
   for(const k of Object.keys(B))M[k]={...B[k]};M.grab={...F.grab,name:'Agarrón de suéter'};
   const box=(x,y,w,h)=>({x,y,w,h});
@@ -532,6 +534,9 @@ const windows=m=>m.hits||[{s:m.startup+1,e:m.startup+m.active,box:m.box}];
 const ST_COST={L:6,M:11,H:17};
 // ←←+A: provocación — recupera aguante y barra especial, pero te deja expuesto
 const PROV={garnacho:'¡JAJAJA, NI ME TOCASTE!',angel:'¡JIJIJI, AQUÍ ESTOY!',fel:'¡VEN, VEN!',murillo:'¡PÉGAME, ANDA!',emmanuel:'¡TE VOY A MORDER!',inge:'¡AHORITA NO PUEDO!',benja:'*FUUU…*',_:'¡VEN!'};
+for(const id in FIGHTERS){const F=FIGHTERS[id];if(!F.moves||F.static)continue;const MV=F.moves,B=F.btn||{},seen=new Set();   // golpes normales: más alcance
+  for(const g of ['n','f'])for(const k of ['lp','mp','hp','lk','mk','hk']){const mid=(B[g]&&B[g][k])||(g==='n'?DEF_BTN0[k]:null),m=mid&&MV[mid];if(!m||m.special||m.super||m.grab||m.airMove||m._reach||seen.has(mid))continue;seen.add(mid);
+    const add=k[1]==='p'?12:14,nm={...m,_reach:true};if(nm.box)nm.box={...nm.box,w:nm.box.w+add};if(nm.hits)nm.hits=nm.hits.map(h=>h.box?{...h,box:{...h.box,w:h.box.w+add}}:h);MV[mid]=nm;}}
 for(const id in FIGHTERS){const F=FIGHTERS[id];if(!F.moves||F.static)continue;const MV=F.moves,done=new Set();
   const B=F.btn||{},hk=[B.n&&B.n.hk,B.f&&B.f.hk,'kick'].filter(Boolean);
   for(const k of hk){const m=MV[k];if(!m||m.special||m.super||m.grab||m._hk||done.has(m))continue;done.add(m);   // patada fuerte: más alcance, más tiempo activa y más empuje
@@ -674,7 +679,6 @@ function step(f,inp,press){
     const d=f.dodge;d.t++;if(d.roll){f.vx=d.t<=19?d.dir*6.6*f.facing:0;if(d.t===2)burst(f.x,GY-6,4,DUST,1.2);}else f.vx=d.t<=10?(d.dir===0?(d.t<=8?-2.4*f.facing:0):d.dir*(d.tired?2.6:4.2)*f.facing):0;
     if(d.under){f.vx=0;if(d.t<=16)f.x=d.under.sx+(d.under.tx-d.under.sx)*ease(d.t/16);
       if(d.t===9){const o=f===P1?P2:P1;o.turnLag=12;EV('under',f);pops.push({x:f.x,y:f.y-200,t:0,txt:'¡POR DEBAJO!',c:'#9fe8ff'});burst(f.x,GY-4,5,DUST,1.2);}}
-    if(d.dir===0&&(d.t===13||d.t===18||d.t===23))ghostPunch(f,d);
     if(d.t>=d.len)f.dodge=null;
   }
   else if(f.dash){ // carrera corta o paso atrás
@@ -685,7 +689,7 @@ function step(f,inp,press){
         if(press.sp&&f.def.special){f.dash=null;if(!trySpecial(f,press))f.vx=0;}
         else if(n){f.dash=null;startMove(f,n);f.vx=rv*.95*f.facing;f.hitConf=false;f.chainUsed={[n]:1};f.comboKey=null;f.comboIdx=0;EV('runatk',f);}
         else if(inp.up){f.dash=null;f.jsq=3;f.runJ=true;f.jHyper=true;f.crouch=false;}
-        else if(press.dg){f.dash=null;f.vx=0;startDodge(f,1);}
+        else if(press.dg){f.dash=null;f.vx=0;startRoll(f,1);}
         else if((!fwd&&d.t>5)||d.t>150||Math.abs(o.x-f.x)<62&&d.t>8){d.stop=1;}
         else{f.vx=(d.t<5?D.dash:rv)*f.facing;if(d.t%7===0)burst(f.x-f.facing*18,GY-2,2,DUST,.8);if(d.t===14)EV('run',f);}}}
     else if(d.dir<0&&press.dg&&d.t<=12&&f.def.moves.provoca&&f.ground){f.dash=null;f.vx=0;startMove(f,'provoca');}else{f.vx=d.dir*d.v*Math.max(0,k*1.2)*f.facing;
@@ -746,8 +750,8 @@ function step(f,inp,press){
     else if(press.lp&&press.lk&&!inp.down)startRoll(f,back?-1:1);
     else if(press.hp&&!fwd&&!inp.down&&canGrab(f,o)){startMove(f,'grab');f.hitConf=false;f.comboKey=null;f.throwBack=back?1:0;}
     else if(press.sp)trySpecial(f,press);
-    else if(press.dg&&inp.down&&canMount(f,o))startMount(f,o);
-    else if(press.dg)startDodge(f,fwd?1:back?-1:0);
+    else if(inp.down&&fwd&&(press.dg||press.lp||press.mp||press.hp)&&canMount(f,o))startMount(f,o);   // ↘ + A o puño: montada a golpes en el suelo
+    else if(press.dg){if(fwd)startRoll(f,1);else if(back)startRoll(f,-1);else startDodge(f,0);}   // A: esquiva · →+A rueda adelante · ←+A rueda atrás
     else if(n){startMove(f,n);f.moveBtn=atkBtn(press);f.hitConf=false;f.chainUsed={[n]:1};const C=f.def.combos,b=atkBtn(press);f.comboKey=(!inp.down&&!fwd&&C&&C[b]&&C[b][0]===n)?b:null;f.comboIdx=0;}
     else if(fwdTap&&frame-(f.tapF||-99)<12&&!inp.down){f.dash={dir:1,t:0,len:16,v:D.dash,run:true};f.tapF=-99;}
     else if(backTap&&frame-(f.tapB||-99)<12&&!inp.down){f.dash={dir:-1,t:0,len:18,v:D.backdash};f.tapB=-99;}
@@ -1943,9 +1947,13 @@ function aimPose(f,m,P){if(!f.aimD||f.aimY==null)return;const ws=windows(m),w0=w
   if(f.aimK==='P'){const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,s=eF>=eN?'F':'N';P['a'+s+'u']=(P['a'+s+'u']||0)+d;P.sp=(P.sp||0)+d*.15;P.hd=(P.hd||0)-d*.2;}
   else{const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P['l'+s+'t']=(P['l'+s+'t']||0)+d*1.5;if(d>0)P['l'+s+'s']=(P['l'+s+'s']||0)*(1-.5*Math.min(1,d/.6));const L='l'+s+'t',over=Math.max(0,P[L]-2.45);if(over>0){const r=Math.min(.26,over*.35);P.rz=(P.rz||0)+r;P.sp=(P.sp||0)-r*.7;}}}   // patada alta: la cadera se inclina para subir más la pierna
 function movePose(f,m){const P=movePose0(f,m);if(!P||m.monkey||m.daimonSeq||m.angelSeq||m.angelRun||m.sillaSeq)return P;aimPose(f,m,P);
+  if(!m.special&&!m.super&&!m.grab&&!m.prov&&!m.taunt&&!m.airMove&&f.ground){const ws=windows(m);if(ws.length&&ws[0].box){const a=ws[0],z=ws[ws.length-1],t=f.mf,E=m.str==='H'?1:m.str==='M'?.75:.5,   // giro de cadera y hombros: el golpe sale del cuerpo
+      k=(t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/10))*E;
+      if(k>0){if(f.aimK==='K'||/kick|teep|knee|spin|sweep/.test((MOVE3[m.id]||[])[1]||m.pose||'')){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P.hy=(P.hy||0)+(s==='N'?.42:.22)*k;P.sy=(P.sy||0)+(s==='N'?.3:.12)*k;}
+        else{const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,rear=eN>eF;P.sy=(P.sy||0)+(rear?.48:-.28)*k;P.hy=(P.hy||0)+(rear?.3:-.12)*k;P.sp=(P.sp||0)-.08*k;}}}}
   if(m.bigKick){const ws=windows(m),a=ws[0],z=ws[ws.length-1],t=f.mf,k=t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/8);if(k>0){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P['l'+s+'s']=(P['l'+s+'s']||0)*(1-.6*k);P['l'+s+'t']=(P['l'+s+'t']||0)+.15*k;P.sy=(P.sy||0)+.25*k;}}   // patada fuerte: pierna bien estirada y cadera metida
   const c=(k,a,b)=>{if(typeof P[k]==='number')P[k]=Math.max(a,Math.min(b,P[k]));};
-  c('sy',-1.05,1.05);c('hy',-.6,.6);c('sp',-.95,.5);c('hd',-.5,.6);for(const s of['F','N']){c('a'+s+'u',-.9,2.7);c('a'+s+'f',0,2.8);c('a'+s+'x',-1.1,1.6);}return P;}
+  c('sy',-1.15,1.15);c('hy',-.75,.75);c('sp',-.95,.5);c('hd',-.5,.6);for(const s of['F','N']){c('a'+s+'u',-.9,2.7);c('a'+s+'f',0,2.8);c('a'+s+'x',-1.1,1.6);}return P;}
 function movePose0(f,m){
   if(m.blow==='P'){const t=f.mf,W=relP(f,PZ.crossW),Hh=emph(guardOf(f),relP(f,PZ.cross),1.45);return t<=m.startup?mixP(guardOf(f),t<8?W:Hh,t<8?ease(t/8):ease((t-8)/(m.startup-8))):mixP(Hh,guardOf(f),Math.max(0,(t-m.startup-m.active)/m.recovery));}
   if(m.monkey)return changoPose(f,m,guardOf(f));
@@ -3221,7 +3229,7 @@ function cpuInput(f,o){const inp={left:0,right:0,up:0,down:0};for(const k of BTN
   const L=CPU_LV[Math.max(0,Math.min(2,cpuLevel))],P=CPU_P[f.def.shadow?'_':f.def.look]||CPU_P._,boss=!!f.def.shadow,lv=boss?{...CPU_LV[2],react:.9}:L;
   if(f.thrown){if(f.thrown.t===4&&R()<lv.react*.6)inp.throw=1;if(R()<.3)inp[ATK[Math.floor(R()*6)]]=1;return inp;}
   if(f.pinned){if(R()<.08+.12*lv.react)inp[ATK[Math.floor(R()*6)]]=1;return inp;}
-  if(o.down>26&&!o.koed&&dist<150&&actionable(f)&&R()<.06*lv.aggr){inp.down=1;inp.dg=1;return inp;}
+  if(o.down>26&&!o.koed&&dist<150&&actionable(f)&&R()<.06*lv.aggr){inp.down=1;inp[fwd]=1;inp.dg=1;return inp;}
   if(o.down>34&&!o.koed&&dist>200&&actionable(f)&&f.ground&&f.def.moves.provoca&&R()<.02*(P===CPU_P.benja?2:1)){startMove(f,'provoca');return inp;}
   if(o.move&&o.mf<4&&dist<170&&actionable(f)&&f.st>20&&R()<.02*lv.dodge){inp.lp=1;inp.lk=1;return inp;}
   if(f.mp>=200&&!(f.maxT>0)&&dist<160&&actionable(f)&&R()<.01*lv.aggr){inp.sp=1;inp.dg=1;return inp;}
@@ -3346,7 +3354,7 @@ function moveRows(id){const D=FIGHTERS[id],B=D.btn||{n:{lp:'jab',mp:'mpunch',hp:
   if(D.special)rows.push(['X',nm(D.special)+' (especial)',D.special]);
   if(D.special2)rows.push(['mantén X  (o ↓ + X)',nm(D.special2)+' (si se acerca: '+nm('daimon')+')',D.special2]);
   if(D.super)rows.push(['X + HP',nm(D.super)+' (súper, rival mareado)',D.super]);
-  rows.push(['LP + LK','Rodada (pasa por el rival, ← para atrás)',null],['HP + HK','Golpe que manda volar','blowback'],['X + A','MAX: más daño y especiales sin espera (1 nivel)',null],['bloqueando: LP+LK / HP+HK','Guard cancel (1 nivel)',null],['X + HP','Súper (1 nivel, gratis si está mareado)',D.super||null],['HP pegado','Agarre','grab'],['A','Finta con golpes fantasma',null],['→ + A','Pasar por debajo',null],['← + A','Contra: cambio de lado',null],['↓ + A','Montada (rival en el suelo)',null],['← ← + A','Provocación','provoca'],['↑ (toque)','Salto corto',null],['↓ luego ↑','Súper salto (toque: corto y lejos)',null],['→ → (mantén)','Correr; golpea, salta o X al correr',null]);
+  rows.push(['LP + LK','Rodada (pasa por el rival, ← para atrás)',null],['HP + HK','Golpe que manda volar','blowback'],['X + A','MAX: más daño y especiales sin espera (1 nivel)',null],['bloqueando: LP+LK / HP+HK','Guard cancel (1 nivel)',null],['X + HP','Súper (1 nivel, gratis si está mareado)',D.super||null],['HP pegado','Agarre','grab'],['A','Finta: esquiva con la cabeza',null],['→ + A','Rueda hacia adelante (pasa al rival)',null],['← + A','Rueda hacia atrás (si te pegan: contra y cambio de lado)',null],['↘ + A o puño','Montada a golpes (rival en el suelo)',null],['← ← + A','Provocación','provoca'],['↑ (toque)','Salto corto',null],['↓ luego ↑','Súper salto (toque: corto y lejos)',null],['→ → (mantén)','Correr; golpea, salta o X al correr',null]);
   return rows;}
 function drawMoves(){drawStage();shade(.8);heading('LISTA DE GOLPES',46);fighterSwitch(60);
   const rows=moveRows(PRACT.f);MC.moves=Math.max(0,Math.min(rows.length-1,MC.moves));
@@ -3390,8 +3398,8 @@ const LESSONS=[
     {t:'Rival mareado: X + HP = SÚPER',ev:'special',ok:(a,m)=>a===P1&&m.super}]},
   {n:'FINTAS',dm:'cpu',steps:[
     {t:'Esquiva: botón A cuando te tire un golpe',ev:'dodge',ok:a=>a===P1},
-    {t:'Pasa por debajo: → + A cerca del rival',ev:'under',ok:a=>a===P1},
-    {t:'Contra: ← + A justo cuando te pegue',ev:'swap',ok:a=>a===P1},
+    {t:'Rueda hacia adelante: → + A',ev:'roll',ok:a=>a===P1},
+    {t:'Rueda hacia atrás: ← + A',ev:'roll',ok:a=>a===P1&&a.dodge&&a.dodge.dir<0},
     {t:'Esquiva perfecta: A en el último instante',ev:'pdodge',ok:a=>a===P1}]},
   {n:'MOVILIDAD KOF',dm:'parado',steps:[
     {t:'Salto corto: toca ↑ rápido',ev:'hop',ok:a=>a===P1},
@@ -3400,7 +3408,7 @@ const LESSONS=[
     {t:'Golpea mientras corres',ev:'runatk',ok:a=>a===P1}]},
   {n:'EN EL SUELO',dm:'parado',steps:[
     {t:'Tumba al rival (prueba HK o → + HK)',poll:()=>P2.down>0},
-    {t:'Montada: ↓ + A con el rival tirado',ev:'mountStart',ok:a=>a===P1},
+    {t:'Montada: ↘ (abajo-adelante) + A o puño con el rival tirado',ev:'mountStart',ok:a=>a===P1},
     {t:'Provoca: ← ← + A (dos veces atrás y A)',ev:'taunt',ok:a=>a===P1}]}];LESSONS.push(LESSONS.shift());
 let GOAL=null;
 function goalStart(g){GOAL={...g,i:0,done:false,t:0,cur:[]};}
