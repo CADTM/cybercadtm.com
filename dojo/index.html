@@ -108,6 +108,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-11 · RICARDO: ya no es auditoría ni check list — X = Supervisión de calidad (carpetazos «¡FALTA FIRMA!» y remate con hadouken de hoja); ↓X = Hadouken que avienta una hoja «FALTA FIRMA».
 // 2026-12-10 · STEAM DECK: junta los controles repetidos, cruceta de mandos no estándar, botones configurables (Opciones → Botones del control), esconde los botones táctiles cuando usas control.
 // 2026-12-10 · SUPERVIVENCIA (peleas de 1 round seguidas, la vida se queda +25% entre peleas, récord por peleador) · casilla AL AZAR en la selección · CPU QUE APRENDE tus golpes repetidos (fuerte en difícil) · menú principal en 5 columnas.
 // 2026-12-10 · RICARDO CALIDAD (10.º peleador): estilo Ryu; X Auditoría (corre; si conecta: check list, carpetazos, patadas y pose de hadouken sin poder), ↓X Tatsumaki, súper Shin Shoryuken. Menú de retos en 2 columnas. ↓ + X ya funciona al cancelar golpes.
@@ -414,7 +415,7 @@ const KD_MOVES=(()=>{const F=FEL_MOVES,B=BASE_MOVES,M={};for(const k of Object.k
     chainSeq:{name:'Chain Drive',special:true,super:true,angelSeq:true,seqMul:1.7,finTxt:'¡CHAIN DRIVE!',str:'H',startup:0,active:0,recovery:0,total:122,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:122,box:box(-900,-1,1,1)}});
   return M;})();
 // RICARDO CALIDAD: estilo Ryu (Street Fighter) — shotokan: jab, strong, fierce, short, forward, roundhouse; Collarbone Breaker, Solar Plexus, Shoryuken, Joudan, barrida y Tatsumaki.
-// X = «Auditoría»: corre al rival; si conecta sin defensa saca su check list: carpetazos en la cabeza, patadas y remata con pose de hadouken (sin poder).
+// X = «Supervisión de calidad»: corre al rival; si conecta sin defensa saca su carpeta: carpetazos en la cabeza («¡FALTA FIRMA!»), patadas y remata con hadouken de hoja. ↓X = Hadouken: avienta una hoja.
 const RIC_MOVES=(()=>{const U=KD_MOVES,M={};for(const k of Object.keys(U))M[k]={...U[k]};const box=(x,y,w,h)=>({x,y,w,h});
   Object.assign(M,{
     ryJab:{name:'Jab',str:'L',startup:3,active:3,recovery:8,dmg:30,hitstun:13,blockstun:8,push:5,level:'high',box:box(24,-156,70,24)},
@@ -431,8 +432,9 @@ const RIC_MOVES=(()=>{const U=KD_MOVES,M={};for(const k of Object.keys(U))M[k]={
     ryJoudan:{name:'Joudan Sokutou Geri',str:'H',startup:11,active:4,recovery:20,dmg:80,hitstun:24,blockstun:14,push:22,level:'mid',step:[3,11,3],box:box(18,-132,104,40),counter:'crumple'},
     ryTatsu:{name:'Tatsumaki (corto)',str:'M',tatsu:true,startup:6,active:20,recovery:14,total:40,dmg:30,hitstun:18,blockstun:10,push:4,level:'high',hop:[5,-6],lunge:[[5,26,4.5]],
       hits:[{s:8,e:10,box:box(-60,-150,160,40)},{s:15,e:17,box:box(-60,-150,160,40)},{s:22,e:25,box:box(-60,-150,160,40),dmg:40,push:12,hit:'kd'}]},
-    ricAudit:{name:'Auditoría',special:true,ricRun:true,str:'H',startup:8,active:26,recovery:22,total:56,dmg:24,hitstun:22,blockstun:14,push:10,level:'mid',lunge:[[8,34,10]],box:box(8,-150,78,110)},
-    ricSeq:{name:'Auditoría: check list',special:true,ricSeq:true,str:'H',startup:0,active:0,recovery:0,total:134,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:134,box:box(-900,-1,1,1)},
+    ricAudit:{name:'Supervisión de calidad',special:true,ricRun:true,str:'H',startup:8,active:26,recovery:22,total:56,dmg:24,hitstun:22,blockstun:14,push:10,level:'mid',lunge:[[8,34,10]],box:box(8,-150,78,110)},
+    ricSeq:{name:'Supervisión: falta firma',special:true,ricSeq:true,str:'H',startup:0,active:0,recovery:0,total:134,dmg:0,hitstun:0,blockstun:0,push:0,level:'mid',inv:134,box:box(-900,-1,1,1)},
+    ricHado:{name:'Hadouken (hoja)',special:true,str:'M',startup:13,active:1,recovery:24,dmg:64,hitstun:20,blockstun:12,push:8,level:'mid',projectile:{kind:'hoja',speed:7,y:-128,r:24},box:box(-900,-1,1,1)},
     ricTatsu:{name:'Tatsumaki Senpukyaku',special:true,tatsu:true,str:'H',startup:7,active:36,recovery:16,total:59,dmg:24,hitstun:18,blockstun:10,push:3,level:'high',inv:6,hop:[6,-5.5],lunge:[[6,42,6]],
       hits:[10,16,22,28,34].map((s,i)=>({s,e:s+2,box:box(-62,-150,166,42),dmg:i===4?44:24,push:i===4?14:3,hit:i===4?'kd':undefined}))},
     ricShin:{name:'Shin Shoryuken de Calidad',special:true,super:true,str:'H',taunt:14,startup:6,active:18,recovery:30,total:54,dmg:70,hitstun:30,blockstun:14,push:4,level:'high',inv:24,hop:[10,-16],lunge:[[2,10,6]],
@@ -516,7 +518,7 @@ const FIGHTERS = {
       d:{lp:'cjab',mp:'cmp',hp:'cstrong',lk:'cjab',mk:'cmp',hk:'cstrong'},a:{lp:'airlp',mp:'airmp',hp:'airhp',lk:'airlp',mk:'airmp',hk:'airhp'}},
     labels:{lp:'JAB',mp:'UNO-DOS',hp:'CONTRA',lk:'CUERPO',mk:'HÍGADO',hk:'UPPER'},
     color:'#38c6a8', shade:'#122028', stats:{hp:400,str:18,agi:19}, walk:3.3, back:3, jump:-15, gravity:.82, jumpX:3.7, maxFall:17, dash:9.5, backdash:9, health:400*4, moves:SAM_MOVES},
-  ricardo:{name:'RICARDO', look:'ricardo', body:{h:1.01,w:1.06}, mp:100, special:'ricAudit', special2:'ricTatsu', super:'ricShin', combos:{mp:['ryStrong','ryFierce']},
+  ricardo:{name:'RICARDO', look:'ricardo', body:{h:1.01,w:1.06}, mp:100, special:'ricAudit', special2:'ricHado', super:'ricShin', combos:{mp:['ryStrong','ryFierce']},
     btn:{n:{lp:'ryJab',mp:'ryStrong',hp:'ryFierce',lk:'ryShort',mk:'ryForward',hk:'ryRound'},f:{lp:'ryCollar',mp:'rySolar',hp:'ryShoryu',lk:'rySweep',mk:'ryJoudan',hk:'ryTatsu'}},
     labels:{lp:'JAB',mp:'STRONG',hp:'FIERCE',lk:'SHORT',mk:'FORWARD',hk:'ROUNDHOUSE'},
     color:'#e8463c', shade:'#1a2540', stats:{hp:410,str:19,agi:18}, walk:2.9, back:2.7, jump:-16, gravity:.82, jumpX:3.8, maxFall:17, dash:9, backdash:8.5, health:410*4, moves:RIC_MOVES},
@@ -649,7 +651,7 @@ const moveLen=m=>m.total||(m.startup+m.active+m.recovery);
 const windows=m=>m.hits||[{s:m.startup+1,e:m.startup+m.active,box:m.box}];
 const ST_COST={L:6,M:11,H:17};
 // ←←+A: provocación — recupera aguante y barra especial, pero te deja expuesto
-const PROV={ricardo:'¡ESO NO PASA LA AUDITORÍA!',samuel:'¡A VECES HAAAY SÍÍÍ!',garnacho:'¡JAJAJA, NI ME TOCASTE!',angel:'¡JIJIJI, AQUÍ ESTOY!',fel:'¡VEN, VEN!',murillo:'¡PÉGAME, ANDA!',emmanuel:'¡TE VOY A MORDER!',inge:'¡AHORITA NO PUEDO!',benja:'*FUUU…*',_:'¡VEN!'};
+const PROV={ricardo:'¡FALTA FIRMA!',samuel:'¡A VECES HAAAY SÍÍÍ!',garnacho:'¡JAJAJA, NI ME TOCASTE!',angel:'¡JIJIJI, AQUÍ ESTOY!',fel:'¡VEN, VEN!',murillo:'¡PÉGAME, ANDA!',emmanuel:'¡TE VOY A MORDER!',inge:'¡AHORITA NO PUEDO!',benja:'*FUUU…*',_:'¡VEN!'};
 for(const id in FIGHTERS){const F=FIGHTERS[id];if(!F.moves||F.static)continue;const MV=F.moves,B=F.btn||{},seen=new Set();   // golpes normales: más alcance
   for(const g of ['n','f'])for(const k of ['lp','mp','hp','lk','mk','hk']){const mid=(B[g]&&B[g][k])||(g==='n'?DEF_BTN0[k]:null),m=mid&&MV[mid];if(!m||m.special||m.super||m.grab||m.airMove||m._reach||seen.has(mid))continue;seen.add(mid);
     const add=k[1]==='p'?12:14,nm={...m,_reach:true};if(nm.box)nm.box={...nm.box,w:nm.box.w+add};if(nm.hits)nm.hits=nm.hits.map(h=>h.box?{...h,box:{...h.box,w:h.box.w+add}}:h);MV[mid]=nm;}}
@@ -709,6 +711,7 @@ function pickSpecial(f,press){
   return null;}
 function spawnShot(f,m){const pr=m.projectile;
   if(pr.kind==='flame')shots.push({owner:f,kind:'flame',x:f.x+f.facing*58,y:GY,vx:pr.speed*f.facing,w:38,h:pr.h,mv:m,life:0});
+  else if(pr.kind==='hoja')shots.push({owner:f,kind:'hoja',x:f.x+f.facing*72,y:f.y+pr.y,vx:pr.speed*f.facing,w:pr.r*2,h:pr.r*2,r:pr.r,mv:m,life:0,rot:0});
   else shots.push({owner:f,kind:pr.kind==='ball'?'ball':'orb',x:f.x+f.facing*(pr.kind==='ball'?110:50),y:f.y+pr.y,vx:pr.speed*f.facing,w:pr.r*2,h:pr.r*2,r:pr.r,mv:m,life:0});}
 function handPos(f){const p=poseOf(f);return[f.x+p.fh[0]*f.facing,f.y+p.fh[1]];}
 // botón presionado → movimiento normal según postura
@@ -1182,18 +1185,18 @@ function palPose(f,m,base){const t=f.mf,P=f.pal,G=relP(f,PZ.grab||PZ.jab);
   if(t<16)return mixP(G,relP(f,PZ.hbW||PZ.crossW||G),ease((t-10)/6));   // se la echa para atrás
   return mixP(relP(f,PZ.shove||PZ.cross),base,ease(Math.max(0,(t-18)/14)));}
 // ===== RICARDO: Auditoría — corre; si conecta sin defensa: check list, carpetazos en la cabeza, patadas y pose de hadouken (sin poder) =====
-const RIC={clip:10,hits:[24,36,48],kicks:[[62,'lowkick'],[73,'bodykick'],[84,'highkick']],hadoW:94,hado:108,end:134},RIC_TXT=['✘ NO CONFORME','✘ SIN TRAZABILIDAD','✘ ¡RECHAZADO!'];
+const RIC={clip:10,hits:[24,36,48],kicks:[[62,'lowkick'],[73,'bodykick'],[84,'highkick']],hadoW:94,hado:108,end:134},RIC_TXT=['¡FALTA FIRMA!','¡AQUÍ FALTA FIRMA!','¡SIN FIRMA NO PASA!'];
 function ricStart(f,o){const m=f.def.moves.ricSeq;f.move={...m,id:'ricSeq'};f.mf=0;f.hitDone={};f.dm={o};f.vx=0;f.landed=false;
   o.daimonHeld=true;o.move=null;o.dash=null;o.dodge=null;o.juggle=false;o.vx=0;o.vy=0;o.hitstun=10;o.hitLv='mid';o.blockstun=0;o.crouch=false;o.dizzy=0;o.crumple=0;
-  pops.push({x:(f.x+o.x)/2,y:f.y-232,t:0,txt:'¡AUDITORÍA!',c:'#e8463c'});hitstop=8;shake=6;sfx('hit');
-  if(f===P1||o===P1){stats={move:'Auditoría',dmg:0,combo:0,adv:null};renderStats();}}
+  pops.push({x:(f.x+o.x)/2,y:f.y-232,t:0,txt:'¡SUPERVISIÓN DE CALIDAD!',c:'#e8463c'});hitstop=8;shake=6;sfx('hit');
+  if(f===P1||o===P1){stats={move:'Supervisión de calidad',dmg:0,combo:0,adv:null};renderStats();}}
 function ricStep(f){const D=f.dm,o=D&&D.o,t=f.mf;if(!o)return;f.vx=0;
   if(o.daimonHeld){o.x=f.x+f.facing*64;o.y=GY;o.ground=true;o.facing=-f.facing;if(o.hitstun<6)o.hitstun=8;
-    if(t===RIC.clip){pops.push({x:f.x,y:f.y-238,t:0,txt:'CHECK LIST ✔',c:'#ffffff'});sfx('swish',.4);}
+    if(t===RIC.clip)sfx('swish',.4);   // saca la carpeta
     RIC.hits.forEach((h,i)=>{if(t===h){daimonHit(f,o,20,RIC_TXT[i]);o.hitLv='high';o.combo=(o.lastHit<45?o.combo||1:1)+1;o.lastHit=0;burst(o.x-f.facing*14,o.y-172,9,['#ffffff','#f4e7c6','#c9a26a'],2.4);shake=6;hitstop=5;sfx('clang');}});   // carpetazos
     for(const [h,k] of RIC.kicks)if(t===h){daimonHit(f,o,k==='highkick'?24:18);o.hitLv=k==='highkick'?'high':k==='lowkick'?'low':'mid';o.combo=(o.combo||1)+1;o.lastHit=0;burst(o.x-f.facing*16,o.y-(k==='highkick'?160:k==='lowkick'?40:100),8,SPARK,2.2);shake=5;hitstop=4;sfx('hit',.6);}
     if(t===RIC.hado){o.daimonHeld=false;o.hitstun=0;o.crK='back';o.crL=48;o.crumple=48;o.vx=f.facing*15/Math.pow(BODY(o).w,.8);o.facing=-f.facing;   // pose de hadouken: lo empuja lejos (sin bola de poder)
-      daimonHit(f,o,62,'¡HADOUKEN DE CALIDAD!');o.combo=(o.combo||1)+1;o.lastHit=0;burst(o.x-f.facing*20,o.y-120,16,DUST,3);shake=12;hitstop=10;camKick=Math.max(camKick||0,.1);sfx('hit',.8);}}
+      daimonHit(f,o,62,'¡HADOUKEN!');shots.push({owner:f,kind:'hoja',noHit:true,x:f.x+f.facing*80,y:f.y-128,vx:9*f.facing,w:48,h:48,r:24,mv:{},life:0});o.combo=(o.combo||1)+1;o.lastHit=0;burst(o.x-f.facing*20,o.y-120,16,DUST,3);shake=12;hitstop=10;camKick=Math.max(camKick||0,.1);sfx('hit',.8);}}
   if(t>=f.move.total-1){if(o.daimonHeld){o.daimonHeld=false;o.hitstun=0;}f.dm=null;}}
 function ricSeqPose(f,m,base){const t=f.mf,o=f.dm&&f.dm.o;
   if(t<RIC.clip)return mixP(base,PZ.lhW||PZ.hbW,ease(t/RIC.clip));
@@ -1431,7 +1434,7 @@ function update(){
     if(s.kind==='orb'||s.kind==='ball'){const n=s.kind==='ball'?4:2;for(let i=0;i<n;i++)parts.push({x:s.x-s.vx*.6+(Math.random()-.5)*s.r,y:s.y+(Math.random()-.5)*s.r,vx:-s.vx*.25,vy:-(Math.random()*1.5),l:0,m:12+Math.random()*10,s:s.kind==='ball'?12:8,pal:KFIRE});}
     if(s.kind==='flame'){for(let i=0;i<3;i++)parts.push({x:s.x+(Math.random()-.5)*30,y:GY-Math.random()*12,vx:-s.vx*.15+(Math.random()-.5),vy:-(1.5+Math.random()*3.2),l:0,m:14+Math.random()*12,s:9,pal:FIRE});}
     const r=s.kind==='flame'?{x:s.x-s.w/2,y:s.y-s.h,w:s.w,h:s.h}:{x:s.x-s.r,y:s.y-s.r,w:s.r*2,h:s.r*2};
-    if(h&&overlap(r,h)){applyHit(s.owner,d,s.mv,s.x,r.y+r.h/2,true);if(s.kind==='pallet'){burst(s.x,s.y,18,['#c8955a','#a06a38','#e8c48a','#6a4424'],3.4);shake=Math.max(shake,s.r>36?9:5);}return false;}
+    if(h&&!s.noHit&&overlap(r,h)){applyHit(s.owner,d,s.mv,s.x,r.y+r.h/2,true);if(s.kind==='hoja'){pops.push({x:s.x,y:s.y-60,t:0,txt:'¡FALTA FIRMA!',c:'#ff5a5a'});burst(s.x,s.y,10,['#ffffff','#f4f4ec','#c9c9c0'],2.2);}if(s.kind==='pallet'){burst(s.x,s.y,18,['#c8955a','#a06a38','#e8c48a','#6a4424'],3.4);shake=Math.max(shake,s.r>36?9:5);}return false;}
     return s.x>-200&&s.x<STAGE_W+200;});
   // recarga de vida
   for(const f of [P1,P2]){
@@ -2058,9 +2061,9 @@ function r3Build(def){
       for(let i=0;i<9;i++){const th=r3Box(1.6,1.6,.7,0x8f949c,L,0,.1);th.rotation.z=.785;th.position.set(-5.3,-12-i*4,0);sw.add(th);}
       const hole=r3Box(3,4,1.2,0x5a3a1a,L,0,.6);hole.position.set(1,-3,0);sw.add(hole);sawG=sw;}
     if(isRic&&side==='f'){const cb=new T.Group();cb.visible=false;hand.add(cb);   // tabla con el check list
-      const bd=r3Box(1.2,26,19,0x8a5a2e,L,0,.6);bd.position.set(3,-12,0);cb.add(bd);const pa=r3Box(.5,21,15.5,0xfbfbf7,L,0,.2);pa.position.set(3.9,-13.5,0);cb.add(pa);
-      for(let i=0;i<6;i++){const ln=r3Box(.3,.7,10,0x6b7a99,L,0,.1);ln.position.set(4.2,-7-i*3.2,1.6);cb.add(ln);const bx=r3Box(.3,1.6,1.6,i%3===2?0xd23a2a:0x2a9a4a,L,0,.1);bx.position.set(4.2,-7-i*3.2,-5.4);cb.add(bx);}
-      const clip=r3Box(1.8,2.6,7,0xbfc6d2,L,0,.4);clip.position.set(3.6,-.4,0);cb.add(clip);cb.rotation.z=-.3;clipG=cb;}
+      const bd=r3Box(1.6,27,20,0xe2c27a,L,0,.6);bd.position.set(3,-12,0);cb.add(bd);const tab=r3Box(1.6,3,7,0xd6b468,L,0,.4);tab.position.set(3,2.6,4);cb.add(tab);   // carpeta manila con hojas
+      for(let i=0;i<3;i++){const pa=r3Box(.4,24,18,0xfbfbf7,L,0,.2);pa.position.set(1.9-i*.3,-11.8+i*.4,.4-i*.5);cb.add(pa);}
+      const ln=r3Box(.3,.8,8,0x2a2a33,L,0,.1);ln.position.set(4,-22,-3);cb.add(ln);cb.rotation.z=-.3;clipG=cb;}   // la raya de la firma (vacía)
     if(isSam&&side==='f'){const dg=new T.Group();dg.visible=false;hand.add(dg);   // taladro: cuerpo amarillo, mango negro, broquero y broca que gira
       const bd=r3Box(16,8,6.5,0xf2c30f,L,1,2);bd.position.set(9,-6,0);dg.add(bd);const hd=r3Box(5,12,5.5,0x1c1c1e,L,1,1.6);hd.position.set(2,-1,0);dg.add(hd);
       const bat=r3Box(7,4,7,0x1c1c1e,L,1,1.4);bat.position.set(2,6,0);dg.add(bat);const ch=r3Cyl(2.4,5,0x8a8f99,L,.6);ch.rotation.z=Math.PI/2;ch.position.set(19,-6,0);dg.add(ch);
@@ -2291,7 +2294,7 @@ Object.assign(PZ,{intim:pz({sp:.06,hd:.2,sy:-.12,hy:-.05,aFu:.75,aFf:2.55,aFx:-.
 // serrucho de Benja: brazo de adelante estirado (empuja), recogido (jala) y tajo final
 Object.assign(PZ,{sawF:pz({aFu:1.5,aFf:.14,aFx:.1,sy:-.55,sp:-.18,hd:.06,aNu:.55,aNf:1.5}),sawB:pz({aFu:1.2,aFf:1.55,aFx:.25,sy:-.15,sp:-.05,aNu:.55,aNf:1.5}),sawF2:pz({aFu:1.85,aFf:.12,aFx:.05,sy:-.8,sp:-.32,hd:.1,aNu:.6,aNf:1.4})});
 const MULTI3_SAM={samEstilo:{seq:['jab','jab','cross','headhook'],mid:'jabW'},samCuerpo:{seq:['bodyjab','hookFB','upper'],mid:'jabW'},samShow:{seq:['jab','cross','jab','cross','hookFB','hookNB','jab','cross','upper'],mid:'jabW',alt:true}};
-const MOVE3={ryJab:['jabW','jab'],ryStrong:['crossW','cross'],ryFierce:['crossW','cross'],ryShort:['chamber','lowkick'],ryForward:['chamber','bodykick'],ryRound:['chamber','highkick'],ryCollar:['hbW','hb'],rySweep:['crouch','sweep'],ryJoudan:['teepW','teep'],ryShoryu:['crouch','upper'],ryTatsu:['airK','airK'],ricTatsu:['airK','airK'],ricShin:['crouch','upper'],rChop:['slapW','slap'],rElbow:['crossW','elbowP'],rBigChop:['hbW','hb'],rLowKick:['chamber','lowkick'],rMidKick:['chamber','bodykick'],rSobat:['spinW','highkick'],rFlyBody:['jumpUp','airP'],rNeck:['jabW','grab'],rFeint:['dodge','dodge'],rTigerRoad:['lowRun','hb'],rDropKick:['jumpUp','airK'],rSomer:['crouch','sweep'],samTaladro:['jab','jab'],samTaladroMax:['jabW','jab'],samHombro:['crossW','cross'],kJab:['jabW','jab'],kStraight:['crossW','cross'],kUpper:['upW','upper'],kLowKick:['chamber','lowkick'],kMidKick:['chamber','bodykick'],kHighKick:['chamber','highkick'],blackout:['crouch','crouch'],oneInch:['jabW','cross'],secondShell:['crouch','upper'],kSweep:['crouch','sweep'],secondShoot:['spinW','highkick'],minuteSpike:['teepW','teep'],narrowSpike:['jumpTop','airK'],einTrigger:['crossW','cross'],crowBites:['upW','upper'],kHook:['hookW','headhook'],kKnee:['chamber','knee'],blowback:['teepW','teep'],gazelle:['upW','upper'],shin:['crouch','sweep'],zancadilla:['crouch','sweep'],pataFloja:['teepW','teep'],cachetada:['slapW','slap'],zape:['hamW','ham'],pastel:['pieW','pie'],pisoton:['chamber','lowkick'],trompetilla:['jabW','jab'],martillo:['hamW','ham'],tope:['teepW','teep'],platano:['jabW','jab'],sokTat:['crossW','elbowP'],khaoLoi:['chamber','knee'],mouse:['phoneW','slap'],escritorio:['jabW','grab'],zarpa:['jabW','jab'],rayo:['chamber','lowkick'],piquete:['jabW','bodyjab'],garra:['hookW','shovel'],barrida:['crouch','sweep'],rodillaA:['chamber','knee'],patvol:['teepW','teep'],ganchito:['lhW','lh'],bocanada:['lhW','puff'],patadita:['chamber','lowkick'],hombro:['guard','shove'],quemon:['crossW','cross'],higado:['hookW','hookFB'],rodilla:['chamber','knee'],cajetilla:['phoneW','phone'],slap:['slapW','slap'],phone:['phoneW','phone'],kicky:['chamber','lowkick'],shove:['guard','shove'],swing:['bolW','bolado'],poke:['jabW','jab'],knee2:['chamber','knee'],panic:['shove','shove'],headbutt:['hbW','hb'],butt:['buttW','butt','spinEnd'],stomp:['chamber','lowkick'],eyepoke:['jabW','jab'],elbow:['crossW','elbowP'],haymaker:['bolW','bolado'],shin:['chamber','lowkick'],tope:['hbW','hb'],bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
+const MOVE3={ryJab:['jabW','jab'],ryStrong:['crossW','cross'],ryFierce:['crossW','cross'],ryShort:['chamber','lowkick'],ryForward:['chamber','bodykick'],ryRound:['chamber','highkick'],ryCollar:['hbW','hb'],rySweep:['crouch','sweep'],ryJoudan:['teepW','teep'],ryShoryu:['crouch','upper'],ryTatsu:['airK','airK'],ricTatsu:['airK','airK'],ricHado:['hadoW','hado'],ricShin:['crouch','upper'],rChop:['slapW','slap'],rElbow:['crossW','elbowP'],rBigChop:['hbW','hb'],rLowKick:['chamber','lowkick'],rMidKick:['chamber','bodykick'],rSobat:['spinW','highkick'],rFlyBody:['jumpUp','airP'],rNeck:['jabW','grab'],rFeint:['dodge','dodge'],rTigerRoad:['lowRun','hb'],rDropKick:['jumpUp','airK'],rSomer:['crouch','sweep'],samTaladro:['jab','jab'],samTaladroMax:['jabW','jab'],samHombro:['crossW','cross'],kJab:['jabW','jab'],kStraight:['crossW','cross'],kUpper:['upW','upper'],kLowKick:['chamber','lowkick'],kMidKick:['chamber','bodykick'],kHighKick:['chamber','highkick'],blackout:['crouch','crouch'],oneInch:['jabW','cross'],secondShell:['crouch','upper'],kSweep:['crouch','sweep'],secondShoot:['spinW','highkick'],minuteSpike:['teepW','teep'],narrowSpike:['jumpTop','airK'],einTrigger:['crossW','cross'],crowBites:['upW','upper'],kHook:['hookW','headhook'],kKnee:['chamber','knee'],blowback:['teepW','teep'],gazelle:['upW','upper'],shin:['crouch','sweep'],zancadilla:['crouch','sweep'],pataFloja:['teepW','teep'],cachetada:['slapW','slap'],zape:['hamW','ham'],pastel:['pieW','pie'],pisoton:['chamber','lowkick'],trompetilla:['jabW','jab'],martillo:['hamW','ham'],tope:['teepW','teep'],platano:['jabW','jab'],sokTat:['crossW','elbowP'],khaoLoi:['chamber','knee'],mouse:['phoneW','slap'],escritorio:['jabW','grab'],zarpa:['jabW','jab'],rayo:['chamber','lowkick'],piquete:['jabW','bodyjab'],garra:['hookW','shovel'],barrida:['crouch','sweep'],rodillaA:['chamber','knee'],patvol:['teepW','teep'],ganchito:['lhW','lh'],bocanada:['lhW','puff'],patadita:['chamber','lowkick'],hombro:['guard','shove'],quemon:['crossW','cross'],higado:['hookW','hookFB'],rodilla:['chamber','knee'],cajetilla:['phoneW','phone'],slap:['slapW','slap'],phone:['phoneW','phone'],kicky:['chamber','lowkick'],shove:['guard','shove'],swing:['bolW','bolado'],poke:['jabW','jab'],knee2:['chamber','knee'],panic:['shove','shove'],headbutt:['hbW','hb'],butt:['buttW','butt','spinEnd'],stomp:['chamber','lowkick'],eyepoke:['jabW','jab'],elbow:['crossW','elbowP'],haymaker:['bolW','bolado'],shin:['chamber','lowkick'],tope:['hbW','hb'],bodyjab:['jabW','bodyjab'],bodycross:['crossW','bodycross'],shovel:['hookW','shovel'],checkhook:['guard','headhook'],smash:['upW','smash'],bolo:['bolW','bolado'],jab:['jabW','jab'],mpunch:['crossW','cross'],hook:['hookW','hookFB'],fjab:['jabW','bodyjab'],hook3:['hookW','headhook'],bolado:['bolW','bolado'],knee:['chamber','knee'],teep:['teepW','teep'],spinkick:['spinW','spin','spinEnd'],strong:['upW','upper'],cstrong:['crouch','upper'],
   short:['chamber','lowkick'],mkick:['chamber','bodykick'],kick:['chamber','highkick'],cjab:['crouch','cjab'],cmp:['crouch','ccross'],
   cshort:['crouch','cpoke'],cmk:['crouch','cpoke'],sweep:['crouch','sweep'],airlp:['jumpTop','airP'],airmp:['jumpTop','airP2'],airhp:['jumpTop','airElbow'],
   airlk:['jumpTop','airK'],airmk:['jumpTop','airK'],airhk:['jumpTop','airKnee'],grab:['guard','grab'],embestida:['crouch','ram']};
@@ -2961,8 +2964,8 @@ function drawPinata(p){const sw=Math.sin(frame*.05+p.x)*.12+(p.wob?Math.sin(fram
 // ===== ondas de choque, presentación (frases, tarjeta de ganador, PRESIONA START y demo), filtro de maquinita =====
 // =====================================================================
 const CROWD={h:0},FORK={x:null,dir:1,next:600};
-const INTRO_Q={ricardo:'Vengo a auditar tu área.',samuel:'A veces haaay sííí…',fel:'¿Otra vez tú? Ponte el chaleco.',murillo:'En mi almacén mando yo.',emmanuel:'Tranquilo… esto se acaba rápido.',inge:'Déjame mando este correo y te atiendo.',benja:'Traigo el serrucho afilado, ¿eh?',angel:'¡Chiquito pero picoso!',garnacho:'…'};
-const WIN_Q={ricardo:'No conformidad cerrada. Fírmame aquí.',samuel:'Ahora sí, un cigarrito. A veces haaay sííí.',fel:'Ponte las pilas y regresa cuando quieras.',murillo:'Regresa a tu área. Yo me fumo este.',emmanuel:'Te dije que era rápido.',inge:'Lo anoto en el reporte: incidente resuelto.',benja:'Ni sudé, compa.',angel:'¡Diablillo uno, tú cero!',garnacho:'¡NAAA, ES BROMA! …bueno, no tanto.'};
+const INTRO_Q={ricardo:'Supervisión de calidad. ¿Ya firmaste?',samuel:'A veces haaay sííí…',fel:'¿Otra vez tú? Ponte el chaleco.',murillo:'En mi almacén mando yo.',emmanuel:'Tranquilo… esto se acaba rápido.',inge:'Déjame mando este correo y te atiendo.',benja:'Traigo el serrucho afilado, ¿eh?',angel:'¡Chiquito pero picoso!',garnacho:'…'};
+const WIN_Q={ricardo:'Y la próxima vez, no se te olvide firmar.',samuel:'Ahora sí, un cigarrito. A veces haaay sííí.',fel:'Ponte las pilas y regresa cuando quieras.',murillo:'Regresa a tu área. Yo me fumo este.',emmanuel:'Te dije que era rápido.',inge:'Lo anoto en el reporte: incidente resuelto.',benja:'Ni sudé, compa.',angel:'¡Diablillo uno, tú cero!',garnacho:'¡NAAA, ES BROMA! …bueno, no tanto.'};
 const RIM={andenes:'#9fc4ff',posada:'#ffd9a0',oficina:'#cfe4ff',almacen:'#a9d8ff',patio:'#ffe0a0',comedor:'#ffcf98',estacionamiento:'#c9a8ff',caseta:'#9ff5e0'};
 const GRADE={andenes:'rgba(30,60,140,.28)',posada:'rgba(255,140,60,.14)',oficina:'rgba(120,160,220,.14)',almacen:'rgba(70,120,210,.2)',patio:'rgba(255,170,80,.18)',comedor:'rgba(255,150,70,.18)',estacionamiento:'rgba(120,80,210,.24)',caseta:'rgba(60,190,170,.16)'};
 const GLOSS={andenes:.34,oficina:.05,almacen:.2,caseta:.17,comedor:.15,patio:.08,estacionamiento:.07};
@@ -3159,6 +3162,12 @@ function draw(){
   for(const s of shots.filter(s=>s.kind==='orb'||s.kind==='ball')){ctx.save();ctx.globalCompositeOperation='lighter';const R=s.r*1.9,g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,R);   // bola de fuego
     g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.3,'rgba(255,170,60,.85)');g.addColorStop(.65,'rgba(220,70,30,.5)');g.addColorStop(1,'rgba(160,20,10,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,R,0,6.3);ctx.fill();
     ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(s.x-Math.sign(s.vx)*R*.6,s.y,R*1.1,R*.45,0,0,6.3);ctx.fill();ctx.restore();}
+  for(const s of shots.filter(s=>s.kind==='hoja')){const R=s.r,fl=Math.sin((s.life||0)*.35);ctx.save();ctx.translate(s.x,s.y+Math.sin((s.life||0)*.2)*6);ctx.rotate(Math.sign(s.vx)*(.25+fl*.18));ctx.scale(1,.75+Math.abs(fl)*.25);   // hadouken: una hoja que vuela
+    ctx.globalAlpha=.25;ctx.fillStyle='#ffffff';ctx.fillRect(-R*1.1-s.vx*2.4,-R*.9,R*1.7,R*1.8);ctx.globalAlpha=1;
+    ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.fillStyle='#fbfbf5';ctx.fillRect(-R*.8,-R,R*1.6,R*2);ctx.shadowBlur=0;ctx.strokeStyle='#c9c9c0';ctx.lineWidth=1.5;ctx.strokeRect(-R*.8,-R,R*1.6,R*2);
+    ctx.fillStyle='#8a90a8';for(let i=0;i<5;i++)ctx.fillRect(-R*.6,-R*.7+i*R*.26,R*(i%2?.9:1.2),2);
+    ctx.strokeStyle='#2a2a33';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-R*.55,R*.72);ctx.lineTo(R*.55,R*.72);ctx.stroke();
+    ctx.fillStyle='#d23a2a';ctx.font='bold '+Math.round(R*.36)+'px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('FALTA FIRMA',0,R*.5);ctx.restore();}
   for(const s of shots.filter(s=>s.kind==='pallet')){const R=s.r*1.05,mx=s.r>36;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);   // tarima voladora
     if(mx){ctx.shadowColor='#ff4a3a';ctx.shadowBlur=22;}ctx.lineWidth=2.2;ctx.strokeStyle='#3a2414';
     for(const k of[-1,0,1]){ctx.fillStyle='#8a5a30';ctx.fillRect(-R,k*R*.62-R*.13,R*2,R*.26);ctx.strokeRect(-R,k*R*.62-R*.13,R*2,R*.26);}
@@ -3166,7 +3175,7 @@ function draw(){
     ctx.restore();}
   for(const s of shots.filter(s=>s.kind==='pack')){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.lineWidth=2;ctx.strokeStyle='#14101a';
     ctx.fillStyle='#f4f1ea';ctx.fillRect(-9,-12,18,24);ctx.fillStyle='#c62828';ctx.fillRect(-9,-12,18,10);ctx.strokeRect(-9,-12,18,24);ctx.fillStyle='#fff';ctx.fillRect(-4,-9,8,3);ctx.restore();}
-  for(const s of shots.filter(s=>s.kind!=='flame'&&s.kind!=='ball'&&s.kind!=='pack'&&s.kind!=='pallet')){const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,s.r*1.8);
+  for(const s of shots.filter(s=>s.kind!=='flame'&&s.kind!=='ball'&&s.kind!=='pack'&&s.kind!=='pallet'&&s.kind!=='hoja')){const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,s.r*1.8);
     g.addColorStop(0,'#fff');g.addColorStop(.4,s.owner.def.color);g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*1.8,0,Math.PI*2);ctx.fill();}
   drawSuperFx();drawTraps();drawFighter(P2);drawFighter(P1);drawPieFace(P2);drawPieFace(P1);drawDesks();drawSillas();drawFlyers();drawParts();
@@ -3814,7 +3823,7 @@ const CPU_P={
   emmanuel:{aggr:1.1,range:60,grab:2.6,jump:.7,flee:0,spec:1.2,dodge:.8,line:'Tramposo: busca el agarre del gas'},
   inge:{aggr:.7,range:150,grab:.5,jump:.4,flee:1,spec:1.3,dodge:.6,line:'Huye asustado y pega cuando te acercas'},
   benja:{aggr:.55,range:110,grab:.8,jump:.2,flee:.3,spec:1.6,dodge:.3,line:'Flojo pero impredecible: humo y cajetillas'},
-  ricardo:{aggr:1.1,range:115,grab:.6,jump:.8,flee:.2,spec:1.3,dodge:1,line:'Shotokan de calidad: tatsumaki, shoryuken y su check list'},
+  ricardo:{aggr:1.1,range:115,grab:.6,jump:.8,flee:.2,spec:1.3,dodge:1,line:'Shotokan de calidad: hadouken de hoja, shoryuken y su supervisión'},
   samuel:{aggr:1.05,range:120,grab:.7,jump:.6,flee:.2,spec:1.2,dodge:1.4,line:'Estilista: jab largo, se te escapa y te taladra'},
   luis:{aggr:1.15,range:80,grab:1.4,jump:.4,flee:0,spec:1.3,dodge:.6,line:'Líder: manotazos de bufón y golpes de boxeador; si te agarra, te pone la silla encima'},
   garnacho:{aggr:1,range:100,grab:1.2,jump:1.2,flee:0,spec:1.5,dodge:1,line:'Bufón: cáscaras, pastelazos y martillazos'},
@@ -3896,11 +3905,11 @@ function EV(t,a,b,c){try{
 // ===== MODO ARCADE: escalera contra todos + jefe final =====
 // =====================================================================
 const ARC={on:false,i:0,order:[],stages:[],lost:false,end:false};
-const ARC_LINE={ricardo:'Soy Ricardo, de Calidad. Si tu área no pasa la auditoría, la arreglo a carpetazos.',samuel:'Soy Samuel. Boxeo bonito, fumo tranquilo y traigo el taladro por si acaso. A veces hay sí.',garnacho:'¡Ya llegó el payaso del turno! ¿Te sabes el del pastel? Ahorita te lo cuento… en la cara.',fel:'¿Tú otra vez? Hoy te enseño lo que es un uno-dos de verdad.',murillo:'En mi andén mando yo. Ponte guantes… ah, no traes.',
+const ARC_LINE={ricardo:'Soy Ricardo, de Calidad. Vengo a supervisar, y si falta firma, lo arreglo a carpetazos.',samuel:'Soy Samuel. Boxeo bonito, fumo tranquilo y traigo el taladro por si acaso. A veces hay sí.',garnacho:'¡Ya llegó el payaso del turno! ¿Te sabes el del pastel? Ahorita te lo cuento… en la cara.',fel:'¿Tú otra vez? Hoy te enseño lo que es un uno-dos de verdad.',murillo:'En mi andén mando yo. Ponte guantes… ah, no traes.',
   emmanuel:'Jejeje… ¿hueles eso? Es el gas de la victoria.',inge:'¿Bueno? Sí, ahorita le hablo… es que me quieren pegar.',
   benja:'*fuuu*… Déjame terminar mi cigarro y ahorita te atiendo.',angel:'¡Jijiji! ¡A que no me alcanzas!',
   sombra:'Soy lo que queda del turno de noche. Soy Fel… sin descanso y sin piedad.'};
-const ARC_END={ricardo:'Ricardo ganó el torneo, cerró todas las no conformidades y archivó el check list firmado.',samuel:'Samuel ganó el torneo, prendió su cigarrito en el área para fumar y dijo: «a veces haaay sííí».',garnacho:'Garnacho ganó el torneo y nadie lo tomó en serio. Le dieron el trofeo de cartón y se lo puso de sombrero.',fel:'Fel venció a su propia sombra y se ganó el título de Empleado del Mes. Los audífonos siguen puestos; la música, también.',
+const ARC_END={ricardo:'Ricardo ganó el torneo y por fin todos los papeles quedaron firmados.',samuel:'Samuel ganó el torneo, prendió su cigarrito en el área para fumar y dijo: «a veces haaay sííí».',garnacho:'Garnacho ganó el torneo y nadie lo tomó en serio. Le dieron el trofeo de cartón y se lo puso de sombrero.',fel:'Fel venció a su propia sombra y se ganó el título de Empleado del Mes. Los audífonos siguen puestos; la música, también.',
   murillo:'R. Murillo colgó los guantes en el locker… por un día. Mañana el andén vuelve a ser suyo.',
   emmanuel:'Emmanuel ganó, hizo trampa en tres peleas y nadie se dio cuenta. Su sonrisa de colmillo lo dice todo.',
   inge:'Jesús ICT ganó sin querer. Contestó la llamada: era el jefe, para felicitarlo.',
@@ -4115,7 +4124,7 @@ const MISIONES={
     {n:'CUERPO Y TALADRO',seq:['samCuerpo','samTaladro'],st:2,lab:['↓ + X · Cuerpo y arriba','al final → + X · ¡Taladro!']},
     {n:'SHOW COMPLETO',seq:['samShow','samTaladroMax'],st:3,lab:['X + HP · Show estilista','al final → + X · Taladro industrial']}],
   ricardo:[{n:'SHOTO BÁSICO',seq:['ryJab','ryStrong','ryFierce'],st:2,lab:['LP · Jab','MP · Strong','HP · Fierce']},
-    {n:'FORWARD Y TATSUMAKI',seq:['ryForward','ricTatsu'],st:2,lab:['MK · Forward','↓ + X · Tatsumaki']},
+    {n:'FORWARD Y HADOUKEN',seq:['ryForward','ricHado'],st:2,lab:['MK · Forward','↓ + X · Hadouken (hoja)']},
     {n:'SHIN SHORYUKEN',seq:['ricShin'],st:3,lab:['X + HP · Shin Shoryuken de Calidad']}],
   garnacho:[{n:'REMOLINO Y TARIMAZO',seq:['palGiro','palTiro'],st:2,lab:['mantén X cerca · Remolino de tarima','suelta X · Tarimazo']},
     {n:'SOBAT Y PLANCHA',seq:['rSobat','rFlyBody'],st:2,lab:['HK · Rolling Sobat','HK otra vez · Flying Body Attack']},
@@ -4572,6 +4581,9 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
+</html>
+
+</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
