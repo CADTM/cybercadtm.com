@@ -52,6 +52,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);-webkit-user
   .pad{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));
     padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));opacity:.6}
 }
+body.gp .pad{display:none!important}
 body.padedit .pad{display:flex!important;position:absolute;left:0;right:0;bottom:12px;padding:0 18px;z-index:5}
 body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:8px;cursor:move}
 #netui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;pointer-events:none}
@@ -106,6 +107,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-10 · STEAM DECK: junta los controles repetidos, cruceta de mandos no estándar, botones configurables (Opciones → Botones del control), esconde los botones táctiles cuando usas control.
 // 2026-12-10 · SUPERVIVENCIA (peleas de 1 round seguidas, la vida se queda +25% entre peleas, récord por peleador) · casilla AL AZAR en la selección · CPU QUE APRENDE tus golpes repetidos (fuerte en difícil) · menú principal en 5 columnas.
 // 2026-12-10 · RICARDO CALIDAD (10.º peleador): estilo Ryu; X Auditoría (corre; si conecta: check list, carpetazos, patadas y pose de hadouken sin poder), ↓X Tatsumaki, súper Shin Shoryuken. Menú de retos en 2 columnas. ↓ + X ya funciona al cancelar golpes.
 // 2026-12-10 · GARNACHO: Remolino de tarima (mantén X: gira y pega; suelta: Tarimazo que marea; al máximo rompe la guardia). LISTA DE GOLPES en la pausa. MISIONES de combo con estrellas. Escenario ANDENES DE NOCHE (lluvia, charcos, relámpagos, tráiler).
@@ -3698,23 +3700,53 @@ function audioWatch(){musicTick();
 // =====================================================================
 const GP={prev:{},set:{},on:false,menuPrev:{}};
 const GPMAP={2:'lp',3:'mp',5:'hp',0:'lk',1:'mk',7:'hk',4:'sp',6:'dg'};
+// botones del control configurables (Steam Deck, Xbox, PlayStation, genéricos): SAVE.gpmap = {índice de botón: acción}
+const GP_ACTS=[['lp','PUÑO DÉBIL (LP)'],['mp','PUÑO MEDIO (MP)'],['hp','PUÑO FUERTE (HP)'],['lk','PATADA DÉBIL (LK)'],['mk','PATADA MEDIA (MK)'],['hk','PATADA FUERTE (HK)'],['sp','ESPECIAL (X)'],['dg','FINTA / RODADA']];
+const GP_NAMES=['A','B','X','Y','L1','R1','L2','R2','VIEW','MENU','L3','R3','↑','↓','←','→','STEAM'];
+function gpMap(){return SAVE.gpmap&&Object.keys(SAVE.gpmap).length?SAVE.gpmap:GPMAP;}
+function gpBtnFor(a){const M=gpMap();const k=Object.keys(M).find(i=>M[i]===a);return k==null?'—':(GP_NAMES[+k]||('B'+k));}
+const GPM={cap:-1,wait:false};
+function padRead(g){const b=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),ax=g.axes||[],ns=g.mapping!=='standard';
+  const st={left:b(14)||ax[0]<-.45||ns&&ax[6]<-.5,right:b(15)||ax[0]>.45||ns&&ax[6]>.5,up:b(12)||ax[1]<-.55||ns&&ax[7]<-.5,down:b(13)||ax[1]>.55||ns&&ax[7]>.5};
+  const M=gpMap();for(const i in M)st[M[i]]=st[M[i]]||b(+i);return{st,b};}
 function gamepadTick(){if(!navigator.getGamepads)return;let pads;try{pads=navigator.getGamepads();}catch(e){return;}
-  const g=[...pads].find(p=>p&&p.connected);if(!g){if(GP.on){GP.on=false;for(const k in GP.set)if(GP.set[k]){keys[k]=0;GP.set[k]=0;}}return;}
-  if(!GP.on){GP.on=true;toast('CONTROL CONECTADO: '+(g.id||'').split('(')[0].slice(0,28).toUpperCase(),'#7ee08a');}
-  const b=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),ax=g.axes||[];
-  const st={left:b(14)||ax[0]<-.45,right:b(15)||ax[0]>.45,up:b(12)||ax[1]<-.55,down:b(13)||ax[1]>.55};
-  for(const i in GPMAP)st[GPMAP[i]]=b(+i);
+  const all=[...pads].filter(p=>p&&p.connected);
+  if(!all.length){if(GP.on){GP.on=false;document.body.classList.remove('gp');for(const k in GP.set)if(GP.set[k]){keys[k]=0;GP.set[k]=0;}}return;}
+  // en 1 jugador se juntan todos los controles (el Steam Deck a veces aparece dos veces); el de mando estándar va primero
+  all.sort((a,b)=>(b.mapping==='standard')-(a.mapping==='standard'));
+  const mine=LOCAL2P?[all[0]]:all,R=mine.map(padRead),b=i=>R.some(r=>r.b(i)),st={};
+  for(const r of R)for(const k in r.st)st[k]=st[k]||r.st[k];
+  if(!GP.on){GP.on=true;toast('CONTROL CONECTADO: '+(all[0].id||'').split('(')[0].slice(0,28).toUpperCase(),'#7ee08a');}
+  {let any=false;for(const r of R)for(let i=0;i<17;i++)if(r.b(i))any=true;if(any||Object.values(st).some(Boolean)){if(!document.body.classList.contains('gp'))document.body.classList.add('gp');}}   // con control se esconden los botones táctiles
+  if(scene==='gpmap'&&GPM.cap>=0){   // configurando: el siguiente botón que aprietes se asigna
+    let hit=-1;for(const g of all){for(let i=0;i<g.buttons.length;i++){if(i>=12&&i<=15)continue;const p=g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5);if(p){hit=i;break;}}if(hit>=0)break;}
+    if(GPM.wait){if(hit<0)GPM.wait=false;}
+    else if(hit>=0&&hit!==9&&hit!==16){const M={...(SAVE.gpmap&&Object.keys(SAVE.gpmap).length?SAVE.gpmap:GPMAP)},act=GP_ACTS[GPM.cap][0];
+      for(const k of Object.keys(M))if(M[k]===act||+k===hit)delete M[k];M[hit]=act;SAVE.gpmap=M;saveNow();sfx('ui');GPM.wait=true;GPM.cap++;if(GPM.cap>=GP_ACTS.length){GPM.cap=-1;toast('BOTONES GUARDADOS','#7ee08a');}}
+    GP.menuPrev={...st,ok:true,bk:true,st:b(9)};return;}
   const inMenu=scene!=='fight'||paused||REPLAY||PADEDIT;
   if(inMenu){const E={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
     for(const k in E)if(st[k]&&!GP.menuPrev[k])menuKey(E[k]);
     if(b(0)&&!GP.menuPrev.ok)menuKey('Enter');if(b(1)&&!GP.menuPrev.bk)menuKey('Escape');if(b(9)&&!GP.menuPrev.st)menuKey(REPLAY?'Enter':'Escape');
     GP.menuPrev={...st,ok:b(0),bk:b(1),st:b(9)};for(const k in GP.set)if(GP.set[k]){keys[k]=0;GP.set[k]=0;}return;}
-  if(LOCAL2P){const g2=[...pads].filter(p=>p&&p.connected)[1];if(g2){const b2=i=>!!(g2.buttons[i]&&(g2.buttons[i].pressed||g2.buttons[i].value>.5)),a2=g2.axes||[];
-      const s2={left:b2(14)||a2[0]<-.45,right:b2(15)||a2[0]>.45,up:b2(12)||a2[1]<-.55,down:b2(13)||a2[1]>.55};for(const i in GPMAP)s2[GPMAP[i]]=b2(+i);
+  if(LOCAL2P){const g2=all[1];if(g2){const s2=padRead(g2).st;
       GP.set2=GP.set2||{};for(const k in s2){if(s2[k]){keys2[k]=1;GP.set2[k]=1;}else if(GP.set2[k]){keys2[k]=0;GP.set2[k]=0;}}}}
   if(b(9)&&!GP.menuPrev.st&&introT<=0){paused=true;pauseCur=0;}
   GP.menuPrev={st:b(9),ok:true,bk:true,left:st.left,right:st.right,up:st.up,down:st.down};
   for(const k in st){if(st[k]){keys[k]=1;GP.set[k]=1;}else if(GP.set[k]){keys[k]=0;GP.set[k]=0;}}}
+addEventListener('touchstart',()=>document.body.classList.remove('gp'),{passive:true});   // si tocas la pantalla vuelven los botones táctiles
+// pantalla para configurar los botones del control
+function drawGpMap(){drawStage();shade(.8);heading('BOTONES DEL CONTROL',58);
+  ctx.save();ctx.textAlign='center';ctx.font='17px "Barlow Condensed",sans-serif';ctx.fillStyle=GP.on?'#7ee08a':'#ffb3b3';
+  ctx.fillText(GP.on?'Control detectado ✔  ·  Steam Deck: en Steam usa la plantilla «Gamepad» para el navegador':'No veo ningún control: conéctalo y presiona cualquier botón (en el Steam Deck, plantilla «Gamepad»)',W/2,88);ctx.restore();
+  GP_ACTS.forEach(([a,nm],i)=>{const c=i%2,r=Math.floor(i/2),x=W/2-330+c*340,y=106+r*58,on=GPM.cap===i;ctx.save();rr(x,y,320,50,10);ctx.fillStyle=on?'rgba(240,165,58,.35)':'rgba(15,17,32,.85)';ctx.fill();ctx.lineWidth=on?3:1;ctx.strokeStyle=on?'#f0a53a':'rgba(255,255,255,.18)';ctx.stroke();
+    ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='17px "Russo One",sans-serif';ctx.fillStyle='#e9e6f5';ctx.fillText(nm,x+14,y+25);
+    ctx.textAlign='center';rr(x+232,y+9,74,32,8);ctx.fillStyle=on?'#f0a53a':'#2b2f55';ctx.fill();ctx.fillStyle=on?'#1a1206':'#ffd166';ctx.font='18px "Russo One",sans-serif';ctx.fillText(on?'¿…?':gpBtnFor(a),x+269,y+26);ctx.restore();});
+  ctx.save();ctx.textAlign='center';ctx.font='20px "Russo One",sans-serif';ctx.fillStyle='#ffd166';
+  if(GPM.cap>=0)ctx.fillText('Presiona en tu control el botón para: '+GP_ACTS[GPM.cap][1],W/2,352);
+  ctx.font='15px "Barlow Condensed",sans-serif';ctx.fillStyle='#9a9cc0';ctx.fillText('Moverse: stick izquierdo o cruceta  ·  MENU (≡) pausa  ·  en menús: A aceptar, B regresar',W/2,378);ctx.restore();
+  const items=[[GPM.cap>=0?'CANCELAR':'CONFIGURAR UNO POR UNO',()=>{if(GPM.cap>=0)GPM.cap=-1;else{GPM.cap=0;GPM.wait=true;}}],['POR DEFECTO',()=>{SAVE.gpmap=null;saveNow();GPM.cap=-1;toast('BOTONES POR DEFECTO','#7ee08a');}],['← OPCIONES',()=>{GPM.cap=-1;go('options');}]];
+  VMITEMS=items;items.forEach((it,i)=>button(W/2-345+i*235,404,220,48,it[0],it[1],MC.gpmap===i,{size:i===0?14:16}));signature();}
 addEventListener('gamepadconnected',()=>{});
 
 // =====================================================================
@@ -4101,9 +4133,9 @@ function drawOptions(){drawStage();shade(.78);heading('OPCIONES',60);
     ['MODO MAQUINITA (CRT): '+(O.crt?'SÍ':'NO'),()=>{O.crt=!O.crt;saveNow();crtApply();},18],
     ['CONTROLES FÁCILES: '+(O.easy?'SÍ':'NO'),()=>{O.easy=!O.easy;saveNow();},18],
     ['CALIDAD GRÁFICA: '+QN[Q()],()=>{O.q=(Q()+2)%3;saveNow();},18],
-    ['AJUSTAR CONTROLES TÁCTILES',padEditOpen,18],['← MENÚ',()=>go('title'),17]],MC.options,78,440,37,5);
+    ['AJUSTAR CONTROLES TÁCTILES',padEditOpen,17],['BOTONES DEL CONTROL (STEAM DECK / XBOX)',()=>{MC.gpmap=0;GPM.cap=-1;go('gpmap');},16],['← MENÚ',()=>go('title'),16]],MC.options,74,460,34,4);
   ctx.save();ctx.textAlign='center';ctx.font='16px "Barlow Condensed",sans-serif';ctx.fillStyle='#9a9cc0';
-  ctx.fillText(GP.on?'Control conectado ✔  ·  X/Y/RB puños · A/B/RT patadas · LB especial · LT finta · Start pausa':'Control Bluetooth (Xbox/PlayStation): conéctalo al teléfono y presiona un botón',W/2,526);ctx.restore();signature();}
+  ctx.fillText(GP.on?'Control conectado ✔  ·  '+['lp','mp','hp'].map(gpBtnFor).join('/')+' puños · '+['lk','mk','hk'].map(gpBtnFor).join('/')+' patadas · '+gpBtnFor('sp')+' especial · '+gpBtnFor('dg')+' finta · MENU pausa':'Control (Steam Deck, Xbox, PlayStation): conéctalo y presiona un botón',W/2,509);ctx.restore();signature();}
 
 // =====================================================================
 // ===== REPETICIÓN DEL K.O. (otro ángulo) y guardar video =====
@@ -4388,6 +4420,7 @@ function menuKeyX(c){
     if(scene==='moves'){if(L)cycleFighter(-1);if(R)cycleFighter(1);if(U)MC.moves--;if(D)MC.moves++;if(BK||OK&&false)go('practice');if(BK)return true;return true;}
     if(scene==='logros'){if(BK||OK)go('title');return true;}
     if((scene==='tutlist'||scene==='trials')&&(L||R)){cycleFighter(L?-1:1);return true;}
+    if(scene==='gpmap'){const n=3;MC.gpmap=MC.gpmap||0;if(L)MC.gpmap=(MC.gpmap+n-1)%n;if(R)MC.gpmap=(MC.gpmap+1)%n;if(OK&&VMITEMS[MC.gpmap])VMITEMS[MC.gpmap][1]();if(BK){if(GPM.cap>=0)GPM.cap=-1;else go('options');}return true;}
     if(scene==='surv'){if(L||R)MC.surv=1-(MC.surv||0);if(OK){const b=ui.filter(u=>u.h===48);(b[MC.surv||0]||b[0])&&(b[MC.surv||0]||b[0]).fn();}if(BK)survExit();return true;}
     if(scene==='story'){if(L||R)MC.story=1-MC.story;if(OK){const b=ui.filter(u=>u.h===48);(b[MC.story]||b[0])&&(b[MC.story]||b[0]).fn();}if(BK)arcExit();return true;}
     const n=VMITEMS.length;if(U)MC[scene]=(MC[scene]+n-1)%n;if(D)MC[scene]=(MC[scene]+1)%n;
@@ -4417,7 +4450,7 @@ function render(){
   fitCanvas();ctx.setTransform(DPRK,0,0,DPRK,OX*DPRK,0);ctx.fillStyle='#000';ctx.fillRect(VL,0,VW,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';updateCam();
   ui=[];
   arcadeTick();
-  if(scene==='title')(SPLASH?drawSplash():drawTitle());else if(scene==='online'){drawStage();shade(.75);netUiTick();}else if(scene==='select')drawSelect();else if(scene==='map')drawMap();else if(scene==='practice')drawPractice();else if(scene==='moves')drawMoves();else if(scene==='tutlist')drawTutList();else if(scene==='trials')drawTrials();else if(scene==='logros')drawLogros();else if(scene==='options')drawOptions();else if(scene==='story')drawStory();else if(scene==='surv')drawSurv();else if(scene==='padedit')drawPadEdit();else if(scene==='torsetup')drawTorSetup();else if(scene==='torneo')drawTorneo();
+  if(scene==='title')(SPLASH?drawSplash():drawTitle());else if(scene==='online'){drawStage();shade(.75);netUiTick();}else if(scene==='select')drawSelect();else if(scene==='map')drawMap();else if(scene==='practice')drawPractice();else if(scene==='moves')drawMoves();else if(scene==='tutlist')drawTutList();else if(scene==='trials')drawTrials();else if(scene==='logros')drawLogros();else if(scene==='options')drawOptions();else if(scene==='story')drawStory();else if(scene==='surv')drawSurv();else if(scene==='gpmap')drawGpMap();else if(scene==='padedit')drawPadEdit();else if(scene==='torsetup')drawTorSetup();else if(scene==='torneo')drawTorneo();
   else{draw();overlayFight();}
   drawToasts();audioWatch();
 }
