@@ -3497,7 +3497,8 @@ function overlayFight(){
     if(P1&&!P1.def.static)items.splice(1,0,['LISTA DE GOLPES',()=>{PMV={i:0};}]);
     items.push(['SALIR AL MENÚ',()=>{if(mode==='online')netClose();else go('title');}]);
     if(PMV){drawPauseMoves();pauseItems=0;return;}
-    const gp=items.length>5?52:62,bh=items.length>5?44:50;items.forEach(([l,fn],i)=>button(W/2-150,150+i*gp,300,bh,l,fn,i===pauseCur,{size:items.length>5?18:20}));pauseItems=items.length;}
+    const n=items.length,two=n>6,rows=two?Math.ceil(n/2):n,gp=n>5?52:62,bh=n>5?44:50;PROWS=two?rows:0;   // en entrenamiento hay muchas opciones: 2 columnas
+    items.forEach(([l,fn],i)=>{const c=two?Math.floor(i/rows):0,r=two?i%rows:i;button(two?W/2-316+c*332:W/2-150,150+r*gp,two?300:300,bh,l,fn,i===pauseCur,{size:n>5?17:20});});pauseItems=n;}
   if(scene==='result'&&result&&result.vs){shade(.55);const r=result,wf=r.winner===1?P1:r.winner===2?P2:null;
     ctx.save();ctx.textAlign='center';ctx.font='54px "Russo One",sans-serif';ctx.lineWidth=10;ctx.strokeStyle='#0a0b16';
     const t=wf?'¡GANA '+wf.def.name+'!':'¡EMPATE!';ctx.strokeText(t,W/2,170);ctx.fillStyle='#f0a53a';ctx.fillText(t,W/2,170);
@@ -3899,7 +3900,7 @@ function moveRows(id){const D=FIGHTERS[id],B=D.btn||{n:{lp:'jab',mp:'mpunch',hp:
   rows.push(['LP + LK','Rodada (pasa por el rival, ← para atrás)',null],['HP + HK','Golpe que manda volar','blowback'],['X + A','MAX: más daño y especiales sin espera (1 nivel)',null],['bloqueando: LP+LK / HP+HK','Guard cancel (1 nivel)',null],['X + HP','Súper (1 nivel, gratis si está mareado)',D.super||null],['HP pegado','Agarre','grab'],['A','Finta: esquiva con la cabeza',null],['→ + A','Rueda hacia adelante (pasa al rival)',null],['← + A','Rueda hacia atrás (si te pegan: contra y cambio de lado)',null],['↘ + A o puño','Montada a golpes (rival en el suelo)',null],['← ← + A','Provocación','provoca'],['↑ (toque)','Salto corto',null],['↓ luego ↑','Súper salto (toque: corto y lejos)',null],['→ → (mantén)','Correr; golpea, salta o X al correr',null]);
   return rows;}
 // lista de golpes dentro de la pausa (del peleador que estás usando)
-let PMV=null;
+let PMV=null,PROWS=0;
 function drawPauseMoves(){const id=Object.keys(FIGHTERS).find(k=>FIGHTERS[k]===P1.def)||selP1,rows=FIGHTERS[id]?moveRows(id):[],N=9;
   ctx.save();rr(W/2-330,60,660,440,16);ctx.fillStyle='rgba(10,11,22,.94)';ctx.fill();ctx.strokeStyle='#f0a53a';ctx.lineWidth=2;ctx.stroke();ctx.restore();
   heading('GOLPES DE '+P1.def.name,98);
@@ -4396,6 +4397,7 @@ function menuKey(c){
   if(scene==='map'){{const n=MAPS.length;if(L)mapCur=(mapCur+n-1)%n;if(R)mapCur=(mapCur+1)%n;{const c=n>8?5:4;if(U)mapCur=(mapCur+n-c)%n;if(D)mapCur=(mapCur+c)%n;}}if(OK)confirmMap();if(BK)go('select');return;}
   if(scene==='result'){if(L||R)resCur=1-resCur;if(OK)(resCur?(mode==='online'?netClose():go('title')):(mode==='online'?netRematch():startFight()));return;}
   if(paused&&PMV){if(U)PMV.i--;if(D)PMV.i++;if(L)PMV.i-=9;if(R)PMV.i+=9;if(BK||OK)PMV=null;return;}
+  if(paused&&PROWS&&(L||R)){pauseCur=Math.min(pauseItems-1,(pauseCur+PROWS)%(PROWS*2));if(pauseCur>=pauseItems)pauseCur=pauseItems-1;return;}
   if(paused){if(U)pauseCur=(pauseCur+pauseItems-1)%pauseItems;if(D)pauseCur=(pauseCur+1)%pauseItems;if(BK)paused=false;
     if(OK){const hit=ui.filter(b=>b.w===300)[pauseCur];if(hit)hit.fn();}return;}
 }
