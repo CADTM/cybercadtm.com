@@ -106,6 +106,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-10 · SUPERVIVENCIA (peleas de 1 round seguidas, la vida se queda +25% entre peleas, récord por peleador) · casilla AL AZAR en la selección · CPU QUE APRENDE tus golpes repetidos (fuerte en difícil) · menú principal en 5 columnas.
 // 2026-12-10 · RICARDO CALIDAD (10.º peleador): estilo Ryu; X Auditoría (corre; si conecta: check list, carpetazos, patadas y pose de hadouken sin poder), ↓X Tatsumaki, súper Shin Shoryuken. Menú de retos en 2 columnas. ↓ + X ya funciona al cancelar golpes.
 // 2026-12-10 · GARNACHO: Remolino de tarima (mantén X: gira y pega; suelta: Tarimazo que marea; al máximo rompe la guardia). LISTA DE GOLPES en la pausa. MISIONES de combo con estrellas. Escenario ANDENES DE NOCHE (lluvia, charcos, relámpagos, tráiler).
 // 2026-12-10 · SAMUEL v2: especiales de boxeo estilista — X Combinación estilista (jab-jab-recto-gancho), ↓X Cuerpo y arriba (cuerpo, hígado, uppercut), súper Show estilista (ráfaga + uppercut). El taladro sólo sale como REMATE: → + X justo al final del especial si conectó (en la súper: Taladro industrial). La burla con el cigarrito pasó a su provocación (← ← + A).
@@ -562,6 +563,7 @@ function reset(){
   if(TEAM.on&&mode==='vs'&&!ARC.on&&TEAM.a.length===3){selP1=TEAM.a[TEAM.ia];selP2=TEAM.b[TEAM.ib];}
   P1=makeFighter(variantDef(selP1,mode==='online'?1:selCos[selP1]),1200-170,1);
   {const D2=FIGHTERS[selP2];P2=makeFighter(selP2===selP1&&!D2.static&&!D2.shadow?variantDef(selP2,(mode==='online'?1:selCos[selP1]||1)===2?3:2):D2,1200+170,-1);}cam.x=1200;cam.z=1;
+  if(SURV.on&&mode==='vs'&&SURV.hp!=null){P1.hp=P1.shown=SURV.hp;if(P1.def.mp)P1.mp=Math.min(P1.def.mp,SURV.mp);}   // supervivencia: la vida se queda
   if(TEAM.on&&mode==='vs'&&!ARC.on&&TEAM.a.length===3){if(TEAM.carry){const f=TEAM.carry.side===1?P1:P2;f.hp=f.shown=TEAM.carry.hp;}if(P1.def.mp)P1.mp=Math.min(P1.def.mp,TEAM.mpA);if(P2.def.mp)P2.mp=Math.min(P2.def.mp,TEAM.mpB);}
   shots=[];pops=[];stats={move:'—',dmg:0,combo:0,adv:null};FM.rows=[[],[]];
 }
@@ -674,7 +676,7 @@ function setAim(f,id,m){f.aimY=null;f.aimD=0;f.aimK=null;f.aimT=null;
   else if(!P&&BODY_RX.test(m.name||'')){y=body;tg='cuerpo';}
   const w=windows(m).find(w=>w.box);if(!w)return;const b=w.box,c0=b.y+b.h/2,reach=Math.max(60,b.x+b.w);
   f.aimY=Math.max(P?-140:-148,Math.min(-30,y));f.aimT=tg;f.aimD=Math.max(-.6,Math.min(.6,-(f.aimY-c0)/reach*(P?(m.str==='H'?.25:.45):1.8)));}   // el centro del golpe nunca queda por encima de la zona de daño
-function startMove(f,id){f.grabbed=false;const m=f.def.moves[id];if(!m)return false;
+function startMove(f,id){f.grabbed=false;const m=f.def.moves[id];if(!m)return false;if(f===P1&&mode==='vs'&&!CPU1&&!LOCAL2P&&!m.prov&&!f.def.static)learnAdd(id);
   f.move={...m,id};setAim(f,id,m);if(m.special)EV('special',f,m);f.mf=0;f.hitDone={};f.landed=false;f.crouch=!!m.crouch;if(f.ground)f.vx=0;
   // aguante: cada golpe cansa; cansado = golpes más lentos y débiles
   if(!f.def.static&&!m.grab&&!m.prov){const c=m.super?0:m.special?20:ST_COST[m.str||STR[id]]||8;
@@ -3196,12 +3198,12 @@ function hitStatic(att,def,mv,px,py){
 // ===== Escenas: título → personaje → mapa → pelea → resultado =====
 let scene='title',mode='train',selP1='fel',selP2='dummyB',paused=false,introT=0,endT=0,timeLeft=0,result=null,menuMsg=null;
 let selCur=0,mapCur=0,titleCur=0,pauseCur=0,resCur=0,countT=0,selFor=1,selCur2=1;
-const ROSTER=[{id:'fel'},{id:'murillo'},{id:'emmanuel'},{id:'inge'},{id:'benja'},{id:'angel'},{id:'garnacho'},{id:'luis'},{id:'samuel'},{id:'ricardo'},{lock:1}];
+const ROSTER=[{id:'fel'},{id:'murillo'},{id:'emmanuel'},{id:'inge'},{id:'benja'},{id:'angel'},{id:'garnacho'},{id:'luis'},{id:'samuel'},{id:'ricardo'},{rand:1},{lock:1}];
 const DUMMY_MODES=['parado','agachado','salta','bloquea','cpu','grabado'];
 const RETO_TIME=60*60;
 function bestTime(){try{return parseFloat(localStorage.getItem('reto-tarima-best'))||null;}catch(e){return null;}}
 function saveBest(t){try{const b=bestTime();if(!b||t<b)localStorage.setItem('reto-tarima-best',String(t));}catch(e){}}
-function go(s){if(s==='select'&&TEAM.on)TEAM.a=[];if(s==='title'){LOCAL2P=false;CPU1=false;if(TOR.on)TOR.on=false;TOR.picking=null;}if(PADEDIT&&s!=='padedit'){PADEDIT=false;document.body.classList.remove('padedit');}if(s==='title'){ARC.on=false;GOAL=null;cpuLevel=SAVE.opt.cpu;}if(s==='select')rosterSync();if(s==='select'&&scene!=='select')selFor=1;scene=s;paused=false;countT=s==='select'?15*60:s==='map'?10*60:0;
+function go(s){if(s==='select'&&TEAM.on)TEAM.a=[];if(s==='title'){LOCAL2P=false;CPU1=false;if(TOR.on)TOR.on=false;TOR.picking=null;}if(PADEDIT&&s!=='padedit'){PADEDIT=false;document.body.classList.remove('padedit');}if(s==='title'){ARC.on=false;SURV.on=false;GOAL=null;cpuLevel=SAVE.opt.cpu;}if(s==='select')rosterSync();if(s==='select'&&scene!=='select')selFor=1;scene=s;paused=false;countT=s==='select'?15*60:s==='map'?10*60:0;
   document.body.classList.toggle('fight',s==='fight');}
 function startFight(){
   if(mode==='reto')selP2='tarima';else if(mode==='train')selP2='dummyB';infLife=mode==='train';reset();
@@ -3216,9 +3218,11 @@ function menuTick(){
   if(countT>0){countT--;if(countT===0){if(scene==='select')confirmFighter();else if(scene==='map')confirmMap();}}
   if(menuMsg&&--menuMsg.t<=0)menuMsg=null;
 }
-function confirmFighter(){const c=ROSTER[selCur];if(c.lock){menuMsg={txt:'PRÓXIMAMENTE',t:60};return;}
+function confirmFighter(){let c=ROSTER[selCur];if(c.lock){menuMsg={txt:'PRÓXIMAMENTE',t:60};return;}
+  if(c.rand){const ids=PLAYABLE.concat(sombraUnlocked()?['sombra']:[]);c={id:ids[Math.floor(Math.random()*ids.length)]};menuMsg={txt:'¡TE TOCÓ '+FIGHTERS[c.id].name+'!',t:70};sfx('ui');}   // peleador al azar
   if(mode==='online'){netPick(c.id);return;}
   if(mode==='vs'&&ARC.on){selP1=c.id;arcBegin();return;}
+  if(mode==='vs'&&SURV.on){selP1=c.id;MC.surv=0;survBegin();return;}
   if(TOR.picking!==null&&TOR.picking!==undefined&&!TOR.on){TOR.ents[TOR.picking].f=c.id;torNextPick();return;}
   if(mode==='vs'&&TEAM.on){TEAM.a.push(c.id);if(TEAM.a.length<3){sfx('ui');return;}
     const pool=PLAYABLE.slice();TEAM.b=[];for(let i=0;i<3;i++)TEAM.b.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
@@ -3247,8 +3251,8 @@ function tick(){
     if(endT&&--endT===0){
       if(TEAM.on&&mode==='vs'&&!ARC.on&&TEAM.a.length===3&&match&&roundRes)teamRoundEnd();
       else if(match&&roundRes){if(roundRes.winner)match.w[roundRes.winner-1]++;
-        if(Math.max(...match.w)>=2||match.round>=5){const w=match.w[0]===match.w[1]?0:match.w[0]>match.w[1]?1:2;result={vs:true,winner:w,ko:roundRes.ko,score:[...match.w]};
-          resCur=0;scene='result';document.body.classList.remove('fight');if(mode==='online')netSend({t:'res',r:result});EV('match',result);if(ARC.on&&mode==='vs')arcAfter(result);else if(TOR.on&&mode==='vs')torAfter(result);}
+        if(Math.max(...match.w)>=(SURV.on&&mode==='vs'?1:2)||match.round>=5){const w=match.w[0]===match.w[1]?0:match.w[0]>match.w[1]?1:2;result={vs:true,winner:w,ko:roundRes.ko,score:[...match.w]};
+          resCur=0;scene='result';document.body.classList.remove('fight');if(mode==='online')netSend({t:'res',r:result});EV('match',result);if(ARC.on&&mode==='vs')arcAfter(result);else if(SURV.on&&mode==='vs')survAfter(result);else if(TOR.on&&mode==='vs')torAfter(result);}
         else{match.round++;startRound();}}
       else endRound(P2.hp<=0);}
   }else{frame++;menuTick();
@@ -3414,23 +3418,25 @@ function drawSelect(){
   drawStage();shade(.72);heading(mode==='vs'&&selFor===2?'ELIGE A TU RIVAL':mode==='online'?(NET.myPick?'ESPERANDO AL RIVAL…':'ELIGE TU PELEADOR · EN LÍNEA'):'ELIGE TU PELEADOR');countdown();
   // vista previa
   const c=ROSTER[selCur];ctx.save();rr(30,90,300,370,14);ctx.fillStyle='rgba(15,17,32,.85)';ctx.fill();ctx.strokeStyle='rgba(240,165,58,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
-  if(c.lock){ctx.save();ctx.fillStyle='#3a3f66';ctx.font='120px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',180,330);ctx.restore();}
+  if(c.rand){drawPortrait(PLAYABLE[Math.floor(frame/7)%PLAYABLE.length],34,94,292,316,{top:true});ctx.save();ctx.fillStyle='rgba(10,11,22,.55)';ctx.fillRect(34,94,292,316);ctx.fillStyle='#ffd166';ctx.font='120px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',180,300);ctx.restore();}
+  else if(c.lock){ctx.save();ctx.fillStyle='#3a3f66';ctx.font='120px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',180,330);ctx.restore();}
   else drawPortrait(c.id,34,94,292,316,{covered:c.covered,top:true});
   ctx.save();ctx.textAlign='center';ctx.font='26px "Russo One",sans-serif';ctx.fillStyle='#fff3d6';
-  ctx.fillText(c.lock?'PRÓXIMAMENTE':FIGHTERS[c.id].name.replace(/ A$/,''),180,445);ctx.restore();
+  ctx.fillText(c.rand?'AL AZAR':c.lock?'PRÓXIMAMENTE':FIGHTERS[c.id].name.replace(/ A$/,''),180,445);ctx.restore();
   // rejilla 5×2 (6×2 cuando hay más de 10)
   const SC=ROSTER.length>10?6:5,gx=SC===6?346:352,gy=96,cw=SC===6?94:110,ch=170,gap=8;
   ROSTER.forEach((r,i)=>{const x=gx+(i%SC)*(cw+gap),y=gy+Math.floor(i/SC)*(ch+gap),on=i===selCur;
     ui.push({x,y,w:cw,h:ch,fn:()=>{if(selCur===i)confirmFighter();else selCur=i;}});
     ctx.save();rr(x,y,cw,ch,10);ctx.fillStyle=r.lock?'rgba(20,22,40,.85)':'rgba(34,38,70,.9)';ctx.fill();ctx.clip();
-    if(r.lock){ctx.fillStyle='#2e3358';ctx.font='64px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',x+cw/2,y+108);}
+    if(r.rand){const g=ctx.createLinearGradient(0,y,0,y+ch);g.addColorStop(0,'#ffb347');g.addColorStop(1,'#7a2a6a');ctx.fillStyle=g;ctx.fillRect(x,y,cw,ch);ctx.fillStyle='#fff3d6';ctx.font='64px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',x+cw/2+Math.sin(frame*.1)*3,y+100);}
+    else if(r.lock){ctx.fillStyle='#2e3358';ctx.font='64px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',x+cw/2,y+108);}
     else drawPortrait(r.id,x,y,cw,ch-24,{covered:r.covered,top:true,r:0});
     ctx.restore();
     ctx.save();rr(x,y,cw,ch,10);ctx.lineWidth=on?4:2;ctx.strokeStyle=on?'#f0a53a':'rgba(255,255,255,.18)';ctx.stroke();
-    ctx.fillStyle='rgba(8,9,20,.8)';ctx.fillRect(x+2,y+ch-24,cw-4,22);ctx.fillStyle=r.lock?'#5a5f86':'#e9e6f5';ctx.font='15px "Russo One",sans-serif';ctx.textAlign='center';
-    {const nm=r.lock?'— — —':FIGHTERS[r.id].name.replace(/ A$/,'');if(ctx.measureText(nm).width>cw-8)ctx.font='12px "Russo One",sans-serif';ctx.fillText(nm,x+cw/2,y+ch-8);}ctx.restore();});
+    ctx.fillStyle='rgba(8,9,20,.8)';ctx.fillRect(x+2,y+ch-24,cw-4,22);ctx.fillStyle=r.rand?'#ffd166':r.lock?'#5a5f86':'#e9e6f5';ctx.font='15px "Russo One",sans-serif';ctx.textAlign='center';
+    {const nm=r.rand?'AL AZAR':r.lock?'— — —':FIGHTERS[r.id].name.replace(/ A$/,'');if(ctx.measureText(nm).width>cw-8)ctx.font='12px "Russo One",sans-serif';ctx.fillText(nm,x+cw/2,y+ch-8);}ctx.restore();});
   ctx.save();ctx.font='18px "Barlow Condensed",sans-serif';ctx.fillStyle='#c9c6dc';ctx.textAlign='left';
-  ctx.fillText(mode==='reto'?'RETO · tarima de cajas · 60 s':mode==='vs'?(TEAM.on&&!ARC.on?'EQUIPOS 3 VS 3 · elige a tu peleador '+(TEAM.a.length+1)+' de 3':TOR.picking!==null&&TOR.picking!==undefined&&!TOR.on?'TORNEO · '+TOR.ents[TOR.picking].name+': elige tu peleador':ARC.on?'ARCADE · elige tu peleador · CPU '+CPU_LV[SAVE.opt.cpu].name:selFor===1?'VS CPU · tú: elige tu peleador · CPU '+CPU_LV[SAVE.opt.cpu].name:'VS CPU · tú: '+FIGHTERS[selP1].name+' · elige contra quién'):mode==='online'?'EN LÍNEA · sala '+(NET.code||'')+' · '+(NET.host?'eres el jugador 1':'eres el jugador 2'):'ENTRENAMIENTO · rival dummy · sin tiempo',360,478);ctx.restore();
+  ctx.fillText(mode==='reto'?'RETO · tarima de cajas · 60 s':mode==='vs'?(TEAM.on&&!ARC.on?'EQUIPOS 3 VS 3 · elige a tu peleador '+(TEAM.a.length+1)+' de 3':TOR.picking!==null&&TOR.picking!==undefined&&!TOR.on?'TORNEO · '+TOR.ents[TOR.picking].name+': elige tu peleador':SURV.on?'SUPERVIVENCIA · elige tu peleador · récord: '+survBest():ARC.on?'ARCADE · elige tu peleador · CPU '+CPU_LV[SAVE.opt.cpu].name:selFor===1?'VS CPU · tú: elige tu peleador · CPU '+CPU_LV[SAVE.opt.cpu].name:'VS CPU · tú: '+FIGHTERS[selP1].name+' · elige contra quién'):mode==='online'?'EN LÍNEA · sala '+(NET.code||'')+' · '+(NET.host?'eres el jugador 1':'eres el jugador 2'):'ENTRENAMIENTO · rival dummy · sin tiempo',360,478);ctx.restore();
   drawCostumeBtn();drawTeamToggle();
   button(W-210,445,180,52,'ELEGIR',confirmFighter,true);
   button(30,475,120,40,'← MENÚ',()=>go('title'),false,{size:16});
@@ -3534,7 +3540,7 @@ addEventListener('resize',fitCanvas);
 // ===== GUARDADO, OPCIONES Y LOGROS (todo queda en este teléfono) =====
 // =====================================================================
 const SAVE=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('dojo-save')||'{}')||{};}catch(e){}
-  d.wins=d.wins||{};d.ach=d.ach||{};d.arc=d.arc||{};d.trials=d.trials||{};d.tut=d.tut||{};d.cnt=d.cnt||{};
+  d.wins=d.wins||{};d.surv=d.surv||{};d.ach=d.ach||{};d.arc=d.arc||{};d.trials=d.trials||{};d.tut=d.tut||{};d.cnt=d.cnt||{};
   d.opt=Object.assign({snd:true,mus:true,vib:true,cpu:1,spd:1},d.opt||{});if(d.opt.q==null)d.opt.q=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)?1:2;d.pad=Object.assign({s:1,o:.6,dx:0,dy:0,bx:0,by:0},d.pad||{});return d;})();
 const SPEEDS=[{v:1,n:'RÁPIDA'},{v:.8,n:'NORMAL'},{v:.66,n:'TRANQUILA'}];   // velocidad de la pelea: NORMAL deja tiempo de pensar y encadenar
 function fightSpeed(){return mode==='online'?.8:(SPEEDS[SAVE.opt.spd]||SPEEDS[1]).v;}
@@ -3758,6 +3764,11 @@ const CPU_P={
   _:{aggr:1,range:100,grab:1,jump:1,flee:0,spec:1,dodge:1}};
 let cpuLevel=SAVE.opt.cpu;
 const spOK=(f,d)=>{const m=f.def.special&&f.def.moves[f.def.special];return!!m&&!(f.spCD>0)&&(!m.cgrab||d<100);};
+// ===== CPU QUE APRENDE: se fija qué golpes repites y los empieza a cubrir y castigar (mucho en difícil, poco en fácil) =====
+const LEARN={c:{},tot:0,said:-9999};
+function learnAdd(id){LEARN.c[id]=(LEARN.c[id]||0)+1;LEARN.tot++;if(LEARN.tot>40){for(const k in LEARN.c)LEARN.c[k]*=.9;LEARN.tot*=.9;}}
+function learnFam(id){const n=LEARN.c[id]||0;return LEARN.tot<6||n<3?0:Math.min(1,n/(LEARN.tot*.35));}
+function learnSay(f){if(frame-LEARN.said>900){LEARN.said=frame;pops.push({x:f.x,y:f.y-235,t:0,txt:'¡YA TE LEÍ!',c:'#ff7ad9'});}}
 function cpuInput(f,o){const inp={left:0,right:0,up:0,down:0};for(const k of BTN)inp[k]=0;
   const back=f.facing===1?'left':'right',fwd=f.facing===1?'right':'left',dist=Math.abs(o.x-f.x),R=Math.random;
   const L=CPU_LV[Math.max(0,Math.min(2,cpuLevel))],P=CPU_P[f.def.shadow?'_':f.def.look]||CPU_P._,boss=!!f.def.shadow,lv=boss?{...CPU_LV[2],react:.9}:L;
@@ -3773,6 +3784,9 @@ function cpuInput(f,o){const inp={left:0,right:0,up:0,down:0};for(const k of BTN
   if(o.move&&o.mf<4&&dist<150&&actionable(f)&&f.st>30&&R()<.025*lv.dodge*P.dodge){inp[R()<.5?fwd:back]=1;inp.dg=1;return inp;}
   if(o.dizzy>0&&f.def.super&&dist<140&&f.ground&&actionable(f)){inp.sp=1;inp.hp=1;return inp;}
   if(f.def.special2&&f.mp>=SP_COST&&!(f.spCD>0)&&actionable(f)&&f.ground&&dist<260&&dist>130&&o.move&&R()<.03*lv.react){inp.down=1;inp.sp=1;return inp;}
+  if(o===P1&&o.move&&!o.move.prov&&mode==='vs'){const fam=learnFam(o.move.id)*(boss?1:[.25,.6,1][Math.max(0,Math.min(2,cpuLevel))]);
+    if(fam>0){if(o.mf<=o.move.startup&&dist<230&&!f.move&&f.ground&&R()<fam*.9){inp[back]=1;if(o.move.level==='low'||o.move.crouch)inp.down=1;if(fam>.5)learnSay(f);return inp;}   // ya lo vio venir: se cubre
+      if(o.mf>o.move.startup+o.move.active&&dist<150&&actionable(f)&&f.ground&&R()<fam*.3){inp[R()<.5?'hp':'mk']=1;if(f.mp>=SP_COST&&spOK(f,dist)&&R()<.4)inp.sp=1;if(fam>.5)learnSay(f);return inp;}}}   // castiga cuando te recuperas
   const threat=o.move&&o.mf<=o.move.startup+o.move.active&&dist<210;
   if(threat&&!f.move&&R()<lv.react){inp[back]=1;if(o.move.level==='low')inp.down=1;return inp;}
   if(shots.some(s=>s.owner===o&&Math.abs(s.x-f.x)<220)&&R()<lv.react){if(P.jump>1.5&&R()<.5)inp.up=1;else inp[back]=1;return inp;}
@@ -3842,6 +3856,31 @@ function arcFight(){selP2=ARC.order[ARC.i];stageId=ARC.stages[ARC.i];cpuLevel=Ma
 function arcAfter(r){if(r.winner===1){ARC.i++;if(ARC.i>=ARC.order.length){ARC.end=true;SAVE.arc[selP1]=true;saveNow();unlock('arcade');if(SAVE.opt.cpu>=2)unlock('arcadeH');
       toast('TRAJE 3 DESBLOQUEADO PARA '+FIGHTERS[selP1].name,'#7fd3ff');if(!SAVE.cnt.sombraMsg){SAVE.cnt.sombraMsg=1;saveNow();toast('¡SOMBRA YA ES JUGABLE!','#a77bff');}}}
   else ARC.lost=true;go('story');}
+// ===== SUPERVIVENCIA: peleas seguidas de 1 round; la vida se queda y sólo recuperas un poco entre peleas =====
+const SURV={on:false,n:0,hp:null,mp:0,last:null,lost:false,rec:false,heal:0};
+function survBest(id){return id?SAVE.surv[id]||0:Math.max(0,...Object.values(SAVE.surv));}
+function survBegin(){SURV.n=0;SURV.hp=null;SURV.mp=0;SURV.last=null;SURV.lost=false;SURV.rec=false;SURV.heal=0;survNext();go('surv');}
+function survNext(){const pool=PLAYABLE.filter(k=>k!==selP1&&k!==SURV.last);SURV.next=pool[Math.floor(Math.random()*pool.length)];
+  const st=MAPS.filter(m=>m.id!=='grid'&&m.id!=='posada');SURV.stage=st[Math.floor(Math.random()*st.length)].id;}
+function survFight(){if(SURV.lost){survBegin();return;}selP2=SURV.next;stageId=SURV.stage;cpuLevel=Math.min(2,SAVE.opt.cpu+(SURV.n>=4?1:0)+(SURV.n>=9?1:0));startFight();}
+function survAfter(r){SURV.last=selP2;
+  if(r.winner===1){SURV.n++;const mx=P1.def.health,before=Math.max(1,P1.hp);SURV.hp=Math.min(mx,before+Math.round(mx*.25));SURV.heal=SURV.hp-before;SURV.mp=P1.mp||0;survNext();}
+  else{SURV.lost=true;SURV.rec=SURV.n>survBest(selP1);if(SURV.rec){SAVE.surv[selP1]=SURV.n;saveNow();}}
+  go('surv');}
+function survExit(){SURV.on=false;cpuLevel=SAVE.opt.cpu;go('title');}
+function drawSurv(){drawStage();shade(.8);
+  if(SURV.lost){heading('FIN DE LA SUPERVIVENCIA',62);drawPortrait(selP1,W/2-120,90,240,280,{top:true,r:14});
+    ctx.save();ctx.textAlign='center';ctx.font='30px "Russo One",sans-serif';ctx.fillStyle='#ffd166';ctx.fillText('Aguantaste '+SURV.n+' pelea'+(SURV.n===1?'':'s'),W/2,410);
+    ctx.font='18px "Barlow Condensed",sans-serif';ctx.fillStyle=SURV.rec?'#7ee08a':'#c9c6dc';ctx.fillText(SURV.rec?'¡NUEVO RÉCORD CON '+FIGHTERS[selP1].name+'!':'Récord con '+FIGHTERS[selP1].name+': '+survBest(selP1)+'  ·  récord general: '+survBest(),W/2,440);ctx.restore();
+    button(W/2-250,474,230,48,'OTRA VEZ',survFight,MC.surv===0,{size:18});button(W/2+20,474,230,48,'MENÚ',survExit,MC.surv===1,{size:18});signature();return;}
+  heading(SURV.n?'¡VAS '+SURV.n+'!  SIGUIENTE RIVAL':'SUPERVIVENCIA',58);
+  drawPortrait(selP1,W/2-330,100,220,260,{top:true,r:12});drawPortrait(SURV.next,W/2+110,100,220,260,{top:true,r:12});bigText('VS',236,70,'#ff4d6d');
+  const mx=FIGHTERS[selP1].health,hp=SURV.hp==null?mx:SURV.hp,k=hp/mx;
+  ctx.save();ctx.textAlign='center';ctx.font='22px "Russo One",sans-serif';ctx.fillStyle='#fff3d6';ctx.fillText(FIGHTERS[selP1].name,W/2-220,386);ctx.fillText(FIGHTERS[SURV.next].name,W/2+220,386);
+  rr(W/2-330,398,220,14,7);ctx.fillStyle='#22264a';ctx.fill();rr(W/2-330,398,220*k,14,7);ctx.fillStyle=k>.5?'#7ee08a':k>.25?'#ffd166':'#ff5a5a';ctx.fill();
+  ctx.font='15px "Barlow Condensed",sans-serif';ctx.fillStyle='#c9c6dc';ctx.fillText('Vida: '+Math.round(k*100)+'%'+(SURV.heal>0?'  (+'+Math.round(SURV.heal/mx*100)+'% recuperado)':''),W/2-220,430);
+  ctx.fillText('1 round por pelea · CPU '+CPU_LV[Math.min(2,SAVE.opt.cpu+(SURV.n>=4?1:0)+(SURV.n>=9?1:0))].name+' · récord: '+survBest(selP1),W/2+220,410);ctx.restore();
+  button(W/2-250,474,230,48,'¡PELEAR!',survFight,MC.surv===0,{size:18});button(W/2+20,474,230,48,'RENDIRSE',()=>{SURV.lost=true;SURV.rec=SURV.n>survBest(selP1);if(SURV.rec){SAVE.surv[selP1]=SURV.n;saveNow();}},MC.surv===1,{size:18});}
 function arcExit(){ARC.on=false;cpuLevel=SAVE.opt.cpu;go('title');}
 function wrapText(t,x,y,maxW,lh){const words=t.split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=test;}if(line)ctx.fillText(line,x,yy);return yy;}
 function drawStory(){drawStage();shade(.78);
@@ -4263,7 +4302,7 @@ function teamRoundEnd(){const w=roundRes.winner,heal=f=>Math.min(f.def.health,Ma
   if(TEAM.ia>=3||TEAM.ib>=3){const win=TEAM.ia>=3&&TEAM.ib>=3?0:TEAM.ib>=3?1:2;result={vs:true,team:true,winner:win,ko:roundRes.ko,score:[TEAM.ib,TEAM.ia]};
     resCur=0;scene='result';document.body.classList.remove('fight');EV('match',result);}
   else{match.round++;startRound();const n=TEAM.carry?(TEAM.carry.side===1?P2:P1):null;if(n)pops.push({x:n.x,y:n.y-230,t:0,txt:'¡ENTRA '+n.def.name+'!',c:'#ffd166'});}}
-function drawTeamToggle(){if(mode!=='vs'||ARC.on||(TOR.picking!==null&&TOR.picking!==undefined))return;
+function drawTeamToggle(){if(mode!=='vs'||ARC.on||SURV.on||(TOR.picking!==null&&TOR.picking!==undefined))return;
   button(W/2-150,12,140,34,'1 VS 1',()=>{TEAM.on=false;TEAM.a=[];},!TEAM.on,{size:14});button(W/2+10,12,140,34,'EQUIPOS 3 VS 3',()=>{TEAM.on=true;TEAM.a=[];selFor=1;},TEAM.on,{size:13});
   if(TEAM.on)TEAM.a.forEach((id,i)=>{drawPortrait(id,60+i*52,136,46,54,{top:true,r:6});});}
 const TOR={on:false,size:4,ents:[],round:0,matches:[],cur:0,picking:null,champ:null,last:null};
@@ -4322,21 +4361,22 @@ const TITLE_ITEMS=[
   ['PRÁCTICA','Tutoriales y retos','#f0a53a',()=>{MC.practice=0;go('practice');}],
   ['RETO: TARIMA','Desbarátala en 60 s','#ff8a4d',()=>{mode='reto';go('select');}],
   ['LOGROS','Trofeos y trajes','#ffd166',()=>go('logros')],
-  ['TORNEO','4 u 8 compañeros','#c86bff',()=>{if(!TOR.ents.length)torNew(4);go('torsetup');}]];
+  ['TORNEO','4 u 8 compañeros','#c86bff',()=>{if(!TOR.ents.length)torNew(4);go('torsetup');}],
+  ['SUPERVIVENCIA','¿Cuántas aguantas?','#ff5a5a',()=>{mode='vs';ARC.on=false;TEAM.on=false;SURV.on=true;go('select');}]];
 function drawTitle(){
   drawStage();shade(.55);
   ctx.save();ctx.textAlign='center';ctx.font='60px "Russo One",sans-serif';ctx.lineWidth=10;ctx.strokeStyle='#0a0b16';
   ctx.strokeText('DOJO',W/2,104);ctx.fillStyle='#f0a53a';ctx.fillText('DOJO',W/2,104);
   ctx.font='28px "Russo One",sans-serif';ctx.lineWidth=6;ctx.strokeText('DEL ALMACÉN',W/2,142);ctx.fillStyle='#fff3d6';ctx.fillText('DEL ALMACÉN',W/2,142);ctx.restore();
-  TITLE_ITEMS.forEach((it,i)=>{const col=i%4,row=Math.floor(i/4),x=W/2-440+col*222,y=170+row*104;button(x,y,212,90,it[0],it[3],titleCur===i,{sub:it[1],hi:it[2],size:20});});
-  button(W/2+226,274,212,90,'OPCIONES',()=>{MC.options=0;go('options');},titleCur===7,{size:20,sub:'Sonido y velocidad'});
+  const TN=TITLE_ITEMS.length;TITLE_ITEMS.forEach((it,i)=>{const col=i%5,row=Math.floor(i/5),x=W/2-446+col*180,y=170+row*104;button(x,y,172,90,it[0],it[3],titleCur===i,{sub:it[1],hi:it[2],size:it[0].length>11?16:19});});
+  button(W/2-446+(TN%5)*180,170+Math.floor(TN/5)*104,172,90,'OPCIONES',()=>{MC.options=0;go('options');},titleCur===TN,{size:19,sub:'Sonido y velocidad'});
   const b=bestTime(),n=ACH.filter(a=>SAVE.ach[a.id]).length;ctx.save();ctx.textAlign='center';ctx.font='16px "Barlow Condensed",sans-serif';ctx.fillStyle='#c9c6dc';
-  ctx.fillText((b?'Mejor tiempo del reto: '+b.toFixed(1)+' s  ·  ':'')+'Logros: '+n+'/'+ACH.length+(GP.on?'  ·  control conectado ✔':''),W/2,456);
+  ctx.fillText((b?'Mejor tiempo del reto: '+b.toFixed(1)+' s  ·  ':'')+(survBest()?'Supervivencia: '+survBest()+' peleas  ·  ':'')+'Logros: '+n+'/'+ACH.length+(GP.on?'  ·  control conectado ✔':''),W/2,456);
   if(!matchMedia('(pointer:coarse)').matches){ctx.fillStyle='#8d8fb3';ctx.font='14px "Barlow Condensed",sans-serif';ctx.fillText('A D mover · W saltar · S agacharse · U I O puños · J K L patadas · H especial · →+botón cambia el golpe · rival aturdido: H+O súper · Esc pausa',W/2,476);
     ctx.fillText('N finta · →+N por debajo · ↓+N montada · ←+N contra · ←←+N provocar · en elegir peleador: C cambia el traje',W/2,494);}
   ctx.restore();signature();}
-function titleKey(L,R,U,D,OK){if(L)titleCur=(titleCur+7)%8;if(R)titleCur=(titleCur+1)%8;if(U||D)titleCur=(titleCur+4)%8;
-  if(OK){sfx('ui');if(titleCur===7){MC.options=0;go('options');}else TITLE_ITEMS[titleCur][3]();}}
+function titleKey(L,R,U,D,OK){const N=TITLE_ITEMS.length+1;if(L)titleCur=(titleCur+N-1)%N;if(R)titleCur=(titleCur+1)%N;if(U||D){titleCur=(titleCur+5)%10;if(titleCur>=N)titleCur=N-1;}
+  if(OK){sfx('ui');if(titleCur===N-1){MC.options=0;go('options');}else TITLE_ITEMS[titleCur][3]();}}
 // teclas en pantallas nuevas: devuelve true si la atendió
 function menuKeyX(c){
   const L=c==='ArrowLeft'||c==='KeyA',R=c==='ArrowRight'||c==='KeyD',U=c==='ArrowUp'||c==='KeyW',D=c==='ArrowDown'||c==='KeyS',
@@ -4348,6 +4388,7 @@ function menuKeyX(c){
     if(scene==='moves'){if(L)cycleFighter(-1);if(R)cycleFighter(1);if(U)MC.moves--;if(D)MC.moves++;if(BK||OK&&false)go('practice');if(BK)return true;return true;}
     if(scene==='logros'){if(BK||OK)go('title');return true;}
     if((scene==='tutlist'||scene==='trials')&&(L||R)){cycleFighter(L?-1:1);return true;}
+    if(scene==='surv'){if(L||R)MC.surv=1-(MC.surv||0);if(OK){const b=ui.filter(u=>u.h===48);(b[MC.surv||0]||b[0])&&(b[MC.surv||0]||b[0]).fn();}if(BK)survExit();return true;}
     if(scene==='story'){if(L||R)MC.story=1-MC.story;if(OK){const b=ui.filter(u=>u.h===48);(b[MC.story]||b[0])&&(b[MC.story]||b[0]).fn();}if(BK)arcExit();return true;}
     const n=VMITEMS.length;if(U)MC[scene]=(MC[scene]+n-1)%n;if(D)MC[scene]=(MC[scene]+1)%n;
     if(OK&&VMITEMS[MC[scene]]){sfx('ui');VMITEMS[MC[scene]][1]();}
@@ -4376,7 +4417,7 @@ function render(){
   fitCanvas();ctx.setTransform(DPRK,0,0,DPRK,OX*DPRK,0);ctx.fillStyle='#000';ctx.fillRect(VL,0,VW,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';updateCam();
   ui=[];
   arcadeTick();
-  if(scene==='title')(SPLASH?drawSplash():drawTitle());else if(scene==='online'){drawStage();shade(.75);netUiTick();}else if(scene==='select')drawSelect();else if(scene==='map')drawMap();else if(scene==='practice')drawPractice();else if(scene==='moves')drawMoves();else if(scene==='tutlist')drawTutList();else if(scene==='trials')drawTrials();else if(scene==='logros')drawLogros();else if(scene==='options')drawOptions();else if(scene==='story')drawStory();else if(scene==='padedit')drawPadEdit();else if(scene==='torsetup')drawTorSetup();else if(scene==='torneo')drawTorneo();
+  if(scene==='title')(SPLASH?drawSplash():drawTitle());else if(scene==='online'){drawStage();shade(.75);netUiTick();}else if(scene==='select')drawSelect();else if(scene==='map')drawMap();else if(scene==='practice')drawPractice();else if(scene==='moves')drawMoves();else if(scene==='tutlist')drawTutList();else if(scene==='trials')drawTrials();else if(scene==='logros')drawLogros();else if(scene==='options')drawOptions();else if(scene==='story')drawStory();else if(scene==='surv')drawSurv();else if(scene==='padedit')drawPadEdit();else if(scene==='torsetup')drawTorSetup();else if(scene==='torneo')drawTorneo();
   else{draw();overlayFight();}
   drawToasts();audioWatch();
 }
