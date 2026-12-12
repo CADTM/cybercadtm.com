@@ -109,6 +109,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-12 · DAÑO VISIBLE (moretón en el pómulo, ojo morado, labio y nariz sangrando, raspón en la frente y ropa sucia según la vida), CANSANCIO VISIBLE (con poco aguante baja la guardia, agacha la cabeza, los golpes salen más lentos y se le rompe más fácil la guardia), ¡DESVÍO! al cubrirse justo en el instante del golpe, pies bien apoyados (cámara un poco más arriba y sombras bajo cada pie), súper y remates sólo con la vida en rojo.
 // 2026-12-12 · REACCIONES SEGÚN EL GOLPE: en la cara la cabeza se va para atrás y se voltea, con las manos a la cara; en la panza se dobla y se abraza la panza. Al acabarse el tiempo o en el K.O. nadie empieza golpes nuevos, pero el que ya iba termina y puede conectar; la pose de victoria sale después del letrero. Barra de poder todavía más lenta.
 // 2026-12-12 · PELEA MÁS REAL: brincos a la altura real (~70%), doble toque para correr más fácil, movimientos más suaves y giro del cuerpo al voltearse, la barra de poder se llena a la mitad de rápido, las caídas siguen la fuerza del golpe (se arrastra y tarda más en levantarse si fue fuerte, se levanta por partes) y RODADA DE RECUPERACIÓN con el botón de giro al caer.
 // 2026-12-11 · ALCANCE REAL: los golpes normales sólo conectan si el puño/pie/codo/rodilla de verdad toca al rival; el brazo o pierna se estira hasta donde pega (IK); menos giro de cadera; medios y fuertes meten un paso al frente (más alcance que los débiles).
@@ -727,8 +728,12 @@ const atkBtn=press=>ATK.find(k=>press[k])||null;
 function normalFor(f,press,down,fwd){const b=atkBtn(press);if(!b)return null;const T=f.def.btn||{},M=f.def.moves;
   const pick=k=>{const id=T[k]&&T[k][b];return id&&M[id]?id:M[DEF_BTN[k]?.[b]]?DEF_BTN[k][b]:null;};
   if(!f.ground)return pick('a');if(down)return pick('d');if(fwd&&T.f&&M[T.f[b]])return T.f[b];return pick('n');}
+// súper y remates (como el taladro de Samuel): sólo con la vida en rojo (en peleas; en práctica siempre)
+const RED=.3;function redOK(f){return !(mode==='vs'||mode==='online')||f.def.static||f.hp<=f.def.health*RED;}
+function redHint(f,what){if(f!==P1||frame-(f.redHintF||-999)<90)return;f.redHintF=frame;pops.push({x:f.x,y:f.y-235,t:0,txt:what+': SÓLO CON VIDA EN ROJO',c:'#ff6b6b'});}
 function trySpecial(f,press){const o=f===P1?P2:P1;
-  if(press&&press.hp&&f.def.super&&f.def.moves[f.def.super]&&(o.dizzy>0||f.mp>=STOCK)&&f.ground){if(!(o.dizzy>0))f.mp-=STOCK;if(f.maxT>0)pops.push({x:f.x,y:f.y-235,t:0,txt:'¡MAX!',c:'#ffd04d'});startMove(f,f.def.super);f.comboKey=null;f.superT=70;f.st=Math.min(100,f.st+20);
+  if(press&&press.hp&&f.def.super&&f.def.moves[f.def.super]&&(o.dizzy>0||f.mp>=STOCK)&&f.ground&&!redOK(f))redHint(f,'SÚPER');
+  if(press&&press.hp&&f.def.super&&f.def.moves[f.def.super]&&(o.dizzy>0||f.mp>=STOCK)&&f.ground&&redOK(f)){if(!(o.dizzy>0))f.mp-=STOCK;if(f.maxT>0)pops.push({x:f.x,y:f.y-235,t:0,txt:'¡MAX!',c:'#ffd04d'});startMove(f,f.def.super);f.comboKey=null;f.superT=70;f.st=Math.min(100,f.st+20);
     hitstop=26;shake=8;burst(f.x,f.y-110,30,['#ffffff','#fff3b0','#ffd04d','#ff7ad9'],4.5);
     if(f===P1)for(const k of BTN)buf[k]=0;return true;}
   const dn=[1,2,3].includes(f.hist[f.hist.length-1])||f.wantSp2||f.dnNow,id=dn&&f.def.special2&&f.def.moves[f.def.special2]?f.def.special2:f.def.special;if(!id||!f.def.moves[id])return false;
@@ -772,7 +777,7 @@ function step(f,inp,press){
   if(f.def.look==='benja'&&frame%9===0&&!(f.down>0))parts.push({x:f.x+f.facing*20,y:f.y-156,vx:f.facing*.4,vy:-.9,l:0,m:40,s:6,pal:SMOKE});
   const fwd=f.facing===1?inp.right:inp.left,back=f.facing===1?inp.left:inp.right,D=f.def;
   // doble toque para correr o retroceder
-  const fwdTap=fwd&&!f.pFwd,backTap=back&&!f.pBack;f.pFwd=fwd;f.pBack=back;
+  const fwdTap=fwd&&!f.pFwd,backTap=back&&!f.pBack;f.pFwd=fwd;f.pBack=back;if(backTap)f.backOnF=frame;
   f.blocking=false;f.blockLow=false;const wasWalk=f.walking;f.walking=0;
   if(f.invuln>0)f.invuln--;
   if(f.throwInv>0)f.throwInv--;
@@ -833,6 +838,7 @@ function step(f,inp,press){
   }
   else if(f.move){
     f.mf++;const m=f.move;if(f.ground)f.vx*=.8;
+    if(f.st<45&&!f.def.static&&!m.special&&!m.super&&!m.grab&&!m.prov&&f.mf>1&&f.mf<=m.startup&&frame%(f.st<20?2:3)===0)f.mf--;   // cansado: los golpes salen más lentos
     if(m.trapAt&&f.mf===m.trapAt){const k=f===P1?1:2;TRAPS=TRAPS.filter(q=>q.o!==k);TRAPS.push({x:Math.max(LEFT+40,Math.min(RIGHT-40,f.x+f.facing*165)),o:k,t:0,kind:'tarima'});pops.push({x:f.x+f.facing*70,y:f.y-195,t:0,txt:'¡PÁSALE, PÁSALE!',c:'#ffd166'});burst(f.x+f.facing*165,GY-6,6,DUST,1.4);}
     if(m.monkey)changoStep(f);
     if(m.demon){const o=f===P1?P2:P1;f.vx=0;
@@ -865,8 +871,8 @@ function step(f,inp,press){
     if(m.prov&&f.mf===24){EV('taunt',f);const P=PROV[f.def.look]||PROV._;f.st=Math.min(100,f.st+28);if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+f.def.mp*.15);f.gassed=0;
       pops.push({x:f.x,y:f.y-220,t:0,txt:P,c:'#ffd166'});if(f.def.look==='benja')for(let i=0;i<6;i++)parts.push({x:f.x+f.facing*20,y:f.y-160,vx:f.facing*(1+Math.random()*2),vy:-1-Math.random(),l:0,m:34,s:13,pal:SMOKE});}
     if(m.special&&f.mf%3===0)burst(f.x-f.facing*20,f.y-100,2,['#fff3b0','#ffd04d'],1);
-    if(m.followUps&&m.followUps.X&&f.hitConf&&f.mf===m.remateFrom&&f===P1)pops.push({x:f.x,y:f.y-245,t:0,txt:'→ + X  ¡REMATE!',c:'#ffd04d'});   // aviso de remate con taladro
-    if(m.followUps&&f.hitConf&&f.mf>m.startup+1&&f.ground){const b=atkBtn(press),fw=f.facing>0?inp.right:inp.left,nx=m.followUps.X?(press.sp&&fw&&f.mf>=(m.remateFrom||0)?m.followUps.X:null):b&&m.followUps[b[1]==='k'?'K':'P'];   // continuación del especial (estilo K')
+    if(m.followUps&&m.followUps.X&&f.hitConf&&f.mf===m.remateFrom&&f===P1&&redOK(f))pops.push({x:f.x,y:f.y-245,t:0,txt:'→ + X  ¡REMATE!',c:'#ffd04d'});   // aviso de remate con taladro
+    if(m.followUps&&f.hitConf&&f.mf>m.startup+1&&f.ground){const b=atkBtn(press),fw=f.facing>0?inp.right:inp.left,nx=m.followUps.X?(press.sp&&fw&&f.mf>=(m.remateFrom||0)?(redOK(f)?m.followUps.X:(redHint(f,'REMATE'),null)):null):b&&m.followUps[b[1]==='k'?'K':'P'];   // continuación del especial (estilo K')
       if(nx&&f.def.moves[nx]){startMove(f,nx);f.hitConf=false;f.comboKey=null;f.chase=6;pops.push({x:f.x+f.facing*40,y:f.y-200,t:0,txt:f.def.moves[nx].name.toUpperCase(),c:'#ffd04d'});if(f===P1)for(const k of ATK)buf[k]=0;}}
     else if(m.airFollow&&!f.ground&&f.mf>=m.hop[0]+2&&(press.lk||press.mk||press.hk)&&f.def.moves[m.airFollow]){const dv=f.def.moves[m.airFollow].dive;startMove(f,m.airFollow);if(dv){f.vy=dv[0];f.vx=dv[1]*f.facing;}if(f===P1)for(const k of ATK)buf[k]=0;}
     if(SAVE.opt.easy&&f===P1&&!CPU1&&mode!=='online'&&f.ground&&f.hitConf&&!m.special&&!m.grab&&!m.airMove&&atkBtn(press)){const ws=windows(m),end=ws[ws.length-1].s+1;   // FÁCIL: machacando cualquier botón sale el combo
@@ -890,7 +896,7 @@ function step(f,inp,press){
       if(b&&PR[b]&&press[PR[b]]&&f.ground){const pair=b==='lp'||b==='lk'?'roll':'blow';f.move=null;f.moveBtn=null;if(pair==='roll')startRoll(f,(f.facing===1?inp.left:inp.right)?-1:1);else startMove(f,'blowback');}
       else if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.sillaSeq&&!f.move.pelosSeq&&!f.move.ricSeq&&press.dg&&f.mp+SP_COST>=STOCK&&!(f.maxT>0)){f.mp+=SP_COST;f.spCD=0;f.move=null;startMAX(f);}}
     if(f.move&&f.move.special&&!f.move.super&&!f.move.angelSeq&&!f.move.daimonSeq&&!f.move.sillaSeq&&!f.move.pelosSeq&&!f.move.ricSeq&&!f.move.angelRun&&!f.move.ricRun&&f.hitConf&&press.sp){const o=f===P1?P2:P1;
-      if(press.hp&&f.mp>=STOCK&&f.def.super){f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'SUPER CANCEL',c:'#ffd04d'});}
+      if(press.hp&&f.mp>=STOCK&&f.def.super&&redOK(f)){f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'SUPER CANCEL',c:'#ffd04d'});}
       else if(f.maxT>0&&f.mf>f.move.startup+2){const prev=f.move;f.move=null;if(trySpecial(f,press))pops.push({x:f.x,y:f.y-215,t:0,txt:'MAX CANCEL',c:'#ffd04d'});else f.move=prev;}}
     if(f.move&&f.mf>=moveLen(f.move)&&!f.move.airMove)f.move=null;
   }
@@ -986,11 +992,17 @@ function applyHit(att,def,mv,px,py,fromShot){
   if(!canBlock&&att.counterT>0){ct='counter';att.counterT=0;}
   else if(!canBlock){if(def.move)ct=def.mf<=def.move.startup+def.move.active?'counter':'punish';else if(def.landLag>0||def.dash||def.jsq>0)ct='punish';}
   let adv=null;
+  if(canBlock&&!def.def.static&&!(def.blockstun>0)&&frame-(def.backOnF??-99)<=5&&!mv.super){   // ¡DESVÍO!: se cubrió justo en el instante del golpe
+    def.backOnF=-99;def.blockstun=3;def.bsMax=3;def.guard=Math.min(60,(def.guard||60)+12);def.st=Math.min(100,def.st+8);def.parryT=14;att.hitConf=true;
+    if(!fromShot&&att.move&&!att.def.static){att.move=null;att.dash=null;att.hitstun=18;att.hsMax=18;att.hitLv='high';att.hitEff=null;att.vx=-dir*3.4/Math.pow(BODY(att).w,.8);att.flA={k:.6,s:-dir};att.flT=0;}
+    burst(px,py,14,['#ffffff','#bfe6ff','#7fd3ff'],3);pops.push({x:px,y:py-20,t:0,txt:'¡DESVÍO!',c:'#7fd3ff'});hitstop=10;shake=4;sfx('clang');EV('parry',def,att);
+    if(att===P1||def===P1){stats={move:'Desvío',dmg:0,combo:0,adv:18};renderStats();}
+    return;}
   if(canBlock){
     def.blockstun=mv.blockstun;def.bsMax=mv.blockstun;def.vx=dir*mv.push*.6/Math.pow(BODY(def).w,.8);att.hitConf=true;def.lastBlock=0;
     if(!fromShot&&(def.x<=LEFT+2||def.x>=RIGHT-2))att.vx=-dir*mv.push*.6;
     if(mv.chip)def.hp=Math.max(1,def.hp-mv.chip);
-    def.guard-=mv.guard||{L:7,M:11,H:16}[mv.str]||10;EV('block',att,def);
+    def.guard-=(mv.guard||{L:7,M:11,H:16}[mv.str]||10)*(def.st<45&&!def.def.static?1.35:1);EV('block',att,def);   // cansado se le rompe más fácil la guardia
     burst(px,py,6,BLOCKC,1.8);
     if(timed)adv=mv.blockstun-(moveLen(mv)-att.mf);
     if(def.guard<=0){def.guard=60;def.blockstun=0;def.hitstun=45;def.flash=8;def.combo=0;adv=null;
@@ -1461,7 +1473,8 @@ function update(){
     if(f.hitstun<=0&&!f.juggle&&f.lastHit>60){f.combo=0;if(infLife&&f.hp<f.def.health)f.hp=Math.min(f.def.health,f.hp+20);}
     if(mode==='train'&&!infLife&&f.hp<=0&&f.lastHit>90)f.hp=f.def.health;
     if(f.hp<(f.hpPrev===undefined?f.hp:f.hpPrev))f.hpHold=36;f.hpPrev=f.hp;if(f.hp>f.shown)f.shown=f.hp;else if(f.hpHold>0)f.hpHold--;else f.shown+=(f.hp-f.shown)*.12;
-    if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+(infLife?.6:.004));if(f.spCD>0)f.spCD--;if(f.spMsg>0)f.spMsg--;
+    if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+(infLife?.6:.004));
+    if((mode==='vs'||mode==='online')&&!f.def.static&&!f.koed){const r=f.hp<=f.def.health*RED&&f.hp>0;if(r&&!f.redOn){f.redOn=true;pops.push({x:f.x,y:f.y-245,t:0,txt:'¡VIDA EN ROJO! SÚPER Y REMATES LISTOS',c:'#ff4d4d'});}else if(!r)f.redOn=false;}if(f.spCD>0)f.spCD--;if(f.spMsg>0)f.spMsg--;
     if(f.maxT>0){f.maxT--;if(frame%3===0)parts.push({x:f.x+(Math.random()-.5)*60,y:f.y-20-Math.random()*170,vx:0,vy:-1.4,l:0,m:22,s:6,pal:['#fff3b0','#ffd04d','#ff9d3d']});if(f.maxT===0)pops.push({x:f.x,y:f.y-210,t:0,txt:'FIN DEL MAX',c:'#c9c6dc'});}if(f.pieT>0)f.pieT--;
     if(f.victory>0&&f.def.look==='murillo'&&frame%7===0&&(frame%150)>20&&(frame%150)<110){const h=BODY(f).h||1;parts.push({x:f.x+f.facing*(frame%150<50?12:30)*h,y:f.y-(frame%150<50?182:150)*h,vx:f.facing*.25+(Math.random()-.5)*.3,vy:-.9,l:0,m:60,s:13,pal:SMOKE});}
   }
@@ -1536,7 +1549,7 @@ const R3={ok:false,models:new Map()};
     const key=new T.DirectionalLight(0xffffff,.95);key.position.set(260,420,380);scene3.add(key);
     const rim=new T.DirectionalLight(0x9fc8ff,.45);rim.position.set(-300,200,-250);scene3.add(rim);
     const cam3=new T.OrthographicCamera(-CW/2,CW/2,CH/2,-CH/2,-2000,4000);
-    const yaw=.34,pitch=.1,Yc=95;
+    const yaw=.34,pitch=.22,Yc=95;   // cámara un poco más arriba: los pies se ven apoyados en el piso (como el piso en perspectiva)
     cam3.position.set(Math.sin(yaw)*Math.cos(pitch)*900,Yc+Math.sin(pitch)*900,Math.cos(yaw)*Math.cos(pitch)*900);cam3.lookAt(0,Yc,0);
     cam3.updateMatrixWorld();cam3.updateProjectionMatrix();
     const o=new T.Vector3(0,0,0).project(cam3);
@@ -2165,12 +2178,20 @@ function r3Build(def){
       g.fillStyle='rgba(150,156,168,.55)';g.fillRect(0,30,64,3);g.fillRect(30,0,3,64);g.fillStyle='rgba(120,126,140,.35)';g.fillRect(0,8,64,1);g.fillRect(8,0,1,64);g.fillRect(0,52,64,1);g.fillRect(52,0,1,64);
       const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(3,3);R3.plaid=tx;}
     const pc=new T.Color(C.pants);for(const m of L){const c=m.color;if(Math.abs(c.r-pc.r)+Math.abs(c.g-pc.g)+Math.abs(c.b-pc.b)<.01){m.map=R3.plaid;m.color.setHex(0xffffff);m.needsUpdate=true;}}}
+  let brG=null;if(isHum&&!def.shadow){brG=new T.Group();head.add(brG);const mk=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});   // moretones y raspones que salen conforme pierde vida
+    const cheek=new T.Mesh(new T.SphereGeometry(3.4,10,8),mk(0x6a2a5a,.55));cheek.scale.set(.25,1,1.25);cheek.position.set(11.6,9.4,6.8);brG.add(cheek);
+    const eye=new T.Mesh(new T.SphereGeometry(2.9,10,8),mk(0x3a1238,.6));eye.scale.set(.22,.75,1.05);eye.position.set(12.6,12.6,4.9);brG.add(eye);
+    const lip=new T.Mesh(new T.BoxGeometry(.6,1.1,2.2),mk(0xb8141e,.9));lip.position.set(12.6,6.2,2.2);brG.add(lip);
+    const nose=new T.Mesh(new T.BoxGeometry(.5,3,.9),mk(0xa3121a,.85));nose.position.set(13.2,8.4,.9);brG.add(nose);
+    const scr=new T.Mesh(new T.BoxGeometry(.5,1.2,5),mk(0xc4262a,.75));scr.position.set(12.3,19.5,3.2);scr.rotation.x=.4;brG.add(scr);
+    const scr2=new T.Mesh(new T.BoxGeometry(.5,.8,3.4),mk(0xc4262a,.6));scr2.position.set(12.4,18.2,4.4);scr2.rotation.x=.3;brG.add(scr2);
+    brG.userData.parts=[[cheek,.75],[eye,.5],[lip,.5],[nose,.3],[scr,.3],[scr2,.22]];for(const [m] of brG.userData.parts)m.visible=false;}
   let palG=null;if(isGar){palG=new T.Group();palG.visible=false;spine.add(palG);palG.position.set(34,DIM.torso*.55,0);palG.scale.setScalar(1.45);   // tarima de madera que carga al frente
     for(const y of[-17,0,17]){const s=r3Box(3,6,64,0x8a5a30,L,0,.4);s.position.set(-3,y,0);palG.add(s);}
     for(let k=0;k<5;k++){const s=r3Box(2.4,46,9,k%2?0xc99a62:0xb98650,L,0,.4);s.position.set(0,0,-26+k*13);palG.add(s);}}
   if(def.shadow)for(const m of L)m.userData.rim=1.6;
   root.scale.setScalar((def.body&&def.body.h)||1);root.visible=false;R3.scene.add(root);
-  return{root,hips,spine,neck,head,arm,leg,probes,mats:L,cur:null,lastF:-1,lids,lidC:0,brows,mouth,mC:0,bC:0,saw:sawG,mouse:mouseG,pie:pieG,ham:hamG,cig:cigG,drill:drillG,pal:palG,clip:clipG};
+  return{root,hips,spine,neck,head,arm,leg,probes,mats:L,cur:null,lastF:-1,lids,lidC:0,brows,mouth,mC:0,bC:0,saw:sawG,mouse:mouseG,pie:pieG,ham:hamG,cig:cigG,drill:drillG,pal:palG,clip:clipG,bruise:brG,skinHex:C.skin};
 }
 // ---- poses (radianes). sp/hd: inclinación columna/cabeza (- = adelante); sy/hy: giro de torso/cadera (- = hombro de adelante al frente)
 //      aFu/aFf: brazo/antebrazo de adelante (+ = al frente), aNu/aNf: de atrás; lFt/lFs, lNt/lNs: muslo/espinilla; rz: cuerpo completo
@@ -2594,7 +2615,13 @@ function r3Face(f,M){
 function draw3D(f){
   const def=f.def;let M=R3.models.get(def);if(!M){M=r3Build(def);if(def.shadow){const tc=new R3.T.Color(def.tint);for(const m of M.mats){m.color.lerp(tc,def.tintK);if(m.emissive){m.emissive.set('#3a0a5a');m.emissiveIntensity=.35;}}}R3.models.set(def,M);}
   r3Size();
+  {const h=f.def.static||f.def.shadow?1:Math.max(0,f.hp)/f.def.health;   // daño que se ve: moretones en la cara y la ropa se ensucia
+    if(M.bruise)for(const [m,th] of M.bruise.userData.parts)m.visible=h<th&&!(mode==='train'&&infLife&&h>.99);
+    const dirt=Math.round(Math.min(.3,(1-h)*.34)*50)/50;if(M.dirtV!==dirt){M.dirtV=dirt;const br=M.dirtC||(M.dirtC=new R3.T.Color(0x5a4630));
+      for(const m of M.mats){if(!m.color||m.userData.rim===undefined&&false)continue;if(!m.userData.c0)m.userData.c0=m.color.clone();if(m.userData.c0.getHex()===M.skinHex){m.color.copy(m.userData.c0);continue;}m.color.copy(m.userData.c0).lerp(br,dirt);}}}
   const tgt={...pose3(f)};
+  if(f.parryT>0){const k=ease(f.parryT/14);tgt.aFu=(tgt.aFu||0)+.55*k;tgt.aFf=(tgt.aFf||0)-.7*k;tgt.aFx=(tgt.aFx||0)-.25*k;tgt.sp=(tgt.sp||0)+.08*k;f.parryT--;}   // desvía el golpe con el antebrazo
+  if(f.st<45&&!f.move&&f.ground&&!(f.down>0)&&!(f.hitstun>0)&&!f.def.static){const k=Math.min(1,(45-f.st)/40);tgt.aFu=(tgt.aFu||0)-.6*k;tgt.aNu=(tgt.aNu||0)-.5*k;tgt.aFf=(tgt.aFf||0)-.45*k;tgt.aNf=(tgt.aNf||0)-.35*k;tgt.hd=(tgt.hd||0)+.14*k;tgt.sp=(tgt.sp||0)-.1*k;}   // cansado: baja la guardia y agacha la cabeza
   if(f.st<35&&!f.move&&f.ground&&!(f.down>0)&&!(f.hitstun>0)){const b=Math.sin(frame*.2);tgt.sp=(tgt.sp||0)-.08-.07*b;tgt.hd=(tgt.hd||0)+.06*b;tgt.aFu=(tgt.aFu||0)-.06*b;tgt.aNu=(tgt.aNu||0)-.06*b;}   // jadea: el pecho sube y baja
   if(f.flA&&f.flT<34){const k=f.flA.k*Math.exp(-f.flT/7)*Math.cos(f.flT*.42),lv=f.hitLv||'mid';           // latigazo amortiguado
     if(lv==='high'){tgt.hd-=.75*k;tgt.sp+=.32*k;tgt.sy+=.3*k*f.flA.s;tgt.hw=(tgt.hw||0)+.7*k*f.flA.s;tgt.aFu-=.25*k;tgt.aNu-=.25*k;}   // la cara se voltea con el golpe
@@ -2628,15 +2655,16 @@ function draw3D(f){
 }
 // sombra en el piso que sigue al cuerpo: mancha suave entre los pies y la cadera (se estira al caer o patear) + contacto oscuro bajo cada pie apoyado
 function r3Shadow(f,M){const v=new R3.T.Vector3(),c=R3.cam,P=M.probes,pt=[];
-  for(const i of[0,1,2,3,8,10,11,12]){const q=P[i];if(!q)continue;q.getWorldPosition(v);v.project(c);
-    pt.push({x:f.x+((v.x+1)/2*R3.CW-R3.ax)*f.facing,h:GY-(f.y+(1-v.y)/2*R3.CH-R3.ay),i});}
+  const wy0=M.root.position.y;for(const i of[0,1,2,3,8,10,11,12]){const q=P[i];if(!q)continue;q.getWorldPosition(v);const wy=v.y;v.project(c);const sy=f.y+(1-v.y)/2*R3.CH-R3.ay;
+    pt.push({x:f.x+((v.x+1)/2*R3.CW-R3.ax)*f.facing,h:GY-sy,sy,wy,i});}
+  const fe=pt.filter(p=>p.i<4&&p.wy<8),gy=fe.length?fe.reduce((s,p)=>s+p.sy,0)/fe.length+2:GY+4;   // la sombra va justo debajo de los pies (con la perspectiva)
   let x0=1e9,x1=-1e9,sx=0,n=0;for(const p of pt){if(p.h>70&&p.i<11)continue;x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);if(p.i<4||p.i>10){sx+=p.x;n++;}}
   const air=Math.max(0,GY-f.y),k=Math.max(.35,1-air/320),cx=n?sx/n:f.x,rw=Math.max(40,(x1-x0)/2+24)*k,cxm=(x0+x1)/2*.5+cx*.5;
-  ctx.fillStyle='rgba(0,0,0,'+(.13*k).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cxm,GY+4,rw+12,11*k,0,0,Math.PI*2);ctx.fill();   // penumbra
-  ctx.fillStyle='rgba(0,0,0,'+(.22*k).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cxm,GY+4,rw*.86,8*k,0,0,Math.PI*2);ctx.fill();     // sombra
-  for(let s=0;s<4;s+=2){const a=pt.find(p=>p.i===s),b=pt.find(p=>p.i===s+1);if(!a||!b)continue;const h=Math.min(a.h,b.h);if(h>26)continue;
-    const al=.42*(1-Math.max(0,h)/26);ctx.fillStyle='rgba(8,6,12,'+al.toFixed(3)+')';ctx.beginPath();
-    ctx.ellipse((a.x+b.x)/2,GY+3,Math.max(9,Math.abs(a.x-b.x)/2+5),3.2,0,0,Math.PI*2);ctx.fill();}}
+  ctx.fillStyle='rgba(0,0,0,'+(.13*k).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cxm,gy,rw+12,11*k,0,0,Math.PI*2);ctx.fill();   // penumbra
+  ctx.fillStyle='rgba(0,0,0,'+(.22*k).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cxm,gy,rw*.86,8*k,0,0,Math.PI*2);ctx.fill();     // sombra
+  for(let s=0;s<4;s+=2){const a=pt.find(p=>p.i===s),b=pt.find(p=>p.i===s+1);if(!a||!b)continue;const h=Math.min(a.wy,b.wy)+(GY-f.y);if(h>26)continue;
+    const al=.5*(1-Math.max(0,h)/26);ctx.fillStyle='rgba(8,6,12,'+al.toFixed(3)+')';ctx.beginPath();
+    ctx.ellipse((a.x+b.x)/2,Math.max(a.sy,b.sy)+1.5,Math.max(9,Math.abs(a.x-b.x)/2+6),3.6,0,0,Math.PI*2);ctx.fill();}}   // contacto bajo cada pie, donde de verdad pisa
 // estela del golpe: sigue al puño o al pie que va al frente, con el color de la fuerza del golpe (chico blanco, mediano amarillo, fuerte naranja)
 const TRC={L:'225,242,255',M:'255,214,90',H:'255,120,50'};
 function strikeTrail(f,M){const m=f.move,T=f.str_||(f.str_=[]);
@@ -3917,7 +3945,7 @@ function cpuInput(f,o){const inp={left:0,right:0,up:0,down:0};for(const k of BTN
   if(o.move&&o.mf<4&&dist<170&&actionable(f)&&f.st>20&&R()<.02*lv.dodge){inp.lp=1;inp.lk=1;return inp;}
   if(!f.koed&&(f.down>0&&f.downT<=6||f.crumple>0&&f.crK==='back'&&f.crumple<8||f.juggle&&f.vy>0)&&R()<.03*(1+Math.max(0,cpuLevel))){inp.dg=1;return inp;}   // la CPU también se recupera rodando
   if(f.move&&f.move.palSpin&&f.pal&&f.pal.hold){if(f.pal.cpuT==null)f.pal.cpuT=dist>260?PAL_MAX:24+Math.floor(R()*126);if(f.pal.t<f.pal.cpuT){inp.sp=1;if(dist>90)inp[fwd]=1;}return inp;}   // gira lo que quiera y avienta
-  if(f.move&&f.move.followUps&&f.move.followUps.X&&f.hitConf&&f.mf>=(f.move.remateFrom||0)&&R()<.5*lv.react){inp.sp=1;inp[fwd]=1;return inp;}   // remate (→ + X)
+  if(f.move&&f.move.followUps&&f.move.followUps.X&&f.hitConf&&f.mf>=(f.move.remateFrom||0)&&redOK(f)&&R()<.5*lv.react){inp.sp=1;inp[fwd]=1;return inp;}   // remate (→ + X)
   if(f.mp>=200&&!(f.maxT>0)&&dist<160&&actionable(f)&&R()<.01*lv.aggr){inp.sp=1;inp.dg=1;return inp;}
   if(f.blockstun>0&&f.mp>=STOCK&&R()<.04*lv.react){inp.hp=1;inp.hk=1;return inp;}
   if(o.move&&o.mf<4&&dist<150&&actionable(f)&&f.st>30&&R()<.025*lv.dodge*P.dodge){inp[R()<.5?fwd:back]=1;inp.dg=1;return inp;}
