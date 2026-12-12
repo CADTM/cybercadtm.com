@@ -108,6 +108,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-11 · ALCANCE REAL: los golpes normales sólo conectan si el puño/pie/codo/rodilla de verdad toca al rival; el brazo o pierna se estira hasta donde pega (IK); menos giro de cadera; medios y fuertes meten un paso al frente (más alcance que los débiles).
 // 2026-12-11 · RICARDO: ya no es auditoría ni check list — X = Supervisión de calidad (carpetazos «¡FALTA FIRMA!» y remate con hadouken de hoja); ↓X = Hadouken que avienta una hoja «FALTA FIRMA».
 // 2026-12-10 · STEAM DECK: junta los controles repetidos, cruceta de mandos no estándar, botones configurables (Opciones → Botones del control), esconde los botones táctiles cuando usas control.
 // 2026-12-10 · SUPERVIVENCIA (peleas de 1 round seguidas, la vida se queda +25% entre peleas, récord por peleador) · casilla AL AZAR en la selección · CPU QUE APRENDE tus golpes repetidos (fuerte en difícil) · menú principal en 5 columnas.
@@ -843,7 +844,9 @@ function step(f,inp,press){
     if(m.packs&&m.packs.includes(f.mf)){const vx=9.5*f.facing;shots.push({owner:f,kind:'pack',x:f.x+f.facing*40,y:f.y-140,vx,vy:-2.2,r:12,rot:0,mv:{...PACK_MV,id:'pack'},life:0});}
     if(m.smoke&&f.mf>=(m.smokeFrom||m.startup)&&f.mf<=(m.total||m.startup+m.active)&&f.mf%2===0)for(let i=0;i<3;i++)parts.push({x:f.x+f.facing*(18+Math.random()*20),y:f.y-160+Math.random()*12,vx:f.facing*(2.5+Math.random()*4),vy:-(Math.random()*1.4),l:0,m:26+Math.random()*16,s:12,pal:SMOKE});
     if(f.chase>0){f.chase--;if(f.ground)f.vx=3.8*f.facing;} // al encadenar, persigue al rival que sale empujado
-    if(m.step&&f.mf>=m.step[0]&&f.mf<=m.step[1])f.vx=Math.max(m.step[2],f.chase>0?3.8:0)*f.facing; // paso al frente del golpe
+    const SK=m.special||m.super||m.grab||m.cgrab||m.prov||m.taunt||!f.ground||f.def.static?0:m.str==='H'?3.3:m.str==='M'?2.3:0;   // los golpes medios y fuertes meten el cuerpo: más alcance que los débiles
+    if(m.step&&f.mf>=m.step[0]&&f.mf<=m.step[1])f.vx=Math.max(m.step[2],SK,f.chase>0?3.8:0)*f.facing; // paso al frente del golpe
+    else if(SK&&!m.lunge&&f.mf>=1&&f.mf<=m.startup)f.vx=Math.max(SK,f.chase>0?3.8:0)*f.facing;
     if(m.lunge){const l=m.lunge.find(q=>f.mf>=q[0]&&f.mf<=q[1]);if(l)f.vx=l[2]*f.facing;}
     if(m.prov&&f.mf===24){EV('taunt',f);const P=PROV[f.def.look]||PROV._;f.st=Math.min(100,f.st+28);if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+f.def.mp*.3);f.gassed=0;
       pops.push({x:f.x,y:f.y-220,t:0,txt:P,c:'#ffd166'});if(f.def.look==='benja')for(let i=0;i<6;i++)parts.push({x:f.x+f.facing*20,y:f.y-160,vx:f.facing*(1+Math.random()*2),vy:-1-Math.random(),l:0,m:34,s:13,pal:SMOKE});}
@@ -1422,7 +1425,7 @@ function update(){
     if(a1&&a2&&!P1.def.static&&!P2.def.static&&P1.aimK&&P1.aimK===P2.aimK&&(a1.mv.str||'M')===(a2.mv.str||'M')){const h1=hurtRaw(P1),h2=hurtRaw(P2);
       if(overlap(a1.r,a2.r)||(h2&&overlap(a1.r,h2)&&h1&&overlap(a2.r,h1)))clash(P1,P2,a1,a2);}}
   for(const [a,d] of [[P1,P2],[P2,P1]]){const ah=activeHit(a),h=hurt(d);
-    if(ah&&h&&overlap(ah.r,h)){a.hitDone[ah.i]=true;applyHit(a,d,ah.mv,ah.r.x+ah.r.w/2,ah.r.y+ah.r.h/2,false);}
+    if(ah&&h&&overlap(ah.r,h)&&limbTouch(a,ah,h)){a.hitDone[ah.i]=true;applyHit(a,d,ah.mv,ah.r.x+ah.r.w/2,ah.r.y+ah.r.h/2,false);}
     else if(ah&&d.dodge&&!d.def.static){const r=hurtRaw(d);if(r&&overlap(ah.r,r)){a.hitDone[ah.i]=true;
       if(!d.dodge.ev&&d.dodge.dir<0&&!a.def.static&&a.ground&&d.ground&&Math.abs(a.x-d.x)<140)startSwap(d,a);
       else if(!d.dodge.ev){d.dodge.ev=true;const pf=d.dodge.t<=6&&!d.dodge.tired;d.counterT=pf?70:45;d.mp=Math.min(d.def.mp||0,d.mp+(pf?22:10));
@@ -2320,8 +2323,8 @@ function aimPose(f,m,P){if(!f.aimD||f.aimY==null)return;const ws=windows(m),w0=w
 function movePose(f,m){const P=movePose0(f,m);if(!P||m.monkey||m.daimonSeq||m.angelSeq||m.angelRun||m.sillaSeq||m.pelosSeq||m.ricSeq||m.ricRun)return P;aimPose(f,m,P);
   if(!m.special&&!m.super&&!m.grab&&!m.prov&&!m.taunt&&!m.airMove&&f.ground){const ws=windows(m);if(ws.length&&ws[0].box){const a=ws[0],z=ws[ws.length-1],t=f.mf,E=m.str==='H'?1:m.str==='M'?.75:.5,   // giro de cadera y hombros: el golpe sale del cuerpo
       k=(t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/10))*E;
-      if(k>0){if(f.aimK==='K'||/kick|teep|knee|spin|sweep/.test((MOVE3[m.id]||[])[1]||m.pose||'')){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P.hy=(P.hy||0)+(s==='N'?.42:.22)*k;P.sy=(P.sy||0)+(s==='N'?.3:.12)*k;}
-        else{const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,rear=eN>eF;P.sy=(P.sy||0)+(rear?.48:-.28)*k;P.hy=(P.hy||0)+(rear?.3:-.12)*k;P.sp=(P.sp||0)-.08*k;}}}}
+      if(k>0){if(f.aimK==='K'||/kick|teep|knee|spin|sweep/.test((MOVE3[m.id]||[])[1]||m.pose||'')){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P.hy=(P.hy||0)+(s==='N'?.2:.1)*k;P.sy=(P.sy||0)+(s==='N'?.14:.06)*k;P.sp=(P.sp||0)-.06*k;}
+        else{const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,rear=eN>eF;P.sy=(P.sy||0)+(rear?.22:-.12)*k;P.hy=(P.hy||0)+(rear?.14:-.06)*k;P.sp=(P.sp||0)-.12*k;}}}}
   if(m.bigKick){const ws=windows(m),a=ws[0],z=ws[ws.length-1],t=f.mf,k=t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/8);if(k>0){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P['l'+s+'s']=(P['l'+s+'s']||0)*(1-.6*k);P['l'+s+'t']=(P['l'+s+'t']||0)+.15*k;P.sy=(P.sy||0)+.25*k;}}   // patada fuerte: pierna bien estirada y cadera metida
   const c=(k,a,b)=>{if(typeof P[k]==='number')P[k]=Math.max(a,Math.min(b,P[k]));};
   c('sy',-1.15,1.15);c('hy',-.75,.75);c('sp',-.95,.5);c('hd',-.5,.6);for(const s of['F','N']){c('a'+s+'u',-.9,2.7);c('a'+s+'f',0,2.8);c('a'+s+'x',-1.1,1.6);}return P;}
@@ -2430,6 +2433,29 @@ function r3IK(f,M,T){const o=T.o,tg=o&&o.headG;if(!tg)return null;const s=T.side
   const keys=['a'+s+'u','a'+s+'f','sp','a'+s+'x'];let best=err(),st=.3;
   for(let it=0;it<7&&best>2;it++){let imp=false;for(const k of keys){for(const d of[st,-st]){const old=P[k]||0;P[k]=old+(k==='sp'?d*.6:k.endsWith('x')?d*.5:d);const e=err();if(e<best-.3){best=e;imp=true;}else P[k]=old;}}if(!imp)st*=.5;}
   return P;}
+// ===== ALCANCE REAL: el puño o el pie de verdad llega a donde pega el golpe (y sólo conecta si toca) =====
+function strikeIK(f){const m=f.move;if(!m||m.special||m.super||m.grab||m.cgrab||m.prov||m.taunt||m.burla||m.palSpin||m.drill||m.blow||!f.def||f.def.static)return null;
+  const ws=windows(m);if(!ws.length)return null;const a=ws[0],z=ws[ws.length-1],t=f.mf;if(!a.box||a.box.x<-500)return null;
+  const pn=((MOVE3[m.id]||[])[1]||m.pose||'')+' '+m.id;if(/knee|rodill|tope|elbow|codazo|hombro|shoulder/i.test(pn))return null;
+  const w0=ws.find(w=>t<=w.e+2)||z,bx=w0.box;if(!bx||bx.w>=100&&bx.h>=80)return null;   // ataques con todo el cuerpo: no
+  const k=t<a.s?ease(Math.max(0,(t-a.s*.45)/Math.max(1,a.s*.55))):t<=z.e+2?1:Math.max(0,1-(t-z.e-2)/8);if(k<=.02)return null;
+  const kick=/kick|teep|sweep|airK|spin|sobat|patada|barrida|round|forward|short|joudan|geri|tatsu/i.test(pn)||f.aimK==='K';
+  let x=f.x+f.facing*(bx.x+bx.w-6),y=f.y+bx.y+bx.h/2;const o=f===P1?P2:P1,h=o&&hurtRaw(o);
+  if(h&&Math.abs(o.y-f.y)<160){const near=f.facing>0?h.x:h.x+h.w,c=near+f.facing*12;if((c-f.x)*f.facing<(x-f.x)*f.facing&&(c-f.x)*f.facing>20)x=c;}   // si está más cerca, el golpe se queda en su cuerpo
+  return{x,y,k,kick};}
+function r3IKpt(f,M,S){const leg=S.kick,cur=M.cur,side=leg?((cur.lFt||0)>=(cur.lNt||0)?'f':'n'):(((cur.aNu||0)-(cur.aNf||0)*.5)>((cur.aFu||0)-(cur.aFf||0)*.5)?'n':'f'),s=side==='n'?'N':'F';
+  const tx=(S.x-f.x)*f.facing+R3.ax,ty=S.y-f.y+R3.ay,P={...cur};
+  const end=leg?()=>r3Img(M.leg[side].ft,15,-DIM.foot*.5,0):()=>r3Img(M.arm[side].hand,0,-4,0);
+  const err=()=>{r3Apply(M,P);M.root.updateMatrixWorld(true);const q=end();return Math.hypot(q.x-tx,q.y-ty);};
+  const keys=leg?['l'+s+'t','l'+s+'s','sp']:['a'+s+'u','a'+s+'f','a'+s+'x','sp'];let best=err(),st=.35;
+  for(let it=0;it<7&&best>3;it++){let imp=false;for(const k of keys){for(const d of[st,-st]){const old=P[k]||0;P[k]=old+(k==='sp'?d*.5:d);
+    if(k==='sp'&&Math.abs(P[k]-(cur.sp||0))>.45){P[k]=old;continue;}const e=err();if(e<best-.3){best=e;imp=true;}else P[k]=old;}}if(!imp)st*=.5;}
+  P._keys=keys;return P;}
+// ¿el puño/pie/codo/rodilla de verdad toca al rival? (si no hay dibujo reciente, se usa la caja de siempre)
+function limbTouch(a,ah,h){const L=a.lb,m=ah.mv;if(!L||frame-L.fr>3||!m||m.special||m.super||m.grab||m.cgrab||m.palSpin||m.drill||a.def.static)return true;
+  if(ah.r.w>=100&&ah.r.h>=80)return true;
+  const px=8,py=12;for(const q of[...L.h,...L.k,...L.e])if(q[0]>=h.x-px&&q[0]<=h.x+h.w+px&&q[1]>=h.y-py&&q[1]<=h.y+h.h+py)return true;
+  return false;}
 function pose3(f){
   const G=guardOf(f);f.ikT=null;
   if(introT>0&&f.def.look==='garnacho'&&scene==='fight'&&!f.move){const P={...PZ.intim};P.sp+=.015*Math.sin(frame*.06);return P;}   // en la presentación: serio e intimidante
@@ -2541,8 +2567,11 @@ function draw3D(f){
   const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move||f.hitstun>0||f.dodge?.62:.32)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
   r3Apply(M,M.cur);
   if(f.ikT&&f.ikT.w>.02&&f.ikT.o&&f.ikT.o.headG){const P=r3IK(f,M,f.ikT);if(P){const w=Math.min(1,f.ikT.w),Q={...M.cur};for(const k of['aFu','aFf','aFx','aNu','aNf','aNx','sp'])if(P[k]!=null)Q[k]=(M.cur[k]||0)+(P[k]-(M.cur[k]||0))*w;r3Apply(M,Q);}}
+  else{const S=strikeIK(f);if(S){const P=r3IKpt(f,M,S),Q={...M.cur};for(const k of P._keys)Q[k]=(M.cur[k]||0)+((P[k]||0)-(M.cur[k]||0))*S.k;r3Apply(M,Q);}}   // el golpe llega hasta donde pega
   M.root.rotation.y=f.move&&f.move.palSpin&&f.pal&&f.pal.hold?f.pal.a%(Math.PI*2):f.move&&f.move.tatsu&&!f.ground?(f.mf*.55)%(Math.PI*2):0;   // remolino / tatsumaki   // remolino: gira todo el cuerpo con la tarima
   M.root.updateMatrixWorld(true);f.headG=r3FacePos(f,M);
+  {const g=(o,x,y,z)=>{const q=r3Img(o,x,y,z);return[f.x+(q.x-R3.ax)*f.facing,f.y+(q.y-R3.ay)];};   // dónde quedan de verdad puños y pies (para que el golpe sólo conecte si toca)
+    f.lb={fr:frame,h:[g(M.arm.f.hand,0,-5,0),g(M.arm.n.hand,0,-5,0)],k:[g(M.leg.f.ft,15,-DIM.foot*.5,0),g(M.leg.n.ft,15,-DIM.foot*.5,0)],e:[g(M.arm.f.fo,0,0,0),g(M.arm.n.fo,0,0,0),g(M.leg.f.sh,0,0,0),g(M.leg.n.sh,0,0,0)]};}
   if(M.saw)M.saw.visible=!!(f.move&&f.move.saw);if(M.mouse)M.mouse.visible=!!(f.move&&f.move.mouseW);if(M.pie)M.pie.visible=!!(f.move&&f.move.pie);if(M.cig)M.cig.visible=f.victory>0||!!(f.move&&f.move.cig);if(M.drill){M.drill.visible=!!(f.move&&f.move.drill);if(M.drill.visible){if(M.drill.bit)M.drill.bit.rotation.y+=1.1;const qh=new THREE.Quaternion(),qr=new THREE.Quaternion();M.drill.parent.getWorldQuaternion(qh);M.root.getWorldQuaternion(qr);M.drill.quaternion.copy(qh.invert().multiply(qr));}}if(M.ham)M.ham.visible=!!(f.move&&f.move.hammer);if(M.clip)M.clip.visible=!!(f.move&&f.move.ricSeq&&f.mf>=RIC.clip-2&&f.mf<RIC.kicks[0][0]-6);if(M.pal)M.pal.visible=!!(f.move&&f.move.palSpin&&f.pal&&!f.pal.out);
   if(M.lids)r3Eyes(f,M);
   if(M.brows)r3Face(f,M);
