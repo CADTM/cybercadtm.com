@@ -109,6 +109,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-12 · REACCIONES SEGÚN EL GOLPE: en la cara la cabeza se va para atrás y se voltea, con las manos a la cara; en la panza se dobla y se abraza la panza. Al acabarse el tiempo o en el K.O. nadie empieza golpes nuevos, pero el que ya iba termina y puede conectar; la pose de victoria sale después del letrero. Barra de poder todavía más lenta.
 // 2026-12-12 · PELEA MÁS REAL: brincos a la altura real (~70%), doble toque para correr más fácil, movimientos más suaves y giro del cuerpo al voltearse, la barra de poder se llena a la mitad de rápido, las caídas siguen la fuerza del golpe (se arrastra y tarda más en levantarse si fue fuerte, se levanta por partes) y RODADA DE RECUPERACIÓN con el botón de giro al caer.
 // 2026-12-11 · ALCANCE REAL: los golpes normales sólo conectan si el puño/pie/codo/rodilla de verdad toca al rival; el brazo o pierna se estira hasta donde pega (IK); menos giro de cadera; medios y fuertes meten un paso al frente (más alcance que los débiles).
 // 2026-12-11 · RICARDO: ya no es auditoría ni check list — X = Supervisión de calidad (carpetazos «¡FALTA FIRMA!» y remate con hadouken de hoja); ↓X = Hadouken que avienta una hoja «FALTA FIRMA».
@@ -1001,7 +1002,7 @@ function applyHit(att,def,mv,px,py,fromShot){
     const st=att.def.stats,pw=st?st.str/18:1;
     const scale=mv.super?Math.max(.8,1-.03*(def.combo-1)):Math.max(.4,1-.1*(def.combo-1)),dmg=Math.round(mv.dmg*scale*pw*(ct?1.2:1)*(att.move&&att.move.tired?.75:1)*(att.maxT>0?(mv.super?1.5:1.2):1));
     if(!mv.super&&!def.def.static&&!(def.dizzy>0)){const sl=mv.str||STR[mv.id]||'M';def.stun=Math.min(120,def.stun+(sl==='H'?30:sl==='M'?13:5)*(chained?1.25:1));}
-    def.hp=Math.max(0,def.hp-dmg);def.flash=6;def.lastHit=0;def.dizzy=0;def.flT=0;def.flA={k:Math.max(.45,Math.min(1.5,dmg/85)),s:Math.random()<.5?-1:1};if(att.def.mp)att.mp=Math.min(att.def.mp,att.mp+(mv.special?1.5:6));if(def.def.mp)def.mp=Math.min(def.def.mp,def.mp+3.5);
+    def.hp=Math.max(0,def.hp-dmg);def.flash=6;def.lastHit=0;def.dizzy=0;def.flT=0;def.flA={k:Math.max(.45,Math.min(1.5,dmg/85)),s:Math.random()<.5?-1:1};if(att.def.mp)att.mp=Math.min(att.def.mp,att.mp+(mv.special?1:4));if(def.def.mp)def.mp=Math.min(def.def.mp,def.mp+2.5);
     def.hitstun=mv.hitstun+(ct==='counter'?6:ct==='punish'?4:0);if(mv.dizzyHit)def.dzNext=mv.dizzyHit;EV('hit',att,def,mv);
     if(mv.pie){def.pieT=110;pops.push({x:def.x,y:def.y-230,t:0,txt:'¡PASTELAZO!',c:'#fffaf0'});}
     if(mv.hammer){pops.push({x:def.x,y:def.y-220,t:0,txt:'¡PIII!',c:'#ff6b6b'});sfx('squeak');}
@@ -1411,6 +1412,7 @@ function update(){
   if(LOCAL2P&&!P2.def.static){i2=keys2;for(const k of BTN)press2[k]=buf2[k]>0;press2.throw=press2.hp||press2.hk;}
   else if(recNow){i2=recInp;for(const k of BTN)press2[k]=!!i2[k];press2.throw=press2.hp||press2.hk;}
   else{i2=P2.def.static?{left:0,right:0,up:0,down:0}:mode==='online'?netInput2():mode==='vs'?cpuInput(P2,P1):dummyInput(P2,P1);for(const k of BTN)press2[k]=!!i2[k];if(i2.throw){press2.hp=true;}press2.throw=press2.hp;}
+  if(roundRes&&(mode==='vs'||mode==='online')){const Z={left:0,right:0,up:0,down:0};i1=Z;i2=Z;for(const k of BTN){press1[k]=false;press2[k]=false;}press1.throw=press2.throw=false;}   // se acabó: no hay golpes nuevos (los que ya iban sí terminan)
   for(const f of [P1,P2]){const o=f===P1?P2:P1;if(f.turnLag>0){f.turnLag--;continue;}if(actionable(f)&&f.ground)f.facing=o.x>=f.x?1:-1;}
   const wasMove=!!P1.move;
   const wasMove2=!!P2.move;step(P1,i1,press1);if(P2.def.static)staticTick(P2);else step(P2,i2,press2);
@@ -1459,7 +1461,7 @@ function update(){
     if(f.hitstun<=0&&!f.juggle&&f.lastHit>60){f.combo=0;if(infLife&&f.hp<f.def.health)f.hp=Math.min(f.def.health,f.hp+20);}
     if(mode==='train'&&!infLife&&f.hp<=0&&f.lastHit>90)f.hp=f.def.health;
     if(f.hp<(f.hpPrev===undefined?f.hp:f.hpPrev))f.hpHold=36;f.hpPrev=f.hp;if(f.hp>f.shown)f.shown=f.hp;else if(f.hpHold>0)f.hpHold--;else f.shown+=(f.hp-f.shown)*.12;
-    if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+(infLife?.6:.006));if(f.spCD>0)f.spCD--;if(f.spMsg>0)f.spMsg--;
+    if(f.def.mp)f.mp=Math.min(f.def.mp,f.mp+(infLife?.6:.004));if(f.spCD>0)f.spCD--;if(f.spMsg>0)f.spMsg--;
     if(f.maxT>0){f.maxT--;if(frame%3===0)parts.push({x:f.x+(Math.random()-.5)*60,y:f.y-20-Math.random()*170,vx:0,vy:-1.4,l:0,m:22,s:6,pal:['#fff3b0','#ffd04d','#ff9d3d']});if(f.maxT===0)pops.push({x:f.x,y:f.y-210,t:0,txt:'FIN DEL MAX',c:'#c9c6dc'});}if(f.pieT>0)f.pieT--;
     if(f.victory>0&&f.def.look==='murillo'&&frame%7===0&&(frame%150)>20&&(frame%150)<110){const h=BODY(f).h||1;parts.push({x:f.x+f.facing*(frame%150<50?12:30)*h,y:f.y-(frame%150<50?182:150)*h,vx:f.facing*.25+(Math.random()-.5)*.3,vy:-.9,l:0,m:60,s:13,pal:SMOKE});}
   }
@@ -2197,8 +2199,8 @@ Object.assign(PZ,{
   airK:pz({lNt:1.12,lNs:-.05,lFt:1.5,lFs:-2.3,sp:.22,hy:.3}),airKnee:pz({lNt:1.95,lNs:-2.45,lFt:.25,lFs:-.6,sp:-.25,aFu:1.2,aFf:.5,aNu:1.2,aNf:.5}),
   block:pz({aFu:1.08,aFf:2.62,aFx:.48,aNu:.98,aNf:2.68,aNx:.48,sp:-.28,hd:-.22,sy:-.1}),
   cblock:pz({lFt:1.28,lFs:-2.05,lNt:.92,lNs:-1.95,sp:-.5,hd:-.1,aFu:1.1,aFf:2.6,aFx:.45,aNu:1.0,aNf:2.65,aNx:.45}),
-  hitHigh:pz({sp:.5,hd:.55,sy:.2,aFu:.4,aFf:1.4,aNu:.28,aNf:1.2,lFt:.2,lFs:-.2}),
-  hitMid:pz({sp:-.62,hd:.2,aFu:.18,aFf:1.7,aNu:.12,aNf:1.85,lFt:.48,lFs:-.62,lNt:-.15,lNs:-.4}),
+  hitHigh:pz({sp:.42,hd:.75,sy:.28,hy:.08,aFu:1.45,aFf:2.3,aFx:.28,aNu:1.32,aNf:2.4,aNx:.32,lFt:.24,lFs:-.3,lNt:-.12,lNs:-.2}),   // golpe en la cara: cabeza para atrás y manos a la cara
+  hitMid:pz({sp:-.9,hd:.42,aFu:.62,aFf:1.95,aFx:.42,aNu:.52,aNf:2.05,aNx:.45,lFt:.58,lFs:-.85,lNt:-.08,lNs:-.62}),   // golpe en la panza: se dobla y se abraza la panza
   hitLow:pz({lFt:.65,lFs:-1.05,sp:-.18,hd:.12,aFu:.5,aFf:1.9}),
   lowRun:pz({sp:-.78,hd:-.35,sy:.05,aFu:-.25,aFf:.15,aFx:.12,aNu:-.4,aNf:.1,aNx:.12,lFt:.95,lFs:-1.25,lNt:-.25,lNs:-.9}),   // agachado, brazos colgando
   sitP:pz({sp:-.12,hd:.22,sy:-.15,aFu:.95,aFf:1.75,aFx:.25,aNu:.85,aNf:1.9,aNx:.3,lFt:1.5,lFs:-1.45,lNt:1.4,lNs:-1.5}),   // sentado tecleando
@@ -2475,7 +2477,8 @@ function strikeIK(f){const m=f.move;if(!m||m.special||m.super||m.grab||m.cgrab||
   const pn=((MOVE3[m.id]||[])[1]||m.pose||'')+' '+m.id;if(/knee|rodill|tope|elbow|codazo|hombro|shoulder/i.test(pn))return null;
   const w0=ws.find(w=>t<=w.e+2)||z,bx=w0.box;if(!bx||bx.w>=100&&bx.h>=80)return null;   // ataques con todo el cuerpo: no
   const k=t<a.s?ease(Math.max(0,(t-a.s*.45)/Math.max(1,a.s*.55))):t<=z.e+2?1:Math.max(0,1-(t-z.e-2)/8);if(k<=.02)return null;
-  const kick=/kick|teep|sweep|airK|spin|sobat|patada|barrida|round|forward|short|joudan|geri|tatsu/i.test(pn)||f.aimK==='K';
+  const sp=(MOVE3[m.id]||[])[1]||m.pose||'',punchP=/jab|cross|hook|upper|body(jab|cross)|shovel|smash|chop|slap|^hb|strong|straight|fierce|bolado|hado|shove|onetwo|gazelle/i.test(sp),kickP=/kick|teep|sweep|airK|spin|sobat|axe/i.test(sp);
+  const kick=kickP?true:punchP?false:(/kick|teep|sweep|airK|spin|sobat|patada|barrida|round|forward|short|joudan|geri|tatsu/i.test(pn)||f.aimK==='K');
   let x=f.x+f.facing*(bx.x+bx.w-6),y=f.y+bx.y+bx.h/2;const o=f===P1?P2:P1,h=o&&hurtRaw(o);
   if(h&&Math.abs(o.y-f.y)<160){const near=f.facing>0?h.x:h.x+h.w,c=near+f.facing*12;if((c-f.x)*f.facing<(x-f.x)*f.facing&&(c-f.x)*f.facing>20)x=c;}   // si está más cerca, el golpe se queda en su cuerpo
   return{x,y,k,kick};}
@@ -2545,7 +2548,7 @@ function pose3(f){
 const JL={aFu:[-1.1,3.15],aNu:[-1.1,3.15],aFf:[.02,2.95],aNf:[.02,2.95],aFx:[-1.6,1.6],aNx:[-1.6,1.6],lFt:[-1.2,2.5],lNt:[-1.2,2.5],lFs:[-2.65,-.02],lNs:[-2.65,-.02],sp:[-1.15,.75],hd:[-.75,.75],ftF:[-1.8,1.2],ftN:[-1.8,1.2]};
 function r3Apply(M,p){p={...p};for(const k in JL)if(p[k]!=null)p[k]=Math.max(JL[k][0],Math.min(JL[k][1],p[k]));   // límites del cuerpo humano
   const H=M.hips,A=M.arm,Lg=M.leg;
-  H.rotation.set(0,p.hy,p.rz);M.spine.rotation.set(0,p.sy-p.hy,p.sp);M.neck.rotation.set(0,0,p.hd*.4);M.head.rotation.set(0,-p.sy*.35,p.hd*.6);
+  H.rotation.set(0,p.hy,p.rz);M.spine.rotation.set(0,p.sy-p.hy,p.sp);M.neck.rotation.set(0,0,p.hd*.4);M.head.rotation.set(0,-p.sy*.35+(p.hw||0),p.hd*.6);
   A.f.up.rotation.set(-p.aFx,0,p.aFu);A.f.fo.rotation.set(0,0,p.aFf);
   A.n.up.rotation.set(p.aNx,0,p.aNu);A.n.fo.rotation.set(0,0,p.aNf);A.f.hand.rotation.y=p.wrF||0;A.n.hand.rotation.y=p.wrN||0;
   Lg.f.th.rotation.set(p.lFx,0,p.lFt);Lg.f.sh.rotation.set(0,0,p.lFs);Lg.f.ft.rotation.set(0,0,-(p.lFt+p.lFs)+(p.ftF||0)*.35);
@@ -2594,11 +2597,12 @@ function draw3D(f){
   const tgt={...pose3(f)};
   if(f.st<35&&!f.move&&f.ground&&!(f.down>0)&&!(f.hitstun>0)){const b=Math.sin(frame*.2);tgt.sp=(tgt.sp||0)-.08-.07*b;tgt.hd=(tgt.hd||0)+.06*b;tgt.aFu=(tgt.aFu||0)-.06*b;tgt.aNu=(tgt.aNu||0)-.06*b;}   // jadea: el pecho sube y baja
   if(f.flA&&f.flT<34){const k=f.flA.k*Math.exp(-f.flT/7)*Math.cos(f.flT*.42),lv=f.hitLv||'mid';           // latigazo amortiguado
-    if(lv==='high'){tgt.hd-=.75*k;tgt.sp+=.32*k;tgt.sy+=.3*k*f.flA.s;tgt.aFu-=.25*k;tgt.aNu-=.25*k;}
+    if(lv==='high'){tgt.hd-=.75*k;tgt.sp+=.32*k;tgt.sy+=.3*k*f.flA.s;tgt.hw=(tgt.hw||0)+.7*k*f.flA.s;tgt.aFu-=.25*k;tgt.aNu-=.25*k;}   // la cara se voltea con el golpe
     else if(lv==='mid'){tgt.sp-=.62*k;tgt.hd+=.35*k;tgt.aFu+=.15*k;tgt.lFs-=.25*k;tgt.lNs-=.2*k;}
     else{tgt.lFs-=.5*k;tgt.lNs-=.35*k;tgt.lFt+=.2*k;tgt.sp-=.22*k;}}
   if(f.koed&&f.juggle){tgt.rz=(tgt.rz||0)+Math.min(1.4,(f.flT||0)*.04);tgt.hd-=.4;tgt.aFu+=.6;tgt.aNu+=.4;tgt.lFt+=.3;}
-  tgt.by=tgt.by||0;
+  if(f.hitstun>0&&f.hitLv==='high'&&f.flA)tgt.hw=(tgt.hw||0)+.5*f.flA.s*Math.min(1,f.hitstun/8);   // se queda con la cara volteada mientras se recupera
+  tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;
   if(!M.cur||M.lastF!==f){M.cur={...tgt};M.lastF=f;}
   const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move?.46:f.hitstun>0||f.dodge?.5:.28)*Math.min(1,fightSpeed()+.12)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
   r3Apply(M,M.cur);
@@ -3339,7 +3343,7 @@ function tick(){
   if(scene==='fight'&&mode==='online'&&!NET.host){netGuestTick();return;}
   if(scene==='fight'&&(!paused||mode==='online')){
     if(introT>0){introT--;frame++;if(introT===30)shake=6;if(introT===1)for(const f of[P1,P2])if(f&&f.def.look==='garnacho')pops.push({x:f.x,y:f.y-215,t:0,txt:'¡NAAA, ES BROMA!',c:'#c86bff'});return;}
-    if(KO){KO.t++;if(KO.t===150&&mode==='vs'&&REC.length>40){LASTKO=REC.slice(-220);startReplay(LASTKO);return;}if(KO.slow>0){KO.slow--;KO.acc+=.22;if(KO.slow===0){if(roundRes&&roundRes.winner)(roundRes.winner===1?P1:P2).victory=999;}
+    if(KO){KO.t++;if(KO.t===150&&mode==='vs'&&REC.length>40){LASTKO=REC.slice(-220);startReplay(LASTKO);return;}if(KO.slow>0){KO.slow--;KO.acc+=.22;if(KO.slow===0){if(roundRes&&roundRes.winner)roundRes.vic=roundRes.winner;}
       if(KO.acc<1){frame++;for(const p of parts){p.x+=p.vx*.22;p.y+=p.vy*.22;p.l+=.22;}if(mode==='online'&&NET.host&&frame%2===0)netSend({t:'st',s:netSnap()});if(endT)endT--;return;}KO.acc-=1;}}
     else if(SLOW>0){SLOW--;slowAcc+=.34;   // esquiva perfecta: cámara lenta
       if(slowAcc<1){frame++;for(const p of parts){p.x+=p.vx*.34;p.y+=p.vy*.34;p.l+=.34;}if(mode==='online'&&NET.host&&frame%2===0)netSend({t:'st',s:netSnap()});return;}slowAcc-=1;}
@@ -3348,8 +3352,9 @@ function tick(){
       if(P2.hp<=0){endT=80;P1.victory=200;}else if(timeLeft===0)endT=50;}
     if((mode==='vs'||(mode==='online'&&NET.host))&&!endT){timeLeft=Math.max(0,timeLeft-1);
       if(P1.hp<=0||P2.hp<=0||timeLeft===0){const w=P1.hp===P2.hp?0:P1.hp>P2.hp?1:2,ko=P1.hp<=0||P2.hp<=0;roundRes={winner:w,ko,round:match.round};EV('round',roundRes);
-        if(ko&&w)startKO(w===1?P1:P2,w===1?P2:P1);else if(ko){KO={t:0,w:null,l:P1,slow:90,acc:0};}else{hitstop=30;if(w)(w===1?P1:P2).victory=999;}
+        if(ko&&w)startKO(w===1?P1:P2,w===1?P2:P1);else if(ko){KO={t:0,w:null,l:P1,slow:90,acc:0};}else{hitstop=30;if(w)roundRes.vic=w;roundRes.vicAt=endT;}
         endT=ko?300:200;}}
+    if(roundRes&&roundRes.vic&&(roundRes.ko?!(KO&&KO.slow>0):endT<165)){const Wn=roundRes.vic===1?P1:P2;if(!Wn.move&&!(Wn.hitstun>0)&&Wn.ground&&!Wn.dash&&!Wn.dodge){Wn.victory=999;roundRes.vic=0;}}   // pose de victoria cuando ya salió el letrero y terminó su golpe
     if(mode==='online'&&NET.host&&frame%2===0)netSend({t:'st',s:netSnap()});
     if(endT&&--endT===0){
       if(TEAM.on&&mode==='vs'&&!ARC.on&&TEAM.a.length===3&&match&&roundRes)teamRoundEnd();
