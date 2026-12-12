@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-11 · HOMBROS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la «bola» en el hombro; deltoide esculpido que cubre la articulación y baja en gota hasta la inserción a media altura del brazo, cabeza anterior más llena, lado de afuera abombado y lado del torso aplanado (se mueve con el brazo); trapecio esculpido que baja en pendiente del cuello al hombro, más lleno por la espalda (Jesús conserva su cuello de camisa). Geometrías compartidas por tamaño.
 // 2026-12-10 · CUELLO Y OREJAS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): el cuello ya no es un tubo: esternocleidomastoideos en V de detrás de la oreja al esternón, hueco de la garganta, nuca más plana y base que se abre hacia los trapecios; orejas esculpidas en vez de bolitas: hélix enrollado, antihélix, concha hundida, trago y lóbulo, inclinadas hacia atrás. Geometrías compartidas por tamaño.
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
@@ -1629,6 +1630,28 @@ function r3EarGeo(R,sd){const M=R3.HD||(R3.HD=new Map()),k='e'+R+sd;if(M.has(k))
     P.setXYZ(i,nx*.62*R,ny*1.2*R,nz*.55*R);}
   if(sd<0){g.scale(1,1,-1);const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,a);}}
   g.computeVertexNormals();M.set(k,g);return g;}
+// deltoide esculpido: capa redondeada sobre la articulación (acromion) que baja en gota hasta la inserción a media altura del brazo,
+// cabeza anterior más llena, lado de afuera abombado y lado del torso aplanado. 2 geometrías compartidas por tamaño (cercano/lejano)
+function r3DeltGeo(r,sd){const M=R3.HD||(R3.HD=new Map()),k='d'+r.toFixed(2)+sd;if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.SphereGeometry(1,20,16),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w)),ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);
+    const dn=Math.max(0,-y),tap=1-.58*Math.pow(ss(0,1,dn),1.25);                         // se afila hacia la inserción (forma de gota)
+    let X=x*tap*(x>0?1.1+.08*G(y,-.15,.45):.94),Z=z*tap*(z>0?1.14:.8),Y=y>0?y*.86:y*2.05;   // cabeza anterior, lado de afuera y lado del torso
+    Z+=.42*G(y,-.25,.35)*Math.max(0,z);                                                     // abombado lateral (cabeza media)
+    X-=.18*G(y,.75,.3)*(x<0?1:0);                                                           // corte posterior más plano
+    Z+=.22*ss(.3,1,dn);X+=.1*ss(.3,1,dn);                                                   // la punta baja hacia afuera y al frente (inserción en el húmero)
+    P.setXYZ(i,X*r,Y*r,Z*r);}
+  if(sd<0){g.scale(1,1,-1);const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,a);}}
+  g.computeVertexNormals();M.set(k,g);return g;}
+// trapecio esculpido: pendiente continua del cuello al hombro (alto junto al cuello, baja hacia el acromion), más volumen por la espalda que por el frente
+function r3TrapGeo(W){const M=R3.HD||(R3.HD=new Map()),k='t'+W.toFixed(3);if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.SphereGeometry(1,24,12),P=g.attributes.position,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),Z=z*15*W,az=Math.abs(Z);
+    const h=1.1+4.6*(1-ss(3.5,15*W,az));                                                    // altura: sube hacia el cuello
+    const X=x>0?x*(5.6+.8*ss(6,14,az)):x*(8+.6*(1-ss(4,14,az)));                            // frente (clavícula) más delgado, espalda más llena
+    const Y=y>0?y*h*(x<0?1.08:.9):y*2.4;
+    P.setXYZ(i,X,Y,Z);}
+  g.computeVertexNormals();M.set(k,g);return g;}
 function r3Ear(R,c,L,sd){const e=r3Part(r3EarGeo(R,sd),c,L,.7);e.rotation.z=.2;return e;}
 // cuello con anatomía: esternocleidomastoideos en V (de detrás de la oreja al esternón), hueco de la garganta, nuca recta y base que se abre hacia los trapecios
 function r3NeckGeo(r,h){const M=R3.HD||(R3.HD=new Map()),k='k'+r+'/'+h;if(M.has(k))return M.get(k);
@@ -1835,7 +1858,7 @@ function r3Build(def){
     for(const y of[DIM.torso-3,DIM.torso-7]){const bn=r3Sph(.7,0xe8e8e8,L,0);bn.position.set(15.8,y,0);spine.add(bn);}
   }else{const t=r3Cap(12,DIM.torso-22,C.shirt,L);t.position.y=DIM.torso/2;spine.add(t);const dot=r3Sph(4,C.dark,L,0);dot.position.set(11,32,0);spine.add(dot);}
   spine.add(neck);neck.position.y=DIM.torso;
-  if(isHum&&!isInge){const tr=r3Sph(10,C.shirt,L,.9);tr.scale.set(.75,.32,1.5*W);tr.position.set(-1,DIM.torso-2.5,0);spine.add(tr);}   // trapecios: hombros que bajan del cuello
+  if(isHum&&!isInge){const tr=r3Part(r3TrapGeo(W),C.shirt,L,.9);tr.position.set(-1,DIM.torso-3,0);spine.add(tr);}   // trapecios: pendiente del cuello al hombro
   const nk=isHum?r3Part(r3NeckGeo(isMur?6.2:isEmm||isInge||isBen||isLui||isRic?5.9:isSam?5.4:5.2,DIM.neck+4),C.skin,L,1.2):r3Cyl(5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
   if(isFel){const hp=new T.Mesh(new T.TorusGeometry(8,2,8,18),r3Mat(C.dark,L));hp.rotation.x=Math.PI/2;hp.rotation.y=-.25;hp.position.y=1;neck.add(hp);
     for(const z of[-8,8]){const cup=r3Cyl(3.6,3,C.dark,L,1);cup.rotation.x=Math.PI/2;cup.position.set(1,1,z);neck.add(cup);}}
@@ -2033,7 +2056,7 @@ function r3Build(def){
   const arm={},leg={};
   for(const side of['n','f']){const z=(side==='n'?1:-1)*DIM.shoulderZ;
     const up=new T.Group();up.position.set(0,DIM.torso-6,z);spine.add(up);
-    const sl=r3Cap(5.8+AR*.6,8,C.shirt,L);sl.position.y=-6;up.add(sl);const shJ=r3Sph(6.4+AR*.6,C.shirt,L,0);up.add(shJ);
+    const sl=r3Cap(5.8+AR*.6,8,C.shirt,L);sl.position.y=-6;up.add(sl);const shJ=isHum?r3Part(r3DeltGeo(6.5+AR*.6,side==='n'?1:-1),C.shirt,L,.8):r3Sph(6.4+AR*.6,C.shirt,L,0);if(isHum)shJ.position.y=.6;up.add(shJ);   // deltoide esculpido (en vez de bola)
     const ua=isHum?r3Limb(5.3+AR,4.3+AR*.8,DIM.upper-8,.42,.9+AR*.5,C.sleeve,L):r3Cap(5+AR,DIM.upper-10,C.sleeve,L);ua.position.y=-DIM.upper/2-1;up.add(ua);
     const fo=new T.Group();fo.position.y=-DIM.upper;up.add(fo);
     const elJ=r3Sph(4.9+AR,isMur?C.skin:C.sleeve,L,0);fo.add(elJ);
@@ -4610,9 +4633,6 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
-</html>
-
-</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
