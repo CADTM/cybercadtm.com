@@ -28,7 +28,7 @@ h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line
 h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
 h2{font-size:24px;margin-bottom:12px}
 .top{background:var(--ink);color:var(--bg);padding:22px max(5vw,16px) 0}
-.top p{margin:4px 0 0;color:light-dark(#c3c9d2,#4a5260)}
+.top{padding-bottom:18px}.top p{margin:4px 0 0;color:light-dark(#c3c9d2,#4a5260)}
 .stats{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;padding-bottom:14px;align-items:baseline}
 .stat b{font:700 26px/1 "Barlow Condensed",sans-serif;margin-inline-end:5px}.stat .flag{display:inline-block;vertical-align:-3px;margin-inline-end:6px}
 .stat span{font-size:14px;opacity:.75}
@@ -146,7 +146,7 @@ footer{text-align:center;padding:24px 16px 32px;color:var(--mute);font-size:14px
 <header class="top">
   <h1>Control de empacado</h1>
   <p>Deliveries por destino: cajas, pesos, pallets, andén y contenedor</p>
-  <div class="stats" id="stats"></div>
+  <div class="stats" id="stats" hidden></div>
 </header>
 <div class="stripe"></div>
 <main>
@@ -218,6 +218,8 @@ footer{text-align:center;padding:24px 16px 32px;color:var(--mute);font-size:14px
       <input id="q" type="search" placeholder="Buscar delivery o contenedor" aria-label="Buscar">
       <select id="fd" aria-label="Filtrar destino"></select>
       <select id="fs" aria-label="Filtrar estatus"><option value="">Todos los estatus</option><option value="0">Empacando</option><option value="1">Listo</option><option value="2">Cargado</option></select>
+      <select id="fday" aria-label="Fecha del historial" hidden></select>
+      <button type="button" id="histBtn">Historial</button>
       <button type="button" id="printAll">Imprimir reporte</button>
       <button type="button" id="wBtn">Pesar pallets</button>
       <button type="button" id="selBtn">Seleccionar varios</button>
@@ -403,12 +405,21 @@ $('saveModel').onclick = () => {
 $('addPal').onclick = () => { draft.push({items:[blankItem()], kg:null}); renderDraft(); const ins = $('pals').querySelectorAll('[data-k="c"]'); ins[ins.length-1]?.focus(); };
 
 /* ---------- lista ---------- */
+let view = 'hoy';
+const dayKey = t => { const d = new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const isToday = r => dayKey(r.ts) === dayKey(Date.now());
+const dayTxt = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}); };
 function filtered(){
-  const q = $('q').value.trim().toLowerCase(), fd = $('fd').value, fs = $('fs').value;
-  return S.rows.filter(r => (!fd||r.dest===fd) && (fs===''||String(r.st)===fs) && (!q || String(r.del).toLowerCase().includes(q) || String(r.cont).toLowerCase().includes(q)));
+  const q = $('q').value.trim().toLowerCase(), fd = $('fd').value, fs = $('fs').value, fday = $('fday').value;
+  return S.rows.filter(r => (view==='hoy' ? isToday(r) : (!isToday(r) && (!fday || dayKey(r.ts)===fday))) && (!fd||r.dest===fd) && (fs===''||String(r.st)===fs) && (!q || String(r.del).toLowerCase().includes(q) || String(r.cont).toLowerCase().includes(q)));
 }
 function renderList(){
   const rows = filtered();
+  const old = S.rows.filter(r=>!isToday(r)).length;
+  $('histBtn').textContent = view==='hoy' ? (old ? `Historial (${old})` : 'Historial') : '← Volver a hoy';
+  $('fday').hidden = view==='hoy';
+  if (view==='hoy' && !S.rows.some(isToday)) { $('list').innerHTML = `<div class="empty"><div class="big" style="font-size:26px;color:var(--ink)">Sin deliveries hoy</div><p>Registra el primero con el formulario.${old?` Los envíos de días anteriores están en <b>Historial</b>.`:''}</p></div>`; return; }
+  if (view==='hist' && !old) { $('list').innerHTML = `<div class="empty">Todavía no hay envíos de días anteriores.</div>`; return; }
   if (!S.rows.length) { $('list').innerHTML = `<div class="empty"><div class="big" style="font-size:26px;color:var(--ink)">Sin deliveries todavía</div><p>Registra el primero: delivery, destino y cuántas cajas lleva cada pallet con sus medidas. Los pesos se agregan después.</p></div>`; return; }
   if (!rows.length) { $('list').innerHTML = `<div class="empty">Ningún delivery coincide con la búsqueda o los filtros.</div>`; return; }
   $('list').innerHTML = rows.map(r => `
@@ -444,7 +455,7 @@ function renderStats(){
   const R = S.rows, cnt = s => R.filter(r=>r.st==s).length;
   $('stats').innerHTML = `<div class="stat"><b>${R.length}</b><span>deliveries</span></div><div class="stat"><b>${cnt(0)}</b><span>empacando</span></div><div class="stat"><b>${cnt(1)}</b><span>listos</span></div><div class="stat"><b>${cnt(2)}</b><span>cargados</span></div><div class="stat"><b>${R.filter(kgPend).length}</b><span>pesos pendientes</span></div>` +
     S.dest.map(c=>({c,n:R.filter(r=>r.dest===c).length})).filter(x=>x.n).map(x=>`<div class="stat" title="${esc(dname(x.c))}">${flag(x.c)}<b>${x.n}</b><span>${esc(dname(x.c))}</span></div>`).join('');
-  const dk = ['', ...DOCKS].map(d=>({d:dockTxt(d), rs:R.filter(r=>(r.dock||'')===d&&r.st!=2)})).filter(x=>x.rs.length);
+  const dk = ['', ...DOCKS].map(d=>({d:dockTxt(d), rs:R.filter(r=>isToday(r)&&(r.dock||'')===d&&r.st!=2)})).filter(x=>x.rs.length);
   $('docks').innerHTML = dk.length ? dk.map(x=>`<div class="dkl"><b>${x.d}</b><span>${x.rs.map(r=>`${esc(r.del)} <small>(${(r.pals||[]).length} pallet${(r.pals||[]).length>1?'s':''})</small>`).join('<br>')}</span></div>`).join('') : '<p class="hint">Sin deliveries pendientes de cargar.</p>';
 }
 function render(){ renderDests(); renderList(); renderStats(); wCount(); }
@@ -469,7 +480,7 @@ $('f').addEventListener('submit', e => {
   S.lastU = unit;
   const rec = {del, dest:cur, via, u:unit, pals, dock:$('dock').value, cont:$('cont').value.trim().toUpperCase(), st:+$('st').value};
   if (editId) { Object.assign(S.rows.find(r=>r.id===editId), rec); }
-  else { newId = Date.now().toString(36); S.rows.unshift({id:newId, ts:Date.now(), ...rec}); }
+  else { view = 'hoy'; newId = Date.now().toString(36); S.rows.unshift({id:newId, ts:Date.now(), ...rec}); }
   resetForm(); render(); persist(); $('del').focus();
 });
 $('cancel').onclick = resetForm;
@@ -482,7 +493,9 @@ $('addDestBtn').onclick = () => $('addDest').classList.toggle('on');
 $('saveDest').onclick = () => { const c = $('newFlag').value; if (!c) return; S.dest.push(c); cur = c; $('addDest').classList.remove('on'); closeDl(); render(); persist(); };
 $('via').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { via = b.dataset.v; renderDests(); } });
 $('unit').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { unit = b.dataset.u; renderDests(); schedViz(); } });
-['q','fd','fs'].forEach(id => $(id).addEventListener('input', renderList));
+['q','fd','fs','fday'].forEach(id => $(id).addEventListener('input', renderList));
+function fillDays(){ const ks = [...new Set(S.rows.filter(r=>!isToday(r)).map(r=>dayKey(r.ts)))].sort().reverse(); const v = $('fday').value; $('fday').innerHTML = '<option value="">Todas las fechas</option>' + ks.map(k=>`<option value="${k}">${esc(dayTxt(k))}</option>`).join(''); if (ks.includes(v)) $('fday').value = v; }
+$('histBtn').onclick = () => { view = view==='hoy' ? 'hist' : 'hoy'; if (view==='hist') fillDays(); renderList(); window.scrollTo({top: $('q').getBoundingClientRect().top + scrollY - 80, behavior:'smooth'}); };
 
 $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -797,7 +810,7 @@ addEventListener('keydown', e => { if (e.key==='Escape' && !$('vmodal').hidden) 
 document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => { const v = b.closest('#vmodal') ? mv : fv; v?.zoom(+b.dataset.zoom); });
 
 /* ---------- pesar pallets en fila ---------- */
-const pendList = () => S.rows.filter(r=>r.st!=2).flatMap(r=>(r.pals||[]).map((p,i)=>({r,p,i})).filter(x=>palPend(x.r,x.p)));
+const pendList = () => S.rows.filter(r=>r.st!=2&&isToday(r)).flatMap(r=>(r.pals||[]).map((p,i)=>({r,p,i})).filter(x=>palPend(x.r,x.p)));
 function wCount(){ const n = pendList().length; $('wBtn').textContent = n ? `Pesar pallets (${n})` : 'Pesar pallets'; }
 let wDirty = false;
 function openWeigh(L, all){
