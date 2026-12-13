@@ -110,6 +110,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-12 · PAPEL DE CADA GOLPE: débiles y medios que cortan un ataque fuerte o especial de cerca → ¡INTERRUMPE! (más aturdido, queda para combo); fuertes que pegan al que viene llegando desde lejos → ¡FRENÓN! (lo frena en seco, más daño y aturdido). Los especiales que dejan al rival aturdido (sin tumbarlo) también se pueden continuar con golpes.
 // 2026-12-12 · COMBOS CON PESO: el daño casi no baja en combos largos, los golpes fuertes pesan más, cada golpe alarga la pausa del impacto y alenta la jugada (cámara lenta), a los 6+ golpes un golpe fuerte es REMATE que avienta al rival (¡REMATE DEVASTADOR! a los 10+). ¡INTERCAMBIO! cuando los dos se pegan a la vez.
 // 2026-12-12 · DAÑO VISIBLE (moretón en el pómulo, ojo morado, labio y nariz sangrando, raspón en la frente y ropa sucia según la vida), CANSANCIO VISIBLE (con poco aguante baja la guardia, agacha la cabeza, los golpes salen más lentos y se le rompe más fácil la guardia), ¡DESVÍO! al cubrirse justo en el instante del golpe, pies bien apoyados (cámara un poco más arriba y sombras bajo cada pie), súper y remates sólo con la vida en rojo.
 // 2026-12-12 · REACCIONES SEGÚN EL GOLPE: en la cara la cabeza se va para atrás y se voltea, con las manos a la cara; en la panza se dobla y se abraza la panza. Al acabarse el tiempo o en el K.O. nadie empieza golpes nuevos, pero el que ya iba termina y puede conectar; la pose de victoria sale después del letrero. Barra de poder todavía más lenta.
@@ -888,7 +889,7 @@ function step(f,inp,press){
       if(nx&&f.st>=8&&f.mf>(m.hits?m.hits[m.hits.length-1].s:m.startup+Math.max(1,m.active-1))){const ld=f.landed;startMove(f,nx);f.comboIdx++;if(ld)f.chase=7;f.hitConf=false;}}
     // golpe que conecta → se puede cancelar en el especial
     else if(press.sp&&f.hitConf&&!m.special&&f.ground)trySpecial(f,press);
-    else if(f.landed&&f.ground&&!m.special&&!m.grab&&atkBtn(press)){const ws=windows(m),end=ws[ws.length-1].s+1;
+    else if(f.landed&&f.ground&&(!m.special||!m.super&&!m.angelSeq&&!m.daimonSeq&&!m.sillaSeq&&!m.pelosSeq&&!m.ricSeq&&!m.angelRun&&!m.ricRun&&!m.cgrab&&!m.palSpin&&!m.drill&&!m.projectile)&&!m.grab&&atkBtn(press)){const ws=windows(m),end=m.special?ws[ws.length-1].e+2:ws[ws.length-1].s+1;   // cualquier golpe (y especiales que lo dejan aturdido) se presta para continuar
       const o=f===P1?P2:P1,n=f.mf>=end?normalFor(f,press,inp.down,fwd):null,used=f.chainUsed||(f.chainUsed={});
       if(n&&f.st>=12&&!(f.gassed>0)&&(n!==m.id||n==='jab'||n==='cjab')&&(used[n]||0)<(n==='jab'||n==='cjab'?2:1)&&(o.hitstun>0||o.crumple>0||o.juggle)){
         startMove(f,n);used[n]=(used[n]||0)+1;f.chase=7;f.hitConf=false;f.comboIdx=0;const C=f.def.combos,b=atkBtn(press);
@@ -1016,12 +1017,18 @@ function applyHit(att,def,mv,px,py,fromShot){
     const st=att.def.stats,pw=st?st.str/18:1,cmb=def.combo;
     // COMBOS CON PESO: el daño casi no baja en combos largos, los golpes fuertes van pesando más y un combo largo termina con un REMATE que lo avienta
     const fin=!def.def.static&&cmb>=6&&(mv.str==='H'||mv.special||mv.hit==='kd'),trade=!fromShot&&def.hitF!=null&&frame-def.hitF<=2&&!def.def.static;
-    const heavy=mv.str==='H'&&cmb>=4?Math.min(1.3,1+.05*(cmb-3)):1,finB=fin?1.25+.03*Math.min(10,cmb-6):1;
+    // PAPEL DE CADA GOLPE: débiles y medios interrumpen ataques de cerca; los fuertes frenan al que se acerca desde lejos
+    const gap=Math.abs(att.x-def.x),dmv=def.move,intr=!fromShot&&ct==='counter'&&(mv.str==='L'||mv.str==='M')&&!mv.special&&gap<135&&dmv&&(dmv.str==='H'||dmv.special),
+      appr=def.dash&&def.dash.run||def.walking&&Math.sign(def.vx||0)===Math.sign(att.x-def.x)||dmv&&(dmv.lunge||dmv.step)&&def.mf<=dmv.startup+dmv.active,
+      stopH=!fromShot&&mv.str==='H'&&!mv.special&&!chained&&gap>=95&&appr;
+    const heavy=(mv.str==='H'&&cmb>=4?Math.min(1.3,1+.05*(cmb-3)):1)*(stopH?1.15:1),finB=fin?1.25+.03*Math.min(10,cmb-6):1;
     const scale=mv.super?Math.max(.8,1-.03*(cmb-1)):Math.max(.55,1-.06*(cmb-1)),dmg=Math.round(mv.dmg*scale*heavy*finB*pw*(ct?1.2:1)*(att.move&&att.move.tired?.75:1)*(att.maxT>0?(mv.super?1.5:1.2):1));
     att.hitF=frame;
     if(!mv.super&&!def.def.static&&!(def.dizzy>0)){const sl=mv.str||STR[mv.id]||'M';def.stun=Math.min(120,def.stun+(sl==='H'?30:sl==='M'?13:5)*(chained?1.25:1));}
     def.hp=Math.max(0,def.hp-dmg);def.flash=6;def.lastHit=0;def.dizzy=0;def.flT=0;def.flA={k:Math.max(.45,Math.min(1.5,dmg/85)),s:Math.random()<.5?-1:1};if(att.def.mp)att.mp=Math.min(att.def.mp,att.mp+(mv.special?1:4));if(def.def.mp)def.mp=Math.min(def.def.mp,def.mp+2.5);
-    def.hitstun=mv.hitstun+(ct==='counter'?6:ct==='punish'?4:0);if(mv.dizzyHit)def.dzNext=mv.dizzyHit;EV('hit',att,def,mv);
+    def.hitstun=mv.hitstun+(ct==='counter'?6:ct==='punish'?4:0)+(intr?8:0)+(stopH?10:0);if(mv.dizzyHit)def.dzNext=mv.dizzyHit;EV('hit',att,def,mv);
+    if(intr){pops.push({x:def.x,y:def.y-222,t:0,txt:'¡INTERRUMPE!',c:'#9fe8ff'});burst(px,py,10,['#ffffff','#9fe8ff'],2.6);}   // le cortó el ataque de cerca: queda para combo
+    if(stopH){pops.push({x:def.x,y:def.y-222,t:0,txt:'¡FRENÓN!',c:'#ff9f43'});def.vx=dir*4/Math.pow(BODY(def).w,.8);}   // lo frena en seco cuando venía llegando
     if(mv.pie){def.pieT=110;pops.push({x:def.x,y:def.y-230,t:0,txt:'¡PASTELAZO!',c:'#fffaf0'});}
     if(mv.hammer){pops.push({x:def.x,y:def.y-220,t:0,txt:'¡PIII!',c:'#ff6b6b'});sfx('squeak');}
     if(mv.prrr)pops.push({x:att.x+att.facing*40,y:att.y-200,t:0,txt:'¡PRRRT!',c:'#c86bff'});
