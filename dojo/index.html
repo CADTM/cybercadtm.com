@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-12 · CEJAS Y LABIOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a las cejas y labios de cajita; cejas esculpidas con cabeza gruesa junto a la nariz, arco que sube a 2/3, cola que se adelgaza y se pega a la frente y puntas de pelo arriba, con forma propia por persona (Murillo pobladas y rectas, Jesús arqueadas de preocupado, Benja planas y caídas, Garnacho arco de pícaro); labios de dos piezas: el de arriba con arco de cupido y tubérculo, el de abajo más lleno y más claro, comisuras metidas, curvos con la cara y línea de la boca; sonrisa de lado para Garnacho y Luis. Geometrías compartidas por tamaño.
 // 2026-12-11 · HOMBROS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la «bola» en el hombro; deltoide esculpido que cubre la articulación y baja en gota hasta la inserción a media altura del brazo, cabeza anterior más llena, lado de afuera abombado y lado del torso aplanado (se mueve con el brazo); trapecio esculpido que baja en pendiente del cuello al hombro, más lleno por la espalda (Jesús conserva su cuello de camisa). Geometrías compartidas por tamaño.
 // 2026-12-10 · CUELLO Y OREJAS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): el cuello ya no es un tubo: esternocleidomastoideos en V de detrás de la oreja al esternón, hueco de la garganta, nuca más plana y base que se abre hacia los trapecios; orejas esculpidas en vez de bolitas: hélix enrollado, antihélix, concha hundida, trago y lóbulo, inclinadas hacia atrás. Geometrías compartidas por tamaño.
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
@@ -1681,6 +1682,39 @@ function r3TrapGeo(W){const M=R3.HD||(R3.HD=new Map()),k='t'+W.toFixed(3);if(M.h
     P.setXYZ(i,X,Y,Z);}
   g.computeVertexNormals();M.set(k,g);return g;}
 function r3Ear(R,c,L,sd){const e=r3Part(r3EarGeo(R,sd),c,L,.7);e.rotation.z=.2;return e;}
+// ---- cejas esculpidas: cabeza gruesa junto a la nariz, arco que sube a 2/3 y cola que se adelgaza, cae y se curva siguiendo la frente; orilla de arriba con puntas de pelo ----
+const BROWP={fel:[.5,.55,1],murillo:[.22,.5,1.1],emmanuel:[.32,.55,.95],inge:[.7,.45,1],benja:[.18,.55,1],angel:[.42,.45,.9],garnacho:[.6,.5,.9],luis:[.45,.5,1],samuel:[.38,.5,1],ricardo:[.42,.55,1.05]};   // [arco, adelgazado, grosor]
+function r3BrowGeo(d,h,w,sd,p){const M=R3.HD||(R3.HD=new Map()),k='w'+[d,h,w,sd,p].join();if(M.has(k))return M.get(k);
+  const T=R3.T,N=14,g=new T.SphereGeometry(1,10,N*2),P=g.attributes.position,[arch,tap,th]=p,G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s));
+  for(let i=0;i<P.count;i++){const ln=P.getY(i),sn=Math.sqrt(Math.max(1e-6,1-ln*ln)),cx=P.getX(i)/sn,cy=P.getZ(i)/sn,u=sd>0?(ln+1)/2:(1-ln)/2;   // u: 0 = cabeza (junto a la nariz), 1 = cola
+    const hh=h*th*.62*(1-tap*Math.pow(u,1.3))*(1+.22*G(u,.1,.12))*Math.pow(sn,.35);                         // gruesa en la cabeza, delgada en la cola, puntas redondas
+    const cy0=arch*h*(u<.62?Math.sin(u/.62*Math.PI/2):1-Math.pow((u-.62)/.38,2)*1.6)-.2*h*(1-u)*(1-u);        // arco
+    let y=cy0+cy*hh;if(cy>.55)y+=.06*h*Math.sin(u*N*Math.PI*1.5)*cy*(.5+.5*u);                                 // puntas de pelo arriba
+    const x=cx*d*.55*(1-.25*u)*Math.pow(sn,.5)-1.35*(w/5.4)*u*u+.45*(1-u);                                        // la cola se va hacia atrás pegada a la frente
+    P.setXYZ(i,x,y,ln*w*.53);}
+  {const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,a);}}g.computeVertexNormals();M.set(k,g);return g;}
+const r3Brow=(d,h,w,c,L,sd,look)=>r3Part(r3BrowGeo(d,h,w,sd>0?1:-1,BROWP[look]||[.45,.5,1]),c,L,0);
+// ---- labios esculpidos: el de arriba con arco de cupido y tubérculo, el de abajo más lleno y más claro, comisuras metidas, curvos con la cara y línea de la boca ----
+function r3LipGeo(d,h,w,up,sm){const M=R3.HD||(R3.HD=new Map()),k='q'+[d,h,w,up,sm].join();if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.SphereGeometry(1,12,18),P=g.attributes.position,G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s));
+  for(let i=0;i<P.count;i++){const zn=P.getY(i),sn=Math.sqrt(Math.max(1e-6,1-zn*zn)),cx=P.getX(i)/sn,cy=P.getZ(i)/sn,a=Math.abs(zn);
+    const t=.22+.78*Math.pow(1-zn*zn,.55);let top,bot;
+    if(up){top=h*(.42*t+.13*G(a,.24,.11)-.1*G(zn,0,.08));bot=h*(.04-.08*G(zn,0,.16)*t);}            // arco de cupido y tubérculo
+    else{top=-h*.04;bot=-h*(.66*t+.04*G(zn,0,.3));}                                                   // labio de abajo lleno
+    const mid=(top+bot)/2,half=Math.max(.02,(top-bot)/2);
+    let x=cx*d*.62*Math.pow(t,.6)*Math.pow(sn,.4);if(cx<0)x*=.5;
+    x-=(up?.32:.22)*d*Math.max(0,up?cy:-cy);                                                          // la orilla se mete a la piel
+    x+=up?.12:0;x-=1.25*(w/4.6)*zn*zn;                                                             // curvos con la cara
+    const y=mid+cy*half+sm*h*.55*zn*zn*(zn>0?1:.45);                                                  // sonrisa (más de un lado)
+    P.setXYZ(i,x,y,zn*w*.5);}
+  {const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,a);}}g.computeVertexNormals();M.set(k,g);return g;}
+const LIPSM={garnacho:.5,luis:.35,emmanuel:.15,ricardo:.3,inge:-.15,benja:-.1};
+function r3Lips(d,h,w,c,L,look,mode){const T=R3.T,gp=new T.Group(),H=h*1.35,W=w*1.06,sm=LIPSM[look]||0,cu=new T.Color(c),cl=cu.clone().lerp(new T.Color(0xc98a78),.32);
+  if(mode!=='lo')gp.add(r3Part(r3LipGeo(d,H,W,1,sm),cu.getHex(),L,0));
+  gp.add(r3Part(r3LipGeo(d,H,W,0,sm),cl.getHex(),L,0));
+  const K=R3.HD||(R3.HD=new Map());if(!K.has('lipln'))K.set('lipln',new T.SphereGeometry(1,10,6));
+  const ln=new T.Mesh(K.get('lipln'),r3Mat(0x3a1814,L));ln.scale.set(d*.3,H*.12,W*.44);ln.position.set(-.05,sm*H*.15,0);gp.add(ln);   // línea de la boca
+  return gp;}
 // cuello con anatomía: esternocleidomastoideos en V (de detrás de la oreja al esternón), hueco de la garganta, nuca recta y base que se abre hacia los trapecios
 function r3NeckGeo(r,h){const M=R3.HD||(R3.HD=new Map()),k='k'+r+'/'+h;if(M.has(k))return M.get(k);
   const T=R3.T,g=new T.CylinderGeometry(r,r,h,22,8),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
@@ -1904,11 +1938,11 @@ function r3Build(def){
     for(const z of[-4.6,4.6]){const sc=r3Box(1.2,2.6,3.4,0xf4f1ea,L,0,.5);sc.position.set(10.9,13.4,z);head.add(sc);   // ojo
       const ir=r3Box(1.2,2.2,1.8,0x2a1a12,L,0,.4);ir.position.set(11.3,13.2,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(11.3+.66,13.2+.5,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.2,.8,3.8,0x2a1d18,L,0,.3);lid.position.set(11.2,14.9,z);head.add(lid);
-      const br=r3Box(1.8,1.5,5,C.hair,L,0,.5);br.position.set(10.9,17,z);br.rotation.x=z>0?-.15:.15;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.8,1.5,5,C.hair,L,z,def.look);br.position.set(10.9,17,z);br.rotation.x=z>0?-.15:.15;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.6,C.skin,L,z>0?1:-1);ear.position.set(-.5,12,z>0?11.2:-11.2);head.add(ear);}
     const nose=r3Part(r3NoseGeo(3.4,4.4,2.8),C.skin,L,.4);nose.position.set(11.4,10.6,0);nose.rotation.z=.12;head.add(nose);
-    const lip=r3Box(1.2,.9,4.4,0x7d4a3c,L,0,.4);lip.position.set(10.9,6.9,0);head.add(lip);
-    const lip2=r3Box(1,1,3.4,0xb5826a,L,0,.4);lip2.position.set(10.6,5.8,0);head.add(lip2);
+    const lip=r3Lips(1.2,.9,4.4,0x7d4a3c,L,def.look);lip.position.set(10.9,6.9,0);head.add(lip);
+    
   }
   if(isMur){
     const hair=r3Sph(12.7,C.hair,L,.9);hair.scale.set(.98,.6,.96);hair.position.set(-1.2,20.2,0);head.add(hair);           // corte degradado
@@ -1920,11 +1954,11 @@ function r3Build(def){
     for(const z of[-4.8,4.8]){const sc=r3Box(1.2,2.2,3.4,0xf2eee6,L,0,.5);sc.position.set(11.5,13.6,z);head.add(sc);
       const ir=r3Box(1.2,2,1.9,0x1e130e,L,0,.4);ir.position.set(11.9,13.5,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(11.9+.66,13.5+.5,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.3,1,4,0x2a1d18,L,0,.3);lid.position.set(11.8,15.1,z);head.add(lid);
-      const br=r3Box(2,2.2,5.8,C.hair,L,0,.6);br.position.set(11.5,17.2,z);br.rotation.x=z>0?-.22:.22;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(2,2.2,5.8,C.hair,L,z,def.look);br.position.set(11.5,17.2,z);br.rotation.x=z>0?-.22:.22;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
               // patillas unidas a la barba
       const ear=r3Ear(2.8,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12:-12);head.add(ear);}
     const nose=r3Part(r3NoseGeo(3.8,4.6,3.4),C.skin,L,.4);nose.position.set(12.2,10.8,0);nose.rotation.z=.12;head.add(nose);
-    const lip=r3Box(1.2,1.1,4.2,0x6e4034,L,0,.4);lip.position.set(12.1,6.6,0);head.add(lip);
+    const lip=r3Lips(1.2,1.1,4.2,0x6e4034,L,def.look);lip.position.set(12.1,6.6,0);head.add(lip);
     const chain=new T.Mesh(new T.TorusGeometry(7.2,.45,5,16),r3Mat(0xd9dde2,L));chain.rotation.x=Math.PI/2;chain.position.y=1;neck.add(chain);
   }
   if(isInge){
@@ -1934,13 +1968,13 @@ function r3Build(def){
     for(const z of[-4.8,4.8]){const sc=r3Box(1.2,2,3.2,0xf2eee6,L,0,.5);sc.position.set(11.4,13.4,z);head.add(sc);
       const ir=r3Box(1.2,1.9,1.9,0x1e130e,L,0,.4);ir.position.set(11.8,13.3,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(11.8+.66,13.3+.5,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.3,1,4,0x2a1d18,L,0,.3);lid.position.set(11.6,14.8,z);head.add(lid);
-      const br=r3Box(1.9,1.8,5.4,C.hair,L,0,.6);br.position.set(11.3,17.2,z);br.rotation.x=z>0?-.2:.2;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.9,1.8,5.4,C.hair,L,z,def.look);br.position.set(11.3,17.2,z);br.rotation.x=z>0?-.2:.2;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.9,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12.2:-12.2);head.add(ear);}
     const nose=r3Part(r3NoseGeo(4.2,5,3.8),C.skin,L,.4);nose.position.set(12.2,10.4,0);nose.rotation.z=.1;head.add(nose);
     const must=r3Box(2.6,2.6,9,C.hair,L,.5,1);must.position.set(12.2,7.6,0);head.add(must);                                   // bigotón
     for(const z of[-4.4,4.4]){const md=r3Box(2,4.6,1.8,C.hair,L,.4,.6);md.position.set(11.6,5.6,z);head.add(md);}
     
-    const lip=r3Box(1,1,3.4,0x7a4a3c,L,0,.4);lip.position.set(11.8,5.4,0);head.add(lip);
+    const lip=r3Lips(1,1,3.4,0x7a4a3c,L,def.look);lip.position.set(11.8,5.4,0);head.add(lip);
   }
   if(isBen){
     const fade=r3Sph(12.45,0x4a3b33,L,.6);fade.scale.set(.97,.82,.94);fade.position.set(-1.4,15.2,0);head.add(fade);     // lados rasurados
@@ -1950,12 +1984,12 @@ function r3Build(def){
     for(const z of[-4.8,4.8]){const sc=r3Box(1.2,1.6,3.2,0xf2eee6,L,0,.4);sc.position.set(11.4,13.3,z);head.add(sc);
       const ir=r3Box(1.2,1.5,1.8,0x1e130e,L,0,.4);ir.position.set(11.8,13.1,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(11.8+.66,13.1+.5,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.3,1.6,4.2,0x8a5a42,L,0,.4);lid.position.set(11.7,14.5,z);head.add(lid);                            // párpado caído
-      const br=r3Box(1.9,1.6,5.4,C.hair,L,0,.5);br.position.set(11.3,17.2,z);br.rotation.x=z>0?-.08:.08;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.9,1.6,5.4,C.hair,L,z,def.look);br.position.set(11.3,17.2,z);br.rotation.x=z>0?-.08:.08;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.9,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12.1:-12.1);head.add(ear);}
     const nose=r3Part(r3NoseGeo(4.2,4.8,3.8),C.skin,L,.4);nose.position.set(12.2,10.6,0);nose.rotation.z=.1;head.add(nose);
     const must=r3Box(1.6,1.4,7,0x2a2020,L,0,.5);must.position.set(12.2,8,0);head.add(must);
     const gt=r3Part(r3BeardGeo(HEADP.benja,'goatee',.9),0x2a2020,L,.4);head.add(gt);
-    const lip=r3Box(1.1,1,4.2,0x7a4a3c,L,0,.4);lip.position.set(11.8,6.6,0);head.add(lip);
+    const lip=r3Lips(1.1,1,4.2,0x7a4a3c,L,def.look);lip.position.set(11.8,6.6,0);head.add(lip);
     const cig=r3Cyl(.55,7,0xf4f1e8,L,.3);cig.rotation.z=Math.PI/2+.35;cig.position.set(15,5.6,1.6);head.add(cig);           // cigarro
     const filt=r3Cyl(.6,2.2,0xd99a4e,L,0);filt.rotation.z=Math.PI/2+.35;filt.position.set(12.6,6.4,1.6);head.add(filt);
     const ember=r3Sph(.75,0xff5a1f,L,0);ember.position.set(18.3,4.4,1.6);head.add(ember);
@@ -1968,11 +2002,11 @@ function r3Build(def){
     for(const z of[-4.8,4.8]){const sc=r3Box(1.2,1.6,3.2,0xf2eee6,L,0,.5);sc.position.set(11.4,13.4,z);head.add(sc);
       const ir=r3Box(1.2,1.5,1.8,0x1a100c,L,0,.4);ir.position.set(11.8,13.3,z+(z>0?-.4:.4));head.add(ir);
       const lid=r3Box(1.3,1,3.9,0x2a1d18,L,0,.3);lid.position.set(11.6,14.6,z);head.add(lid);
-      const br=r3Box(1.9,1.6,5.4,0x141012,L,0,.6);br.position.set(11.4,17.2,z);br.rotation.x=z>0?-.1:.1;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.9,1.6,5.4,0x141012,L,z,def.look);br.position.set(11.4,17.2,z);br.rotation.x=z>0?-.1:.1;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.9,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12.4:-12.4);head.add(ear);}
     const nose=r3Part(r3NoseGeo(4.4,5,4.8),C.skin,L,.4);nose.position.set(12.1,10.4,0);nose.rotation.z=.08;head.add(nose);
     const smile=r3Box(1,1.5,6.4,0xf4f0e8,L,0,.5);smile.position.set(12,6.6,0);head.add(smile);   // sonrisa
-    const lip=r3Box(1.1,.8,7,0x6e3e2e,L,0,.4);lip.position.set(11.8,5.4,0);head.add(lip);
+    const lip=r3Lips(1.1,.8,7,0x6e3e2e,L,def.look,'lo');lip.position.set(11.8,5.4,0);head.add(lip);
     for(const z of[-3.8,3.8]){const ck=r3Box(.8,1.6,.8,0x7a4a34,L,0,.3);ck.position.set(11.9,7.2,z);ck.rotation.x=z>0?.5:-.5;head.add(ck);}
   }
   if(isSam){   // pelo oscuro peinado hacia atrás, lentes oscuros, bigote y barba de candado
@@ -1982,7 +2016,7 @@ function r3Build(def){
     for(const z of[-4.7,4.7]){const sc=r3Box(1.2,1.8,3.2,0xf2eee6,L,0,.5);sc.position.set(11.4,13.2,z);head.add(sc);
       const ir=r3Box(1.2,1.7,1.8,0x1a100c,L,0,.4);ir.position.set(11.8,13.1,z+(z>0?-.4:.4));head.add(ir);
       const lid=r3Box(1.3,1,3.9,0x2a1d18,L,0,.3);lid.position.set(11.6,14.4,z);head.add(lid);
-      const br=r3Box(1.9,1.5,5.2,0x17120f,L,0,.6);br.position.set(11.4,17,z);br.rotation.x=z>0?-.14:.14;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.9,1.5,5.2,0x17120f,L,z,def.look);br.position.set(11.4,17,z);br.rotation.x=z>0?-.14:.14;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.8,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12:-12);head.add(ear);
       const fx=12.9,fm=0x2a2d33;   // lentes oscuros de armazón delgado
       for(const dy of[2.2,-2.3]){const b=r3Box(.6,.6,5.6,fm,L,0,.2);b.position.set(fx,13.2+dy,z);head.add(b);}
@@ -1993,7 +2027,7 @@ function r3Build(def){
     const nose=r3Part(r3NoseGeo(4,4.6,4.4),C.skin,L,.4);nose.position.set(12.1,10.4,0);nose.rotation.z=.08;head.add(nose);
     const must=r3Box(1.3,1.1,6.4,0x1a1412,L,0,.4);must.position.set(12.3,8,0);head.add(must);
     const bd=r3Part(r3BeardGeo(HEADP.samuel,'candado',.75),0x1d1612,L,.4);head.add(bd);
-    const lip=r3Box(1.1,.9,4.6,0x7a4a3c,L,0,.4);lip.position.set(11.6,6.4,0);head.add(lip);
+    const lip=r3Lips(1.1,.9,4.6,0x7a4a3c,L,def.look);lip.position.set(11.6,6.4,0);head.add(lip);
   }
   if(isLui){   // pelo negro corto con volumen arriba, lentes de armazón negro, bigote delgado y chivo ralo, sonriente
     const hair=r3Sph(13,C.hair,L,1.1);hair.scale.set(1.02,.72,1);hair.position.set(-1.4,18.2,0);head.add(hair);
@@ -2002,7 +2036,7 @@ function r3Build(def){
     for(const z of[-4.7,4.7]){const sc=r3Box(1.2,1.8,3.2,0xf2eee6,L,0,.5);sc.position.set(11.4,13.2,z);head.add(sc);
       const ir=r3Box(1.2,1.7,1.8,0x1a100c,L,0,.4);ir.position.set(11.8,13.1,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.4,0xffffff,L,0);hl.position.set(12.45,13.6,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.3,1,3.9,0x2a1d18,L,0,.3);lid.position.set(11.6,14.4,z);head.add(lid);
-      const br=r3Box(1.9,1.6,5.4,0x121014,L,0,.6);br.position.set(11.4,17,z);br.rotation.x=z>0?-.12:.12;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.9,1.6,5.4,0x121014,L,z,def.look);br.position.set(11.4,17,z);br.rotation.x=z>0?-.12:.12;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(3,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12.3:-12.3);head.add(ear);
       // lentes: armazón rectangular negro
       const fz=z,fx=12.9,fm=0x111114;
@@ -2014,7 +2048,7 @@ function r3Build(def){
     const nose=r3Part(r3NoseGeo(4.4,4.8,4.6),C.skin,L,.4);nose.position.set(12.1,10.4,0);nose.rotation.z=.08;head.add(nose);
     const must=r3Box(1.2,.9,6.6,0x1a1412,L,0,.4);must.position.set(12.3,8,0);head.add(must);                                 // bigote delgado
     const gt=r3Part(r3BeardGeo(HEADP.luis,'goatee',.6),0x1f1814,L,.4);head.add(gt);                                     // chivo ralo
-    const lip=r3Box(1.1,1,5.4,0x7a4a3c,L,0,.4);lip.position.set(11.6,6.5,0);head.add(lip);                                   // sonrisa
+    const lip=r3Lips(1.1,1,5.4,0x7a4a3c,L,def.look);lip.position.set(11.6,6.5,0);head.add(lip);                                   // sonrisa
   }
   if(isGar){   // pelo teñido cobre con volumen hacia adelante y de lado, bigotito y chivo, arete
     const hair=r3Sph(13,C.hair,L,1.2);hair.scale.set(1.04,.82,1);hair.position.set(-1.2,18.8,0);head.add(hair);
@@ -2024,13 +2058,13 @@ function r3Build(def){
     for(const z of[-4.6,4.6]){const sc=r3Box(1.2,2,3.2,0xf2eee6,L,0,.5);sc.position.set(11.2,13.4,z);head.add(sc);
       const ir=r3Box(1.2,1.9,1.9,0x1a100c,L,0,.4);ir.position.set(11.6,13.3,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(12.26,13.8,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.3,1.1,3.9,0x2a1d18,L,0,.3);lid.position.set(11.5,14.7,z);head.add(lid);
-      const br=r3Box(1.8,1.3,5.2,0x3a2216,L,0,.5);br.position.set(11.3,17,z);br.rotation.x=z>0?-.18:.18;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.8,1.3,5.2,0x3a2216,L,z,def.look);br.position.set(11.3,17,z);br.rotation.x=z>0?-.18:.18;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.8,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?11.9:-11.9);head.add(ear);}
     const ring=r3Sph(.9,0xd9dde3,L,0);ring.position.set(-.4,9.2,-12.4);head.add(ring);                                      // arete
     const nose=r3Part(r3NoseGeo(3.8,4.6,3.8),C.skin,L,.4);nose.position.set(11.9,10.6,0);nose.rotation.z=.1;head.add(nose);
     const must=r3Box(1.2,.9,6.2,0x2a1a12,L,0,.4);must.position.set(12,8.2,0);head.add(must);                              // bigotito delgado
     const gt=r3Part(r3BeardGeo(HEADP.garnacho,'goatee',.9),0x2a1a12,L,.4);head.add(gt);                                // chivo
-    const lip=r3Box(1.1,1,4.8,0x7a4a3c,L,0,.4);lip.position.set(11.4,6.6,0);lip.rotation.y=.12;head.add(lip);          // media sonrisa
+    const lip=r3Lips(1.1,1,4.8,0x7a4a3c,L,def.look);lip.position.set(11.4,6.6,0);lip.rotation.y=.12;head.add(lip);          // media sonrisa
   }
   if(isAng){   // joven, cara lisa, pelo lacio negro con fleco hacia la frente
     const hair=r3Sph(12.9,C.hair,L,1.2);hair.scale.set(1.02,.8,.98);hair.position.set(-1.4,18.6,0);head.add(hair);
@@ -2041,17 +2075,17 @@ function r3Build(def){
     for(const z of[-4.6,4.6]){const sc=r3Box(1.2,2,3.2,0xf2eee6,L,0,.5);sc.position.set(11.2,13.4,z);head.add(sc);
       const ir=r3Box(1.2,1.9,1.9,0x1a100c,L,0,.4);ir.position.set(11.6,13.3,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(11.6+.66,13.3+.5,z+(z>0?-.4:.4));head.add(hl);}
       const lid=r3Box(1.3,.9,3.9,0x2a1d18,L,0,.3);lid.position.set(11.5,14.8,z);head.add(lid);
-      const br=r3Box(1.8,1.4,5.2,C.hair,L,0,.5);br.position.set(11.2,17,z);br.rotation.x=z>0?-.1:.1;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.8,1.4,5.2,C.hair,L,z,def.look);br.position.set(11.2,17,z);br.rotation.x=z>0?-.1:.1;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       const ear=r3Ear(2.8,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?11.9:-11.9);head.add(ear);}
     const nose=r3Part(r3NoseGeo(3.8,4.4,3.6),C.skin,L,.4);nose.position.set(11.9,10.6,0);nose.rotation.z=.1;head.add(nose);
-    const lip=r3Box(1.1,1,4.6,0x7a4a3c,L,0,.4);lip.position.set(11.4,6.6,0);head.add(lip);
+    const lip=r3Lips(1.1,1,4.6,0x7a4a3c,L,def.look);lip.position.set(11.4,6.6,0);head.add(lip);
     
   }
   if(isEmm){
     const buzz=r3Part(r3BeardGeo(HEADP.emmanuel,'scalp',.45),0x6e5a4c,L,.8);head.add(buzz);        // rapado pegado al cráneo
     for(const z of[-4.8,4.8]){const sc=r3Box(1.2,2.1,3.2,0xf2eee6,L,0,.5);sc.position.set(11.2,13.4,z);head.add(sc);
       const ir=r3Box(1.2,1.9,1.8,0x1e130e,L,0,.4);ir.position.set(11.6,13.3,z+(z>0?-.4:.4));head.add(ir);{const hl=r3Sph(.42,0xffffff,L,0);hl.position.set(11.6+.66,13.3+.5,z+(z>0?-.4:.4));head.add(hl);}
-      const br=r3Box(1.8,1.4,5.2,0x3a302a,L,0,.5);br.position.set(11.4,17.4,z);br.rotation.x=z>0?-.12:.12;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
+      const br=r3Brow(1.8,1.4,5.2,0x3a302a,L,z,def.look);br.position.set(11.4,17.4,z);br.rotation.x=z>0?-.12:.12;head.add(br);brows.push({m:br,z,y:br.position.y,rx:br.rotation.x});
       for(const [h,d,y,dz] of[[1,7.4,2.2,0],[.7,7.4,-2.25,0],[5.2,.8,0,3.3],[5.2,.8,0,-3.3]]){const fr=r3Box(1.4,h,d,0x0d0d0f,L,0,.3);fr.position.set(12.4,13.6+y,z+dz);head.add(fr);}                               // armazón de lentes
       const ln=r3Box(.6,3.8,6,0xa9bccd,L,0,.6);ln.position.set(13.2,13.6,z);{const lm=ln.children[0].material;lm.transparent=true;lm.opacity=.28;lm.depthWrite=false;}head.add(ln);
       const tm=r3Box(12,1.2,.9,0x0d0d0f,L,0,.3);tm.position.set(6,14.6,z>0?11.6:-11.6);head.add(tm);                      // patitas
@@ -2060,7 +2094,7 @@ function r3Build(def){
     const nose=r3Part(r3NoseGeo(3.6,4.4,3.2),C.skin,L,.4);nose.position.set(12,10.6,0);nose.rotation.z=.12;head.add(nose);
     const stub=r3Part(r3BeardGeo(HEADP.emmanuel,'full',.35),0x6d625a,L,0);head.add(stub);                                // sombra de barba rala
     const goat=r3Part(r3BeardGeo(HEADP.emmanuel,'candado',1.1),0x8a8079,L,.5);head.add(goat);                         // candado canoso
-    const lip=r3Box(1.1,1,4.2,0x7a4a3c,L,0,.4);lip.position.set(11.6,6.8,0);head.add(lip);
+    const lip=r3Lips(1.1,1,4.2,0x7a4a3c,L,def.look);lip.position.set(11.6,6.8,0);head.add(lip);
   }
   let lids=null;
   if(isHum){const sh=new T.Color(C.skin).multiplyScalar(.78).getHex(),fx=isMur?.6:isEmm||isInge||isBen?.4:0;
@@ -4681,9 +4715,6 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
-</html>
-
-</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
