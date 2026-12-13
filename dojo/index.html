@@ -2878,29 +2878,40 @@ function photoBaseY(img,o){ // y en pantalla donde la foto toca el piso (base de
 function drawPhotoFloor(img,o){
   // piso en perspectiva dibujado en el mundo: arranca justo donde la foto toca el suelo y fuga hacia el centro de la cámara
   const F=o.floor,top=GY+(photoBaseY(img,o)-GYS)/cam.z,bot=GY+700,L=-900,R=STAGE_W+900,vp=top-(GY-top)*F.vp,cx=cam.x;
-  const g=ctx.createLinearGradient(0,top,0,GY+260);g.addColorStop(0,F.c0);g.addColorStop(.55,F.c1);g.addColorStop(1,F.c2);
+  // el piso nace transparente sobre el piso de la propia foto y se vuelve sólido poco a poco: sin línea de corte
+  const pbz=1+(cam.z-1)*.35,pDH=photoGeom(img,o,pbz).DH,pb=GY+((1-o.g)*pDH)/cam.z,B=Math.max(12,Math.min((GY-top)*.85,pb-top-3,o.blend||1e9)),C=photoFloorCols(img,o,F),g=ctx.createLinearGradient(0,top,0,GY+260),k0=B/(GY+260-top);
+  g.addColorStop(0,rgbaS(C[0],0));g.addColorStop(Math.min(.9,k0*.45),rgbaS(C[0],.55));g.addColorStop(Math.min(.95,k0),rgbaS(C[0],1));g.addColorStop(Math.min(.97,Math.max(k0+.02,.55)),rgbaS(C[1],1));g.addColorStop(1,rgbaS(C[2],1));
   ctx.fillStyle=g;ctx.fillRect(L,top,R-L,bot-top);
   // brillos de lámparas reflejados en el piso
   for(let x=F.glowStep/2;x<STAGE_W;x+=F.glowStep){const y=top+(GY-top)*.55,rg=ctx.createRadialGradient(x,y,4,x,y,150);
     rg.addColorStop(0,F.glow);rg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=rg;ctx.save();ctx.translate(x,y);ctx.scale(1.9,.42);ctx.translate(-x,-y);ctx.fillRect(x-160,y-160,320,320);ctx.restore();}
   const X=(x0,y)=>cx+(x0-cx)*(y-vp)/(top-vp);
   // líneas de pasillo que fugan
-  ctx.strokeStyle=F.line;ctx.lineWidth=F.lw;
+  const ly=top+B*.6;ctx.save();ctx.beginPath();ctx.rect(L,ly,R-L,bot-ly);ctx.clip();
+  const fadeS=(c)=>{const m=c.match(/[\d.]+/g).map(Number),gg=ctx.createLinearGradient(0,ly,0,ly+B*.8);gg.addColorStop(0,'rgba('+m[0]+','+m[1]+','+m[2]+',0)');gg.addColorStop(1,c);return gg;};
+  ctx.strokeStyle=fadeS(F.line);ctx.lineWidth=F.lw;
   for(let x0=-900;x0<=STAGE_W+900;x0+=F.step){ctx.beginPath();ctx.moveTo(x0,top);ctx.lineTo(X(x0,bot),bot);ctx.stroke();}
   // juntas horizontales: más separadas mientras más cerca
-  ctx.strokeStyle=F.joint;ctx.lineWidth=1.4;
+  ctx.strokeStyle=fadeS(F.joint);ctx.lineWidth=1.4;
   for(let j=1;j<14;j++){const y=vp+(top-vp)/(1-j*.075);if(y>bot)break;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();}
+  ctx.restore();
   if(F.safety){const y=GY+F.safety;ctx.fillStyle='#e9c31d';for(let x=-900;x<STAGE_W+900;x+=46)ctx.fillRect(x,y,30,5);
     ctx.fillStyle='rgba(0,0,0,.18)';for(let x=-900;x<STAGE_W+900;x+=46)ctx.fillRect(x,y+5,30,1.5);}
   // unión con la foto: sombra de contacto y difuminado para que la base de la foto "asiente" en el piso
-  const fz=F.fade/cam.z,sg=ctx.createLinearGradient(0,top-2,0,top+fz);sg.addColorStop(0,F.contact);sg.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=sg;ctx.fillRect(L,top-2,R-L,fz+2);
 }
+function rgbaS(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+function hexRGB(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+// color del piso tomado de la misma foto (la franja justo debajo de donde arranca el piso) para que empate
+function photoFloorCols(img,o,F){if(img._fc)return img._fc;let c=null;
+  try{const IW=img.naturalWidth,IH=img.naturalHeight,cv=document.createElement('canvas');cv.width=64;cv.height=32;const x=cv.getContext('2d');
+    const y0=Math.min(IH-4,IH*o.ft+IH*.015),hh=Math.max(4,Math.min(IH*.09,IH-y0));x.drawImage(img,IW*.2,y0,IW*.6,hh,0,0,64,32);
+    const d=x.getImageData(0,0,64,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}c=[r/n|0,g/n|0,b/n|0];}catch(e){}
+  if(!c)c=hexRGB(F.c0);const dk=(k)=>c.map(v=>Math.round(v*k));img._fc=[c,dk(.92),dk(.8)];return img._fc;}
 const STAGES={
   almacen:{img:()=>BG,o:{zoom:1.32,g:.84,ff:.63,ft:.632,floor:{c0:'#bdb7b4',c1:'#b3adab',c2:'#9d98a0',line:'rgba(34,42,72,.78)',lw:3.2,joint:'rgba(70,72,90,.16)',step:170,vp:1.15,glow:'rgba(255,252,240,.22)',glowStep:420,safety:44,fade:16,contact:'rgba(40,36,40,.35)'}},fallback:['#e6e1ea','#8f93a6']},
   patio:{img:()=>BG_YARD,o:{fitH:1.18,g:1.03,ff:.95,ft:.93,floor:{c0:'#d8cfbf',c1:'#cdc3b2',c2:'#b7ad9c',line:'rgba(110,98,84,.28)',lw:1.6,joint:'rgba(110,98,84,.22)',step:260,vp:1.3,glow:'rgba(255,250,230,.18)',glowStep:560,safety:0,fade:22,contact:'rgba(60,40,40,.45)'}},fallback:['#7fb2e5','#a49a8c']},
   puerto:{img:()=>BG_PORT,o:{zoom:1.3,g:.83,ff:.62,ft:.625,floor:{c0:'#55565b',c1:'#46474c',c2:'#34353a',line:'rgba(235,190,40,.55)',lw:3,joint:'rgba(20,20,26,.28)',step:230,vp:1.2,glow:'rgba(255,214,150,.2)',glowStep:440,safety:46,fade:18,contact:'rgba(10,10,14,.5)'}},fallback:['#3b4150','#3a3b40']},
-  lluvia:{img:()=>BG_RAIN,o:{zoom:1.28,g:.95,ff:.74,ft:.745,floor:{c0:'#42464e',c1:'#383b42',c2:'#2a2c32',line:'rgba(235,185,40,.6)',lw:3.2,joint:'rgba(15,16,22,.3)',step:300,vp:1.25,glow:'rgba(255,225,170,.26)',glowStep:380,safety:0,fade:20,contact:'rgba(10,10,14,.45)'}},fallback:['#59606c','#33363d']},
+  lluvia:{img:()=>BG_RAIN,o:{zoom:1.28,g:.95,ff:.7,ft:.7,blend:80,floor:{c0:'#42464e',c1:'#383b42',c2:'#2a2c32',line:'rgba(235,185,40,.6)',lw:3.2,joint:'rgba(15,16,22,.3)',step:300,vp:1.25,glow:'rgba(255,225,170,.26)',glowStep:380,safety:0,fade:20,contact:'rgba(10,10,14,.45)'}},fallback:['#59606c','#33363d']},
   andenes10:{img:()=>BG_DOCK,o:{zoom:1.3,g:.86,ff:.66,ft:.665,floor:{c0:'#b5b2ad',c1:'#a8a5a0',c2:'#918e8a',line:'rgba(225,180,30,.7)',lw:3,joint:'rgba(70,68,64,.2)',step:240,vp:1.2,glow:'rgba(255,250,235,.14)',glowStep:520,safety:44,fade:16,contact:'rgba(40,36,34,.4)'}},fallback:['#c9ccd2','#a8a5a0']}
 };
 function drawStageBack(){
@@ -3170,7 +3181,7 @@ function drawLife(){if(mode==='train'||mode==='reto'||stageId==='grid'||scene===
     if(i%3===0){ctx.fillStyle=i%2?'#f5d10f':'#f4f4f4';ctx.beginPath();ctx.arc(0,-162,18,Math.PI,0);ctx.fill();ctx.fillRect(-22,-163,44,5);}else{ctx.fillStyle='#1a1410';ctx.beginPath();ctx.arc(0,-162,17,Math.PI*1.05,-.05);ctx.fill();}
     ctx.restore();}
   // bruma de profundidad sobre el fondo vivo
-  const fg=ctx.createLinearGradient(0,base-120,0,base+8);fg.addColorStop(0,'rgba(200,205,220,0)');fg.addColorStop(1,'rgba(200,205,220,.22)');ctx.fillStyle=fg;ctx.fillRect(-600,base-120,STAGE_W+1200,128);}
+  const fg=ctx.createLinearGradient(0,base-120,0,base+90);fg.addColorStop(0,'rgba(200,205,220,0)');fg.addColorStop(.6,'rgba(200,205,220,.2)');fg.addColorStop(1,'rgba(200,205,220,0)');ctx.fillStyle=fg;ctx.fillRect(-600,base-120,STAGE_W+1200,210);}   // se desvanece arriba y abajo: sin línea de corte
 // --- piso: manchas y brillo que recorre
 function floorDetail(){if(stageId==='grid'||Q()<1)return;const top=stageTop();const y0=top==null?GY:top;
   ctx.save();for(let i=0;i<9;i++){const x=120+i*260+((i*71)%90),y=GY+18+((i*37)%70),r=26+((i*13)%30);ctx.fillStyle='rgba(50,42,36,.07)';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r*.35,0,0,6.3);ctx.fill();}
