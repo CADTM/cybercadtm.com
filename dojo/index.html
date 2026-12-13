@@ -110,6 +110,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 // 2026-12-08 · RODILLAS Y PANTALÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho y la Sombra): adiós a la «bola de muñeco» en la rodilla; el muslo ahora baja hasta la articulación y la espinilla nace del mismo grosor, así la pierna se ve continua; rótula que asoma bajo la tela, pliegues en abanico arriba de la rodilla, arruga abajo y en la corva (Jesús con el caqui planchado: un pliegue menos). Geometría compartida y un solo material de pliegue por peleador.
 // 2026-12-07 · CHALECOS Y ARNÉS (Murillo, Emmanuel, Benja, Angelito, Garnacho, Fel): la cinta reflejante ahora es material RETRORREFLEJANTE (devuelve la luz a la cámara, plateado brillante con micro-destellos que centellean al moverse); argollas, hebillas del cinturón y nuevas HEBILLAS del arnés (marco + pasador) con material de METAL (contraste fuerte y destello duro de la luz principal). Un solo shader, geometría compartida.
 // 2026-12-09 · MANOS REALES (todos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis y la Sombra): adiós a la mano de caja; palma y dorso redondeados con la eminencia del pulgar, nudillos de distinto tamaño (índice y medio más marcados), cada dedo con falange proximal (la cara plana del puño) y media doblada hacia la palma, y pulgar en dos piezas que cruza sobre índice y medio; la mano abierta de Luis con dedos de dos falanges. Contorno inflado por normales (rayita oscura entre dedos). Todo fundido en 2 geometrías compartidas por mano: menos piezas que antes.
+// 2026-12-12 · ARCADE POR NIVEL: 1 fácil (Benja/Jesús) → 2 medios (Garnacho/Emmanuel/Angelito) → 2 difíciles (Samuel/Ricardo/Fel) → los LÍDERES Luis Alberto y Murillo → Sombra (jefe). La CPU sube contra los líderes; etiquetas LÍDER/JEFE en la escalera.
 // 2026-12-12 · PAPEL DE CADA GOLPE: débiles y medios que cortan un ataque fuerte o especial de cerca → ¡INTERRUMPE! (más aturdido, queda para combo); fuertes que pegan al que viene llegando desde lejos → ¡FRENÓN! (lo frena en seco, más daño y aturdido). Los especiales que dejan al rival aturdido (sin tumbarlo) también se pueden continuar con golpes.
 // 2026-12-12 · COMBOS CON PESO: el daño casi no baja en combos largos, los golpes fuertes pesan más, cada golpe alarga la pausa del impacto y alenta la jugada (cámara lenta), a los 6+ golpes un golpe fuerte es REMATE que avienta al rival (¡REMATE DEVASTADOR! a los 10+). ¡INTERCAMBIO! cuando los dos se pegan a la vez.
 // 2026-12-12 · DAÑO VISIBLE (moretón en el pómulo, ojo morado, labio y nariz sangrando, raspón en la frente y ropa sucia según la vida), CANSANCIO VISIBLE (con poco aguante baja la guardia, agacha la cabeza, los golpes salen más lentos y se le rompe más fácil la guardia), ¡DESVÍO! al cubrirse justo en el instante del golpe, pies bien apoyados (cámara un poco más arriba y sombras bajo cada pie), súper y remates sólo con la vida en rojo.
@@ -4064,21 +4065,27 @@ function EV(t,a,b,c){try{
 // ===== MODO ARCADE: escalera contra todos + jefe final =====
 // =====================================================================
 const ARC={on:false,i:0,order:[],stages:[],lost:false,end:false};
-const ARC_LINE={ricardo:'Soy Ricardo, de Calidad. Vengo a supervisar, y si falta firma, lo arreglo a carpetazos.',samuel:'Soy Samuel. Boxeo bonito, fumo tranquilo y traigo el taladro por si acaso. A veces hay sí.',garnacho:'¡Ya llegó el payaso del turno! ¿Te sabes el del pastel? Ahorita te lo cuento… en la cara.',fel:'¿Tú otra vez? Hoy te enseño lo que es un uno-dos de verdad.',murillo:'En mi andén mando yo. Ponte guantes… ah, no traes.',
+const ARC_LINE={luis:'Soy Luis Alberto, líder del almacén. Aquí se trabaja a mi ritmo… y se pelea a mi ritmo.',ricardo:'Soy Ricardo, de Calidad. Vengo a supervisar, y si falta firma, lo arreglo a carpetazos.',samuel:'Soy Samuel. Boxeo bonito, fumo tranquilo y traigo el taladro por si acaso. A veces hay sí.',garnacho:'¡Ya llegó el payaso del turno! ¿Te sabes el del pastel? Ahorita te lo cuento… en la cara.',fel:'¿Tú otra vez? Hoy te enseño lo que es un uno-dos de verdad.',murillo:'En mi andén mando yo. Ponte guantes… ah, no traes.',
   emmanuel:'Jejeje… ¿hueles eso? Es el gas de la victoria.',inge:'¿Bueno? Sí, ahorita le hablo… es que me quieren pegar.',
   benja:'*fuuu*… Déjame terminar mi cigarro y ahorita te atiendo.',angel:'¡Jijiji! ¡A que no me alcanzas!',
   sombra:'Soy lo que queda del turno de noche. Soy Fel… sin descanso y sin piedad.'};
-const ARC_END={ricardo:'Ricardo ganó el torneo y por fin todos los papeles quedaron firmados.',samuel:'Samuel ganó el torneo, prendió su cigarrito en el área para fumar y dijo: «a veces haaay sííí».',garnacho:'Garnacho ganó el torneo y nadie lo tomó en serio. Le dieron el trofeo de cartón y se lo puso de sombrero.',fel:'Fel venció a su propia sombra y se ganó el título de Empleado del Mes. Los audífonos siguen puestos; la música, también.',
+const ARC_END={luis:'Luis Alberto venció a todos, hasta al otro líder, y ahora todo el almacén trabaja a su ritmo.',ricardo:'Ricardo ganó el torneo y por fin todos los papeles quedaron firmados.',samuel:'Samuel ganó el torneo, prendió su cigarrito en el área para fumar y dijo: «a veces haaay sííí».',garnacho:'Garnacho ganó el torneo y nadie lo tomó en serio. Le dieron el trofeo de cartón y se lo puso de sombrero.',fel:'Fel venció a su propia sombra y se ganó el título de Empleado del Mes. Los audífonos siguen puestos; la música, también.',
   murillo:'R. Murillo colgó los guantes en el locker… por un día. Mañana el andén vuelve a ser suyo.',
   emmanuel:'Emmanuel ganó, hizo trampa en tres peleas y nadie se dio cuenta. Su sonrisa de colmillo lo dice todo.',
   inge:'Jesús ICT ganó sin querer. Contestó la llamada: era el jefe, para felicitarlo.',
   benja:'Benja ganó con las manos en las bolsas. Prendió otro cigarro y se fue a su descanso.',
   angel:'Angelito brincó tan alto que lo nombraron mascota oficial del almacén. Todavía no baja.',
   sombra:'La Sombra se quedó con el almacén. Las luces del turno de noche ya no se apagan.'};
-function arcBegin(){const pool=PLAYABLE.filter(k=>k!==selP1);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  ARC.order=[...pool.slice(0,5),selP1==='sombra'?'fel':'sombra'];ARC.stages=['almacen','patio','comedor','oficina','caseta','estacionamiento'];
+// ARCADE POR NIVEL: de los más fáciles a los más difíciles; al final los LÍDERES del almacén (Luis Alberto y Murillo) y Sombra como jefe final
+const ARC_TIERS=[['benja','inge'],['garnacho','emmanuel','angel'],['samuel','ricardo','fel']],ARC_LEADERS=['luis','murillo'];
+function arcBegin(){const sh=a=>{a=a.filter(k=>k!==selP1&&FIGHTERS[k]);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const T1=sh(ARC_TIERS[0]),T2=sh(ARC_TIERS[1]),T3=sh(ARC_TIERS[2]),L=ARC_LEADERS.filter(k=>k!==selP1);
+  const pick=[...T1.slice(0,1),...T2.slice(0,2),...T3.slice(0,L.length<2?3:2)];   // si eres líder, entra un peleador difícil más
+  while(pick.length<5){const extra=[...T1,...T2,...T3].find(k=>!pick.includes(k));if(!extra)break;pick.push(extra);}
+  ARC.order=[...pick,...L,selP1==='sombra'?'fel':'sombra'];
+  ARC.stages=['almacen','patio','comedor','estacionamiento','caseta','oficina','andenes','almacen'].slice(0,ARC.order.length);
   ARC.i=0;ARC.lost=false;ARC.end=false;go('story');}
-function arcFight(){selP2=ARC.order[ARC.i];stageId=ARC.stages[ARC.i];cpuLevel=Math.min(2,SAVE.opt.cpu+(ARC.i>=3?1:0));ARC.lost=false;startFight();}
+function arcFight(){selP2=ARC.order[ARC.i];stageId=ARC.stages[ARC.i]||'almacen';cpuLevel=Math.min(2,SAVE.opt.cpu+(ARC.i>=3?1:0)+(ARC_LEADERS.includes(selP2)||selP2==='sombra'?1:0));ARC.lost=false;startFight();}
 function arcAfter(r){if(r.winner===1){ARC.i++;if(ARC.i>=ARC.order.length){ARC.end=true;SAVE.arc[selP1]=true;saveNow();unlock('arcade');if(SAVE.opt.cpu>=2)unlock('arcadeH');
       toast('TRAJE 3 DESBLOQUEADO PARA '+FIGHTERS[selP1].name,'#7fd3ff');if(!SAVE.cnt.sombraMsg){SAVE.cnt.sombraMsg=1;saveNow();toast('¡SOMBRA YA ES JUGABLE!','#a77bff');}}}
   else ARC.lost=true;go('story');}
@@ -4114,16 +4121,16 @@ function drawStory(){drawStage();shade(.78);
     ctx.save();ctx.textAlign='center';ctx.font='20px "Barlow Condensed",sans-serif';ctx.fillStyle='#fff3d6';wrapText(ARC_END[selP1]||'',W/2,420,680,24);ctx.restore();
     button(W/2-90,470,180,48,'MENÚ',arcExit,true,{size:18});signature();return;}
   const rid=ARC.order[ARC.i],boss=rid==='sombra';
-  heading(ARC.lost?'¿CONTINUAR?':boss?'PELEA FINAL':'PELEA '+(ARC.i+1)+' DE '+ARC.order.length,58);
+  heading(ARC.lost?'¿CONTINUAR?':boss?'PELEA FINAL':'PELEA '+(ARC.i+1)+' DE '+ARC.order.length+(ARC_LEADERS.includes(rid)?' · ¡LÍDER!':''),58);
   // escalera
   ARC.order.forEach((id,i)=>{const x=W/2-ARC.order.length*34+i*68,y=78;ctx.save();rr(x,y,60,72,8);ctx.clip();
     if(i<ARC.i){drawPortrait(id,x,y,60,72,{top:true,r:0});ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,60,72);ctx.fillStyle='#ff4d6d';ctx.font='40px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('✕',x+30,y+50);}
     else if(i===ARC.i)drawPortrait(id,x,y,60,72,{top:true,r:0});else{ctx.fillStyle='#22264a';ctx.fillRect(x,y,60,72);ctx.fillStyle='#4a5080';ctx.font='34px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',x+30,y+48);}
-    ctx.restore();ctx.save();rr(x,y,60,72,8);ctx.lineWidth=i===ARC.i?3:1;ctx.strokeStyle=i===ARC.i?'#f0a53a':'rgba(255,255,255,.2)';ctx.stroke();ctx.restore();});
+    ctx.restore();if(ARC_LEADERS.includes(id)||id==='sombra'){const L=id==='sombra'?'JEFE':'LÍDER';ctx.save();rr(x+4,y+56,52,13,4);ctx.fillStyle=id==='sombra'?'rgba(120,70,220,.92)':'rgba(240,165,58,.95)';ctx.fill();ctx.fillStyle='#120c06';ctx.font='10px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText(L,x+30,y+66);ctx.restore();}ctx.save();rr(x,y,60,72,8);ctx.lineWidth=i===ARC.i?3:1;ctx.strokeStyle=i===ARC.i?'#f0a53a':'rgba(255,255,255,.2)';ctx.stroke();ctx.restore();});
   drawPortrait(selP1,W/2-330,168,220,250,{top:true,r:12});drawPortrait(rid,W/2+110,168,220,250,{top:true,r:12});
   bigText('VS',300,70,'#ff4d6d');
   ctx.save();ctx.textAlign='center';ctx.font='22px "Russo One",sans-serif';ctx.fillStyle='#fff3d6';ctx.fillText(FIGHTERS[selP1].name,W/2-220,442);ctx.fillText(FIGHTERS[rid].name,W/2+220,442);
-  const P=CPU_P[rid]||CPU_P._;ctx.font='15px "Barlow Condensed",sans-serif';ctx.fillStyle='#9a9cc0';if(P.line&&!boss)ctx.fillText(P.line,W/2+220,160);
+  const P=CPU_P[rid]||CPU_P._;ctx.font='15px "Barlow Condensed",sans-serif';ctx.fillStyle='#9a9cc0';if(P.line&&!boss){let fs=15;ctx.font=fs+'px "Barlow Condensed",sans-serif';while(ctx.measureText(P.line).width>300&&fs>10){fs--;ctx.font=fs+'px "Barlow Condensed",sans-serif';}ctx.fillText(P.line,W/2+220,162);}
   ctx.font='italic 20px "Barlow Condensed",sans-serif';ctx.fillStyle=boss?'#c9a6ff':'#ffd166';ctx.fillText('“'+(ARC_LINE[rid]||'')+'”',W/2,470);
   ctx.restore();
   if(LASTKO&&canRecord()&&!ARC.lost)button(W/2+262,490,190,40,'● VIDEO DEL K.O.',()=>{saveKoVideo();REPLAY&&(REPLAY.back='story');},false,{size:14});
