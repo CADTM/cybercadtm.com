@@ -748,8 +748,9 @@ class Viewer {
   pallet(T){
     const grp = new T.Group(), m1 = new T.MeshStandardMaterial({color:0xc9a46c, roughness:.95}), m2 = new T.MeshStandardMaterial({color:0xae8a55, roughness:.95});
     const add = (sx,sy,sz,x,y,z,m) => { const b = new T.Mesh(new T.BoxGeometry(sx,sy,sz), m); b.position.set(x,y,z); b.castShadow = b.receiveShadow = true; grp.add(b); };
-    [-1,0,1].forEach(k => add(PX, 1.6, 14, 0, .8, k*(PZ/2-7), m2));
-    [-1,0,1].forEach(k => add(PX, 11.4, 4.4, 0, 1.6+5.7, k*(PZ/2-2.2), m1));
+    // tarima de largueros 48×40: 5 tablas abajo y 7 arriba (atravesadas), 3 largueros a lo largo de 48 in
+    for (let i=0;i<5;i++) add(13.5, 1.6, PZ, -PX/2+6.75+i*(PX-13.5)/4, .8, 0, m2);
+    [-1,0,1].forEach(k => add(PX, 11.4, 3.8, 0, 1.6+5.7, k*(PZ/2-1.9), m1));
     for (let i=0;i<7;i++) add(13.5, 1.6, PZ, -PX/2+6.75+i*(PX-13.5)/6, PH-.8, 0, i%2?m1:m2);
     return grp;
   }
