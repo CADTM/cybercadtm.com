@@ -106,6 +106,7 @@ ul.pline{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px}ul.pline 
 body:has(#bulk:not([hidden])) main{padding-bottom:150px}
 .specs .warn{color:#d12b2b;font-weight:600}
 .bkin{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;background:var(--card)}
+.chkp{display:flex;gap:10px;align-items:center;font-weight:500;font-size:15px;margin:10px 0 0;cursor:pointer}.chkp input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 .add{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}.add.on{display:flex}
 .add select,.add input{flex:1 1 140px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -169,6 +170,7 @@ footer{text-align:center;padding:24px 16px 32px;color:var(--mute);font-size:14px
       <input id="del" inputmode="numeric" autocomplete="off" placeholder="Ej. 80012345">
       <label>Envío</label>
       <div class="seg" id="via"><button type="button" data-v="A" aria-pressed="true">Aéreo</button><button type="button" data-v="M" aria-pressed="false">Marítimo</button></div>
+      <label class="chkp" id="dimPWrap"><input type="checkbox" id="dimP"> Incluir medida total de la pallet (largo × ancho × alto) en el reporte</label>
       <div id="unitWrap"><label>Medidas en</label>
       <div class="seg" id="unit"><button type="button" data-u="in" aria-pressed="true">Pulgadas (in)</button><button type="button" data-u="cm" aria-pressed="false">Centímetros (cm)</button></div></div>
       <label>Pallets</label>
@@ -305,6 +307,7 @@ const pc = p => (p.items||[]).reduce((a,it)=>a+(+it.c||0),0);
 const totC = r => (r.pals||[]).reduce((a,p)=>a+pc(p),0);
 const totKg = r => (r.pals||[]).reduce((a,p)=>a+(+p.kg||0),0) || null;
 const isAir = r => r.via!=='M';
+const noDim = r => isAir(r) && !r.dimP;
 const bwOf = p => { const n = pc(p), a = Array.isArray(p.bw) ? p.bw.slice(0,n) : []; while (a.length<n) a.push(null); return a; };
 const bwMissing = (r,p) => isAir(r) && bwOf(p).some(v=>!v);
 const palPend = (r,p) => !p.kg;
@@ -347,6 +350,7 @@ function renderDests(){
   $('fd').innerHTML = '<option value="">Todos los destinos</option>' + S.dest.map(c=>`<option value="${esc(c)}">${esc(dname(c))}</option>`).join('');
   $('fd').value = S.dest.includes(fdv) ? fdv : '';
   [...$('via').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===via));
+  $('dimPWrap').hidden = via!=='A';
   [...$('unit').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.u===unit));
   document.querySelectorAll('#pals [data-k=l],#pals [data-k=w],#pals [data-k=h]').forEach(i=>i.setAttribute('aria-label', {l:'Largo',w:'Ancho',h:'Alto'}[i.dataset.k]+' '+unit));
   document.querySelectorAll('.kgOnly').forEach(el=>el.hidden = false);
@@ -439,7 +443,7 @@ function renderList(){
         <div><small>Andén</small><b>${esc(dockTxt(r.dock))}</b></div>
         <div><small>Caja / contenedor</small><b>${esc(r.cont||'—')}</b></div>
       </div>
-      <ul class="pline">${(r.pals||[]).map((p,i)=>`<li><b>P${i+1}</b> ${p.items.map(it=>`${nf(it.c)} cajas ${it.m?'modelo '+mTxt(it.m)+', ':'de '}${dims(it,U(r))}`).map(esc).join(' + ')} ${isAir(r)?'':`· pallet ${palDim(p,U(r))}`}${p.kg?` · <b>${kgf(p.kg)}</b>`:' · <span class="warn">sin peso</span>'}${hasBw(r,p)?`<br><small>Peso por caja (kg): ${esc(bwTxt(p))}</small>`:''}</li>`).join('')}</ul>
+      <ul class="pline">${(r.pals||[]).map((p,i)=>`<li><b>P${i+1}</b> ${p.items.map(it=>`${nf(it.c)} cajas ${it.m?'modelo '+mTxt(it.m)+', ':'de '}${dims(it,U(r))}`).map(esc).join(' + ')} ${noDim(r)?'':`· pallet ${palDim(p,U(r))}`}${p.kg?` · <b>${kgf(p.kg)}</b>`:' · <span class="warn">sin peso</span>'}${hasBw(r,p)?`<br><small>Peso por caja (kg): ${esc(bwTxt(p))}</small>`:''}</li>`).join('')}</ul>
       ${openW===r.id?`<div class="wedit">${(r.pals||[]).map((p,i)=>`<label>P${i+1} (kg)<input inputmode="decimal" data-w="${i}" value="${esc(p.kg??'')}" placeholder="Peso"></label>`).join('')}<button type="button" class="pri" data-act="wsave" data-id="${r.id}" style="margin:0">Guardar pesos</button></div>`:''}
       <div class="lfoot"><span>Registrado ${esc(fdate(r.ts))}</span><span class="sp"></span>
         ${true?`<button type="button" class="ghost${kgPend(r)?' hot':''}" data-act="w" data-id="${r.id}">Pesos</button>`:''}
@@ -478,7 +482,7 @@ $('f').addEventListener('submit', e => {
   else if (pals.some(p=>p.items.some(it=>!it.l||!it.w||!it.h))) er = 'Anota largo, ancho y alto de cada medida de caja.';
   if (er) { $('err').textContent = er; return; }
   S.lastU = unit;
-  const rec = {del, dest:cur, via, u:unit, pals, dock:$('dock').value, cont:$('cont').value.trim().toUpperCase(), st:+$('st').value};
+  const rec = {del, dest:cur, via, dimP: via==='A' && $('dimP').checked, u:unit, pals, dock:$('dock').value, cont:$('cont').value.trim().toUpperCase(), st:+$('st').value};
   if (editId) { Object.assign(S.rows.find(r=>r.id===editId), rec); }
   else { view = 'hoy'; newId = Date.now().toString(36); S.rows.unshift({id:newId, ts:Date.now(), ...rec}); }
   resetForm(); render(); persist(); $('del').focus();
@@ -510,7 +514,7 @@ $('list').addEventListener('click', e => {
     openW = null; render(); persist(); toast(`Pesos del delivery ${r.del} guardados`);
   }
   if (a==='ed') {
-    editId = r.id; cur = r.dest; via = r.via || 'A'; unit = U(r); renderDests();
+    editId = r.id; cur = r.dest; via = r.via || 'A'; unit = U(r); renderDests(); $('dimP').checked = !!r.dimP;
     $('del').value=r.del; $('dock').value=r.dock||''; $('cont').value=r.cont; $('st').value=r.st;
     draft = (r.pals||[]).map(p=>({kg:p.kg??null, bw:Array.isArray(p.bw)?p.bw.slice():[], items:p.items.map(it=>({c:it.c, pc:it.pc??'', pat:it.pat||'', m:it.m||'', l:it.l, w:it.w, h:it.h}))})); renderDraft();
     $('ftitle').textContent = 'Editar delivery '+r.del; $('submit').textContent = 'Guardar cambios'; $('cancel').hidden = false;
@@ -532,7 +536,7 @@ const rowVals = r => [dname(r.dest), r.del, r.via==='M'?'Marítimo':'Aéreo', (r
 function table(sep){
   const q = v => sep===',' && /[",\n]/.test(String(v)) ? '"'+String(v).replace(/"/g,'""')+'"' : String(v);
   const H = ['Destino','Delivery','Envío','Pallet','Cajas','Modelo de caja','Largo','Ancho','Alto','Unidad','Pallet largo','Pallet ancho','Pallet alto','Peso pallet kg','Pesos por caja kg','Andén','Caja/Contenedor','Estatus','Registrado'];
-  const B = S.rows.flatMap(r => (r.pals||[]).flatMap((p,i) => p.items.map((it,j) => [dname(r.dest), r.del, r.via==='M'?'Marítimo':'Aéreo', 'P'+(i+1), it.c, mTxt(it.m), it.l, it.w, it.h, U(r), ...(j===0 && !isAir(r) ? (P=>[fmt(hToU(P.L,U(r))), fmt(hToU(P.W,U(r))), fmt(hToU(P.total,U(r)))])(pack(p.items,U(r))) : ['','','']), j===0&&true&&p.kg?p.kg:'', j===0&&isAir(r)&&bwOf(p).some(v=>v)?bwOf(p).map(v=>v??'').join(' / '):'', dockTxt(r.dock), r.cont||'', ST[r.st], new Date(r.ts).toLocaleString('es-MX')])));
+  const B = S.rows.flatMap(r => (r.pals||[]).flatMap((p,i) => p.items.map((it,j) => [dname(r.dest), r.del, r.via==='M'?'Marítimo':'Aéreo', 'P'+(i+1), it.c, mTxt(it.m), it.l, it.w, it.h, U(r), ...(j===0 && !noDim(r) ? (P=>[fmt(hToU(P.L,U(r))), fmt(hToU(P.W,U(r))), fmt(hToU(P.total,U(r)))])(pack(p.items,U(r))) : ['','','']), j===0&&true&&p.kg?p.kg:'', j===0&&isAir(r)&&bwOf(p).some(v=>v)?bwOf(p).map(v=>v??'').join(' / '):'', dockTxt(r.dock), r.cont||'', ST[r.st], new Date(r.ts).toLocaleString('es-MX')])));
   return [H, ...B].map(a=>a.map(q).join(sep)).join('\n');
 }
 async function getDl(){ try { return window.claude?.use ? await claude.use('downloads') : null; } catch(e) { return null; } }
@@ -559,7 +563,7 @@ async function thumbs(rows){
       out[r.id] = [];
       for (const [i,p] of (r.pals||[]).entries()) {
         const P = await tv.set(p.items, U(r)); tv.theta = .75; tv.dist *= .82; tv.draw();
-        out[r.id].push({img: tv.r.domElement.toDataURL('image/jpeg', .85), cap: `P${i+1} · ${nf(pc(p))} caja${pc(p)===1?'':'s'} · ${P.layers} cama${P.layers>1?'s':''}${isAir(r)?'':` · ${fmt(hToU(P.L,U(r)))}×${fmt(hToU(P.W,U(r)))}×${fmt(hToU(P.total,U(r)))} ${U(r)}`}`});
+        out[r.id].push({img: tv.r.domElement.toDataURL('image/jpeg', .85), cap: `P${i+1} · ${nf(pc(p))} caja${pc(p)===1?'':'s'} · ${P.layers} cama${P.layers>1?'s':''}${noDim(r)?'':` · ${fmt(hToU(P.L,U(r)))}×${fmt(hToU(P.W,U(r)))}×${fmt(hToU(P.total,U(r)))} ${U(r)}`}`});
       }
     }
   } catch(e) {}
@@ -572,9 +576,9 @@ function reportHtml(rows, one, TH={}){
     const ra = true;
     h += `<div class="blk"><h2>${flag(r.dest)} ${esc(dname(r.dest))} · Delivery ${esc(r.del)}</h2>
       <p>${r.via==='M'?'Marítimo':'Aéreo'} · ${r.dock?'Andén '+esc(r.dock):'Sin andén'} · Contenedor ${esc(r.cont||'—')} · ${esc(ST[r.st])}</p>
-      <table><thead><tr><th>Pallet</th><th>Cajas</th><th>Medidas de caja</th>${isAir(r)?'':'<th>Pallet largo × ancho × alto</th>'}<th>Peso kg</th></tr></thead><tbody>
-      ${palRowsOf(r).map(x=>x.bw?`<tr class="bwr"><td></td><td colspan="${isAir(r)?3:4}">${esc(x.bw)}</td></tr>`:`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td>${isAir(r)?'':`<td>${esc(x[4])}</td>`}<td>${ra?esc(x[3]):(x[0]?'N/A':'')}</td></tr>`).join('')}
-      <tr><th>Total delivery</th><th>${nf(totC(r))} caja${totC(r)===1?'':'s'}</th><th>${(r.pals||[]).length} pallet${(r.pals||[]).length>1?'s':''} · ${sizes(r).length} medida${sizes(r).length>1?'s':''}</th>${isAir(r)?'':'<th></th>'}<th>${ra?esc(kgTxt(r)):'N/A'}</th></tr></tbody></table>
+      <table><thead><tr><th>Pallet</th><th>Cajas</th><th>Medidas de caja</th>${noDim(r)?'':'<th>Pallet largo × ancho × alto</th>'}<th>Peso kg</th></tr></thead><tbody>
+      ${palRowsOf(r).map(x=>x.bw?`<tr class="bwr"><td></td><td colspan="${noDim(r)?3:4}">${esc(x.bw)}</td></tr>`:`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td>${noDim(r)?'':`<td>${esc(x[4])}</td>`}<td>${ra?esc(x[3]):(x[0]?'N/A':'')}</td></tr>`).join('')}
+      <tr><th>Total delivery</th><th>${nf(totC(r))} caja${totC(r)===1?'':'s'}</th><th>${(r.pals||[]).length} pallet${(r.pals||[]).length>1?'s':''} · ${sizes(r).length} medida${sizes(r).length>1?'s':''}</th>${noDim(r)?'':'<th></th>'}<th>${ra?esc(kgTxt(r)):'N/A'}</th></tr></tbody></table>
       <div class="thumbs">${(TH[r.id]||[]).map(t=>`<figure><img src="${t.img}" alt=""><figcaption>${esc(t.cap)}</figcaption></figure>`).join('')}</div></div>`;
   }
   return h + `<div class="pf">Fisher &amp; Paykel Healthcare</div>`;
@@ -603,7 +607,7 @@ async function printReport(rows, btn){
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90); doc.text('Generado '+new Date().toLocaleString('es-MX'), M, 20.5); doc.setTextColor(0);
     let y = 27;
     for (const r of rows) {
-      const ra = true, air1 = isAir(r), body = palRowsOf(r).map(x=>x.bw?['', {content:x.bw, colSpan:air1?3:4, styles:{fontSize:7.5, textColor:[80,80,80], halign:'left'}}]:(air1?[x[0], x[1], x[2], x[3]]:[x[0], x[1], x[2], x[4], ra ? x[3] : (x[0]?'N/A':'')]));
+      const ra = true, air1 = noDim(r), body = palRowsOf(r).map(x=>x.bw?['', {content:x.bw, colSpan:air1?3:4, styles:{fontSize:7.5, textColor:[80,80,80], halign:'left'}}]:(air1?[x[0], x[1], x[2], x[3]]:[x[0], x[1], x[2], x[4], ra ? x[3] : (x[0]?'N/A':'')]));
       if (y > H - 50) { doc.addPage(); y = 16; }
       const im = imgs[r.dest]; let x = M; if (im) { doc.addImage(im,'PNG', M, y-3.6, 6, 4); x = M + 8; }
       doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text(`${dname(r.dest)}  ·  Delivery ${r.del}`, x, y);
