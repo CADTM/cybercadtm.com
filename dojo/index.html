@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-14 · PECHO Y ESPALDA REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al torso de cajas rectas; playera, chaleco y cintas reflejantes se esculpen con la misma forma: pectorales con surco del esternón y borde bajo el pecho, abdomen, omóplatos atrás, curva lumbar y cintura que se angosta (más marcado en Fel, Murillo, Samuel y Emmanuel; suave en Jesús, Benja y Luis); normales recalculadas para que la luz siga la curva; arnés, cierres, walkie, botones y bolsas se recorren con la superficie. Geometrías cacheadas por personaje (sólo unas cuantas piezas con más subdivisión).
 // 2026-12-13 · OJOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al ojo de cajita blanca con iris cuadrado; globo del ojo en forma de almendra con esclerótica tibia (no blanco puro) y comisuras en punta, iris café y pupila pegados a la curva del globo (mirando un poco hacia la nariz), párpado de arriba que abraza el ojo y tapa la parte alta del iris con su línea de pestañas en arco, párpado de abajo y brillo más chico. Benja conserva sus párpados caídos. Geometrías y materiales compartidos (menos materiales que antes).
 // 2026-12-12 · CEJAS Y LABIOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a las cejas y labios de cajita; cejas esculpidas con cabeza gruesa junto a la nariz, arco que sube a 2/3, cola que se adelgaza y se pega a la frente y puntas de pelo arriba, con forma propia por persona (Murillo pobladas y rectas, Jesús arqueadas de preocupado, Benja planas y caídas, Garnacho arco de pícaro); labios de dos piezas: el de arriba con arco de cupido y tubérculo, el de abajo más lleno y más claro, comisuras metidas, curvos con la cara y línea de la boca; sonrisa de lado para Garnacho y Luis. Geometrías compartidas por tamaño.
 // 2026-12-11 · HOMBROS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la «bola» en el hombro; deltoide esculpido que cubre la articulación y baja en gota hasta la inserción a media altura del brazo, cabeza anterior más llena, lado de afuera abombado y lado del torso aplanado (se mueve con el brazo); trapecio esculpido que baja en pendiente del cuello al hombro, más lleno por la espalda (Jesús conserva su cuello de camisa). Geometrías compartidas por tamaño.
@@ -1838,6 +1839,38 @@ function r3Eye(head,L,z,o,skin){const T=R3.T,E=L.eyeM||(L.eyeM={}),mat=(n,c,sk)=
   add(r3EyeGeo('lash',ea,.5),mat('lash',0x120a07),D*1.12+.06,h/2*1.08,w/2*1.08,-.02);                           // pestañas
   add(r3EyeGeo('low',-.7),mat('low',lowC),D*1.06+.02,h/2*1.04,w/2*1.02);                                        // párpado de abajo
   if(o.hl){const hg=R3.HLG||(R3.HLG=new T.SphereGeometry(.3,8,6));const m=new T.Mesh(hg,mat('hl',0xffffff));m.position.set(X+D*1.12+.16,o.iy+ih*.2,z-sg*.4+sg*.28);head.add(m);}}   // brillo
+// ---- torso real: pecho (pectorales), espalda con omóplatos, curva lumbar y cintura que se angosta (en vez de cajas rectas) ----
+// se deforman en el espacio de la espalda las piezas grandes (playera, chaleco, cintas) con la MISMA función, así las capas siguen
+// pegadas; lo chico (arnés, cierres, walkie, botones, cuello) sólo se recorre con la superficie. Geometrías cacheadas por personaje.
+const TPROF={fel:{ch:3.6,bl:2,lu:2,ta:.14,ab:.8},murillo:{ch:4,bl:2.2,lu:1.7,ta:.09,ab:.3},emmanuel:{ch:3.2,bl:2,lu:1.7,ta:.09,ab:.5},
+  inge:{ch:1.8,bl:1.4,lu:.8,ta:0,ab:0},benja:{ch:2,bl:1.5,lu:1,ta:.03,ab:0},angel:{ch:2.2,bl:1.7,lu:1.8,ta:.12,ab:.5},garnacho:{ch:1.9,bl:1.8,lu:2,ta:.13,ab:.4},
+  luis:{ch:2.2,bl:1.5,lu:.8,ta:0,ab:0},samuel:{ch:3,bl:2,lu:1.7,ta:.12,ab:.6},ricardo:{ch:2.8,bl:1.8,lu:1.2,ta:.08,ab:.3}};
+function r3TorsoD(P,x,y,z,hx,hz,o){const G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s)),nx=Math.max(-1,Math.min(1,x/hx)),nz=Math.max(-1,Math.min(1,z/hz));
+  const fz=Math.max(0,1-nz*nz*.85);let dx=0;
+  if(nx>0){const f=Math.pow(nx,1.5);dx+=P.ch*G(y,33,7.5)*fz*(1-.25*G(nz,0,.18))*f;          // pectorales (con el surco del esternón)
+    dx-=P.ch*.35*G(y,24,2.6)*fz*f;dx+=P.ab*G(y,13,6)*fz*f;}                                  // borde bajo el pecho y abdomen
+  else{const f=Math.pow(-nx,1.5);dx-=P.bl*G(y,36,7)*(G(nz,.45,.3)+G(nz,-.45,.3))*f;           // omóplatos
+    dx+=P.lu*G(y,13,6)*fz*f;}                                                                // curva lumbar (espalda baja hacia adentro)
+  const tz=1-P.ta*G(y,12,8)-.03*G(y,44,5);                                                   // cintura más angosta, pecho a los lados
+  o.set(x+dx,y,z*tz);return o;}
+function r3TorsoGeo(w,h,d,r,y0,x0,P,key){const M=R3.HD||(R3.HD=new Map()),k='T'+[w,h,d,r,y0,x0,key].join();if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.BoxGeometry(w,h,d,6,8,6),Pa=g.attributes.position,N=g.attributes.normal,v=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),
+    a=new T.Vector3(),b=new T.Vector3(),e=new T.Vector3(),q=new T.Vector3(),hw=w/2-r,hh=h/2-r,hd=d/2-r,hx=w/2,hz=d/2,E=.05;
+  for(let i=0;i<Pa.count;i++){v.fromBufferAttribute(Pa,i);c.set(Math.max(-hw,Math.min(hw,v.x)),Math.max(-hh,Math.min(hh,v.y)),Math.max(-hd,Math.min(hd,v.z)));
+    n.copy(v).sub(c);if(n.lengthSq()>1e-8){n.normalize();v.copy(c).addScaledVector(n,r);}else n.fromBufferAttribute(N,i);
+    const X=v.x+x0,Y=v.y+y0,Z=v.z;r3TorsoD(P,X,Y,Z,hx,hz,q);
+    r3TorsoD(P,X+E,Y,Z,hx,hz,a).sub(q).divideScalar(E);r3TorsoD(P,X,Y+E,Z,hx,hz,b).sub(q).divideScalar(E);r3TorsoD(P,X,Y,Z+E,hx,hz,e).sub(q).divideScalar(E);
+    const m=new T.Matrix3().set(a.x,b.x,e.x,a.y,b.y,e.y,a.z,b.z,e.z);m.invert().transpose();n.applyMatrix3(m).normalize();   // normal con la inversa transpuesta
+    Pa.setXYZ(i,q.x-x0,q.y-y0,q.z);N.setXYZ(i,n.x,n.y,n.z);}
+  Pa.needsUpdate=N.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();M.set(k,g);return g;}
+function r3TorsoShape(spine,i0,look){const P=TPROF[look];if(!P)return;const T=R3.T,o=new T.Vector3(),HX=15,HZ=13;
+  for(let i=i0;i<spine.children.length;i++){const gp=spine.children[i],me=gp.children&&gp.children[0];
+    const geo=me&&me.geometry,pa=geo&&geo.parameters;
+    if(pa&&geo.type==='BoxGeometry'&&pa.width>=20&&pa.depth>=18&&gp.rotation.x===0&&gp.rotation.y===0&&gp.rotation.z===0&&me.scale.x===1){
+      const w=pa.width,h=pa.height,d=pa.depth,m=Math.min(w,h,d),r=m>=12?Math.min(m*.4,10):Math.min(1,m*.32),rr=Math.min(r,m/2-.01);
+      const ng=r3TorsoGeo(w,h,d,Math.max(.3,rr),+gp.position.y.toFixed(2),+gp.position.x.toFixed(2),P,look);
+      for(const ch of gp.children)ch.geometry=ng;continue;}
+    const p=gp.position;r3TorsoD(P,p.x,p.y,p.z,HX,HZ,o);p.set(o.x,p.y,o.z);}}           // piezas chicas: siguen la superficie
 function r3Build(def){
   const T=R3.T,L=[],root=new T.Group(),hips=new T.Group(),spine=new T.Group(),neck=new T.Group(),head=new T.Group();
   const isFel=def.look==='fel',isMur=def.look==='murillo',isEmm=def.look==='emmanuel',isInge=def.look==='inge',isBen=def.look==='benja',isAng=def.look==='angel',isGar=def.look==='garnacho',isLui=def.look==='luis',isSam=def.look==='samuel',isRic=def.look==='ricardo',isHum=isFel||isMur||isEmm||isInge||isBen||isAng||isGar||isLui||isSam||isRic,W=isMur?1.12:isEmm?1.06:isInge||isBen?1.14:isLui?1.18:isAng?.94:isGar?.95:isSam?.97:isRic?1.08:1,AR=isMur?.9:isEmm?.6:isInge||isBen?.7:isLui?.8:isAng?.15:isGar?.25:isSam?.3:isRic?.65:0;
@@ -1866,7 +1899,7 @@ function r3Build(def){
     if(!isLui)for(const z of[-8,8]){const p=r3Box(6,9,6,C.strap,L,1);p.position.set(15,1,z);hips.add(p);}
     const buckle=r3Metal(r3Box(2,4,5,C.refl,L,0));buckle.position.set(16,6,0);hips.add(buckle);}
   else{const j=r3Sph(7,C.dark,L);hips.add(j);}
-  hips.add(spine);spine.position.y=7;
+  hips.add(spine);spine.position.y=7;const tor0=spine.children.length;
   // torso
   if(isFel){
     const shirt=r3Box(26,DIM.torso,22,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
@@ -1972,6 +2005,7 @@ function r3Build(def){
     const plk=r3Box(1,8,3,0x232c48,L,0,.3);plk.position.set(15.2,DIM.torso-5,0);spine.add(plk);
     for(const y of[DIM.torso-3,DIM.torso-7]){const bn=r3Sph(.7,0xe8e8e8,L,0);bn.position.set(15.8,y,0);spine.add(bn);}
   }else{const t=r3Cap(12,DIM.torso-22,C.shirt,L);t.position.y=DIM.torso/2;spine.add(t);const dot=r3Sph(4,C.dark,L,0);dot.position.set(11,32,0);spine.add(dot);}
+  if(isHum)r3TorsoShape(spine,tor0,def.look);
   spine.add(neck);neck.position.y=DIM.torso;
   if(isHum&&!isInge){const tr=r3Part(r3TrapGeo(W),C.shirt,L,.9);tr.position.set(-1,DIM.torso-3,0);spine.add(tr);}   // trapecios: pendiente del cuello al hombro
   const nk=isHum?r3Part(r3NeckGeo(isMur?6.2:isEmm||isInge||isBen||isLui||isRic?5.9:isSam?5.4:5.2,DIM.neck+4),C.skin,L,1.2):r3Cyl(5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
