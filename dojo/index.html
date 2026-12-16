@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-15 · CUELLO DEL POLO REAL (Murillo, Emmanuel, Benja, Angelito, Garnacho y Ricardo): adiós a la caja alrededor del cuello (y a las solapas de cajita de Ricardo); pie de cuello que abraza el cuello y sube más por la nuca, hoja doblada con grosor de tela que cae sobre hombros y trapecios siguiendo la playera, puntas que se abren en V al frente, costura en la orilla y vivo blanco en el polo negro de Emmanuel; sigue el color del traje y de la Sombra. Geometría compartida por personaje (~600 vértices).
 // 2026-12-14 · PECHO Y ESPALDA REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al torso de cajas rectas; playera, chaleco y cintas reflejantes se esculpen con la misma forma: pectorales con surco del esternón y borde bajo el pecho, abdomen, omóplatos atrás, curva lumbar y cintura que se angosta (más marcado en Fel, Murillo, Samuel y Emmanuel; suave en Jesús, Benja y Luis); normales recalculadas para que la luz siga la curva; arnés, cierres, walkie, botones y bolsas se recorren con la superficie. Geometrías cacheadas por personaje (sólo unas cuantas piezas con más subdivisión).
 // 2026-12-13 · OJOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al ojo de cajita blanca con iris cuadrado; globo del ojo en forma de almendra con esclerótica tibia (no blanco puro) y comisuras en punta, iris café y pupila pegados a la curva del globo (mirando un poco hacia la nariz), párpado de arriba que abraza el ojo y tapa la parte alta del iris con su línea de pestañas en arco, párpado de abajo y brillo más chico. Benja conserva sus párpados caídos. Geometrías y materiales compartidos (menos materiales que antes).
 // 2026-12-12 · CEJAS Y LABIOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a las cejas y labios de cajita; cejas esculpidas con cabeza gruesa junto a la nariz, arco que sube a 2/3, cola que se adelgaza y se pega a la frente y puntas de pelo arriba, con forma propia por persona (Murillo pobladas y rectas, Jesús arqueadas de preocupado, Benja planas y caídas, Garnacho arco de pícaro); labios de dos piezas: el de arriba con arco de cupido y tubérculo, el de abajo más lleno y más claro, comisuras metidas, curvos con la cara y línea de la boca; sonrisa de lado para Garnacho y Luis. Geometrías compartidas por tamaño.
@@ -1883,6 +1884,33 @@ function r3TorsoGeo(w,h,d,r,y0,x0,P,key){const M=R3.HD||(R3.HD=new Map()),k='T'+
     const m=new T.Matrix3().set(a.x,b.x,e.x,a.y,b.y,e.y,a.z,b.z,e.z);m.invert().transpose();n.applyMatrix3(m).normalize();   // normal con la inversa transpuesta
     Pa.setXYZ(i,q.x-x0,q.y-y0,q.z);N.setXYZ(i,n.x,n.y,n.z);}
   Pa.needsUpdate=N.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();M.set(k,g);return g;}
+// ---- cuello de polo real: pie de cuello que abraza el cuello (más alto atrás), hoja doblada que cae sobre los hombros siguiendo la
+// playera y los trapecios, puntas que se abren en V al frente, grosor de tela y costura en la orilla (en vez de la caja alrededor del cuello) ----
+function r3CollarGeo(r,sw,sd,W){const M=R3.HD||(R3.HD=new Map()),k='C'+[r,sw,sd,W].join();if(M.has(k))return M.get(k);
+  const T=R3.T,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},NT=34,th0=.42,
+    C0=[[.1,0],[-.12,1.25],[0,2.45],[.55,3.05],[1.3,2.75],[2.05,1.75],[2.75,.55],[3.35,-.55]],NC=C0.length,TK=.5,
+    rad=Math.min(10,Math.min(sw,sd)*.4),top=DIM.torso;
+  const surf=(x,z)=>{const dx=Math.max(0,Math.abs(x)-(sw/2-rad)),dz=Math.max(0,Math.abs(z)-(sd/2-rad)),q=rad*rad-dx*dx-dz*dz;let y=q>0?top-rad+Math.sqrt(q):-99;   // hombro redondeado de la playera
+    const X=x+1,az=Math.abs(z),sx=X>0?5.6+.8*ss(6,14,az):8+.6*(1-ss(4,14,az)),u=X/sx,zz=z/(15*W),e=1-u*u-zz*zz;   // trapecio
+    if(e>0){const h=1.1+4.6*(1-ss(3.5,15*W,az));y=Math.max(y,top-3+h*(X<0?1.08:.9)*Math.sqrt(e));}return y-top;};
+  const pos=[],edge=[],NL=NC*2;
+  for(let i=0;i<NT;i++){const th=th0+(Math.PI*2-2*th0)*i/(NT-1),c=Math.cos(th),s=Math.sin(th),bk=Math.pow(Math.max(0,-c),1.3),fr=Math.pow(Math.max(0,c),2),
+      tip=ss(th0+1.05,th0,Math.min(th,Math.PI*2-th)),ax=r+.65,az=r*1.16+.75,yb=.2+1.5*bk-2*fr,sh=1-.35*fr;   // tip: cerca de las puntas del frente
+    const cl=C0.map(([p,y],j)=>{const f=j>=3?(j-2)/(NC-3):0;return[p+1.7*tip*f*f+.5*bk*f,y*(j<3?sh:1)-(j>=3?(1-sh)*1.4+2.6*tip*f*f:0)];});
+    const nr=cl.map((p,j)=>{const a=cl[Math.max(0,j-1)],b=cl[Math.min(NC-1,j+1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;return[ty/l,-tx/l];});
+    const ring=[];for(let j=0;j<NC;j++)ring.push([cl[j][0]+nr[j][0]*TK/2,cl[j][1]+nr[j][1]*TK/2]);for(let j=NC-1;j>=0;j--)ring.push([cl[j][0]-nr[j][0]*TK/2,cl[j][1]-nr[j][1]*TK/2]);
+    let lift=0;
+    for(let j=0;j<NL;j++){const [p,y]=ring[j],R=1+p/ax,x=c*ax*R,z=s*az*(1+p/az);let Y=yb+y;
+      const sf=surf(x,z)+.35+(j<NC?0:TK);if(Y<sf&&(j%NC>=2||j>=NL-2)){Y=sf;}                     // la hoja se apoya sobre la playera
+      pos.push(x,Y,z);}
+    const e=ring[NC-1],Re=1+e[0]/ax;edge.push(new T.Vector3(c*ax*Re,0,s*az*(1+e[0]/az)));edge[i].y=pos[(i*NL+NC-1)*3+1]-.05;}
+  const idx=[];for(let i=0;i<NT-1;i++)for(let j=0;j<NL;j++){const a=i*NL+j,b=i*NL+(j+1)%NL,c2=a+NL,d=b+NL;idx.push(a,b,c2,b,d,c2);}
+  const base=pos.length/3;for(const e of[0,NT-1]){let cx=0,cy=0,cz=0;for(let j=0;j<NL;j++){cx+=pos[(e*NL+j)*3];cy+=pos[(e*NL+j)*3+1];cz+=pos[(e*NL+j)*3+2];}
+    pos.push(cx/NL,cy/NL,cz/NL);}                                                                  // tapas de las puntas
+  for(let j=0;j<NL;j++){const a=j,b=(j+1)%NL;idx.push(base,a,b);idx.push(base+1,(NT-1)*NL+b,(NT-1)*NL+a);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const pip=new T.TubeGeometry(new T.CatmullRomCurve3(edge),40,.32,4,false);
+  const res={g,ink:r3Inflate(g,.16),pip};M.set(k,res);return res;}
 function r3TorsoShape(spine,i0,look){const P=TPROF[look];if(!P)return;const T=R3.T,o=new T.Vector3(),HX=15,HZ=13;
   for(let i=i0;i<spine.children.length;i++){const gp=spine.children[i],me=gp.children&&gp.children[0];
     const geo=me&&me.geometry,pa=geo&&geo.parameters;
@@ -1937,8 +1965,6 @@ function r3Build(def){
     const vee=r3Box(.6,7,6,0x0d0d10,L,0,.4);vee.position.set(15.3,DIM.torso-4,0);spine.add(vee);   // playera negra
     const plk=r3Box(.6,10,2.4,0x141d36,L,0,.3);plk.position.set(15.6,DIM.torso-9,1.6);spine.add(plk);
     for(let i=0;i<2;i++){const b=r3Sph(.7,0x2a3658,L,0);b.position.set(15.9,DIM.torso-7-i*5,1.6);spine.add(b);}
-    for(const z of[-1,1]){const col=r3Box(7,1.6,8.5,C.shirt,L,1,.5);col.position.set(10,DIM.torso+.8,z*7);col.rotation.x=z*.55;col.rotation.z=-.35;spine.add(col);
-      const lap=r3Box(1.2,5,5,C.shirt,L,0,.4);lap.position.set(14.6,DIM.torso-2.5,z*4.8);lap.rotation.x=z*.35;spine.add(lap);}
     const logo=r3Box(.5,2.4,8,0xf2f4f8,L,0,.2);logo.position.set(15.6,32,-6.4);spine.add(logo);const logo2=r3Box(.5,.9,8,0xe8463c,L,0,.2);logo2.position.set(15.7,30.4,-6.4);spine.add(logo2);   // Fisher & Paykel
     const gen=r3Box(.5,1.6,6,0xdfe4ee,L,0,.2);gen.position.set(15.6,32,6.4);spine.add(gen);   // «Generación V»
   }else if(isSam){   // camisa de trabajo azul marino de manga larga: botones, cuello con botón, bolsa con pluma y emblema blanco
@@ -1974,7 +2000,6 @@ function r3Build(def){
     const zip=r3Box(.6,.8,12,0xc9a640,L,0,.2);zip.position.set(15.2,14,2);zip.rotation.x=.12;spine.add(zip);
     const walkie=r3Box(3.4,10,5,0xe8692a,L,1);walkie.position.set(16.2,31,-6);spine.add(walkie);
     const ant=r3Box(1.2,7,1.2,0x111214,L,0);ant.position.set(16.2,39,-4.8);spine.add(ant);
-    const col=r3Box(12,4,18,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
   }else if(isAng){   // polo azul marino, chaleco neón con arnés, walkie naranja al pecho
     const shirt=r3Box(27,DIM.torso,22,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(29.5,22,24.5,C.vest,L);up.position.y=34;spine.add(up);
@@ -1986,7 +2011,6 @@ function r3Build(def){
     const walkie=r3Box(3.4,10,5,0xe8692a,L,1);walkie.position.set(16.2,31,-8);spine.add(walkie);
     const ant=r3Box(1.2,7,1.2,0x111214,L,0);ant.position.set(16.2,39,-6.8);spine.add(ant);
     const scr=r3Box(.5,3,3,0x1d2a30,L,0,.3);scr.position.set(18,33,-8);spine.add(scr);
-    const col=r3Box(12,4,18,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
     const plk=r3Box(1,8,3,0x232c48,L,0,.3);plk.position.set(13.6,DIM.torso-5,0);spine.add(plk);
   }else if(isBen){
     const shirt=r3Box(31,DIM.torso,26,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
@@ -1997,7 +2021,6 @@ function r3Build(def){
     const band2=r3Refl(r3Box(34,3,29,C.refl,L,0,1));band2.position.y=40;spine.add(band2);
     const zip=r3Box(.8,44,1.2,0x2a2a2a,L,0,.2);zip.position.set(17,24,0);spine.add(zip);
     const pk=r3Box(1.6,7,10,0x1e1e22,L,.6,1);pk.position.set(17.2,12,-7);spine.add(pk);
-    const col=r3Box(14,4,20,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
   }else if(isEmm){
     const shirt=r3Box(29,DIM.torso,24,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(32,24,27,C.vest,L);up.position.y=35;spine.add(up);
@@ -2009,8 +2032,6 @@ function r3Build(def){
     const badge=r3Box(.8,6,4,0xf2f2f2,L,.6,.5);badge.position.set(16.8,29,10.5);spine.add(badge);
     const clip=r3Sph(1.4,0xc9ccd2,L,0);clip.position.set(16.8,35,10.5);spine.add(clip);
     const red=r3Box(.6,2.4,4,0xc0392b,L,0,.3);red.position.set(17.1,28,10.5);spine.add(red);
-    const col=r3Box(14,4,20,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
-    const tip=r3Box(14.4,.8,20.4,0xf0f0f0,L,0,.3);tip.position.set(2,DIM.torso+1.6,0);spine.add(tip);
   }else if(isMur){
     const shirt=r3Box(30,DIM.torso,25,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(33,20,28,C.vest,L);up.position.y=36;spine.add(up);           // arnés/chaleco neón arriba
@@ -2021,11 +2042,16 @@ function r3Build(def){
     const walkie=r3Box(3.4,10,5.2,0xe8692a,L,1);walkie.position.set(17.8,33,10);spine.add(walkie);
     const ant=r3Box(1.2,6,1.2,0x111214,L,0);ant.position.set(17.8,40,11.6);spine.add(ant);
     const radio=r3Box(3,12,5,0x0f1012,L,1);radio.position.set(17.8,16,-9);spine.add(radio);
-    const col=r3Box(14,4,20,C.shirt,L,1);col.position.set(2,DIM.torso,0);spine.add(col);
     const plk=r3Box(1,8,3,0x232c48,L,0,.3);plk.position.set(15.2,DIM.torso-5,0);spine.add(plk);
     for(const y of[DIM.torso-3,DIM.torso-7]){const bn=r3Sph(.7,0xe8e8e8,L,0);bn.position.set(15.8,y,0);spine.add(bn);}
   }else{const t=r3Cap(12,DIM.torso-22,C.shirt,L);t.position.y=DIM.torso/2;spine.add(t);const dot=r3Sph(4,C.dark,L,0);dot.position.set(11,32,0);spine.add(dot);}
   if(isHum)r3TorsoShape(spine,tor0,def.look);
+  {const pc=isMur?[6.2,30,25]:isEmm?[5.9,29,24]:isBen?[5.9,31,26]:isRic?[5.9,30,25]:isGar||isAng?[5.2,27,22]:null;   // cuello del polo: [radio del cuello, ancho y fondo de la playera]
+    if(pc){const G=r3CollarGeo(pc[0],pc[1],pc[2],W),cm=r3Mat(C.shirt,L),cg=new T.Group();cg.position.y=DIM.torso;
+      cg.add(new T.Mesh(G.g,cm),new T.Mesh(G.ink,R3.inkMat));
+      if(isEmm)cg.add(new T.Mesh(G.pip,r3Mat(0xeeeeea,L)));                                          // vivo blanco en la orilla (polo negro de Emmanuel)
+      else cg.add(new T.Mesh(G.pip,r3Mat(new T.Color(C.shirt).multiplyScalar(.62).getHex(),L)));      // costura de la orilla
+      spine.add(cg);}}
   spine.add(neck);neck.position.y=DIM.torso;
   if(isHum&&!isInge){const tr=r3Part(r3TrapGeo(W),C.shirt,L,.9);tr.position.set(-1,DIM.torso-3,0);spine.add(tr);}   // trapecios: pendiente del cuello al hombro
   const nk=isHum?r3Part(r3NeckGeo(isMur?6.2:isEmm||isInge||isBen||isLui||isRic?5.9:isSam?5.4:5.2,DIM.neck+4),C.skin,L,1.2):r3Cyl(5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
@@ -4879,9 +4905,6 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
-</html>
-
-</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
