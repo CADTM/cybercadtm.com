@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-16 · CODOS Y ANTEBRAZOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la «bola de muñeco» en el codo; codo esculpido con la punta del olécranon atrás (se mueve con el antebrazo al doblar), epicóndilo de adentro y pliegue plano al frente; antebrazo que ya no es tubo: masa del braquiorradial arriba del lado del pulgar, flexores del lado de adentro y muñeca ovalada y plana; mangas largas (Fel, Benja, Jesús, Samuel, Luis) con arrugas de tela en el pliegue del codo; tatuajes de Murillo y Emmanuel siguen la nueva forma. Geometrías compartidas por tamaño.
 // 2026-12-15 · CUELLO DEL POLO REAL (Murillo, Emmanuel, Benja, Angelito, Garnacho y Ricardo): adiós a la caja alrededor del cuello (y a las solapas de cajita de Ricardo); pie de cuello que abraza el cuello y sube más por la nuca, hoja doblada con grosor de tela que cae sobre hombros y trapecios siguiendo la playera, puntas que se abren en V al frente, costura en la orilla y vivo blanco en el polo negro de Emmanuel; sigue el color del traje y de la Sombra. Geometría compartida por personaje (~600 vértices).
 // 2026-12-14 · PECHO Y ESPALDA REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al torso de cajas rectas; playera, chaleco y cintas reflejantes se esculpen con la misma forma: pectorales con surco del esternón y borde bajo el pecho, abdomen, omóplatos atrás, curva lumbar y cintura que se angosta (más marcado en Fel, Murillo, Samuel y Emmanuel; suave en Jesús, Benja y Luis); normales recalculadas para que la luz siga la curva; arnés, cierres, walkie, botones y bolsas se recorren con la superficie. Geometrías cacheadas por personaje (sólo unas cuantas piezas con más subdivisión).
 // 2026-12-13 · OJOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al ojo de cajita blanca con iris cuadrado; globo del ojo en forma de almendra con esclerótica tibia (no blanco puro) y comisuras en punta, iris café y pupila pegados a la curva del globo (mirando un poco hacia la nariz), párpado de arriba que abraza el ojo y tapa la parte alta del iris con su línea de pestañas en arco, párpado de abajo y brillo más chico. Benja conserva sus párpados caídos. Geometrías y materiales compartidos (menos materiales que antes).
@@ -1784,6 +1785,35 @@ function r3LimbGeo(r1,r2,len,bp,ba){const M=R3.HD||(R3.HD=new Map()),k='l'+[r1,r
   pts.push(new T.Vector2(0.01,-len/2-r2*.9));pts.reverse();
   const g=new T.LatheGeometry(pts,14);g.computeVertexNormals();M.set(k,g);return g;}
 const r3Limb=(r1,r2,len,bp,ba,c,L,ink)=>r3Part(r3LimbGeo(r1,r2,len,bp,ba),c,L,ink);
+// antebrazo con anatomía: braquiorradial (lado del pulgar, arriba), flexores (lado de adentro), cresta del cúbito atrás y muñeca ovalada; sd = lado de afuera (+z o -z)
+function r3ForeGeo(r1,r2,len,sd){const M=R3.HD||(R3.HD=new Map()),k='F'+[r1,r2,len,sd].join();if(M.has(k))return M.get(k);
+  const T=R3.T,pts=[],N=14,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));pts.push(new T.Vector2(0.01,len/2+r1*.9));
+  for(let i=0;i<=N;i++){const u=i/N;pts.push(new T.Vector2(r1+(r2-r1)*Math.pow(u,.85),len/2-u*len));}
+  pts.push(new T.Vector2(0.01,-len/2-r2*.9));pts.reverse();
+  const g=new T.LatheGeometry(pts,18),P=g.attributes.position;
+  for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const rr=Math.hypot(x,z);if(rr<.05)continue;
+    const u=Math.max(0,Math.min(1,(len/2-y)/len)),cx=x/rr,cz=z/rr*sd;                  // cz>0: lado de afuera
+    const br=Math.max(0,cx*.72+cz*.7)**1.6*G(u,.2,.17),fl=Math.max(0,cx*.55-cz*.84)**1.6*G(u,.3,.2),ul=Math.max(0,-cx)**2*G(u,.55,.3);
+    let m=1+.2*br+.11*fl-.05*ul;                                                          // músculos de arriba, cúbito más plano atrás
+    const ov=Math.max(0,Math.min(1,(u-.35)/.65));                                        // hacia la muñeca: ancha de frente, delgada de lado
+    P.setXYZ(i,x*m*(1+.1*ov),y,z*m*(1-.2*ov));}
+  g.computeVertexNormals();M.set(k,g);return g;}
+// codo esculpido: punta del olécranon atrás, epicóndilo de adentro y pliegue plano al frente (en lugar de una bola)
+function r3ElbowGeo(r,sd){const M=R3.HD||(R3.HD=new Map()),k='E'+r.toFixed(2)+sd;if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.SphereGeometry(1,16,12),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
+  for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const cz=z*sd;
+    let X=x*(x>0?.78:1),Y=y*1.32,Z=z*.98;
+    const ol=G(Math.hypot(x+1,y*.8,z*1.3),0,.55);X-=.42*ol;Y-=.12*ol;                  // olécranon (punta del codo)
+    const ep=G(Math.hypot(x+.1,y,cz+1),0,.5);Z-=.16*ep*sd;                              // epicóndilo de adentro
+    Z+=.06*G(Math.hypot(x,y,cz-1),0,.5)*sd;                                             // epicóndilo de afuera (más chico)
+    P.setXYZ(i,X*r,Y*r,Z*r);}
+  g.computeVertexNormals();M.set(k,g);return g;}
+// arrugas de la manga en el pliegue del codo (al frente): reutiliza los arcos de tela de la rodilla
+function r3ElbowCloth(T,L,c,up,fo,ru,rf){const K=R3.KG||(R3.KG=new Map()),arc=(r,a)=>{const k='e'+r.toFixed(2)+'/'+a;if(!K.has(k)){const g=new T.TorusGeometry(r,.5,4,16,a);g.rotateZ(-a/2);g.rotateX(Math.PI/2);g.scale(1,1.15,1);K.set(k,g);}return K.get(k);};
+  const dk=new T.Color(c).multiplyScalar(.68).getHex(),E=L._elc||(L._elc={}),m=E[dk]||(E[dk]=r3Mat(dk,L));
+  const a1=new T.Mesh(arc(ru+.2,2.7),m);a1.position.set(.3,-DIM.upper+3.4,0);a1.rotation.z=-.25;up.add(a1);
+  const a2=new T.Mesh(arc(ru+.35,2.1),m);a2.position.set(.3,-DIM.upper+6.8,0);a2.rotation.z=-.12;up.add(a2);
+  const a3=new T.Mesh(arc(rf+.2,2.4),m);a3.position.set(.2,-3,0);a3.rotation.z=.22;fo.add(a3);}
 // ---- mano con anatomía: palma redondeada, nudillos de distinto tamaño, dedos con falanges doblados y pulgar que abraza el puño ----
 // todo se funde en 2 geometrías por mano (dorso/palma y dedos) + su contorno inflado por normales: menos piezas que antes y sin cajas
 function r3Merge(parts){const T=R3.T,pos=[],nor=[],idx=[];let o=0;const v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3();
@@ -2244,14 +2274,15 @@ function r3Build(def){
     const sl=r3Cap(5.8+AR*.6,8,C.shirt,L);sl.position.y=-6;up.add(sl);const shJ=isHum?r3Part(r3DeltGeo(6.5+AR*.6,side==='n'?1:-1),C.shirt,L,.8):r3Sph(6.4+AR*.6,C.shirt,L,0);if(isHum)shJ.position.y=.6;up.add(shJ);   // deltoide esculpido (en vez de bola)
     const ua=isHum?r3Limb(5.3+AR,4.3+AR*.8,DIM.upper-8,.42,.9+AR*.5,C.sleeve,L):r3Cap(5+AR,DIM.upper-10,C.sleeve,L);ua.position.y=-DIM.upper/2-1;up.add(ua);
     const fo=new T.Group();fo.position.y=-DIM.upper;up.add(fo);
-    const elJ=r3Sph(4.9+AR,isMur?C.skin:C.sleeve,L,0);fo.add(elJ);
-    const fa=isHum?r3Limb(5+AR,3.6+AR*.5,DIM.fore-7,.25,.6+AR*.4,isMur||isEmm?C.skin:C.sleeve,L):r3Cap(4.6+AR,DIM.fore-9,isMur||isEmm?C.skin:C.sleeve,L);fa.position.y=-DIM.fore/2;fo.add(fa);
+    const SD=side==='n'?1:-1,elJ=isHum?r3Part(r3ElbowGeo(4.85+AR,SD),isMur?C.skin:C.sleeve,L,.5):r3Sph(4.9+AR,isMur?C.skin:C.sleeve,L,0);fo.add(elJ);   // codo esculpido (sin bola de muñeco)
+    const FR=[5.1+AR,3.5+AR*.5,DIM.fore-7],fa=isHum?r3Part(r3ForeGeo(FR[0],FR[1],FR[2],SD),isMur||isEmm?C.skin:C.sleeve,L):r3Cap(4.6+AR,DIM.fore-9,isMur||isEmm?C.skin:C.sleeve,L);fa.position.y=-DIM.fore/2;fo.add(fa);
+    if(isHum&&(isFel||isBen||isInge||isSam||isLui))r3ElbowCloth(T,L,C.sleeve,up,fo,4.5+AR*.8,5+AR);   // arrugas de la manga larga en el pliegue del codo
     if(isBen){const sl2=r3Cap(6.6,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);const cf=r3Cyl(5.7,3,C.sleeve,L,.8);cf.position.y=-DIM.fore+5;fo.add(cf);}
     if(isEmm){const sl2=r3Cap(6.3,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);const rb=r3Cyl(6.4,1,0xf0f0f0,L,0);rb.position.y=-13.4;up.add(rb);
-      const tt=r3Cap(5.15,DIM.fore-14,C.tat,L,0);tt.position.y=-DIM.fore/2+1;fo.add(tt);const tu=r3Cap(5.5,5,C.tat,L,0);tu.position.y=-DIM.upper+6;up.add(tu);
+      const tt=r3Part(r3ForeGeo(FR[0]+.2,FR[1]+.2,FR[2]-8,SD),C.tat,L,0);tt.position.y=-DIM.fore/2+.5;fo.add(tt);const tu=r3Cap(5.5,5,C.tat,L,0);tu.position.y=-DIM.upper+6;up.add(tu);
       const gs=r3Cyl(4.9,3.4,0x111111,L,.8);gs.position.y=-DIM.fore+1.5;fo.add(gs);}
     if(isMur){const sl2=r3Cap(6.6,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);
-      if(side==='n'){const tt=r3Cap(5.75,DIM.fore-15,C.tat,L,0);tt.position.y=-DIM.fore/2+1;fo.add(tt);
+      if(side==='n'){const tt=r3Part(r3ForeGeo(FR[0]+.2,FR[1]+.2,FR[2]-8,SD),C.tat,L,0);tt.position.y=-DIM.fore/2+.5;fo.add(tt);
         const br=new T.Mesh(new T.TorusGeometry(5.4,.55,5,14),r3Mat(0xd9dde2,L));br.rotation.x=Math.PI/2;br.position.y=-DIM.fore+3;fo.add(br);}}
     if(isGar){const sl2=r3Cap(6.2,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);
       if(side==='n'){const tt=r3Box(4.4,5,5.2,0x2a2f3a,L,0,1.2);tt.position.set(.5,-DIM.fore+6,0);fo.add(tt);}}   // tatuaje en la mano
@@ -4905,6 +4936,8 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
+</html>
+</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
