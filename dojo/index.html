@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-17 · CALZADO REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a las botas de cajitas (caña, empeine, puntera y suela de bloque); bota esculpida en una sola pieza con caña que baja en curva por el empeine, talón redondo con contrafuerte, puntera que se adelgaza y se levanta tantito; suela con contorno de huella (ancha en la planta, angosta en el arco) y tacón separado por el arco; vira con costura entre suela y corte; lengüeta y agujetas cruzadas con moño. Jesús, Samuel y Ricardo con zapato de vestir bajo y de punta más fina (Jesús café con suela café), Luis con tenis de suela gruesa blanca, Garnacho con agujetas de bota café. Geometrías compartidas por tipo de calzado y materiales compartidos entre pies.
 // 2026-12-16 · CODOS Y ANTEBRAZOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la «bola de muñeco» en el codo; codo esculpido con la punta del olécranon atrás (se mueve con el antebrazo al doblar), epicóndilo de adentro y pliegue plano al frente; antebrazo que ya no es tubo: masa del braquiorradial arriba del lado del pulgar, flexores del lado de adentro y muñeca ovalada y plana; mangas largas (Fel, Benja, Jesús, Samuel, Luis) con arrugas de tela en el pliegue del codo; tatuajes de Murillo y Emmanuel siguen la nueva forma. Geometrías compartidas por tamaño.
 // 2026-12-15 · CUELLO DEL POLO REAL (Murillo, Emmanuel, Benja, Angelito, Garnacho y Ricardo): adiós a la caja alrededor del cuello (y a las solapas de cajita de Ricardo); pie de cuello que abraza el cuello y sube más por la nuca, hoja doblada con grosor de tela que cae sobre hombros y trapecios siguiendo la playera, puntas que se abren en V al frente, costura en la orilla y vivo blanco en el polo negro de Emmanuel; sigue el color del traje y de la Sombra. Geometría compartida por personaje (~600 vértices).
 // 2026-12-14 · PECHO Y ESPALDA REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al torso de cajas rectas; playera, chaleco y cintas reflejantes se esculpen con la misma forma: pectorales con surco del esternón y borde bajo el pecho, abdomen, omóplatos atrás, curva lumbar y cintura que se angosta (más marcado en Fel, Murillo, Samuel y Emmanuel; suave en Jesús, Benja y Luis); normales recalculadas para que la luz siga la curva; arnés, cierres, walkie, botones y bolsas se recorren con la superficie. Geometrías cacheadas por personaje (sólo unas cuantas piezas con más subdivisión).
@@ -1871,6 +1872,54 @@ function r3KneeCloth(T,L,pc,th,sh,AR,ironed){const K=R3.KG||(R3.KG=new Map()),ar
   if(!ironed){const c2=new T.Mesh(arc(r+.3,1.5),M);c2.position.set(.3,top+9.6,0);c2.rotation.z=-.1;th.add(c2);}
   const c3=new T.Mesh(arc(6.2,1.7),M);c3.rotation.y=Math.PI;c3.position.set(-.2,-3,0);sh.add(c3);          // corva
   const c4=new T.Mesh(arc(6.3,1.5),M);c4.position.set(.2,-6.8,0);c4.rotation.z=.12;sh.add(c4);}             // arruga bajo la rodilla
+// ---- calzado esculpido: empeine que sube a la caña, talón redondo, puntera que se adelgaza, suela con contorno de huella,
+// tacón separado por el arco, vira con costura y agujetas cruzadas sobre el empeine. 'boot' botas de trabajo, 'dress' zapato de vestir, 'sneaker' tenis.
+const SHOEP={boot:{X0:-7,X1:17.4,Hs:11.6,tH:5,i0:.36,i1:.8,wh:5.1,wb:6.3,ww:.55,eh:3,et:2.4,sd:1.6,bt:.4,arch:.85,n:4,welt:1},
+  dress:{X0:-6.6,X1:18,Hs:8.6,tH:3.5,i0:.32,i1:.78,wh:4.5,wb:5.5,ww:.6,eh:3,et:1.6,sd:.8,bt:.35,arch:.75,n:3,welt:1},
+  sneaker:{X0:-6.8,X1:17.4,Hs:9.4,tH:4.4,i0:.34,i1:.8,wh:5,wb:6.4,ww:.4,eh:3,et:2.7,sd:2.3,bt:.45,arch:.35,n:4,welt:1}};
+function r3ShoeGeo(kind){const M=R3.HD||(R3.HD=new Map()),k='S'+kind;if(M.has(k))return M.get(k);
+  const T=R3.T,P=SHOEP[kind],ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s));
+  const tot=P.sd+2*P.bt,sTop=-DIM.foot+tot,Yb=sTop-.35,L0=P.X1-P.X0;
+  const hw=(u,pad=0)=>{const e=u>.5?P.et:P.eh,r=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*u-1),e)));
+    return (P.wh+(P.wb-P.wh)*ss(.15,.72,u)-P.ww*G(u,.44,.1))*r+pad*Math.sqrt(r);};
+  const H=u=>P.tH+(P.Hs-P.tH)*(1-ss(P.i0,P.i1,u));
+  const sup=(c,e)=>Math.sign(c)*Math.pow(Math.abs(c),e);
+  // capa de arriba (corte): rejilla propia, costura escondida abajo
+  const upper=(u0,u1,R,C,grow)=>{const pos=[],idx=[];
+    for(let j=0;j<=R;j++){const u=u1-(u1-u0)*j/R,X=P.X0+.3+u*(L0-.6),w=hw(u),h=H(u),rf=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*u-1),8)));
+      for(let i=0;i<=C;i++){const a=Math.PI+2*Math.PI*i/C,cy=Math.cos(a),cz=Math.sin(a),yc=(sup(cy,.72)+1)/2;
+        const y=Yb+h*Math.min(yc,.5+(yc-.5)*rf)+(1-yc)*.9*ss(.82,1,u);           // la punta se levanta tantito (toe spring)
+        pos.push(X,y,w*sup(cz,.8));}}
+    for(let j=0;j<R;j++)for(let i=0;i<C;i++){const a=j*(C+1)+i,b=a+C+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+    if(grow)g=r3Inflate(g,grow);return g;};
+  const up=upper(0,1,16,16,0),cap=upper(.8,1,4,16,.22),heel=upper(0,.2,3,16,.18);   // corte, puntera y contrafuerte del talón
+  // suela: contorno de huella extruido, con arco que separa el tacón
+  const foot=(pad,ext)=>{const s=new T.Shape(),N=22;
+    for(let i=0;i<=N;i++){const u=i/N,X=P.X0-ext+u*(L0+2*ext);i?s.lineTo(X,hw(u,pad)):s.moveTo(X,hw(u,pad));}
+    for(let i=N-1;i>0;i--){const u=i/N,X=P.X0-ext+u*(L0+2*ext);s.lineTo(X,-hw(u,pad));}return s;};
+  const sole=new T.ExtrudeGeometry(foot(.55,.45),{depth:P.sd,bevelEnabled:true,bevelThickness:P.bt,bevelSize:.3,bevelSegments:1,curveSegments:2});
+  sole.rotateX(Math.PI/2);sole.translate(0,sTop-P.bt,0);
+  {const S=sole.attributes.position,a0=P.X0+L0*.22,a1=P.X0+L0*.55;
+    for(let i=0;i<S.count;i++){const y=S.getY(i);if(y<-DIM.foot+tot*.5){const x=S.getX(i);S.setY(i,y+P.arch*ss(a0,a0+2,x)*(1-ss(a1-2.5,a1,x)));}}
+    sole.computeVertexNormals();}
+  const welt=new T.ExtrudeGeometry(foot(.28,.2),{depth:.5,bevelEnabled:false,curveSegments:2});welt.rotateX(Math.PI/2);welt.translate(0,sTop+.35,0);
+  // agujetas cruzadas sobre el empeine (siguen la pendiente)
+  const parts=[],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();
+  for(let i=0;i<P.n;i++){const u=P.i0+.04+(P.i1-P.i0-.12)*(i+.5)/P.n,X=P.X0+.3+u*(L0-.6),d=.01,sl=Math.atan2(H(u+d)-H(u-d),2*d*(L0-.6)),w=hw(u)*1.05;
+    for(const s of[-1,1]){const b=new T.BoxGeometry(.75,.5,w);e.set(0,s*.42,sl,'ZYX');q.setFromEuler(e);m.compose(new T.Vector3(X,Yb+H(u)+.15,0),q,new T.Vector3(1,1,1));parts.push([b,m.clone()]);}}
+  {const u=P.i0,X=P.X0+.3+u*(L0-.6);for(const s of[-1,1]){const b=new T.BoxGeometry(.7,.6,2.8);e.set(.5*s,0,-.3);q.setFromEuler(e);m.compose(new T.Vector3(X+.6,Yb+H(u)+.4,s*1.4),q,new T.Vector3(1,1,1));parts.push([b,m.clone()]);}}   // moño
+  const lace=r3Merge(parts);
+  const tongue=upper(P.i0-.02,P.i1-.04,4,6,0);{const S=tongue.attributes.position;for(let i=0;i<S.count;i++){S.setZ(i,S.getZ(i)*.4);S.setY(i,S.getY(i)+.12);}tongue.computeVertexNormals();}   // lengüeta
+  const r={up,cap,heel,sole,welt,lace,tongue};M.set(k,r);return r;}
+function r3ShoeMesh(g,c,L,ink){const T=R3.T,C=L._shoeM||(L._shoeM={}),m=C[c]||(C[c]=r3Mat(c,L)),gp=new T.Group();gp.add(new T.Mesh(g,m));
+  if(ink){const o=new T.Mesh(g,R3.inkMat);g.computeBoundingBox();const b=g.boundingBox,s=new T.Vector3();b.getSize(s);o.scale.set((s.x+ink*2)/s.x,(s.y+ink*2)/s.y,(s.z+ink*2)/s.z);const c=b.getCenter(new T.Vector3());o.position.set(c.x*(1-o.scale.x),c.y*(1-o.scale.y),c.z*(1-o.scale.z));gp.add(o);}   // contorno centrado en la pieza
+  return gp;}
+function r3Shoe(ft,kind,c,L){const G=r3ShoeGeo(kind),T=R3.T;
+  const mix=(a,b,k)=>new T.Color(a).lerp(new T.Color(b),k).getHex();
+  ft.add(r3ShoeMesh(G.sole,c.sole,L,1));ft.add(r3ShoeMesh(G.welt,c.welt,L,0));ft.add(r3ShoeMesh(G.up,c.boot,L,1));
+  ft.add(r3ShoeMesh(G.cap,c.toe,L,0));ft.add(r3ShoeMesh(G.heel,mix(c.boot,0x000000,.18),L,0));
+  if(c.lace!=null){ft.add(r3ShoeMesh(G.tongue,mix(c.boot,0x000000,.25),L,0));ft.add(r3ShoeMesh(G.lace,c.lace,L,0));}}
 // ---- esqueleto: cadera → columna → cuello → cabeza; hombros → brazo → antebrazo → puño; cadera → muslo → espinilla → bota ----
 const DIM={thigh:42,shin:38,foot:7,torso:50,neck:8,upper:26,fore:24,shoulderZ:17,hipZ:9};
 // ---- ojo real: globo en forma de almendra (esclerótica tibia), iris café y pupila pegados a la curva del ojo, brillo,
@@ -2349,12 +2398,9 @@ function r3Build(def){
     if(isHum)r3KneeCloth(T,L,C.pants,th,sh,AR,isInge);   // rótula bajo la tela y pliegues del pantalón (sin bola de muñeco)
     const ft=new T.Group();ft.position.y=-DIM.shin;sh.add(ft);
     const cuff=r3Cyl(7.4,3.6,C.pants,L,1);cuff.position.y=5;ft.add(cuff);                       // bastilla del pantalón
-    const shaft=r3Box(13,isInge||isLui?6:isSam||isRic?8:10,12,C.boot,L,1.2,isInge||isLui?2.6:3.5);shaft.position.set(0,0,0);ft.add(shaft);           // caña de la bota
-    const vamp=r3Box(15,7,12.4,C.boot,L,1.2,3.4);vamp.position.set(8,-2.6,0);ft.add(vamp);
-    const toe=r3Box(6,5.6,12.6,isLui?0xf4f4f0:isInge?0x5a3119:isBen?0x2b2c30:isHum?0x2a2b2e:C.boot,L,1,2.6);toe.position.set(14.2,-3.4,0);ft.add(toe);  // puntera
-    const sole=r3Box(25,2.4,13.6,isLui?0xffffff:isInge?0xcfc5b6:isBen?0xe8e6e0:isHum?0x3b3633:C.shade?new T.Color(def.shade).getHex():C.boot,L,1,.9);sole.position.set(5.5,-DIM.foot+1.2,0);ft.add(sole);
-    if(isHum){for(let i=0;i<3;i++){const lc=r3Box(1.4,.8,7,0xb9b4aa,L,0,.3);lc.position.set(4+i*2.8,1.1-i*1.3,0);lc.rotation.z=-.45;ft.add(lc);}
-      const heelB=r3Box(6,3,13.4,0x2a2624,L,0,.8);heelB.position.set(-3.5,-DIM.foot+2.4,0);ft.add(heelB);}
+    {const kind=isInge||isSam||isRic?'dress':isLui?'sneaker':'boot',sc=isLui?0xffffff:isInge?0x4a2a18:isBen?0xe8e6e0:isHum?0x3b3633:C.shade?new T.Color(def.shade).getHex():C.boot;   // calzado esculpido (suela, vira, puntera, talón y agujetas)
+      r3Shoe(ft,kind,{boot:C.boot,toe:isLui?0xf4f4f0:isInge?0x5a3119:isBen?0x2b2c30:isHum?0x2a2b2e:C.boot,sole:sc,welt:isLui?0xd2d3d6:isInge?0x6b4128:new T.Color(sc).lerp(new T.Color(C.boot),.45).offsetHSL(0,0,.06).getHex(),
+        lace:isHum?(isInge?0x2a1a10:isLui?0xe6e6e2:isGar?0xb08c58:0x9a958b):null},L);}
     const soleP=new T.Object3D();soleP.position.set(15,-DIM.foot,0);ft.add(soleP);const heel=new T.Object3D();heel.position.set(-5,-DIM.foot,0);ft.add(heel);
     leg[side]={th,sh,ft,sole:soleP,heel};}
   // puntos para apoyar en el piso
@@ -4962,6 +5008,8 @@ requestAnimationFrame(loop);
 </script>
 </html>
 
+</body>
+</html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
