@@ -556,6 +556,82 @@
         </div></div></div>
       </section>
 
+      <section class="block acc" id="moto-inteligente">
+        <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="moto-inteligente-body"><span class="acc-title">Proyecto: moto inteligente</span><span class="acc-hint">Toca para abrir</span><span class="acc-chev" aria-hidden="true">›</span></button></h2>
+        <div class="acc-body" id="moto-inteligente-body"><div class="acc-inner"><div class="acc-pad">
+        <p class="sub"><b>Objetivo:</b> que la moto te hable y poder controlar su sistema eléctrico casi con la voz, por fases: primero la base eléctrica que ya está en marcha, después el cerebro con control desde el teléfono y su voz, luego los sensores, y al final — solo si todo quedó estable — la voz directa en la moto.</p>
+        <div class="alert warn-box">
+          <b>Principios de seguridad</b>
+          <ul>
+            <li><b>Nunca controlar por voz ni por app:</b> el encendido del motor, el apagado de emergencia (kill switch) ni los frenos. Esos quedan siempre en tus manos, con llave y botones físicos.</li>
+            <li>Todo lo nuevo va con <b>fusible propio, relays y conectores desmontables</b>; no se corta el arnés original de forma permanente.</li>
+            <li>Todo accesorio se alimenta por <b>ACC (llave en ON)</b>, salvo lo que necesite memoria, para no descargar la batería.</li>
+            <li>Si el sistema falla, <b>la moto debe funcionar normal</b> con su llave y sus botones físicos.</li>
+          </ul>
+        </div>
+        <div class="cols" style="margin-top:16px">
+          <div class="card">
+            <h3>Fase 1 — Base eléctrica</h3>
+            <p class="note" style="margin-top:0">Lo que ya está en marcha: las <b>tiras LED + pantalla GPS</b>, como quedó en la sección eléctrica de este taller.</p>
+            <ul>
+              <li><b>Tiras LED:</b> batería → fusible 5A → relay (30→87) → tiras; el interruptor en el manillar, alimentado por ACC, manda la señal (86/85).</li>
+              <li><b>Pantalla GPS:</b> ACC con fusible 3–5A; prende y apaga con la llave.</li>
+              <li><b>Estado:</b> diagrama 2D/3D listo; falta comprar e instalar.</li>
+            </ul>
+            <p class="note">Sin precios verificados todavía.</p>
+          </div>
+          <div class="card">
+            <h3>Fase 2 — Cerebro y control por teléfono</h3>
+            <ul>
+              <li><b>ESP32</b> (WiFi + Bluetooth) bajo el asiento, en caja sellada, alimentado por ACC con fusible propio y regulador 12V→5V.</li>
+              <li><b>Módulo de relays de 4 u 8 canales optoaislados</b> para tiras LED, pantalla, claxon (solo toque corto), luz de cortesía/estacionamiento y salidas libres.</li>
+              <li><b>App en el teléfono o página web local del ESP32</b> con botones, y comandos de voz del teléfono («enciende las luces de la moto») que mandan la orden por Bluetooth/WiFi.</li>
+              <li><b>Piezas:</b> ESP32, módulo de relays, regulador, caja y conectores.</li>
+            </ul>
+            <p class="note"><b>Estimado: $500–$900 MXN</b>, por cotizar. <b>Entrega:</b> encender y apagar accesorios desde el teléfono y por voz del teléfono, con la llave en ON.</p>
+          </div>
+          <div class="card">
+            <h3>Fase 3 — Que te hable</h3>
+            <ul>
+              <li><b>Módulo de audio (MP3/TTS) + bocina pequeña impermeable</b>, o la voz por Bluetooth al intercomunicador del casco.</li>
+              <li><b>Avisos:</b> batería baja, luces encendidas al apagar, servicio próximo por kilometraje capturado, temperatura alta y «sistema listo» al girar la llave.</li>
+              <li><b>Frases pregrabadas</b> con voz generada en español y confirmaciones cortas («Luces encendidas»).</li>
+            </ul>
+            <p class="note"><b>Estimado: $300–$700 MXN</b> según bocina/módulo, por cotizar.</p>
+          </div>
+          <div class="card">
+            <h3>Fase 4 — Sensores y datos</h3>
+            <ul>
+              <li><b>Voltaje de batería</b>, con aviso si baja de 12.2V en reposo o no carga (más de 14.8V o menos de 13V con el motor encendido).</li>
+              <li><b>Temperatura del motor</b>, con aviso de sobrecalentamiento.</li>
+              <li><b>Acelerómetro/giroscopio</b> con detección de caída y alerta al teléfono.</li>
+              <li><b>GPS</b> con registro de recorridos y ubicación; opcional verla en cybercadtm.com.</li>
+            </ul>
+            <p class="note"><b>Estimado: $400–$1,000 MXN</b> según sensores, por cotizar.</p>
+          </div>
+          <div class="card">
+            <h3>Fase 5 — Voz directa en la moto (opcional)</h3>
+            <ul>
+              <li><b>Micrófono + reconocimiento de comandos cortos sin internet</b>, en el ESP32 o en una placa dedicada.</li>
+              <li><b>Solo comandos seguros:</b> luces, tiras, pantalla y «¿cómo está la batería?».</li>
+            </ul>
+            <p class="note"><b>Limitación honesta:</b> con casco, viento y motor reconoce peor que el teléfono; por eso va al final y como extra, no como control principal.</p>
+          </div>
+          <div class="card">
+            <h3>Orden recomendado</h3>
+            <ol class="steps">
+              <li>Instalar la <b>fase 1</b> y probarla una semana.</li>
+              <li>La <b>fase 2</b> primero en banco de pruebas fuera de la moto, y ya probada, montar.</li>
+              <li>La <b>fase 3</b> con frases cortas.</li>
+              <li>La <b>fase 4</b> sensor por sensor.</li>
+              <li>La <b>fase 5</b> solo si las anteriores quedaron estables.</li>
+            </ol>
+            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. Son costos estimados <b>por cotizar</b>, no precios verificados.</p>
+          </div>
+        </div>
+        </div></div></div>
+      </section>
+
       <section class="block acc" id="graficas">
         <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="graficas-body"><span class="acc-title">Gráficas de tu moto</span><span class="acc-hint">Toca para abrir</span><span class="acc-chev" aria-hidden="true">›</span></button></h2>
         <div class="acc-body" id="graficas-body"><div class="acc-inner"><div class="acc-pad">
