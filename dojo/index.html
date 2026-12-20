@@ -610,7 +610,7 @@ const keys={left:0,right:0,up:0,down:0};for(const k of BTN)keys[k]=0;
 const prev={},buf={};for(const k of BTN){prev[k]=0;buf[k]=0;}
 // jugador 2 en el mismo aparato: flechas + teclado numérico (4 5 6 puños · 1 2 3 patadas · 0 especial · . finta) o un 2º control
 const KMAP2={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Numpad4:'lp',Numpad5:'mp',Numpad6:'hp',Numpad1:'lk',Numpad2:'mk',Numpad3:'hk',Numpad0:'sp',NumpadDecimal:'dg',Numpad8:'up',NumpadEnter:'sp'};
-const keys2={},prev2={},buf2={};let LOCAL2P=false,CPU1=false;
+const keys2={},prev2={},buf2={};let LOCAL2P=false,CPU1=false,CVC=false;   // CVC: modo CPU vs CPU elegido en el menú
 const KMAP={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',
   KeyU:'lp',KeyI:'mp',KeyO:'hp',KeyJ:'lk',KeyK:'mk',KeyL:'hk',KeyH:'sp',KeyY:'sp',KeyN:'dg',KeyM:'dg'};
 addEventListener('keydown',e=>{lastInput=performance.now();if(DEMO){e.preventDefault();e.stopImmediatePropagation();if(performance.now()-DEMO.t0>900)endDemo();return;}if(SPLASH&&scene==='title'){SPLASH=false;e.preventDefault();e.stopImmediatePropagation();return;}},true);
@@ -3613,6 +3613,7 @@ function drawOcultoFx(){if(!OCFX)return;const k=OCFX.t++,a=k<10?k/10:k>60?Math.m
   ctx.font='16px "Russo One",sans-serif';ctx.fillStyle='#ffffff';ctx.fillText((OCFX.f.def.name||'').toUpperCase()+' · IMPARABLE',cx-bx,cy+34);ctx.restore();}
 function drawHUD(){
   drawOcultoFx();
+  if(CVC&&scene==='fight'){ctx.save();ctx.textAlign='center';ctx.font='13px "Russo One",sans-serif';ctx.fillStyle='rgba(10,11,22,.6)';ctx.fillRect(W/2-62,104,124,20);ctx.fillStyle='#9aa7ff';ctx.fillText('CPU  VS  CPU',W/2,119);ctx.restore();}
   if(mode==='train')drawMeter();
   ctx.save();
   const bw=318,bh=22,y=22,pw=58,vs=mode==='vs'||mode==='online';
@@ -3826,7 +3827,7 @@ const DUMMY_MODES=['parado','agachado','salta','bloquea','cpu','grabado'];
 const RETO_TIME=90*60;
 function bestTime(){try{return parseFloat(localStorage.getItem('reto-tarima-best'))||null;}catch(e){return null;}}
 function saveBest(t){try{const b=bestTime();if(!b||t<b)localStorage.setItem('reto-tarima-best',String(t));}catch(e){}}
-function go(s){if(s==='select'&&TEAM.on)TEAM.a=[];if(s==='title'){LOCAL2P=false;CPU1=false;if(TOR.on)TOR.on=false;TOR.picking=null;}if(PADEDIT&&s!=='padedit'){PADEDIT=false;document.body.classList.remove('padedit');}if(s==='title'){ARC.on=false;SURV.on=false;GOAL=null;cpuLevel=SAVE.opt.cpu;}if(s==='select')rosterSync();if(s==='select'&&scene!=='select')selFor=1;scene=s;paused=false;countT=s==='select'?15*60:s==='map'?10*60:0;
+function go(s){if(s==='select'&&TEAM.on)TEAM.a=[];if(s==='title'){LOCAL2P=false;CPU1=false;CVC=false;if(TOR.on)TOR.on=false;TOR.picking=null;}if(PADEDIT&&s!=='padedit'){PADEDIT=false;document.body.classList.remove('padedit');}if(s==='title'){ARC.on=false;SURV.on=false;GOAL=null;cpuLevel=SAVE.opt.cpu;}if(s==='select')rosterSync();if(s==='select'&&scene!=='select')selFor=1;scene=s;paused=false;countT=s==='select'?15*60:s==='map'?10*60:0;
   document.body.classList.toggle('fight',s==='fight');}
 function startFight(){
   if(mode==='reto')selP2='tarima';else if(mode==='train')selP2='dummyB';infLife=mode==='train';reset();
@@ -4192,7 +4193,7 @@ const ACH=[
   {id:'reto',n:'Desbaratador',d:'Desbarata las 4 tarimas en menos de 60 s'}];
 let TOASTS=[];
 function toast(t,c){TOASTS.push({t,c:c||'#ffd166',l:0});}
-function unlock(id){if(SAVE.ach[id]||DEMO)return;SAVE.ach[id]=Date.now();saveNow();const a=ACH.find(x=>x.id===id);if(a){toast('★ LOGRO: '+a.n.toUpperCase());sfx('unlock');}}
+function unlock(id){if(CVC||DEMO)return;if(SAVE.ach[id]||DEMO)return;SAVE.ach[id]=Date.now();saveNow();const a=ACH.find(x=>x.id===id);if(a){toast('★ LOGRO: '+a.n.toUpperCase());sfx('unlock');}}
 function bump(k,n){if(DEMO)return false;SAVE.cnt[k]=(SAVE.cnt[k]||0)+1;saveNow();return SAVE.cnt[k]>=n;}
 const PLAYABLE=['fel','murillo','emmanuel','inge','benja','angel','garnacho','luis','samuel','ricardo'];
 // trajes: 1 normal · 2 se gana con 3 victorias · 3 se gana terminando el arcade con ese peleador
@@ -5023,6 +5024,7 @@ function drawTorneo(){drawStage();shade(.8);
 const TITLE_ITEMS=[
   ['ARCADE','Contra todos y jefe final','#ff6a3d',()=>{mode='vs';ARC.on=true;go('select');}],
   ['VS CPU','Elige a tu rival','#4fc3d9',()=>{mode='vs';ARC.on=false;go('select');}],
+  ['CPU VS CPU','Tú escoges, ellos pelean','#9aa7ff',()=>{mode='vs';ARC.on=false;TEAM.on=false;SURV.on=false;LOCAL2P=false;go('select');CPU1=true;CVC=true;}],
   ['EN LÍNEA','Cada quien su teléfono','#7ee08a',()=>{mode='online';netOpen();}],
   ['PRÁCTICA','Tutoriales y retos','#f0a53a',()=>{MC.practice=0;go('practice');}],
   ['RETO: TARIMA','Desbarátala en 60 s','#ff8a4d',()=>{mode='reto';go('select');}],
