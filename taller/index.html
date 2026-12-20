@@ -204,6 +204,58 @@
       .chart .valw{ fill:#ffffff; font-weight:700; }
       .chart .amb{ fill:var(--amber); font-weight:700; }
 
+      .wiring-wrap{ max-width:560px; margin:0 auto; }
+      .wiring{ width:100%; height:auto; display:block; }
+      .wiring text{ font-family:"Barlow",system-ui,sans-serif; fill:var(--ink); }
+      .wiring .w-title{ font-family:"Barlow Condensed","Arial Narrow",sans-serif; font-size:17px; font-weight:700; letter-spacing:.03em; }
+      .wiring .w-sub{ font-size:13px; fill:var(--ink2); }
+      .wiring .w-pin{ font-size:13.5px; font-weight:700; }
+      .wiring .w-fuse{ font-size:13.5px; font-weight:700; }
+      .wiring .w-box{ fill:var(--surface2); stroke:var(--ink2); stroke-width:1.5; }
+      .wiring .w-fusebox{ fill:var(--surface); stroke-width:2; }
+      .wire-red{ stroke:#d92323; } .wire-acc{ stroke:#c99700; } .wire-out{ stroke:#e8590c; }
+      .wire-screen{ stroke:#1971c2; } .wire-gnd{ stroke:#343a40; }
+      .wiring .wire{ fill:none; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+      .fill-red{ fill:#d92323; } .fill-acc{ fill:#c99700; } .fill-out{ fill:#e8590c; }
+      .fill-screen{ fill:#1971c2; } .fill-gnd{ fill:#343a40; }
+      @media (prefers-color-scheme: dark){
+        .wire-red{ stroke:#ff5c5c; } .wire-acc{ stroke:#ffd43b; } .wire-out{ stroke:#ffa94d; }
+        .wire-screen{ stroke:#4dabf7; } .wire-gnd{ stroke:#ced4da; }
+        .fill-red{ fill:#ff5c5c; } .fill-acc{ fill:#ffd43b; } .fill-out{ fill:#ffa94d; }
+        .fill-screen{ fill:#4dabf7; } .fill-gnd{ fill:#ced4da; }
+      }
+      .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:14px 0 4px; padding:0; list-style:none; font-size:.95rem; font-weight:600; }
+      .card ul.legend li, .card ul.pin-list li{ padding:0; border-bottom:none; }
+      .card ul.legend li::before, .card ul.pin-list li::before{ content:none; }
+      .legend li{ display:inline-flex; align-items:center; gap:8px; }
+      .legend .sw{ width:26px; height:5px; border-radius:3px; flex:none; }
+      .sw-red{ background:#d92323; } .sw-acc{ background:#e6b800; } .sw-out{ background:#e8590c; }
+      .sw-screen{ background:#1971c2; } .sw-gnd{ background:#212529; border:1px solid var(--line); }
+      @media (prefers-color-scheme: dark){
+        .sw-red{ background:#ff5c5c; } .sw-acc{ background:#ffd43b; } .sw-out{ background:#ffa94d; }
+        .sw-screen{ background:#4dabf7; } .sw-gnd{ background:#212529; }
+      }
+      .pin-list{ display:grid; grid-template-columns:1fr; gap:6px 18px; margin:12px 0 2px; padding:0; list-style:none; font-size:.97rem; }
+      @media (min-width:560px){ .pin-list{ grid-template-columns:1fr 1fr; } }
+      .pin-list b{ font-family:"Barlow Condensed",sans-serif; font-size:1.1rem; }
+      .install-how p{ margin:0 0 10px; }
+      .install-how .alert{ margin-bottom:2px; }
+      .card ol.steps{ margin:0; padding-left:24px; }
+      .card ol.steps li{ padding:6px 0; border-bottom:1px dashed var(--line); }
+      .card ol.steps li:last-child{ border-bottom:none; }
+      .card ol.steps li::marker{ font-weight:700; color:var(--red); }
+      .warn-box{ margin-top:16px; }
+      .warn-box ul{ margin:4px 0 2px; padding-left:20px; }
+      .warn-box ul li{ padding:4px 0; }
+      .wiring3d-card{ margin-top:16px; }
+      .wiring3d-wrap{ background:#0d0f11; border:1px solid #26292c; border-radius:18px; overflow:hidden; }
+      #wiring3d{ display:block; width:100%; height:440px; touch-action:none; cursor:grab; }
+      #wiring3d:active{ cursor:grabbing; }
+      @media (min-width:760px){ #wiring3d{ height:500px; } }
+      #wiring3d-error{ display:none; padding:22px 18px; color:#f3d9a4; background:#191410; font-size:.98rem; }
+      .wiring3d-info{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:.98rem; }
+      .wiring3d-info b{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:1.08rem; }
+
       footer{ margin-top:36px; color:var(--ink2); font-size:.92rem; border-top:1px solid var(--line); padding-top:14px; }
       @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
     </style>
@@ -410,6 +462,178 @@
             </ul>
             <p class="note">Con esto cubres el servicio y las revisiones de las partes del taller virtual. No necesitas nada eléctrico ni especial.</p>
           </div>
+        </div>
+      </section>
+
+      <section class="block" id="luces-gps">
+        <h2>Instalación: luces LED auxiliares + pantalla GPS</h2>
+        <p class="sub">El sistema completo para agregarle a tu Razzer el par de luces LED y la pantalla con GPS: las luces con <b>relay</b> para no cargar el interruptor ni el arnés original, y la pantalla alimentada por la <b>llave (ACC)</b> para que apague sola al quitarla y no te descargue la batería.</p>
+        <div class="cols">
+          <div class="card">
+            <h3>Diagrama de conexión</h3>
+            <div class="wiring-wrap">
+              <svg class="wiring" viewBox="0 0 400 486" role="img" aria-label="Diagrama de conexión: el borne positivo de la batería va con fusible de 10 amperes al pin 30 del relay; el pin 87 alimenta el positivo de las luces LED; el interruptor del manillar recibe señal ACC de la llave y la manda al pin 86 del relay; el pin 85, el negativo de las luces y el negativo de la pantalla van a tierra común; la pantalla GPS se alimenta del ACC con fusible de 3 a 5 amperes.">
+                <title>Diagrama de conexión de luces LED auxiliares y pantalla GPS</title>
+                <!-- Cables -->
+                <path class="wire wire-red" d="M52 92 V152" />
+                <path class="wire wire-gnd" d="M136 92 H188 V189 a6 6 0 0 1 0 12 V436" />
+                <path class="wire wire-acc" d="M282 92 V152" />
+                <path class="wire wire-acc" d="M364 53 H382 V268 H330" />
+                <path class="wire wire-screen" d="M330 268 V312" />
+                <path class="wire wire-acc" d="M200 195 H176" />
+                <path class="wire wire-out" d="M52 258 V312" />
+                <path class="wire wire-gnd" d="M176 232 H188" />
+                <path class="wire wire-gnd" d="M136 404 V436 M240 404 V436 M96 436 H282" />
+                <!-- Componentes -->
+                <rect class="w-box" x="12" y="14" width="164" height="78" rx="14" />
+                <rect class="w-box" x="200" y="14" width="164" height="78" rx="14" />
+                <rect class="w-box" x="12" y="152" width="164" height="106" rx="14" />
+                <rect class="w-box" x="200" y="152" width="164" height="86" rx="14" />
+                <rect class="w-box" x="12" y="312" width="164" height="92" rx="14" />
+                <rect class="w-box" x="200" y="312" width="164" height="92" rx="14" />
+                <!-- Fusibles en línea -->
+                <rect class="w-fusebox wire-red" x="10" y="106" width="84" height="32" rx="16" />
+                <text class="w-fuse" x="52" y="127" text-anchor="middle">Fusible 10A</text>
+                <rect class="w-fusebox wire-screen" x="282" y="276" width="96" height="32" rx="16" />
+                <text class="w-fuse" x="330" y="297" text-anchor="middle">Fusible 3–5A</text>
+                <!-- Batería y llave -->
+                <text class="w-title" x="94" y="42" text-anchor="middle">BATERÍA 12V</text>
+                <text class="w-sub" x="94" y="62" text-anchor="middle">alimenta las luces</text>
+                <text class="w-pin fill-red" x="52" y="86" text-anchor="middle">borne +</text>
+                <text class="w-pin" x="136" y="86" text-anchor="middle">borne −</text>
+                <text class="w-title" x="282" y="40" text-anchor="middle">LLAVE (ACC)</text>
+                <text class="w-sub" x="282" y="60" text-anchor="middle">12V solo con llave en ON</text>
+                <text class="w-sub" x="282" y="79" text-anchor="middle">identificar con multímetro</text>
+                <text class="w-pin fill-acc" x="292" y="128">ACC</text>
+                <!-- Relay -->
+                <text class="w-title" x="94" y="178" text-anchor="middle">RELAY 12V 30/40A</text>
+                <text class="w-pin" x="22" y="206">30 · entrada</text>
+                <text class="w-pin" x="166" y="206" text-anchor="end">86 · señal</text>
+                <text class="w-pin" x="22" y="244">87 · salida</text>
+                <text class="w-pin" x="166" y="244" text-anchor="end">85 · tierra</text>
+                <!-- Interruptor -->
+                <text class="w-title" x="282" y="178" text-anchor="middle">INTERRUPTOR</text>
+                <text class="w-sub" x="282" y="198" text-anchor="middle">impermeable · en el manillar</text>
+                <text class="w-sub" x="282" y="218" text-anchor="middle">recibe ACC → señal al pin 86</text>
+                <!-- Luces -->
+                <text class="w-title" x="94" y="338" text-anchor="middle">LUCES LED AUXILIARES</text>
+                <circle cx="62" cy="366" r="15" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
+                <circle cx="126" cy="366" r="15" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
+                <path d="M62 344 v-6 M40 352 l-5 -5 M84 352 l5 -5 M126 344 v-6 M104 352 l-5 -5 M148 352 l5 -5" stroke="var(--amber)" stroke-width="2.5" stroke-linecap="round" />
+                <text class="w-sub" x="94" y="398" text-anchor="middle">par · 12V · 10–20W cada una</text>
+                <text class="w-pin fill-out" x="38" y="292">+</text>
+                <text class="w-pin fill-gnd" x="146" y="426">−</text>
+                <!-- Pantalla -->
+                <text class="w-title" x="282" y="338" text-anchor="middle">PANTALLA GPS / CarPlay</text>
+                <text class="w-sub" x="282" y="362" text-anchor="middle">impermeable IP65 o más</text>
+                <text class="w-sub" x="282" y="382" text-anchor="middle">prende y apaga con la llave</text>
+                <text class="w-pin fill-screen" x="344" y="338">+</text>
+                <text class="w-pin fill-gnd" x="250" y="426">−</text>
+                <!-- Bornes y pines -->
+                <circle class="fill-red" cx="52" cy="92" r="5" />
+                <circle class="fill-gnd" cx="136" cy="92" r="5" />
+                <circle class="fill-acc" cx="282" cy="92" r="5" />
+                <circle class="fill-acc" cx="364" cy="53" r="5" />
+                <circle class="fill-red" cx="52" cy="152" r="5" />
+                <circle class="fill-acc" cx="176" cy="195" r="5" />
+                <circle class="fill-acc" cx="200" cy="195" r="5" />
+                <circle class="fill-acc" cx="282" cy="152" r="5" />
+                <circle class="fill-out" cx="52" cy="258" r="5" />
+                <circle class="fill-gnd" cx="176" cy="232" r="5" />
+                <circle class="fill-out" cx="52" cy="312" r="5" />
+                <circle class="fill-screen" cx="330" cy="312" r="5" />
+                <circle class="fill-gnd" cx="188" cy="232" r="4" />
+                <circle class="fill-gnd" cx="136" cy="436" r="4" />
+                <circle class="fill-gnd" cx="188" cy="436" r="4" />
+                <circle class="fill-gnd" cx="240" cy="436" r="4" />
+                <!-- Tierra común -->
+                <path class="wire wire-gnd" d="M188 436 v8 M174 444 h28 M179 449 h18 M184 454 h8" />
+                <text class="w-pin" x="200" y="478" text-anchor="middle">Tierra común: borne − o chasis limpio</text>
+              </svg>
+            </div>
+            <ul class="legend" aria-label="Leyenda de colores de cable">
+              <li><span class="sw sw-red"></span>Rojo — 12V directo (batería)</li>
+              <li><span class="sw sw-acc"></span>Amarillo — ACC, solo con llave en ON</li>
+              <li><span class="sw sw-out"></span>Naranja — salida a las luces (pin 87)</li>
+              <li><span class="sw sw-screen"></span>Azul — alimentación de la pantalla</li>
+              <li><span class="sw sw-gnd"></span>Negro — tierra</li>
+            </ul>
+            <ul class="pin-list" aria-label="Pines del relay">
+              <li><b>30</b> — entrada de batería, con el fusible de 10A</li>
+              <li><b>87</b> — salida al positivo de las luces</li>
+              <li><b>86</b> — señal que viene del interruptor</li>
+              <li><b>85</b> — tierra</li>
+            </ul>
+          </div>
+          <div class="card install-how">
+            <h3>Cómo funciona el sistema</h3>
+            <p><b>Luces LED:</b> la corriente fuerte sale directo de la batería, pasa por el fusible de 10A y por el relay (pines 30 → 87) hasta el positivo de las luces; el negativo de cada luz va a tierra. Así el interruptor y el arnés original no cargan con la corriente de las luces.</p>
+            <p><b>Interruptor:</b> el del manillar solo manda la señal al relay (pin 86, con el 85 a tierra), y esa señal viene del ACC. Resultado: las luces solo prenden con la llave en ON, aunque dejes el interruptor encendido.</p>
+            <p><b>Pantalla GPS:</b> se alimenta del ACC con su propio fusible de 3–5A y su negativo a tierra. Prende y apaga con la llave, así no te descarga la batería estacionada.</p>
+            <p><b>ACC</b> es cualquier cable que tenga 12V solo con la llave en ON. Se identifica con el multímetro, no adivinando colores.</p>
+            <div class="alert"><b>Si tu pantalla trae 3 cables</b>Rojo, negro y amarillo: el <b>rojo</b> va a la batería con fusible, el <b>amarillo</b> al ACC y el <b>negro</b> a tierra. En ese caso la alimentación principal viene de la batería y el amarillo solo le dice cuándo prender y apagar con la llave.</div>
+          </div>
+        </div>
+        <div class="card wiring3d-card">
+          <h3>Diagrama 3D: cada pieza y sus cables</h3>
+          <p class="note" style="margin:0 0 12px">La misma instalación sobre una referencia sencilla de la moto, con las piezas en su posición aproximada. <b>Arrastra para girar, pellizca o usa la rueda para acercar, y toca una pieza</b> para ver su nombre y su función. Los botones resaltan un circuito a la vez.</p>
+          <div class="ana-toggle" role="group" aria-label="Resaltar circuito en el diagrama 3D">
+            <button type="button" data-circuit="todo" aria-pressed="true">Todo</button>
+            <button type="button" data-circuit="luces" aria-pressed="false">Luces</button>
+            <button type="button" data-circuit="pantalla" aria-pressed="false">Pantalla</button>
+          </div>
+          <div class="wiring3d-wrap">
+            <canvas id="wiring3d" aria-label="Diagrama 3D interactivo de la instalación: batería, fusibles, relay, luces LED, interruptor, toma ACC y pantalla GPS con sus cables de colores sobre una referencia de la moto"></canvas>
+            <div id="wiring3d-error">Tu navegador no pudo mostrar este diagrama 3D. No pasa nada: el diagrama de conexión de arriba trae las mismas piezas y cables.</div>
+          </div>
+          <div class="wiring3d-info" id="wiring3dInfo" aria-live="polite"><b>Toca una pieza</b> — batería, relay, luces, interruptor, pantalla… y aquí te digo qué es y para qué sirve.</div>
+          <ul class="legend" aria-label="Leyenda de colores de cable del diagrama 3D">
+            <li><span class="sw sw-red"></span>Rojo — batería + → fusible 10A → pin 30</li>
+            <li><span class="sw sw-out"></span>Naranja — pin 87 → positivo de cada luz</li>
+            <li><span class="sw sw-acc"></span>Amarillo — ACC → interruptor → pin 86, y ACC → fusible 3–5A</li>
+            <li><span class="sw sw-screen"></span>Azul — fusible 3–5A → positivo de la pantalla</li>
+            <li><span class="sw sw-gnd"></span>Negro — tierras al borne negativo</li>
+          </ul>
+        </div>
+        <div class="cols" style="margin-top:16px">
+          <div class="card">
+            <h3>Piezas que necesitas</h3>
+            <ul>
+              <li><b>Par de luces LED auxiliares 12V</b> (10–20W cada una) con sus bases de montaje</li>
+              <li><b>Pantalla GPS / CarPlay para moto</b>, impermeable IP65 o más, con soporte de manillar</li>
+              <li><b>Relay automotriz 12V 30/40A</b> con socket y cables</li>
+              <li><b>Dos portafusibles en línea impermeables</b> + fusibles de 10A y de 3–5A, con repuestos</li>
+              <li><b>Interruptor impermeable</b> para manillar</li>
+              <li><b>Cable automotriz calibre 16 AWG</b> rojo y negro para las luces; <b>18 AWG</b> para la señal y la pantalla</li>
+              <li><b>Terminales de ojo</b> para los bornes, conectores impermeables y termocontráctil</li>
+              <li><b>Tubo corrugado</b> para proteger el arnés, cinchos y cinta aislante</li>
+              <li><b>Herramienta:</b> multímetro, pelacables y crimpadora</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Pasos de instalación</h3>
+            <ol class="steps">
+              <li><b>Desconecta primero el borne negativo</b> de la batería, antes de tocar cualquier cable.</li>
+              <li><b>Identifica el cable ACC con el multímetro:</b> debe marcar 12V solo con la llave en ON y 0V con la llave quitada. No adivines colores.</li>
+              <li><b>Monta las luces y la pantalla</b> en su sitio, firmes y sin tapar el faro ni el tablero.</li>
+              <li><b>Pasa el arnés nuevo protegido con tubo corrugado</b>, siguiendo el recorrido del arnés original y lejos del escape y de partes que se mueven.</li>
+              <li><b>Conecta los fusibles lo más cerca posible</b> de la batería (el de 10A) y de la toma ACC (el de 3–5A): así todo el cable nuevo queda protegido.</li>
+              <li><b>Conecta el relay, el interruptor y las tierras</b> según el diagrama: 30 de batería, 87 a las luces, 86 del interruptor y 85 a tierra; negativos de luces y pantalla a tierra común.</li>
+              <li><b>Reconecta la batería y prueba:</b> llave en ON, interruptor y luces; la pantalla debe prender con la llave y apagar al quitarla.</li>
+              <li><b>Gira el manillar de tope a tope</b> y confirma que ningún cable se pellizque ni se tense, con cuidado especial en el chicote del acelerador, que ya te regresa despacio.</li>
+              <li><b>Mide el voltaje de carga</b> con la moto encendida y todo prendido (luces y pantalla): debe quedar entre 13.5 y 14.5V.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="alert warn-box">
+          <b>Advertencias</b>
+          <ul>
+            <li><b>Consumo total aproximado: 40W</b> (luces 30W + pantalla 10W, unos 3.3A extra). Es poco, pero se suma a lo que ya consume la moto.</li>
+            <li>Con todo encendido y la moto andando, el <b>voltaje de carga debe quedar entre 13.5 y 14.5V</b>. Si baja de ahí, el sistema de carga no está dando abasto.</li>
+            <li><b>No peles ni puentees cables del arnés original sin identificarlos</b> primero con el multímetro.</li>
+            <li>Todas las conexiones van <b>selladas contra el agua</b>: conectores impermeables y termocontráctil en cada unión.</li>
+            <li>Si algo <b>se calienta o huele a quemado</b>, desconecta la batería de inmediato y revisa antes de volver a prender.</li>
+          </ul>
         </div>
       </section>
 
@@ -6051,6 +6275,427 @@
       }
       if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", function(){ setTimeout(initScene, 40); });
       else setTimeout(initScene, 40);
+    })();
+    </script>
+    <script>
+    /* Diagrama 3D de la instalación LED + GPS: escena separada e independiente
+       del modelo principal de la moto. Solo lee el canvas #wiring3d. */
+    (function(){
+      "use strict";
+      var canvas = document.getElementById("wiring3d");
+      if (!canvas) return;
+      var info = document.getElementById("wiring3dInfo");
+      var errBox = document.getElementById("wiring3d-error");
+      function fail(){
+        canvas.style.display = "none";
+        if (errBox) errBox.style.display = "block";
+      }
+      if (typeof THREE === "undefined") { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+
+      function init(){
+        var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0d0f11);
+        scene.fog = new THREE.Fog(0x0d0f11, 9, 18);
+        var camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 60);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2f34, 0.95));
+        var key = new THREE.DirectionalLight(0xffffff, 1.5);
+        key.position.set(3, 5, 4);
+        scene.add(key);
+        var rim = new THREE.DirectionalLight(0xbfd4ff, 0.55);
+        rim.position.set(-4, 2.5, -3);
+        scene.add(rim);
+
+        function V(x, y, z){ return new THREE.Vector3(x, y, z); }
+        function mat(color, rough, metal){
+          return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.6 : rough, metalness: metal == null ? 0.1 : metal });
+        }
+        function box(w, h, d, color, x, y, z, rough, metal){
+          var geo = THREE.RoundedBoxGeometry
+            ? new THREE.RoundedBoxGeometry(w, h, d, 3, Math.min(0.03, Math.min(w, h, d) / 3))
+            : new THREE.BoxGeometry(w, h, d);
+          var m = new THREE.Mesh(geo, mat(color, rough, metal));
+          m.position.set(x, y, z);
+          return m;
+        }
+        function cyl(r, h, color, x, y, z, rough, metal){
+          var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), mat(color, rough, metal));
+          m.position.set(x, y, z);
+          return m;
+        }
+        function tubeBetween(a, b, r, color, rough, metal){
+          var dir = V(b.x - a.x, b.y - a.y, b.z - a.z);
+          var len = dir.length();
+          var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14), mat(color, rough, metal));
+          m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+          m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
+          return m;
+        }
+        function labelSprite(text, scale, small){
+          var c = document.createElement("canvas");
+          c.width = small ? 192 : 512; c.height = small ? 128 : 128;
+          var g = c.getContext("2d");
+          var r = 34, w = c.width, h = c.height;
+          g.beginPath();
+          g.moveTo(6 + r, 6); g.lineTo(w - 6 - r, 6); g.arcTo(w - 6, 6, w - 6, 6 + r, r);
+          g.lineTo(w - 6, h - 6 - r); g.arcTo(w - 6, h - 6, w - 6 - r, h - 6, r);
+          g.lineTo(6 + r, h - 6); g.arcTo(6, h - 6, 6, h - 6 - r, r);
+          g.lineTo(6, 6 + r); g.arcTo(6, 6, 6 + r, 6, r); g.closePath();
+          g.fillStyle = "rgba(10,12,14,0.88)"; g.fill();
+          g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 4; g.stroke();
+          g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
+          var size = small ? 62 : (text.length > 13 ? 46 : 56);
+          g.font = "700 " + size + "px Barlow, Arial, sans-serif";
+          g.fillText(text, w / 2, h / 2 + 2);
+          var tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(scale, scale * c.height / c.width, 1);
+          sp.renderOrder = 20;
+          return sp;
+        }
+
+        var parts = {}, cables = [], pickMeshes = [];
+        function registerPart(id, name, desc, circuits, group, labelText, labelPos, labelScale){
+          var mats = [];
+          group.traverse(function(o){
+            if (o.isMesh){
+              o.userData.partId = id;
+              pickMeshes.push(o);
+              if (mats.indexOf(o.material) < 0) mats.push(o.material);
+            }
+          });
+          scene.add(group);
+          var label = labelSprite(labelText, labelScale || 0.56, false);
+          label.position.copy(labelPos);
+          scene.add(label);
+          mats.push(label.material);
+          parts[id] = { name: name, desc: desc, circuits: circuits, group: group, mats: mats };
+        }
+        function cable(points, color, radius, circuits){
+          var curve = new THREE.CatmullRomCurve3(points);
+          var m = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 56, radius, 9),
+            new THREE.MeshStandardMaterial({ color: color, roughness: 0.5, metalness: 0.05 })
+          );
+          scene.add(m);
+          cables.push({ mesh: m, mat: m.material, circuits: circuits });
+          return m;
+        }
+
+        /* ---- Referencia sencilla de la moto ---- */
+        var bike = new THREE.Group();
+        var ground = new THREE.Mesh(new THREE.CircleGeometry(2.15, 48), mat(0x16191c, 0.95, 0));
+        ground.rotation.x = -Math.PI / 2;
+        bike.add(ground);
+        var ring = new THREE.Mesh(new THREE.RingGeometry(2.02, 2.09, 64), new THREE.MeshBasicMaterial({ color: 0x8c0f26, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.005;
+        bike.add(ring);
+        function wheel(x){
+          var g = new THREE.Group();
+          var tire = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.075, 14, 40), mat(0x1b1e21, 0.92, 0));
+          g.add(tire);
+          var rimT = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.028, 10, 32), mat(0x565e66, 0.4, 0.8));
+          g.add(rimT);
+          for (var i = 0; i < 3; i++){
+            var spoke = box(0.4, 0.045, 0.04, 0x454c53, 0, 0, 0, 0.45, 0.7);
+            spoke.rotation.z = i * Math.PI / 3;
+            g.add(spoke);
+          }
+          var hub = cyl(0.055, 0.11, 0x6a727b, 0, 0, 0, 0.35, 0.85);
+          hub.rotation.x = Math.PI / 2;
+          g.add(hub);
+          g.position.set(x, 0.34, 0);
+          return g;
+        }
+        bike.add(wheel(1.05)); bike.add(wheel(-1.05));
+        var frameC = 0x3a4046, silver = 0x9aa3ab;
+        bike.add(tubeBetween(V(0.72, 1.02, 0), V(-0.72, 0.94, 0), 0.03, frameC, 0.5, 0.6));
+        bike.add(tubeBetween(V(0.72, 1.02, 0), V(0.18, 0.42, 0), 0.03, frameC, 0.5, 0.6));
+        bike.add(tubeBetween(V(-0.72, 0.94, 0), V(-0.5, 0.5, 0), 0.026, frameC, 0.5, 0.6));
+        bike.add(tubeBetween(V(-0.15, 0.45, 0.07), V(-1.05, 0.34, 0.07), 0.026, frameC, 0.5, 0.6));
+        bike.add(tubeBetween(V(-0.15, 0.45, -0.07), V(-1.05, 0.34, -0.07), 0.026, frameC, 0.5, 0.6));
+        bike.add(tubeBetween(V(0.72, 1.04, 0.07), V(1.05, 0.34, 0.07), 0.025, silver, 0.3, 0.9));
+        bike.add(tubeBetween(V(0.72, 1.04, -0.07), V(1.05, 0.34, -0.07), 0.025, silver, 0.3, 0.9));
+        bike.add(tubeBetween(V(0.72, 1.02, 0), V(0.62, 1.18, 0), 0.03, frameC, 0.5, 0.6));
+        bike.add(tubeBetween(V(0.62, 1.18, -0.44), V(0.64, 1.20, -0.16), 0.022, 0x22262a, 0.45, 0.6));
+        bike.add(tubeBetween(V(0.64, 1.20, -0.16), V(0.64, 1.20, 0.16), 0.022, 0x22262a, 0.45, 0.6));
+        bike.add(tubeBetween(V(0.64, 1.20, 0.16), V(0.62, 1.18, 0.44), 0.022, 0x22262a, 0.45, 0.6));
+        [0.38, -0.38].forEach(function(z){
+          var grip = cyl(0.036, 0.17, 0x14171a, 0.62, 1.185, z, 0.9, 0);
+          grip.rotation.x = Math.PI / 2;
+          bike.add(grip);
+          var mirrorStem = tubeBetween(V(0.63, 1.20, z * 0.72), V(0.58, 1.38, z * 0.95), 0.011, 0x22262a, 0.5, 0.5);
+          bike.add(mirrorStem);
+          bike.add(box(0.03, 0.11, 0.17, 0x22262a, 0.57, 1.42, z * 0.98, 0.4, 0.3));
+        });
+        var tank = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), mat(0xb30f2a, 0.32, 0.15));
+        tank.scale.set(0.44, 0.19, 0.21); tank.position.set(0.16, 0.99, 0);
+        bike.add(tank);
+        bike.add(cyl(0.05, 0.035, silver, 0.3, 1.17, 0, 0.3, 0.9));
+        bike.add(box(0.78, 0.11, 0.26, 0x17191c, -0.58, 0.97, 0, 0.85, 0));
+        bike.add(box(0.3, 0.09, 0.2, 0xb30f2a, -1.02, 0.92, 0, 0.35, 0.1));
+        bike.add(box(0.55, 0.42, 0.34, 0x4a5158, -0.02, 0.46, 0, 0.5, 0.7));
+        var cylBlock = box(0.24, 0.34, 0.26, 0x3c4249, 0.24, 0.66, 0, 0.55, 0.6);
+        cylBlock.rotation.z = -0.35;
+        bike.add(cylBlock);
+        var head = cyl(0.11, 0.12, 0x22262a, 0.85, 0.94, 0, 0.5, 0.3);
+        head.rotation.z = Math.PI / 2;
+        bike.add(head);
+        var headLens = new THREE.Mesh(new THREE.CircleGeometry(0.09, 28),
+          new THREE.MeshStandardMaterial({ color: 0xf5ecd2, emissive: 0x8a7a4a, emissiveIntensity: 0.5, roughness: 0.3 }));
+        headLens.rotation.y = Math.PI / 2; headLens.position.set(0.915, 0.94, 0);
+        bike.add(headLens);
+        var silencer = cyl(0.085, 0.55, silver, -0.78, 0.42, 0.19, 0.3, 0.9);
+        silencer.rotation.z = Math.PI / 2;
+        bike.add(silencer);
+        var fender = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.032, 10, 28, 1.7), mat(0xb30f2a, 0.35, 0.1));
+        fender.position.set(1.05, 0.34, 0); fender.rotation.z = 0.72; fender.scale.set(1, 1, 2.4);
+        bike.add(fender);
+        scene.add(bike);
+
+        /* ---- Piezas de la instalación ---- */
+        var bat = new THREE.Group();
+        bat.add(box(0.3, 0.24, 0.2, 0x1d2126, -0.42, 0.74, 0.14, 0.7, 0.1));
+        bat.add(box(0.3, 0.045, 0.2, 0x2b3036, -0.42, 0.885, 0.14, 0.7, 0.1));
+        bat.add(cyl(0.03, 0.07, 0xc8102e, -0.32, 0.94, 0.2, 0.5, 0.3));
+        bat.add(cyl(0.03, 0.07, 0x565e66, -0.52, 0.94, 0.2, 0.4, 0.8));
+        var plus = labelSprite("+", 0.11, true); plus.position.set(-0.32, 1.03, 0.26); bat.add(plus);
+        var minus = labelSprite("−", 0.11, true); minus.position.set(-0.52, 1.03, 0.26); bat.add(minus);
+        registerPart("bateria", "Batería 12V",
+          "De su borne + sale la corriente fuerte de las luces (cable rojo) y a su borne − regresan todas las tierras (cables negros).",
+          ["luces", "pantalla"], bat, "Batería 12V", V(-0.42, 1.2, 0.3), 0.56);
+
+        var fuse10 = new THREE.Group();
+        var fh10 = cyl(0.046, 0.2, 0x1d2126, -0.16, 0.9, 0.27, 0.7, 0.1);
+        fh10.rotation.z = Math.PI / 2; fuse10.add(fh10);
+        fuse10.add(box(0.07, 0.1, 0.055, 0xd92323, -0.16, 0.9, 0.27, 0.45, 0.1));
+        registerPart("fusible10", "Fusible 10A en su portafusible",
+          "Va pegado a la batería, entre el borne + y el pin 30 del relay. Si algo hace corto, se funde él y no el cable.",
+          ["luces"], fuse10, "Fusible 10A", V(-0.16, 1.13, 0.36), 0.54);
+
+        var relay = new THREE.Group();
+        relay.add(box(0.17, 0.2, 0.15, 0x1d2126, 0.02, 0.76, 0.26, 0.6, 0.1));
+        relay.add(box(0.13, 0.025, 0.11, 0x454c53, 0.02, 0.87, 0.26, 0.5, 0.4));
+        [[-0.03, 0.21], [0.07, 0.21], [-0.03, 0.31], [0.07, 0.31]].forEach(function(p){
+          relay.add(cyl(0.012, 0.07, silver, p[0], 0.625, p[1], 0.3, 0.9));
+        });
+        [["30", -0.11, 0.9], ["86", 0.15, 0.9], ["87", -0.11, 0.62], ["85", 0.15, 0.62]].forEach(function(p){
+          var s = labelSprite(p[0], 0.13, true);
+          s.position.set(p[1], p[2], 0.36);
+          relay.add(s);
+        });
+        registerPart("relay", "Relay 12V 30/40A",
+          "Pin 30: entrada de batería con fusible. Pin 87: salida a las luces. Pin 86: señal del interruptor. Pin 85: tierra. Él carga la corriente fuerte para que el interruptor no la cargue.",
+          ["luces"], relay, "Relay 30/40A", V(0.02, 0.45, 0.4), 0.56);
+
+        var luces = new THREE.Group();
+        [0.3, -0.3].forEach(function(z){
+          var housing = cyl(0.088, 0.12, 0x1d2126, 0.96, 0.76, z, 0.5, 0.4);
+          housing.rotation.z = Math.PI / 2; luces.add(housing);
+          var lens = new THREE.Mesh(new THREE.CircleGeometry(0.072, 28),
+            new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffd76a, emissiveIntensity: 1.1, roughness: 0.25 }));
+          lens.rotation.y = Math.PI / 2; lens.position.set(1.025, 0.76, z);
+          luces.add(lens);
+          luces.add(tubeBetween(V(0.86, 0.84, z * 0.35), V(0.92, 0.76, z), 0.018, 0x454c53, 0.45, 0.7));
+        });
+        registerPart("luces", "Luces LED auxiliares (par)",
+          "12V, 10–20W cada una, al frente con sus bases. El positivo les llega del pin 87 del relay (cable naranja) y el negativo va a tierra (negro).",
+          ["luces"], luces, "Luces LED", V(0.96, 1.03, 0.32), 0.52);
+
+        var interruptor = new THREE.Group();
+        interruptor.add(box(0.11, 0.07, 0.1, 0x1d2126, 0.62, 1.235, 0.3, 0.6, 0.1));
+        interruptor.add(cyl(0.027, 0.035, 0xc8102e, 0.62, 1.285, 0.3, 0.5, 0.1));
+        registerPart("interruptor", "Interruptor impermeable de manillar",
+          "Recibe la señal ACC (amarillo) y la manda al pin 86 del relay. Solo manda señal: por él no pasa la corriente de las luces.",
+          ["luces"], interruptor, "Interruptor", V(0.62, 1.47, 0.36), 0.54);
+
+        var acc = new THREE.Group();
+        var barrel = cyl(0.046, 0.1, 0x454c53, 0.66, 1.06, 0.1, 0.4, 0.8);
+        barrel.rotation.x = Math.PI / 2; acc.add(barrel);
+        var keyBit = box(0.03, 0.11, 0.016, silver, 0.66, 1.15, 0.17, 0.3, 0.9);
+        keyBit.rotation.z = 0.35; acc.add(keyBit);
+        registerPart("acc", "Toma ACC (llave)",
+          "12V solo con la llave en ON, en la zona del switch de encendido. De aquí salen la señal del interruptor y la alimentación de la pantalla (cables amarillos). Se identifica con multímetro.",
+          ["luces", "pantalla"], acc, "ACC (llave)", V(0.84, 1.22, 0.26), 0.52);
+
+        var fuse35 = new THREE.Group();
+        var fh35 = cyl(0.042, 0.18, 0x1d2126, 0.42, 0.94, 0.27, 0.7, 0.1);
+        fh35.rotation.z = Math.PI / 2; fuse35.add(fh35);
+        fuse35.add(box(0.06, 0.09, 0.05, 0xe8a10c, 0.42, 0.94, 0.27, 0.45, 0.1));
+        registerPart("fusible35", "Fusible 3–5A en su portafusible",
+          "Protege la alimentación de la pantalla. Va cerca de la toma ACC: amarillo entra, azul sale hacia la pantalla.",
+          ["pantalla"], fuse35, "Fusible 3–5A", V(0.42, 1.16, 0.38), 0.56);
+
+        var pantalla = new THREE.Group();
+        pantalla.add(tubeBetween(V(0.63, 1.19, 0), V(0.58, 1.24, 0), 0.02, 0x22262a, 0.5, 0.5));
+        var body = box(0.045, 0.27, 0.39, 0x14171a, 0.56, 1.36, 0, 0.45, 0.2);
+        body.rotation.z = -0.18; pantalla.add(body);
+        var sc = document.createElement("canvas"); sc.width = 384; sc.height = 256;
+        var sg = sc.getContext("2d");
+        sg.fillStyle = "#10243e"; sg.fillRect(0, 0, 384, 256);
+        sg.strokeStyle = "#2c4a73"; sg.lineWidth = 10;
+        for (var i = 0; i < 6; i++){ sg.beginPath(); sg.moveTo(i * 76, 0); sg.lineTo(i * 76 - 40, 256); sg.stroke(); }
+        sg.strokeStyle = "#35c4ff"; sg.lineWidth = 16; sg.lineJoin = "round";
+        sg.beginPath(); sg.moveTo(30, 220); sg.lineTo(140, 150); sg.lineTo(210, 170); sg.lineTo(330, 60); sg.stroke();
+        sg.fillStyle = "#ffd43b"; sg.beginPath(); sg.arc(140, 150, 17, 0, 7); sg.fill();
+        sg.fillStyle = "#ffffff"; sg.font = "700 34px Barlow, Arial, sans-serif";
+        sg.fillText("GPS", 24, 48);
+        var display = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.22),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc) }));
+        display.rotation.order = "YZX";
+        display.rotation.y = -Math.PI / 2; display.rotation.z = -0.18;
+        display.position.set(0.532, 1.365, 0);
+        pantalla.add(display);
+        registerPart("pantalla", "Pantalla GPS / CarPlay",
+          "Impermeable IP65 o más, montada al centro del manillar. Se alimenta del ACC con su fusible (cable azul) y apaga sola al quitar la llave.",
+          ["pantalla"], pantalla, "Pantalla GPS", V(0.56, 1.66, 0.12), 0.58);
+
+        /* ---- Cables por su recorrido ---- */
+        var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eFF, NEGRO = 0x111417;
+        cable([V(-0.32, 0.96, 0.22), V(-0.24, 0.93, 0.27), V(-0.16, 0.9, 0.27), V(-0.08, 0.9, 0.28), V(-0.03, 0.88, 0.28)], ROJO, 0.02, ["luces"]);
+        cable([V(-0.03, 0.64, 0.28), V(0.25, 0.62, 0.29), V(0.55, 0.68, 0.27), V(0.8, 0.74, 0.18), V(0.9, 0.76, 0.05)], NARANJA, 0.02, ["luces"]);
+        cable([V(0.9, 0.76, 0.05), V(0.92, 0.76, 0.18), V(0.93, 0.76, 0.3)], NARANJA, 0.017, ["luces"]);
+        cable([V(0.9, 0.76, 0.05), V(0.92, 0.76, -0.18), V(0.93, 0.76, -0.3)], NARANJA, 0.017, ["luces"]);
+        cable([V(0.66, 1.08, 0.14), V(0.66, 1.18, 0.24), V(0.62, 1.22, 0.3)], AMARILLO, 0.015, ["luces"]);
+        cable([V(0.6, 1.2, 0.3), V(0.52, 1.06, 0.3), V(0.34, 0.94, 0.3), V(0.16, 0.9, 0.29), V(0.07, 0.88, 0.28)], AMARILLO, 0.015, ["luces"]);
+        cable([V(0.64, 1.03, 0.16), V(0.55, 0.98, 0.24), V(0.46, 0.95, 0.27), V(0.42, 0.94, 0.27)], AMARILLO, 0.015, ["pantalla"]);
+        cable([V(0.42, 0.94, 0.27), V(0.46, 1.08, 0.22), V(0.52, 1.2, 0.1), V(0.56, 1.24, 0.03)], AZUL, 0.016, ["pantalla"]);
+        cable([V(0.07, 0.64, 0.28), V(-0.1, 0.57, 0.29), V(-0.34, 0.65, 0.27), V(-0.5, 0.86, 0.24), V(-0.52, 0.94, 0.21)], NEGRO, 0.016, ["luces"]);
+        cable([V(0.92, 0.71, 0.3), V(0.78, 0.6, 0.2), V(0.45, 0.54, 0.25), V(0.05, 0.54, 0.29), V(-0.34, 0.65, 0.27), V(-0.52, 0.94, 0.21)], NEGRO, 0.015, ["luces"]);
+        cable([V(0.92, 0.71, -0.3), V(0.78, 0.6, -0.16), V(0.45, 0.54, 0.1), V(0.05, 0.54, 0.29), V(-0.34, 0.65, 0.27), V(-0.52, 0.94, 0.21)], NEGRO, 0.015, ["luces"]);
+        cable([V(0.56, 1.24, -0.05), V(0.48, 1.05, 0.18), V(0.3, 0.88, 0.29), V(0.0, 0.72, 0.31), V(-0.34, 0.65, 0.27), V(-0.52, 0.94, 0.21)], NEGRO, 0.015, ["pantalla"]);
+
+        /* ---- Cámara: girar y acercar ---- */
+        var target = V(0.05, 0.84, 0);
+        var theta = 0.68, phi = 1.1, radius = 4.5;
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var autoRotate = !reduced;
+        function updateCamera(){
+          camera.position.set(
+            target.x + radius * Math.sin(phi) * Math.sin(theta),
+            target.y + radius * Math.cos(phi),
+            target.z + radius * Math.sin(phi) * Math.cos(theta)
+          );
+          camera.lookAt(target);
+        }
+        function resize(){
+          var w = canvas.clientWidth || 600, h = canvas.clientHeight || 440;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        window.addEventListener("resize", resize);
+        resize(); updateCamera();
+
+        var pointers = {}, pinchDist = 0, downAt = null, moved = 0;
+        canvas.addEventListener("pointerdown", function(e){
+          canvas.setPointerCapture(e.pointerId);
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
+          moved = 0; autoRotate = false;
+          var ids = Object.keys(pointers);
+          if (ids.length === 2){
+            var a = pointers[ids[0]], b = pointers[ids[1]];
+            pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+          }
+        });
+        canvas.addEventListener("pointermove", function(e){
+          var p = pointers[e.pointerId];
+          if (!p) return;
+          var dx = e.clientX - p.x, dy = e.clientY - p.y;
+          p.x = e.clientX; p.y = e.clientY;
+          moved += Math.abs(dx) + Math.abs(dy);
+          var ids = Object.keys(pointers);
+          if (ids.length === 2){
+            var a = pointers[ids[0]], b = pointers[ids[1]];
+            var d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (pinchDist > 0) radius = Math.max(2.4, Math.min(7.5, radius * pinchDist / Math.max(d, 1)));
+            pinchDist = d;
+          } else {
+            theta -= dx * 0.008;
+            phi = Math.max(0.35, Math.min(1.45, phi - dy * 0.006));
+          }
+          updateCamera();
+        });
+        function endPointer(e){
+          var wasTap = downAt && moved < 8 && Date.now() - downAt.t < 450 && Object.keys(pointers).length === 1;
+          delete pointers[e.pointerId];
+          if (wasTap) pick(e);
+          downAt = null;
+        }
+        canvas.addEventListener("pointerup", endPointer);
+        canvas.addEventListener("pointercancel", function(e){ delete pointers[e.pointerId]; downAt = null; });
+        canvas.addEventListener("wheel", function(e){
+          e.preventDefault();
+          autoRotate = false;
+          radius = Math.max(2.4, Math.min(7.5, radius * (e.deltaY > 0 ? 1.09 : 0.92)));
+          updateCamera();
+        }, { passive: false });
+
+        /* ---- Tocar una pieza ---- */
+        var raycaster = new THREE.Raycaster(), helper = null;
+        function pick(e){
+          var rect = canvas.getBoundingClientRect();
+          var ndc = new THREE.Vector2(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+          );
+          raycaster.setFromCamera(ndc, camera);
+          var hits = raycaster.intersectObjects(pickMeshes, false);
+          if (!hits.length) return;
+          var id = hits[0].object.userData.partId, part = parts[id];
+          if (!part) return;
+          if (helper){ scene.remove(helper); helper.geometry.dispose(); }
+          helper = new THREE.BoxHelper(part.group, 0xffb020);
+          scene.add(helper);
+          if (info) info.innerHTML = "<b>" + part.name + "</b> — " + part.desc;
+        }
+
+        /* ---- Botones por circuito ---- */
+        var buttons = document.querySelectorAll("[data-circuit]");
+        function setCircuit(name){
+          buttons.forEach(function(b){
+            b.setAttribute("aria-pressed", b.getAttribute("data-circuit") === name ? "true" : "false");
+          });
+          Object.keys(parts).forEach(function(id){
+            var part = parts[id];
+            var on = name === "todo" || part.circuits.indexOf(name) >= 0;
+            part.mats.forEach(function(m){
+              m.transparent = true;
+              m.opacity = on ? 1 : 0.14;
+              m.depthWrite = on;
+            });
+          });
+          cables.forEach(function(c){
+            var on = name === "todo" || c.circuits.indexOf(name) >= 0;
+            c.mat.transparent = true;
+            c.mat.opacity = on ? 1 : 0.07;
+            c.mat.depthWrite = on;
+          });
+        }
+        buttons.forEach(function(b){
+          b.addEventListener("click", function(){ setCircuit(b.getAttribute("data-circuit")); });
+        });
+
+        /* ---- Render solo cuando se ve ---- */
+        var visible = true;
+        if ("IntersectionObserver" in window){
+          new IntersectionObserver(function(entries){ visible = entries[0].isIntersecting; }).observe(canvas);
+        }
+        var last = Date.now();
+        function loop(){
+          requestAnimationFrame(loop);
+          var now = Date.now(), dt = Math.min(now - last, 100) / 1000;
+          last = now;
+          if (!visible) return;
+          if (autoRotate){ theta += dt * 0.14; updateCamera(); }
+          renderer.render(scene, camera);
+        }
+        loop();
+      }
     })();
     </script>
   </body>
