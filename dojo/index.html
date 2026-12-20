@@ -1407,9 +1407,10 @@ function drawSilla2D(cx,cy,rot,d){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot
   ctx.strokeStyle='#9aa1ad';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-44,0);ctx.lineTo(-30,-78);ctx.moveTo(44,0);ctx.lineTo(30,-78);ctx.moveTo(-32,-80);ctx.lineTo(-d*36,-150);ctx.stroke();
   ctx.fillStyle='#1b1d24';ctx.fillRect(-46,-90,92,13);ctx.fillStyle='#3d6fb8';ctx.fillRect(-43,-88,86,8);
   ctx.save();ctx.translate(-d*40,-142);ctx.rotate(-d*.12);ctx.fillStyle='#1b1d24';ctx.fillRect(-9,-30,18,46);ctx.fillStyle='#3d6fb8';ctx.fillRect(-6,-27,12,40);ctx.restore();ctx.restore();}
-function drawSillas(){for(const f of [P1,P2]){if(!f||!f.move||!f.move.sillaSeq)continue;const o=f===P1?P2:P1,t=f.mf,d=f.facing;if(t<14)continue;
+function drawSillas(part){for(const f of [P1,P2]){if(!f||!f.move||!f.move.sillaSeq)continue;const o=f===P1?P2:P1,t=f.mf,d=f.facing;if(t<14)continue;
     let cx=o.x,cy=GY,rot=0;if(t<20)cy=GY-(1-(t-14)/6)*360;if(t>=SIL.kick){const u=t-SIL.kick;cx+=d*u*10;cy=GY-u*9+u*u*.55;rot=d*u*.16;}
-    if(R3.ok){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);const ok=drawObj3('silla2',0,0,0,-.35,0,true,d<0);ctx.restore();if(!ok)drawSilla2D(cx,cy,rot,d);}else drawSilla2D(cx,cy,rot,d);
+    if(part!=='lap'){if(R3.ok){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);const ok=drawObj3('silla2',0,0,0,-.35,0,true,d<0);ctx.restore();if(!ok)drawSilla2D(cx,cy,rot,d);}else drawSilla2D(cx,cy,rot,d);}
+    if(part==='chair')continue;
     if(false){
     // silla plegable de metal: patas abiertas sobre el rival, asiento y respaldo detrás de Luis
     ctx.strokeStyle='#1b1d24';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-44,0);ctx.lineTo(-30,-78);ctx.moveTo(44,0);ctx.lineTo(30,-78);ctx.moveTo(-30,-78);ctx.lineTo(-d*36,-150);ctx.stroke();
@@ -1417,8 +1418,8 @@ function drawSillas(){for(const f of [P1,P2]){if(!f||!f.move||!f.move.sillaSeq)c
     ctx.fillStyle='#1b1d24';ctx.fillRect(-46,-90,92,13);ctx.fillStyle='#3d6fb8';ctx.fillRect(-43,-88,86,8);
     }
     // laptop en las piernas y cajitas que salen
-    if(t>=SIL.sit&&t<SIL.stand){const lx=f.x+d*30,ly=GY-140;
-      if(R3.ok&&(()=>{ctx.save();ctx.translate(lx,ly);ctx.scale(1.7,1.7);const ok=drawObj3('laptop',0,0,0,-.4,0,true,d<0);ctx.restore();return ok;})()){
+    if(t>=SIL.sit&&t<SIL.stand){const lx=f.x+d*24,ly=GY-(R3.ok?116:140);
+      if(R3.ok&&(()=>{ctx.save();ctx.translate(lx,ly);ctx.scale(1.3,1.3);const ok=drawObj3('laptop',0,0,0,-.4,0,true,d<0);ctx.restore();return ok;})()){
         for(let k=0;k<SIL.n;k++){const s=t-(SIL.first+k*SIL.every);if(s<0||s>26)continue;drawObj3('cajita',lx+d*(20+s*5),ly-20-s*7+s*s*.38,.3,.5,s*.12*d,false,d<0);}continue;}
       ctx.save();ctx.translate(lx,ly);ctx.scale(d*1.7,1.7);
       ctx.fillStyle='#22252c';ctx.fillRect(-20,0,40,5);ctx.save();ctx.translate(-20,0);ctx.rotate(-1.15);ctx.fillStyle='#22252c';ctx.fillRect(0,-3,30,4);ctx.restore();
@@ -2719,6 +2720,24 @@ function demonPose(f,m,base){const t=f.mf;if(m.demon){const a=ease(Math.min(1,t/
   if(t<97)return mixP(PZ.highkick,PZ.teepW||PZ.chamber,(t-90)/7);
   if(t<110)return mixP(PZ.teepW||PZ.chamber,PZ.teep||PZ.highkick,Math.min(1,(t-96)/3));
   return mixP(PZ.teep||PZ.highkick,base,(t-110)/14);}
+// POSES DE VICTORIA (una para cada quien) y de DERROTA por tiempo
+function winPose(f){const L=f.def.look,c=frame+(f===P1?0:37),s=Math.sin(c*.12),s2=Math.sin(c*.24),G=PZ.victory,P=k=>({...G,sy:0,hy:0,rz:0,by:0,...k});
+  switch(L){
+    case 'murillo':return smokePose(f);                                                                                       // fuma su cigarro
+    case 'samuel':return P({aFu:2.85+.12*s2,aFf:.55,aFx:.25,aNu:2.85-.12*s2,aNf:.55,aNx:.25,sp:.12,hd:-.2,lFt:.2,lFs:-.35,lNt:-.15,lNs:-.3,by:4*Math.abs(s2)});   // boxeador: los dos puños arriba, brincando
+    case 'fel':return P({aFu:.25,aFf:1.0,aFx:.35,aNu:2.15,aNf:2.6,aNx:-.1,hd:-.12+.04*s,sy:-.3,sp:.06,lFt:.12,lFs:-.15,lNt:-.12,lNs:-.12});   // mano en la bolsa y se acomoda el pelo, frío
+    case 'emmanuel':return P({aFu:1.55,aFf:2.55+.15*Math.abs(s2),aFx:1.25,aNu:1.55,aNf:2.55+.15*Math.abs(s2),aNx:1.25,sp:.08,hd:-.15,lFt:.28,lFs:-.3,lNt:-.28,lNs:-.3});   // saca los dos bíceps
+    case 'inge':return P({...PZ.phone,sp:.06,hd:.05*s,sy:.1*s});                                                            // contesta el teléfono: "sí, ya quedó"
+    case 'benja':return P({aNu:1.6,aNf:.12,aNx:.1,aFu:.45,aFf:1.85,aFx:.95,sp:.1,hd:-.15,sy:-.2,lFt:.22,lFs:-.25,lNt:-.12,lNs:-.12});   // te señala con una mano en la cintura
+    case 'angel':return P({aFu:2.9+.1*s2,aFf:.4+.3*Math.abs(s2),aFx:.4,aNu:2.9-.1*s2,aNf:.4+.3*Math.abs(s2),aNx:.4,hd:-.25,sp:.15,by:12*Math.abs(Math.sin(c*.15)),lFt:.3,lFs:-.6,lNt:.2,lNs:-.5});   // brinca con los brazos arriba
+    case 'garnacho':{const b=(c%120)<50,k=Math.sin(c*.45);return b?P({sp:-.62,hd:.35,aFu:-.35,aFf:.4,aNu:1.3,aNf:1.4,aNx:-.3,lFt:.12,lNt:-.2,sy:.1}):P({aFu:1.15+.25*k,aFf:2.35,aNu:1.15-.25*k,aNf:2.35,sp:.12,hd:-.2,sy:.12*k,lFt:.45,lFs:-.75,lNt:-.45,lNs:-.75,by:5*Math.abs(k)});}   // reverencia de payaso y se golpea el pecho como mandril
+    case 'luis':return P({aFu:1.35,aFf:2.45,aFx:-.55,aNu:1.25,aNf:2.5,aNx:-.6,sp:.14,hd:-.18+.03*s,lFt:.18,lFs:-.15,lNt:-.18,lNs:-.12});   // brazos cruzados, como jefe
+    case 'ricardo':return P({aNu:1.3,aNf:2.0,aNx:.1,aFu:1.0,aFf:2.15+.18*Math.sin(c*.6),aFx:-.25,hd:.32,sp:-.1,lFt:.1,lNt:-.1});   // firma su hoja de calidad
+    case 'shadow':case 'sombra':return P({aFu:.8,aFf:1.2,aFx:1.25,aNu:.8,aNf:1.2,aNx:1.25,sp:-.15,hd:.1,lFt:.3,lFs:-.4,lNt:-.3,lNs:-.4});   // amenazante
+  }
+  return G;}
+function losePose(f){const c=frame+(f===P1?0:23),b=Math.sin(c*.2);   // se acabó el tiempo y perdió: manos en las rodillas, jadeando
+  return {...PZ.victory,sy:0,hy:0,rz:0,by:0,sp:-.72+.07*b,hd:.25+.06*b,aFu:.55,aFf:.25,aFx:.15,aNu:.55,aNf:.25,aNx:.15,lFt:.55,lFs:-.85,lNt:.42,lNs:-.75};}
 function smokePose(f){const c=frame%150,u=c<50?ease(Math.min(1,c/14))*(c<38?1:1-(c-38)/12):0;return mixP(PZ.smokeDn,PZ.smokeUp,u);}
 // Garnacho: bolita para la maroma y golpes en el pecho como mandril (piernas abiertas y flexionadas)
 Object.assign(PZ,{tuck:pz({sp:-.7,hd:.55,lFt:2.2,lFs:-2.4,lNt:2.1,lNs:-2.4,aFu:1.1,aFf:2.1,aNu:1.1,aNf:2.1}),
@@ -2989,7 +3008,8 @@ function pose3(f){
     const s=Math.sin(ph);p.lFt=.3+.9*s;p.lNt=-.3-.9*s;p.lFs=-.4-.9*Math.max(0,-s);p.lNs=-.4-.9*Math.max(0,s);
     if(d.dir>0){p.aFu=.6-.7*s;p.aFf=2.1;p.aNu=.6+.7*s;p.aNf=2.1;}else Object.assign(p,{aFu:1.05,aFf:2.6,aNu:.98,aNf:2.66});return p;}
   if(f.walking&&f.ground)return walkPose(f);
-  if(f.victory>0)return f.def.look==='murillo'||f.def.look==='samuel'?smokePose(f):PZ.victory;
+  if(f.lose>0)return losePose(f);
+  if(f.victory>0)return winPose(f);
   const S=STYLE[f.def.look];
   if(S){const w=S.weave,t=frame*w.spd+(f===P1?0:2),p={...G};p.sy+=w.sy*Math.sin(t);p.sp+=-w.sp*.5+w.sp*.5*Math.cos(2*t);p.hd+=.08*Math.cos(2*t);
     p.aFu+=.04*Math.sin(t);p.aNu-=.04*Math.sin(t);if(S.nervous){p.hd+=.06*Math.sin(frame*.7)+.15*Math.sin(frame*.023);p.aNf+=.06*Math.sin(frame*1.3);p.sy+=.1*Math.sin(frame*.031);return p;}p.lFs-=.06*(1-Math.cos(2*t));p.lNs-=.06*(1-Math.cos(2*t));return p;}
@@ -3749,7 +3769,7 @@ function draw(){
   for(const s of shots.filter(s=>s.kind!=='flame'&&s.kind!=='ball'&&s.kind!=='pack'&&s.kind!=='pallet'&&s.kind!=='hoja')){const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,s.r*1.8);
     g.addColorStop(0,'#fff');g.addColorStop(.4,s.owner.def.color);g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*1.8,0,Math.PI*2);ctx.fill();}
-  drawSuperFx();drawTraps();drawFighter(P2);drawFighter(P1);drawPieFace(P2);drawPieFace(P1);drawDesks();drawSillas();drawFlyers();drawParts();
+  drawSuperFx();drawTraps();{const S=[P1,P2].find(f=>f&&f.move&&f.move.sillaSeq&&f.mf>=14);if(S){const O=S===P1?P2:P1;drawFighter(O);drawSillas('chair');drawFighter(S);}else{drawFighter(P2);drawFighter(P1);}}drawPieFace(P2);drawPieFace(P1);drawDesks();drawSillas('lap');drawFlyers();drawParts();
   if(showBoxes)drawBoxes();
   for(const p of pops){ctx.globalAlpha=1-p.t/45;ctx.fillStyle=p.c;ctx.font='26px "Russo One",sans-serif';ctx.textAlign='center';
     ctx.fillText(p.txt,p.x,p.y-p.t*.8);}
@@ -3911,7 +3931,7 @@ function tick(){
       if(P1.hp<=0||P2.hp<=0||timeLeft===0){const w=P1.hp===P2.hp?0:P1.hp>P2.hp?1:2,ko=P1.hp<=0||P2.hp<=0;roundRes={winner:w,ko,round:match.round};EV('round',roundRes);
         if(ko&&w)startKO(w===1?P1:P2,w===1?P2:P1);else if(ko){KO={t:0,w:null,l:P1,slow:90,acc:0};}else{hitstop=30;if(w)roundRes.vic=w;roundRes.vicAt=endT;}
         endT=ko?300:200;}}
-    if(roundRes&&roundRes.vic&&(roundRes.ko?!(KO&&KO.slow>0):endT<165)){const Wn=roundRes.vic===1?P1:P2;if(!Wn.move&&!(Wn.hitstun>0)&&Wn.ground&&!Wn.dash&&!Wn.dodge){Wn.victory=999;roundRes.vic=0;}}   // pose de victoria cuando ya salió el letrero y terminó su golpe
+    if(roundRes&&roundRes.vic&&(roundRes.ko?!(KO&&KO.slow>0):endT<165)){const Wn=roundRes.vic===1?P1:P2;if(!Wn.move&&!(Wn.hitstun>0)&&Wn.ground&&!Wn.dash&&!Wn.dodge){Wn.victory=999;roundRes.vic=0;const Ls=Wn===P1?P2:P1;if(!roundRes.ko&&Ls&&!(Ls.down>0)&&!Ls.def.static){Ls.move=null;Ls.lose=999;}}}   // pose de victoria cuando ya salió el letrero y terminó su golpe
     if(mode==='online'&&NET.host&&frame%2===0)netSend({t:'st',s:netSnap()});
     if(endT&&--endT===0){
       if(TEAM.on&&mode==='vs'&&!ARC.on&&TEAM.a.length===3&&match&&roundRes)teamRoundEnd();
