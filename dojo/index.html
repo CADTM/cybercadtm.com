@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-19 · CADERA, CINTURÓN Y BOLSAS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la caja de la cadera, a la «bola» de la pelvis y al cinturón de tabla que se salía por atrás; pelvis esculpida que se abre de la cintura a los trocánteres, glúteos con su separación y vientre bajo; cinturón curvo que abraza la cintura con presillas, hebilla y fundas que siguen la curva; costuras del pantalón: bolsas delanteras en curva (inclinadas en el pantalón de vestir de Jesús, Samuel y Ricardo), bragueta en J, costados, canesú y bolsas de parche atrás (de ojal en los de vestir), con pespunte cobrizo en los jeans de Garnacho; bolsas de carga del muslo dobladas sobre la pierna con cartera, orilla de color y broche de metal; unión cadera-muslo más discreta. Gafetes siguen la superficie. Geometrías compartidas por complexión (~9% más vértices).
 // 2026-12-18 · MARCAS DE EXPRESIÓN Y EDAD EN LA CARA (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Garnacho, Luis, Samuel, Ricardo y la Sombra; Angelito se queda con la cara lisa de joven): la cabeza esculpida ya no es una superficie de muñeco: pliegue nasolabial de la aleta de la nariz a la comisura con la mejilla que lo monta, hoyuelo en la comisura, surco del filtrum bajo la nariz, pliegue bajo el labio que marca el mentón, bolsa bajo el ojo con ojera, patas de gallo en el rabillo, líneas de la frente y entrecejo fruncido; intensidad por persona (Emmanuel el más marcado por la edad, Murillo con el entrecejo de líder, Jesús y Benja medios, Ricardo, Luis y Garnacho con el surco de sonrisa, Fel apenas). Va esculpido en la misma malla de la cabeza (sin piezas nuevas; malla con más resolución para que los surcos se vean suaves) y la barba lo sigue.
 // 2026-12-17 · CALZADO REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a las botas de cajitas (caña, empeine, puntera y suela de bloque); bota esculpida en una sola pieza con caña que baja en curva por el empeine, talón redondo con contrafuerte, puntera que se adelgaza y se levanta tantito; suela con contorno de huella (ancha en la planta, angosta en el arco) y tacón separado por el arco; vira con costura entre suela y corte; lengüeta y agujetas cruzadas con moño. Jesús, Samuel y Ricardo con zapato de vestir bajo y de punta más fina (Jesús café con suela café), Luis con tenis de suela gruesa blanca, Garnacho con agujetas de bota café. Geometrías compartidas por tipo de calzado y materiales compartidos entre pies.
 // 2026-12-16 · CODOS Y ANTEBRAZOS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la «bola de muñeco» en el codo; codo esculpido con la punta del olécranon atrás (se mueve con el antebrazo al doblar), epicóndilo de adentro y pliegue plano al frente; antebrazo que ya no es tubo: masa del braquiorradial arriba del lado del pulgar, flexores del lado de adentro y muñeca ovalada y plana; mangas largas (Fel, Benja, Jesús, Samuel, Luis) con arrugas de tela en el pliegue del codo; tatuajes de Murillo y Emmanuel siguen la nueva forma. Geometrías compartidas por tamaño.
@@ -2027,6 +2028,82 @@ function r3TorsoShape(spine,i0,look){const P=TPROF[look];if(!P)return;const T=R3
       const ng=r3TorsoGeo(w,h,d,Math.max(.3,rr),+gp.position.y.toFixed(2),+gp.position.x.toFixed(2),P,look);
       for(const ch of gp.children)ch.geometry=ng;continue;}
     const p=gp.position;r3TorsoD(P,p.x,p.y,p.z,HX,HZ,o);p.set(o.x,p.y,o.z);}}           // piezas chicas: siguen la superficie
+// ---- cadera, cinturón y bolsillos reales: pelvis esculpida (crestas de la cadera que se abren hacia los trocánteres, glúteos con su
+// separación, vientre bajo), cinturón curvo que abraza la cintura con presillas, costuras del pantalón (bolsas delanteras, bragueta,
+// costados, canesú y bolsas de atrás) y bolsas de carga del muslo dobladas sobre la pierna (en vez de cajas) ----
+const PELV={Y0:-12.5,Y1:7.5,n:2.6};
+function r3PelvP(W,AR){return{W,hzT:11.6*W,hzM:Math.max(12.4*W,DIM.hipZ+6.6+AR),xf:13.4*W,xb:13.2*W,gl:2.3*W};}
+function r3PelvS(p,Y,cx,cz,rho,o){const G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s)),ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const hz=Y>-4?p.hzM+(p.hzT-p.hzM)*ss(-4,PELV.Y1,Y):p.hzM*(1-.12*ss(-4,PELV.Y0,Y));
+  let hx;if(cx>=0)hx=p.xf*(1-.05*ss(-2,7,Y))+.7*p.W*G(Y,-1.5,4);                                   // frente: vientre bajo
+  else hx=p.xb-.9*p.W*G(Y,5,3)+p.gl*G(Y,-4.5,3.6)*(.62+.38*(G(cz,.5,.3)+G(cz,-.5,.3)));               // atrás: curva lumbar y glúteos
+  const n=PELV.n,k=Math.pow(Math.pow(Math.abs(cx),n)+Math.pow(Math.abs(cz),n),-1/n);
+  let X=cx*k*hx*rho,Z=cz*k*hz*rho;
+  if(cx<0&&Y<1.5)X+=1.2*p.W*G(cz,0,.09)*ss(1.5,-3,Y)*rho;                                            // separación de los glúteos
+  return o.set(X,Y,Z);}
+// junta las normales de los vértices repetidos en la costura de la esfera (sin línea visible)
+function r3WeldN(g){const P=g.attributes.position,N=g.attributes.normal,m=new Map();
+  for(let i=0;i<P.count;i++){const k=P.getX(i).toFixed(3)+','+P.getY(i).toFixed(3)+','+P.getZ(i).toFixed(3);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i);}
+  for(const a of m.values())if(a.length>1){let x=0,y=0,z=0;for(const i of a){x+=N.getX(i);y+=N.getY(i);z+=N.getZ(i);}const l=Math.hypot(x,y,z)||1;for(const i of a)N.setXYZ(i,x/l,y/l,z/l);}
+  N.needsUpdate=true;return g;}
+function r3PelvGeo(p){const M=R3.HD||(R3.HD=new Map()),k='P'+p.W+'/'+p.hzM;if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.SphereGeometry(1,30,20),P=g.attributes.position,o=new T.Vector3(),mid=(PELV.Y0+PELV.Y1)/2,hh=(PELV.Y1-PELV.Y0)/2;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),h=Math.hypot(x,z),cx=h>1e-6?x/h:1,cz=h>1e-6?z/h:0,m=y>0?4:2.3;
+    const rho=Math.pow(Math.max(0,1-Math.pow(Math.abs(y),m)),1/m);r3PelvS(p,mid+y*hh,cx,cz,rho,o);P.setXYZ(i,o.x,o.y,o.z);}
+  g.computeVertexNormals();r3WeldN(g);g.computeBoundingBox();g.computeBoundingSphere();const res={g,ink:r3Inflate(g,.34)};M.set(k,res);return res;}
+// punto de la superficie de la pelvis (ángulo a: 0 = frente, +π/2 = lado +z) a la altura Y, separado 'off'
+function r3PelvPt(p,Y,a,off,o){const cx=Math.cos(a),cz=Math.sin(a);r3PelvS(p,Y,cx,cz,1,o);const l=Math.hypot(o.x,o.z)||1;o.x+=o.x/l*off;o.z+=o.z/l*off;return o;}
+function r3BeltGeo(p,off){const M=R3.HD||(R3.HD=new Map()),k='B'+p.W+'/'+p.hzM+'/'+off;if(M.has(k))return M.get(k);
+  const T=R3.T,NA=44,y0=3.2,y1=8.6,o=new T.Vector3(),pos=[],idx=[];
+  const row=(Y,d)=>{const b=pos.length/3;for(let i=0;i<=NA;i++){r3PelvPt(p,Y,i/NA*Math.PI*2,d,o);pos.push(o.x,o.y,o.z);}return b;};
+  const strip=(a,b)=>{for(let i=0;i<NA;i++)idx.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1);};
+  strip(row(y0,off),row(y1,off));strip(row(y1,off),row(y1,-.6));strip(row(y0,-.6),row(y0,off));       // frente, canto de arriba y de abajo
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  // presillas: pestañas de tela que pasan sobre el cinturón
+  const lg=rbGeo(1,7.2,2,.45),parts=[],m4=new T.Matrix4(),q=new T.Quaternion(),ax=new T.Vector3(0,1,0);
+  for(const a of[.95,-.95,1.62,-1.62,2.35,-2.35,Math.PI]){r3PelvPt(p,5.9,a,off+.45,o);
+    q.setFromAxisAngle(ax,Math.atan2(-o.z,o.x));parts.push([lg,new T.Matrix4().compose(o.clone(),q.clone(),new T.Vector3(1,1,1))]);}
+  const lp=r3Merge(parts);const res={g,ink:r3Inflate(g,.28),lp,lpi:r3Inflate(lp,.2)};M.set(k,res);return res;}
+// costuras del pantalón (tubos finos sobre la superficie) y parches de las bolsas de atrás. kind: 'work' (cargo/jeans) o 'dress' (vestir)
+function r3PantsSeams(p,kind){const M=R3.HD||(R3.HD=new Map()),k='Q'+p.W+'/'+p.hzM+kind;if(M.has(k))return M.get(k);
+  const T=R3.T,tubes=[],o=new T.Vector3(),rr=.26;
+  const curve=(fn,n=16)=>{const pts=[];for(let i=0;i<=n;i++){const [Y,a]=fn(i/n);pts.push(r3PelvPt(p,Y,a,.08,new T.Vector3()));}return pts;};
+  const tube=(pts,r=rr)=>tubes.push([new T.TubeGeometry(new T.CatmullRomCurve3(pts),pts.length*2,r,4,false),new T.Matrix4()]);
+  for(const s of[1,-1]){
+    if(kind==='dress')tube(curve(t=>[3-6.6*t,s*(.62+.5*t)],8));                                     // bolsa delantera inclinada del pantalón de vestir
+    else tube(curve(t=>[3-7.2*Math.pow(t,.75),s*(.4+.85*Math.pow(t,1.7))]));                        // bolsa delantera en curva
+    tube(curve(t=>[3-11*t,s*Math.PI/2],8));                                                         // costura del costado
+    if(kind==='dress')tube(curve(t=>[-.8,s*(Math.PI-.62+.5*t)],6),.32);                              // bolsa de ojal atrás
+    else tube(curve(t=>[1.6-1.8*Math.sin(t*Math.PI/2),s*(1.75+(Math.PI-1.75)*t)],10));}               // canesú de atrás
+  tube(curve(t=>{const c=Math.max(0,(t-.7)/.3);return[3-9.4*t-1.2*c*c,.16*(1-c*c)+.0];},12));          // bragueta en J
+  let patch=null;
+  if(kind!=='dress'){const pp=[],idx=[],NU=6,NV=6;
+    for(const s of[1,-1]){const b=pp.length/3,rim=[];
+      for(let j=0;j<=NV;j++){const v=j/NV,Y=-.6-6.6*v,w=.4*(1-.25*Math.max(0,(v-.7)/.3));
+        for(let i=0;i<=NU;i++){const u=i/NU-.5,a=s*(Math.PI-.44+u*w*2),Yy=Y-(v>.8?1.4*(1-Math.abs(u)*2)*(v-.8)/.2:0);r3PelvPt(p,Yy,a,.32,o);pp.push(o.x,o.y,o.z);}}
+      for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=b+j*(NU+1)+i,c=a+NU+1;if(s>0)idx.push(a,a+1,c,a+1,c+1,c);else idx.push(a,c,a+1,a+1,c,c+1);}
+      for(let i=0;i<=NU;i++)rim.push(new T.Vector3().fromArray(pp,(b+i)*3));                       // orilla de arriba (doble costura)
+      tube(rim.map(v=>v.clone()),.22);
+      const out=[];for(let j=0;j<=NV;j++)out.push(new T.Vector3().fromArray(pp,(b+j*(NU+1))*3));out.push(new T.Vector3().fromArray(pp,(b+NV*(NU+1)+NU/2)*3));
+      for(let j=NV;j>=0;j--)out.push(new T.Vector3().fromArray(pp,(b+j*(NU+1)+NU)*3));tube(out,.2);}
+    patch=new T.BufferGeometry();patch.setAttribute('position',new T.Float32BufferAttribute(pp,3));patch.setIndex(idx);patch.computeVertexNormals();}
+  const res={seam:r3Merge(tubes),patch};M.set(k,res);return res;}
+// caja redondeada doblada alrededor del eje del muslo: radio interior R(y) (bolsas de carga y su cartera)
+function r3BentBox(w,h,d,r,Rf,key){const M=R3.HD||(R3.HD=new Map()),k='V'+key;if(M.has(k))return M.get(k);
+  const T=R3.T,g=new T.BoxGeometry(w,h,d,8,4,1),P=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),hw=w/2-r,hh=h/2-r,hd=d/2-r;
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);c.set(Math.max(-hw,Math.min(hw,v.x)),Math.max(-hh,Math.min(hh,v.y)),Math.max(-hd,Math.min(hd,v.z)));
+    n.copy(v).sub(c);if(n.lengthSq()>1e-8){n.normalize();v.copy(c).addScaledVector(n,r);}
+    const R=Rf(v.y),rr=R+d/2+v.z,a=v.x/R;P.setXYZ(i,rr*Math.sin(a),v.y,rr*Math.cos(a));}
+  g.computeVertexNormals();r3WeldN(g);const res={g,ink:r3Inflate(g,.2)};M.set(k,res);return res;}
+function r3Inked(G,c,L){const T=R3.T,gp=new T.Group();gp.add(new T.Mesh(G.g,r3Mat(c,L)));gp.add(new T.Mesh(G.ink,R3.inkMat));return gp;}
+function r3CargoPocket(th,side,AR,C,L,yc){const T=R3.T,r1=8+AR,r2=6.5+AR*.5,len=DIM.thigh-5,cy=-DIM.thigh/2-2.5;
+  const Rl=y=>{const u=(len/2-(y-cy))/len;return r1+(r2-r1)*u+.5*Math.exp(-((u-.26)*(u-.26))/.045);};
+  const gp=new T.Group();gp.rotation.y=side==='n'?.12:Math.PI-.12;th.add(gp);
+  const body=r3Inked(r3BentBox(9,11,1.5,.6,y=>Rl(y+yc)-.15,'pk'+AR),C.pocket,L);body.position.y=yc;gp.add(body);       // bolsa con fuelle
+  const flap=r3Inked(r3BentBox(10,3.8,.9,.4,y=>Rl(y+yc+4.2)+1.1,'pf'+AR),C.pocket,L);flap.position.y=yc+4.2;gp.add(flap);   // cartera
+  const st=new T.Mesh(r3BentBox(10.1,1,.5,.22,y=>Rl(y+yc+2.7)+1.7,'ps'+AR).g,r3Mat(C.vest,L));st.position.y=yc+2.7;gp.add(st);   // orilla de color
+  const mm=r3Mat(0x9ea4ac,L);mm.userData.metal=1;const sn=new T.Mesh(r3BentBox(1.6,1.6,.6,.3,y=>Rl(y+yc+3.2)+2.05,'pb'+AR).g,mm);
+  sn.position.y=yc+3.2;gp.add(sn);return gp;}                                                       // broche
 function r3Build(def){
   const T=R3.T,L=[],root=new T.Group(),hips=new T.Group(),spine=new T.Group(),neck=new T.Group(),head=new T.Group();
   const isFel=def.look==='fel',isMur=def.look==='murillo',isEmm=def.look==='emmanuel',isInge=def.look==='inge',isBen=def.look==='benja',isAng=def.look==='angel',isGar=def.look==='garnacho',isLui=def.look==='luis',isSam=def.look==='samuel',isRic=def.look==='ricardo',isHum=isFel||isMur||isEmm||isInge||isBen||isAng||isGar||isLui||isSam||isRic,W=isMur?1.12:isEmm?1.06:isInge||isBen?1.14:isLui?1.18:isAng?.94:isGar?.95:isSam?.97:isRic?1.08:1,AR=isMur?.9:isEmm?.6:isInge||isBen?.7:isLui?.8:isAng?.15:isGar?.25:isSam?.3:isRic?.65:0;
@@ -2045,15 +2122,20 @@ function r3Build(def){
   const brows=[];let sawG=null,mouseG=null,pieG=null,hamG=null,cigG=null,drillG=null,clipG=null;
   root.add(hips);hips.position.y=DIM.thigh+DIM.shin+DIM.foot;
   // cadera y cinturón
-  hips.add(r3Box(28*W,16,22*W,C.pants,L));
-  if(isHum){const pel=r3Sph(15,C.pants,L,0);pel.scale.set(1.02*W,.62,.86*W);pel.position.y=-3;hips.add(pel);   // pelvis redonda (glúteos y cadera)
-    const wa=r3Sph(14.5,C.shirt,L,0);wa.scale.set(.98*W,.34,.84*W);wa.position.y=8;hips.add(wa);}   // cintura: une el torso con la cadera
-  if(isRic){const badge=r3Box(1.2,10,6.5,0xf0ead8,L,0,.6);badge.position.set(14.8*W,-3,6);hips.add(badge);const cl=r3Box(.6,2,2.6,0x5a8ac8,L,0,.2);cl.position.set(15.4*W,1.6,6);hips.add(cl);}   // gafete en el pantalón
-  if(isSam){const badge=r3Box(1.2,9,6.5,0xf4f4f0,L,0,.6);badge.position.set(14.5*W,-2,3);hips.add(badge);const ph=r3Box(.4,3.4,2.6,0x5a6a8a,L,0,.2);ph.position.set(15.2*W,-.5,3.4);hips.add(ph);}   // gafete en el cinturón
-  if(isInge){const badge=r3Box(2,10,7,0xf4f4f4,L,.6,.6);badge.position.set(6,-6,13.5);hips.add(badge);const bc=r3Box(1.2,3,2,0x111111,L,0,.3);bc.position.set(6,1,13.5);hips.add(bc);}
-  if(isHum){const belt=r3Box(31,6,24,C.strap,L);belt.position.y=6;hips.add(belt);
-    if(!isLui)for(const z of[-8,8]){const p=r3Box(6,9,6,C.strap,L,1);p.position.set(15,1,z);hips.add(p);}
-    const buckle=r3Metal(r3Box(2,4,5,C.refl,L,0));buckle.position.set(16,6,0);hips.add(buckle);}
+  const PP=isHum?r3PelvP(W,AR):null,po=isHum?new T.Vector3():null;
+  if(!isHum)hips.add(r3Box(28*W,16,22*W,C.pants,L));
+  if(isHum){hips.add(r3Inked(r3PelvGeo(PP),C.pants,L));   // pelvis esculpida: cadera que se abre a los trocánteres, glúteos y vientre bajo
+    const wa=r3Sph(14.5,C.shirt,L,0);wa.scale.set(.98*W,.34,.84*W);wa.position.y=8;hips.add(wa);   // cintura: une el torso con la cadera
+    const SG=r3PantsSeams(PP,isInge||isSam||isRic?'dress':'work'),stc=isGar?0xc98a3c:new T.Color(C.pants).multiplyScalar(.58).getHex();
+    hips.add(new T.Mesh(SG.seam,r3Mat(stc,L)));                                                          // costuras: bolsas, bragueta, costados y canesú
+    if(SG.patch)hips.add(new T.Mesh(SG.patch,r3Mat(new T.Color(C.pants).multiplyScalar(.9).getHex(),L)));}   // bolsas de atrás
+  if(isRic){const badge=r3Box(1.2,10,6.5,0xf0ead8,L,0,.6);r3PelvPt(PP,-3,.42,.7,po);badge.position.copy(po);badge.rotation.y=-.42;hips.add(badge);const cl=r3Box(.6,2,2.6,0x5a8ac8,L,0,.2);r3PelvPt(PP,1.6,.42,1.2,po);cl.position.copy(po);cl.rotation.y=-.42;hips.add(cl);}   // gafete en el pantalón
+  if(isSam){const badge=r3Box(1.2,9,6.5,0xf4f4f0,L,0,.6);r3PelvPt(PP,-2,.22,.7,po);badge.position.copy(po);badge.rotation.y=-.22;hips.add(badge);const ph=r3Box(.4,3.4,2.6,0x5a6a8a,L,0,.2);r3PelvPt(PP,-.5,.24,1.2,po);ph.position.copy(po);ph.rotation.y=-.24;hips.add(ph);}   // gafete en el cinturón
+  if(isInge){const badge=r3Box(2,10,7,0xf4f4f4,L,.6,.6);r3PelvPt(PP,-6,1.13,1.1,po);badge.position.copy(po);badge.rotation.y=-1.13+Math.PI/2;hips.add(badge);const bc=r3Box(1.2,3,2,0x111111,L,0,.3);r3PelvPt(PP,1,1.13,1.4,po);bc.position.copy(po);bc.rotation.y=-1.13+Math.PI/2;hips.add(bc);}
+  if(isHum){const BG=r3BeltGeo(PP,1.15),bm=r3Mat(C.strap,L),belt=new T.Group();belt.add(new T.Mesh(BG.g,bm));belt.add(new T.Mesh(BG.ink,R3.inkMat));hips.add(belt);   // cinturón curvo que abraza la cintura
+    const lm=r3Mat(new T.Color(C.pants).multiplyScalar(.92).getHex(),L);hips.add(new T.Mesh(BG.lp,lm));hips.add(new T.Mesh(BG.lpi,R3.inkMat));   // presillas
+    if(!isLui)for(const s of[-1,1]){r3PelvPt(PP,1,s*.62,1.15+3,po);const p=r3Box(6,9,6,C.strap,L,1);p.position.copy(po);p.rotation.y=Math.atan2(-po.z,po.x);hips.add(p);}
+    r3PelvPt(PP,5.9,0,1.15+.9,po);const buckle=r3Metal(r3Box(2,4,5,C.refl,L,0));buckle.position.copy(po);hips.add(buckle);}
   else{const j=r3Sph(7,C.dark,L);hips.add(j);}
   hips.add(spine);spine.position.y=7;const tor0=spine.children.length;
   // torso
@@ -2409,11 +2491,10 @@ function r3Build(def){
     if(isInge&&side==='n'){const ph=r3Box(2,13,6.4,0x111216,L,.8,1);ph.position.set(3.5,-3,0);hand.add(ph);const scr=r3Box(.4,11,5,0x2b4a6b,L,0,.4);scr.position.set(4.6,-3,0);hand.add(scr);}
     arm[side]={up,fo,hand};
     const th=new T.Group();th.position.set(0,-4,(side==='n'?1:-1)*DIM.hipZ);hips.add(th);
-    const hpJ=r3Sph(isHum?8.8+AR:7.9+AR,C.pants,L,0);if(isHum){hpJ.scale.set(1,1.15,1);hpJ.position.y=1;}th.add(hpJ);   // unión de la cadera con el muslo, sin hueco
+    const hpJ=r3Sph(isHum?8.4+AR:7.9+AR,C.pants,L,0);if(isHum){hpJ.scale.set(1,1.1,1);hpJ.position.y=.5;}th.add(hpJ);   // unión de la cadera con el muslo, sin hueco
     const tm=isHum?r3Limb(8+AR,6.5+AR*.5,DIM.thigh-5,.26,.5,C.pants,L):r3Cap(7.4+AR,DIM.thigh-14,C.pants,L);tm.position.y=isHum?-DIM.thigh/2-2.5:-DIM.thigh/2;th.add(tm);   // muslo que llega hasta la rodilla (sin cintura de muñeco)
     if(isMur){const lp=r3Cyl(8.9,3.2,C.vest,L,1);lp.position.y=-9;lp.rotation.z=.25;th.add(lp);}
-    if(isHum){const pk=r3Box(9,11,2.2,C.pocket,L,1);pk.position.set(1,-DIM.thigh/2,(side==='n'?1:-1)*7.4);th.add(pk);
-      const ln=r3Box(9.4,1.2,2.4,C.vest,L,0);ln.position.set(1,-DIM.thigh/2+5.6,(side==='n'?1:-1)*7.5);th.add(ln);}
+    if(isHum)r3CargoPocket(th,side,AR,C,L,-DIM.thigh/2);   // bolsa de carga doblada sobre el muslo, con cartera, orilla de color y broche
     const sh=new T.Group();sh.position.y=-DIM.thigh;th.add(sh);
     const knJ=r3Sph(isHum?6.45+AR*.5:6.5+AR*.5,C.pants,L,0);sh.add(knJ);
     const sm=isHum?r3Limb(6.5+AR*.3,5.6,DIM.shin-10,.3,.7,C.pants,L):r3Cap(6.4,DIM.shin-12,C.pants,L);sm.position.y=-DIM.shin/2;sh.add(sm);
@@ -5051,6 +5132,8 @@ requestAnimationFrame(loop);
 </script>
 </html>
 
+</body>
+</html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
