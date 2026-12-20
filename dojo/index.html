@@ -2486,6 +2486,7 @@ function r3Build(def){
     if(isLui){const cf=r3Cyl(5.7,3.4,0x16181f,L,.8);cf.position.y=-DIM.fore+5.5;fo.add(cf);if(side==='n'){const wt=r3Cyl(5.2,2.6,0xb8bcc4,L,.8);wt.position.y=-DIM.fore+1.4;fo.add(wt);const fc=r3Box(1.2,3.2,3.2,0x2a2e36,L,0,.6);fc.position.set(4.6,-DIM.fore+1.4,0);fo.add(fc);}}   // puño del suéter y reloj plateado
     if(isInge){const cf=r3Cyl(5.9,3.6,0xf2f5f8,L,.8);cf.position.y=-DIM.fore+5;fo.add(cf);if(side==='f'){const wt=r3Cyl(5.0,2.6,0x1d2a30,L,.6);wt.position.y=-DIM.fore+1.2;fo.add(wt);}}
     const hand=isEmm?r3Hand(C.glove,L,side,C.skin):r3Hand(C.skin,L,side,undefined,isLui);fo.add(hand);
+    const handO=isEmm?null:r3Hand(C.skin,L,side,undefined,true);if(handO){handO.visible=false;fo.add(handO);}   // mano abierta (para cubrirse sin técnica)
     if(isBen&&side==='f'){const sw=new T.Group();sw.visible=false;hand.add(sw);   // serrucho: mango de madera y hoja con dientes
       const hd=r3Box(7,10,4,0x8a5a2b,L,.8,1.4);hd.position.set(1,-3,0);sw.add(hd);
       const bl=r3Box(10,38,.9,0xc9ced6,L,.7,.3);bl.position.set(0,-28,0);sw.add(bl);
@@ -2519,7 +2520,7 @@ function r3Build(def){
       const ms=r3Box(4.4,7,5,0x2c2f36,L,.8,2);ms.position.set(-5,-49,0);mo.add(ms);const bt=r3Box(4.6,2.4,5.2,0x6e7480,L,0,1);bt.position.set(-5,-46,0);mo.add(bt);
       const led=r3Box(.6,1.2,1.2,0x37e0ff,L,0,.2);led.position.set(-2.6,-50,0);mo.add(led);mouseG=mo;}
     if(isInge&&side==='n'){const ph=r3Box(2,13,6.4,0x111216,L,.8,1);ph.position.set(3.5,-3,0);hand.add(ph);const scr=r3Box(.4,11,5,0x2b4a6b,L,0,.4);scr.position.set(4.6,-3,0);hand.add(scr);}
-    arm[side]={up,fo,hand};
+    arm[side]={up,fo,hand,handO};
     const th=new T.Group();th.position.set(0,-4,(side==='n'?1:-1)*DIM.hipZ);hips.add(th);
     const hpJ=r3Sph(isHum?8.4+AR:7.9+AR,C.pants,L,0);if(isHum){hpJ.scale.set(1,1.1,1);hpJ.position.y=.5;}th.add(hpJ);   // unión de la cadera con el muslo, sin hueco
     const tm=isHum?r3Limb(8+AR,6.5+AR*.5,DIM.thigh-5,.26,.5,C.pants,L):r3Cap(7.4+AR,DIM.thigh-14,C.pants,L);tm.position.y=isHum?-DIM.thigh/2-2.5:-DIM.thigh/2;th.add(tm);   // muslo que llega hasta la rodilla (sin cintura de muñeco)
@@ -2979,7 +2980,13 @@ function limbTouch(a,ah,h){const L=a.lb,m=ah.mv;if(h.down)return true;if(!L||fra
   if(ah.r.w>=100&&ah.r.h>=80)return true;
   const px=8,py=12;for(const q of[...L.h,...L.k,...L.e])if(q[0]>=h.x-px&&q[0]<=h.x+h.w+px&&q[1]>=h.y-py&&q[1]<=h.y+h.h+py)return true;
   return false;}
-function pose3(f){
+// sin técnica (Jesús, Benja, Angelito): al cubrirse o recibir en la cara levantan las manos abiertas, palmas hacia el rival y dedos abiertos
+const NO_TECH={inge:1,benja:1,angel:1};
+function pose3(f){const P=pose3raw(f);
+  if(P&&NO_TECH[f.def.look]&&!f.move&&!(f.down>0)&&(f.blockstun>0||(f.blocking&&Math.abs(f.vx)<1)||(f.hitstun>0&&f.hitLv!=='low')))
+    return {...P,opn:1,aFu:Math.max(P.aFu||0,1.45),aFf:Math.min(P.aFf||0,1.35),aFx:-.15,aNu:Math.max(P.aNu||0,1.35),aNf:Math.min(P.aNf||0,1.4),aNx:-.15,hd:(P.hd||0)+.12};
+  return P;}
+function pose3raw(f){
   const G=guardOf(f);f.ikT=null;
   if(introT>175&&introMax>200&&mode!=='reto'&&scene==='fight'&&!f.move&&!f.npc)return introPose(f);   // presentación: pose de arranque
   if(introT>0&&f.def.look==='garnacho'&&scene==='fight'&&!f.move&&!f.npc){const P={...PZ.intim};P.sp+=.015*Math.sin(frame*.06);return P;}   // en la presentación: serio e intimidante
@@ -3032,14 +3039,17 @@ function pose3(f){
   const b=(Math.sin(frame*.09)+1)/2;return mixP(G,PZ.guard2,b);
 }
 const JL={aFu:[-1.1,3.15],aNu:[-1.1,3.15],aFf:[.02,2.95],aNf:[.02,2.95],aFx:[-1.6,1.6],aNx:[-1.6,1.6],lFt:[-1.2,2.5],lNt:[-1.2,2.5],lFs:[-2.65,-.02],lNs:[-2.65,-.02],sp:[-1.15,.75],hd:[-.75,.75],ftF:[-1.8,1.2],ftN:[-1.8,1.2]};
-const ELBOW_OUT=.45;   // los codos se abren un poco hacia afuera al levantar los brazos
+const ELBOW_OUT=.45;
+let WR_FIST=1.57,WR_OPEN=0;   // giro de muñeca: puño con los dedos hacia la cara · mano abierta con la palma hacia el rival
+function guardK(u,f){return Math.max(0,Math.min(1,(f-1.3)/.6))*Math.max(0,Math.min(1,(u+.2)/.5))*Math.max(0,Math.min(1,(2.6-u)/.5));}   // los codos se abren un poco hacia afuera al levantar los brazos
 function r3Apply(M,p){p={...p};for(const k in JL)if(p[k]!=null)p[k]=Math.max(JL[k][0],Math.min(JL[k][1],p[k]));   // límites del cuerpo humano
   const H=M.hips,A=M.arm,Lg=M.leg;
   H.rotation.set(0,p.hy,p.rz);M.spine.rotation.set(0,p.sy-p.hy,p.sp);M.neck.rotation.set(0,0,p.hd*.4);M.head.rotation.set(0,-p.sy*.35+(p.hw||0),p.hd*.6);
   // hombro: primero abre/cierra el brazo hacia el lado y luego lo sube; así el codo apunta abajo/afuera y no se tuerce hacia adentro
   A.f.up.rotation.order='ZYX';A.n.up.rotation.order='ZYX';const EO=ELBOW_OUT*Math.min(1,Math.max(0,p.aFu)/.6),EN=ELBOW_OUT*Math.min(1,Math.max(0,p.aNu)/.6);
   A.f.up.rotation.set(-(p.aFx-EO),0,p.aFu);A.f.fo.rotation.set(0,0,p.aFf);
-  A.n.up.rotation.set(p.aNx-EN,0,p.aNu);A.n.fo.rotation.set(0,0,p.aNf);A.f.hand.rotation.y=p.wrF||0;A.n.hand.rotation.y=p.wrN||0;
+  A.n.up.rotation.set(p.aNx-EN,0,p.aNu);A.n.fo.rotation.set(0,0,p.aNf);{const gF=(p.wrF||0)+WR_FIST*guardK(p.aFu,p.aFf),gN=(p.wrN||0)+WR_FIST*guardK(p.aNu,p.aNf),op=!!p.opn;   // en guardia los nudillos miran al frente y los dedos hacia la cara
+    for(const [S,g] of [[A.f,gF],[A.n,gN]]){S.hand.rotation.y=op&&S.handO?0:g;if(S.handO){S.handO.visible=op;S.hand.visible=!op;S.handO.rotation.set(0,WR_OPEN,0);}else S.hand.visible=true;}}
   Lg.f.th.rotation.set(p.lFx,0,p.lFt);Lg.f.sh.rotation.set(0,0,p.lFs);Lg.f.ft.rotation.set(0,0,-(p.lFt+p.lFs)+(p.ftF||0)*.35);
   Lg.n.th.rotation.set(-p.lNx,0,p.lNt);Lg.n.sh.rotation.set(0,0,p.lNs);Lg.n.ft.rotation.set(0,0,-(p.lNt+p.lNs)+(p.ftN||0)*.35);
   // apoyar el punto más bajo en el piso
