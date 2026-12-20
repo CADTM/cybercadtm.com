@@ -254,6 +254,17 @@
       #wiring3d-error{ display:none; padding:22px 18px; color:#f3d9a4; background:#191410; font-size:.98rem; }
       .wiring3d-info{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:.98rem; }
       .wiring3d-info b{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:1.08rem; }
+      #smart3d{ display:block; width:100%; height:520px; touch-action:none; cursor:grab; }
+      #smart3d:active{ cursor:grabbing; }
+      @media (min-width:760px){ #smart3d{ height:580px; } }
+      #smart3d-error{ display:none; padding:22px 18px; color:#f3d9a4; background:#191410; font-size:.98rem; }
+      .sw-green{ background:#2f9e44; } .sw-purple{ background:#9775fa; }
+      .smart-cmds{ display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:10px; margin:0 0 10px; }
+      .smart-cmds .sim-btn{ flex:none; width:100%; font-size:1rem; }
+      .smart-cmds .sim-btn[aria-pressed="true"] .sim-dot{ background:#35d07f; box-shadow:0 0 0 3px rgba(53,208,127,.3); }
+      .smart-note{ background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px;
+        padding:12px 14px; margin:12px 0 0; font-size:.98rem; }
+      .smart-note b{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:1.05rem; }
 
 
       /* Secciones reducidas: acordeones que se abren al tocar el título */
@@ -569,6 +580,47 @@
             <li>Si el sistema falla, <b>la moto debe funcionar normal</b> con su llave y sus botones físicos.</li>
           </ul>
         </div>
+        <div class="card wiring3d-card">
+          <h3>Mapa 3D del sistema inteligente (sin la moto)</h3>
+          <p class="note" style="margin:0 0 12px">El sistema inteligente completo, como en un <b>banco de pruebas ordenado por fases</b>: el <b>teléfono</b> manda los comandos sin cable, el <b>ESP32</b> en su caja sellada es el cerebro al centro, el <b>módulo de relays</b> enciende los accesorios, la <b>bocina</b> es la voz de la moto y los <b>sensores</b> le reportan al ESP32. Cada pieza lleva su etiqueta con su fase. <b>Prende la llave (ACC)</b> y manda comandos como si fueran la app o tu voz; <b>arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre, su fase y su función, y con el <b>despiece</b> separa las piezas con los cables acompañando.</p>
+          <div class="sim-controls" role="group" aria-label="Llave del sistema inteligente">
+            <button type="button" id="btnSmartKey" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Llave (ACC): <b>encendida</b></button>
+          </div>
+          <div class="smart-cmds" role="group" aria-label="Comandos como si fueran la app o la voz del teléfono">
+            <button type="button" class="sim-btn" data-smart-cmd="tiras" aria-pressed="false"><span class="sim-dot"></span>«Enciende las tiras»</button>
+            <button type="button" class="sim-btn" data-smart-cmd="pantalla" aria-pressed="false"><span class="sim-dot"></span>«Pantalla»</button>
+            <button type="button" class="sim-btn" data-smart-cmd="claxon" aria-pressed="false"><span class="sim-dot"></span>«Claxon (toque)»</button>
+            <button type="button" class="sim-btn" data-smart-cmd="bateria" aria-pressed="false"><span class="sim-dot"></span>«¿Cómo está la batería?»</button>
+          </div>
+          <div class="wiring-state" id="smartState" aria-live="polite"><b>Sistema listo</b> — Llave en ON: el ESP32 encendió y la moto saludó por la bocina. Manda un comando desde el teléfono.</div>
+          <div class="ana-toggle" role="group" aria-label="Resaltar grupo en el mapa del sistema inteligente">
+            <button type="button" data-smart-group="todo" aria-pressed="true">Todo</button>
+            <button type="button" data-smart-group="control" aria-pressed="false">Control</button>
+            <button type="button" data-smart-group="accesorios" aria-pressed="false">Accesorios</button>
+            <button type="button" data-smart-group="sensoresVoz" aria-pressed="false">Sensores y voz</button>
+          </div>
+          <div class="wiring3d-wrap">
+            <canvas id="smart3d" aria-label="Mapa 3D del sistema inteligente sin la moto: teléfono, ESP32 en caja sellada al centro, regulador 12 a 5 volts, fusible, batería, toma ACC, módulo de relays de 4 canales, tiras LED, pantalla GPS, claxon, luz de cortesía, módulo de audio, bocina, sensores de voltaje, temperatura y caída, y micrófono opcional de fase 5, con cables de colores y enlace inalámbrico animado"></canvas>
+            <div id="smart3d-error">Tu navegador no pudo mostrar este mapa 3D. No pasa nada: las fases de abajo traen las mismas piezas y conexiones explicadas.</div>
+            <div class="explode-bar">
+              <label for="smartExplode">Despiece</label>
+              <input type="range" id="smartExplode" min="0" max="100" value="0" step="1" aria-label="Qué tanto se separan las piezas del sistema inteligente en el despiece" />
+              <span class="val" id="smartExplodeVal">0%</span>
+            </div>
+          </div>
+          <div class="wiring3d-info" id="smart3dInfo" aria-live="polite"><b>Toca una pieza</b> — teléfono, ESP32, relays, bocina, sensores… y aquí te digo qué es, de qué fase es y para qué sirve.</div>
+          <ul class="legend" aria-label="Leyenda de colores de cable del sistema inteligente">
+            <li><span class="sw sw-red"></span>Rojo — alimentación 12V de batería/ACC, con fusibles</li>
+            <li><span class="sw sw-acc"></span>Amarillo — señal ACC (solo con llave en ON)</li>
+            <li><span class="sw sw-screen"></span>Azul — alimentación regulada 5V al ESP32</li>
+            <li><span class="sw sw-green"></span>Verde — señales de control del ESP32 a los relays y a la bocina</li>
+            <li><span class="sw sw-out"></span>Naranja — salidas de los relays a cada accesorio</li>
+            <li><span class="sw sw-purple"></span>Morado — datos de sensores hacia el ESP32</li>
+            <li><span class="sw sw-gnd"></span>Negro — tierras al borne negativo</li>
+          </ul>
+          <p class="note">El enlace <b>teléfono ↔ ESP32</b> va <b>sin cable</b>: son las ondas de Bluetooth/WiFi entre los dos. El <b>micrófono</b> de arriba a la derecha es la <b>fase 5 opcional</b> (voz directa en la moto), por eso se ve semitransparente.</p>
+          <div class="smart-note"><b>Lo que NO se conecta</b> — El <b>encendido del motor</b>, el <b>kill switch</b> y los <b>frenos</b> no se conectan a este sistema: quedan siempre en tus manos, con llave y botones físicos. Si el sistema falla, la moto funciona normal.</div>
+        </div>
         <div class="cols" style="margin-top:16px">
           <div class="card">
             <h3>Fase 1 — Base eléctrica</h3>
@@ -588,7 +640,7 @@
               <li><b>App en el teléfono o página web local del ESP32</b> con botones, y comandos de voz del teléfono («enciende las luces de la moto») que mandan la orden por Bluetooth/WiFi.</li>
               <li><b>Piezas:</b> ESP32, módulo de relays, regulador, caja y conectores.</li>
             </ul>
-            <p class="note"><b>Estimado: $500–$900 MXN</b>, por cotizar. <b>Entrega:</b> encender y apagar accesorios desde el teléfono y por voz del teléfono, con la llave en ON.</p>
+            <p class="note"><b>Kit cotizado el 20 dic 2026: $628.90 MXN</b> con precios reales, dentro del estimado de $500–$900 MXN. Antes de comprar falta confirmar que la placa sea <b>ESP32 WROOM-32</b> y que el módulo de relays sea <b>optoaislado</b>; el envío de los conectores no está incluido. <b>Entrega:</b> encender y apagar accesorios desde el teléfono y por voz del teléfono, con la llave en ON.</p>
           </div>
           <div class="card">
             <h3>Fase 3 — Que te hable</h3>
@@ -626,7 +678,7 @@
               <li>La <b>fase 4</b> sensor por sensor.</li>
               <li>La <b>fase 5</b> solo si las anteriores quedaron estables.</li>
             </ol>
-            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. Son costos estimados <b>por cotizar</b>, no precios verificados.</p>
+            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. La fase 2 ya quedó cotizada en <b>$628.90 MXN</b> (20 dic 2026); las fases 3 y 4 siguen por cotizar.</p>
           </div>
         </div>
         </div></div></div>
@@ -7249,6 +7301,980 @@
             return { accOn: accOn, switchOn: switchOn, relayOn: accOn && switchOn,
                      stripsOn: accOn && switchOn, screenOn: accOn,
                      circuit: circuit, explode: explodeTarget,
+                     energized: cables.map(function(c){ return c.branch + ":" + (c.energized ? 1 : 0); }) };
+          }
+        };
+      }
+    })();
+    </script>
+    <script>
+    /* Mapa 3D del sistema inteligente, escena separada y sin la moto: banco de
+       pruebas ordenado por fases. El teléfono manda comandos sin cable
+       (Bluetooth/WiFi), el ESP32 decide, los relays encienden los accesorios,
+       la bocina es la voz y los sensores reportan. Sin llave (ACC) el ESP32
+       está apagado y nada responde. Encendido, kill switch y frenos no se
+       conectan a este sistema. */
+    (function(){
+      "use strict";
+      var canvas = document.getElementById("smart3d");
+      if (!canvas) return;
+      var info = document.getElementById("smart3dInfo");
+      var errBox = document.getElementById("smart3d-error");
+      var stateBox = document.getElementById("smartState");
+      var btnKey = document.getElementById("btnSmartKey");
+      var explodeRange = document.getElementById("smartExplode");
+      var explodeVal = document.getElementById("smartExplodeVal");
+      var cmdButtons = document.querySelectorAll("[data-smart-cmd]");
+      var groupButtons = document.querySelectorAll("[data-smart-group]");
+      function fail(){
+        canvas.style.display = "none";
+        if (errBox) errBox.style.display = "block";
+      }
+      if (typeof THREE === "undefined") { fail(); return; }
+      try { init(); } catch (e) { fail(); if (window.console) console.error(e); }
+
+      function init(){
+        var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0d0f11);
+        scene.fog = new THREE.Fog(0x0d0f11, 14, 27);
+        var camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 70);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2f34, 0.95));
+        var key = new THREE.DirectionalLight(0xffffff, 1.6);
+        key.position.set(4, 7, 5);
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024, 1024);
+        key.shadow.camera.left = -5.5; key.shadow.camera.right = 5.5;
+        key.shadow.camera.top = 5.5; key.shadow.camera.bottom = -5.5;
+        key.shadow.bias = -0.0004;
+        scene.add(key);
+        var rim = new THREE.DirectionalLight(0xbfd4ff, 0.55);
+        rim.position.set(-5, 3.5, -3.5);
+        scene.add(rim);
+
+        function V(x, y, z){ return new THREE.Vector3(x, y, z); }
+        function mat(color, rough, metal){
+          return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.6 : rough, metalness: metal == null ? 0.1 : metal });
+        }
+        function box(w, h, d, color, x, y, z, rough, metal){
+          var geo = THREE.RoundedBoxGeometry
+            ? new THREE.RoundedBoxGeometry(w, h, d, 3, Math.min(0.03, Math.min(w, h, d) / 3))
+            : new THREE.BoxGeometry(w, h, d);
+          var m = new THREE.Mesh(geo, mat(color, rough, metal));
+          m.position.set(x, y, z);
+          return m;
+        }
+        function cyl(r, h, color, x, y, z, rough, metal){
+          var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), mat(color, rough, metal));
+          m.position.set(x, y, z);
+          return m;
+        }
+        function labelSprite(text, scale, small){
+          var c = document.createElement("canvas");
+          c.width = small ? 256 : 512; c.height = 128;
+          var g = c.getContext("2d");
+          var r = 34, w = c.width, h = c.height;
+          g.beginPath();
+          g.moveTo(6 + r, 6); g.lineTo(w - 6 - r, 6); g.arcTo(w - 6, 6, w - 6, 6 + r, r);
+          g.lineTo(w - 6, h - 6 - r); g.arcTo(w - 6, h - 6, w - 6 - r, h - 6, r);
+          g.lineTo(6 + r, h - 6); g.arcTo(6, h - 6, 6, h - 6 - r, r);
+          g.lineTo(6, 6 + r); g.arcTo(6, 6, 6 + r, 6, r); g.closePath();
+          g.fillStyle = "rgba(10,12,14,0.88)"; g.fill();
+          g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 4; g.stroke();
+          g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
+          var size = small ? (text.length > 3 ? 40 : 62)
+                           : (text.length > 20 ? 36 : (text.length > 14 ? 44 : 54));
+          g.font = "700 " + size + "px Barlow, Arial, sans-serif";
+          g.fillText(text, w / 2, h / 2 + 2);
+          var tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(scale, scale * c.height / c.width, 1);
+          sp.renderOrder = 20;
+          return sp;
+        }
+        function glowSprite(color, sx, sy){
+          var c = document.createElement("canvas"); c.width = c.height = 128;
+          var g = c.getContext("2d");
+          var grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+          grad.addColorStop(0, "rgba(255,255,255,0.9)");
+          grad.addColorStop(0.35, "rgba(255,255,255,0.35)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: new THREE.CanvasTexture(c), color: color, transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+          sp.scale.set(sx, sy, 1);
+          sp.renderOrder = 15;
+          sp.userData.noDim = true;
+          return sp;
+        }
+
+        var parts = {}, cables = [], pickMeshes = [];
+        var explodeCur = 0, explodeTarget = 0;
+        function registerPart(id, name, phase, desc, groups, group, basePos, explodeDir, labelText, labelOff, labelScale){
+          group.position.copy(basePos);
+          var label = labelSprite(labelText, labelScale || 0.66, false);
+          label.position.copy(labelOff);
+          group.add(label);
+          var mats = [];
+          group.traverse(function(o){
+            if (o.isMesh){
+              o.userData.partId = id;
+              o.castShadow = true; o.receiveShadow = true;
+              pickMeshes.push(o);
+              if (mats.indexOf(o.material) < 0) mats.push(o.material);
+            } else if (o.isSprite && !o.userData.noDim){
+              if (mats.indexOf(o.material) < 0) mats.push(o.material);
+            }
+          });
+          mats.forEach(function(m){
+            m.userData.baseOpacity = (m.opacity == null ? 1 : m.opacity);
+            if (m.userData.baseOpacity < 1) m.transparent = true;
+          });
+          scene.add(group);
+          parts[id] = { name: name, phase: phase, desc: desc, groups: groups, group: group,
+                        mats: mats, base: basePos.clone(), dir: explodeDir };
+        }
+        function nodePos(node){
+          if (node.part){
+            var p = parts[node.part].group.position;
+            return V(p.x + node.off.x, p.y + node.off.y, p.z + node.off.z);
+          }
+          var x = node.p.x, y = node.p.y, z = node.p.z;
+          if (node.w){
+            for (var id in node.w){
+              var d = parts[id].dir, w = node.w[id] * explodeCur;
+              x += d.x * w; y += d.y * w; z += d.z * w;
+            }
+          }
+          return V(x, y, z);
+        }
+        function A(part, x, y, z){ return { part: part, off: V(x, y, z) }; }
+        function W(x, y, z, w){ return { p: V(x, y, z), w: w }; }
+        function cable(nodes, color, radius, groups, branch){
+          var m = new THREE.Mesh(
+            new THREE.BufferGeometry(),
+            new THREE.MeshStandardMaterial({ color: color, roughness: 0.45, metalness: 0.05,
+              emissive: color, emissiveIntensity: 0 })
+          );
+          m.castShadow = true;
+          scene.add(m);
+          var pulseColor = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.55);
+          var pulses = [];
+          for (var i = 0; i < 3; i++){
+            var s = new THREE.Mesh(
+              new THREE.SphereGeometry(radius * 1.85, 14, 10),
+              new THREE.MeshBasicMaterial({ color: pulseColor, transparent: true, opacity: 0.95,
+                blending: THREE.AdditiveBlending, depthWrite: false })
+            );
+            s.renderOrder = 12;
+            scene.add(s);
+            pulses.push(s);
+          }
+          var c = { mesh: m, mat: m.material, nodes: nodes, radius: radius,
+                    groups: groups, branch: branch, pulses: pulses, curve: null, energized: false };
+          cables.push(c);
+          return c;
+        }
+        function rebuildCable(c){
+          var pts = c.nodes.map(nodePos);
+          c.curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+          var geo = new THREE.TubeGeometry(c.curve, 48, c.radius, 9);
+          c.mesh.geometry.dispose();
+          c.mesh.geometry = geo;
+        }
+        var junctionMesh = null, junctionNode = null, wirelessMesh = null, wirelessCurve = null;
+        function rebuildWireless(){
+          if (!wirelessMesh || !parts.telefono || !parts.esp32) return;
+          var a = parts.telefono.group.position.clone().add(V(0.34, 0.1, 0.1));
+          var b = parts.esp32.group.position.clone().add(V(-0.42, 0.42, 0.1));
+          var mid = a.clone().add(b).multiplyScalar(0.5).add(V(0, 0.55, 0.25));
+          wirelessCurve = new THREE.QuadraticBezierCurve3(a, mid, b);
+          var geo = new THREE.TubeGeometry(wirelessCurve, 40, 0.012, 6);
+          wirelessMesh.geometry.dispose();
+          wirelessMesh.geometry = geo;
+        }
+        function rebuildAll(){
+          cables.forEach(rebuildCable);
+          if (junctionMesh && junctionNode) junctionMesh.position.copy(nodePos(junctionNode));
+          rebuildWireless();
+        }
+
+        /* ---- Banco de pruebas (sin moto) ---- */
+        var bench = box(8.8, 0.12, 3.0, 0x16191c, 0, -0.06, 0, 0.95, 0);
+        bench.receiveShadow = true;
+        scene.add(bench);
+        var grid = new THREE.GridHelper(8.8, 30, 0x2e353d, 0x21272e);
+        grid.position.y = 0.005;
+        grid.scale.set(1, 1, 0.34);
+        scene.add(grid);
+        scene.add(box(8.8, 0.035, 0.035, 0x8c0f26, 0, 0.01, 1.5, 0.6, 0.1));
+
+        var silver = 0x9aa3ab, dark = 0x1d2126;
+
+        /* ---- Batería 12V ---- */
+        var bat = new THREE.Group();
+        bat.add(box(0.6, 0.5, 0.42, dark, 0, 0, 0, 0.7, 0.1));
+        bat.add(box(0.6, 0.07, 0.42, 0x2b3036, 0, 0.285, 0, 0.7, 0.1));
+        bat.add(box(0.4, 0.28, 0.02, 0x24507e, 0, -0.02, 0.215, 0.55, 0.05));
+        bat.add(box(0.4, 0.08, 0.021, 0xc8102e, 0, 0.08, 0.216, 0.55, 0.05));
+        bat.add(cyl(0.045, 0.13, 0xc8102e, 0.18, 0.37, 0.08, 0.5, 0.3));
+        bat.add(cyl(0.045, 0.13, 0x565e66, -0.18, 0.37, 0.08, 0.4, 0.8));
+        var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.56, 0.14); bat.add(plus);
+        var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.56, 0.14); bat.add(minus);
+        registerPart("bateria", "Batería 12V", "Base eléctrica (fase 1)",
+          "De su borne + sale la alimentación 12V (cables rojos, con fusibles) y a su borne − regresan todas las tierras (cables negros). El sensor de voltaje la vigila y te avisa si baja o si no carga.",
+          ["control", "accesorios"], bat, V(-3.6, 0.72, 0), V(-0.6, 0, 0.25),
+          "Batería 12V", V(0, 0.82, 0), 0.62);
+
+        /* ---- Toma ACC (llave) ---- */
+        var acc = new THREE.Group();
+        var barrel = cyl(0.16, 0.18, 0x454c53, 0, 0, 0, 0.4, 0.8);
+        barrel.rotation.x = Math.PI / 2; acc.add(barrel);
+        var bezel = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.032, 12, 36), mat(silver, 0.3, 0.9));
+        bezel.position.z = 0.09; acc.add(bezel);
+        var accRingMat = new THREE.MeshStandardMaterial({ color: 0x3a2c08, emissive: 0xffd43b, emissiveIntensity: 0.05, roughness: 0.4 });
+        var accRing = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.02, 10, 40), accRingMat);
+        accRing.position.z = 0.06; acc.add(accRing);
+        var keyGroup = new THREE.Group();
+        keyGroup.position.set(0, 0, 0.16);
+        keyGroup.add(box(0.07, 0.34, 0.03, silver, 0, 0.2, 0, 0.3, 0.9));
+        var bow = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 12, 32), mat(0x2b3036, 0.55, 0.3));
+        bow.position.y = 0.48; keyGroup.add(bow);
+        keyGroup.rotation.z = 0.4;
+        acc.add(keyGroup);
+        registerPart("acc", "Toma ACC (llave)", "Base eléctrica (fase 1)",
+          "12V solo con la llave en ON. De aquí se alimenta todo el sistema inteligente: sin llave, el ESP32 está apagado, no hay señal ACC (amarillo) y ningún comando responde, para no descargar la batería.",
+          ["control", "accesorios"], acc, V(-3.6, 2.15, 0), V(-0.6, 0.45, 0.2),
+          "ACC (llave)", V(0, 0.92, 0), 0.6);
+
+        /* ---- Fusible propio del ESP32 ---- */
+        function fuseGroup(bladeColor, text){
+          var g = new THREE.Group();
+          var holder = cyl(0.075, 0.42, dark, 0, 0, 0, 0.7, 0.1);
+          holder.rotation.z = Math.PI / 2; g.add(holder);
+          [-0.22, 0.22].forEach(function(x){
+            var cap = cyl(0.087, 0.07, 0x2b3036, x, 0, 0, 0.7, 0.1);
+            cap.rotation.z = Math.PI / 2; g.add(cap);
+          });
+          g.add(box(0.16, 0.2, 0.07, bladeColor, 0, 0.11, 0, 0.45, 0.1));
+          var t = labelSprite(text, 0.2, true); t.position.set(0, 0.38, 0.05); g.add(t);
+          return g;
+        }
+        registerPart("fusibleEsp", "Fusible propio del ESP32", "Fase 2",
+          "Protege la alimentación del cerebro: el 12V del ACC (rojo) pasa por este fusible antes del regulador. Si algo hace corto, se funde él y no el cable ni la placa.",
+          ["control"], fuseGroup(0xd92323, "3A"), V(-2.5, 2.15, 0), V(-0.35, 0.65, 0.4),
+          "Fusible ESP32 · F2", V(0, 0.68, 0), 0.66);
+
+        /* ---- Regulador / reductor 12V→5V ---- */
+        var reg = new THREE.Group();
+        reg.add(box(0.72, 0.46, 0.06, 0x14532d, 0, 0, 0, 0.55, 0.1));
+        for (var fi = 0; fi < 5; fi++) reg.add(box(0.05, 0.3, 0.16, 0x454c53, -0.2 + fi * 0.1, 0.02, 0.1, 0.4, 0.8));
+        reg.add(cyl(0.07, 0.2, 0x1d2126, 0.26, 0.08, 0.1, 0.5, 0.3));
+        reg.add(cyl(0.055, 0.16, 0x24507e, 0.26, -0.14, 0.09, 0.5, 0.3));
+        var regLedMat = new THREE.MeshStandardMaterial({ color: 0x3a2c08, emissive: 0xffd43b, emissiveIntensity: 0.05, roughness: 0.4 });
+        var regLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), regLedMat);
+        regLed.position.set(-0.3, 0.16, 0.06); reg.add(regLed);
+        var regText = labelSprite("12V→5V", 0.34, true); regText.position.set(0, -0.34, 0.1); reg.add(regText);
+        registerPart("regulador", "Regulador/reductor 12V→5V", "Fase 2",
+          "Convierte los 12V del ACC en los 5V regulados (cable azul) que necesita el ESP32. Sin él, los 12V de la moto quemarían la placa.",
+          ["control"], reg, V(-1.45, 2.15, 0), V(-0.15, 0.75, 0.45),
+          "Regulador 12→5V · F2", V(0, 0.62, 0), 0.72);
+
+        /* ---- Teléfono (app y voz) ---- */
+        var phone = new THREE.Group();
+        phone.add(box(0.56, 1.02, 0.07, 0x14171a, 0, 0, 0, 0.4, 0.3));
+        var pc = document.createElement("canvas"); pc.width = 256; pc.height = 460;
+        var pg = pc.getContext("2d");
+        pg.fillStyle = "#0e2233"; pg.fillRect(0, 0, 256, 460);
+        pg.fillStyle = "#ffffff"; pg.font = "700 34px Barlow, Arial, sans-serif";
+        pg.fillText("Mi moto", 24, 52);
+        pg.fillStyle = "#35d07f"; pg.beginPath(); pg.arc(222, 42, 11, 0, 7); pg.fill();
+        ["Luces", "Pantalla", "Claxon", "Batería"].forEach(function(t, i){
+          pg.fillStyle = "#1b3a52";
+          pg.beginPath();
+          var y = 86 + i * 88;
+          if (pg.roundRect) pg.roundRect(20, y, 216, 68, 16); else pg.rect(20, y, 216, 68);
+          pg.fill();
+          pg.fillStyle = "#ffffff"; pg.font = "600 30px Barlow, Arial, sans-serif";
+          pg.fillText(t, 40, y + 44);
+        });
+        var phoneMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc) });
+        var phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.92), phoneMat);
+        phoneScreen.position.z = 0.042;
+        phone.add(phoneScreen);
+        phone.rotation.z = -0.08;
+        registerPart("telefono", "Teléfono (app y voz)", "Fase 2",
+          "De aquí salen los comandos: los botones de la app o tu voz («enciende las luces de la moto»). Viajan sin cable, por Bluetooth/WiFi — las ondas azules — hasta el ESP32. Sin llave en ON, el ESP32 no está despierto y no responde.",
+          ["control", "sensoresVoz"], phone, V(-2.55, 3.25, 0), V(-0.55, 0.8, 0.3),
+          "Teléfono · F2", V(0, 0.82, 0), 0.66);
+
+        /* ---- ESP32 en caja sellada (el cerebro, al centro) ---- */
+        var esp = new THREE.Group();
+        esp.add(box(0.98, 0.7, 0.34, 0x2b3036, 0, 0, 0, 0.6, 0.15));
+        esp.add(box(1.02, 0.08, 0.38, 0x3a4046, 0, 0.37, 0, 0.55, 0.2));
+        esp.add(box(1.0, 0.03, 0.36, 0xc8102e, 0, 0.31, 0, 0.6, 0.1));
+        [[-0.42, 0.26], [0.42, 0.26], [-0.42, -0.26], [0.42, -0.26]].forEach(function(p){
+          var screw = cyl(0.032, 0.03, silver, p[0], p[1], 0.18, 0.3, 0.9);
+          screw.rotation.x = Math.PI / 2; esp.add(screw);
+        });
+        esp.add(box(0.34, 0.1, 0.12, 0x14171a, -0.24, 0.46, 0, 0.55, 0.2));
+        var espLedMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        var espLed = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 12), espLedMat);
+        espLed.position.set(0.34, 0.14, 0.19); esp.add(espLed);
+        var espText = labelSprite("ESP32", 0.46, true); espText.position.set(-0.08, -0.05, 0.24); esp.add(espText);
+        var espSub = labelSprite("WiFi + Bluetooth", 0.52, true); espSub.position.set(0, -0.52, 0.1); esp.add(espSub);
+        [-0.3, 0, 0.3].forEach(function(x){
+          var gland = cyl(0.05, 0.12, 0x14171a, x, -0.4, 0, 0.6, 0.1);
+          esp.add(gland);
+        });
+        registerPart("esp32", "ESP32 (el cerebro)", "Fase 2",
+          "Placa con WiFi y Bluetooth, bajo el asiento en su caja sellada contra el agua. Recibe los comandos del teléfono, manda las señales verdes a los relays y a la bocina, y lee los sensores (morado). Se alimenta de 5V regulados desde el ACC: con la llave apagada está apagado.",
+          ["control", "sensoresVoz"], esp, V(0, 1.55, 0), V(0, 0.15, 0.85),
+          "ESP32 · F2", V(0, 0.78, 0), 0.62);
+
+        /* ---- Módulo de relays 4 canales optoaislados ---- */
+        var relays = new THREE.Group();
+        relays.add(box(1.12, 0.76, 0.06, 0x123a5c, 0, 0, 0, 0.55, 0.1));
+        var relayLedMats = [];
+        var channelNames = ["1 Tiras", "2 Pant.", "3 Claxon", "4 Cortesía"];
+        for (var ci = 0; ci < 4; ci++){
+          var cx = -0.405 + ci * 0.27;
+          relays.add(box(0.22, 0.34, 0.2, 0x1c5fa8, cx, 0.05, 0.12, 0.5, 0.1));
+          relays.add(box(0.22, 0.05, 0.2, 0x2f7fc4, cx, 0.245, 0.12, 0.5, 0.1));
+          var chLedMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+          var chLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), chLedMat);
+          chLed.position.set(cx, -0.22, 0.06);
+          relays.add(chLed);
+          relayLedMats.push(chLedMat);
+          var chLabel = labelSprite(channelNames[ci], 0.34, true);
+          chLabel.position.set(cx, 0.52, 0.12);
+          relays.add(chLabel);
+          var term = cyl(0.035, 0.1, silver, cx, -0.36, 0.05, 0.35, 0.85);
+          relays.add(term);
+        }
+        registerPart("relays", "Módulo de relays 4 canales", "Fase 2",
+          "Cuatro relays optoaislados con sus canales rotulados: 1 tiras LED, 2 pantalla, 3 claxon (solo toque corto) y 4 luz de cortesía. El ESP32 solo manda la señal verde; la corriente de cada accesorio sale por el cable naranja del relay, sin cargar la placa ni el arnés original. El foco verde marca el canal activo.",
+          ["control", "accesorios"], relays, V(1.55, 1.55, 0), V(0.35, 0.1, 0.8),
+          "Relays ×4 · F2", V(0, 0.92, 0), 0.66);
+
+        /* ---- Accesorios controlados ---- */
+        var tiras = new THREE.Group();
+        var ledMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffd76a, emissiveIntensity: 0.06, roughness: 0.3 });
+        [[0.13, 0.16], [-0.13, -0.16]].forEach(function(st){
+          var y = st[0], z = st[1], pts = [];
+          for (var i = 0; i <= 4; i++) pts.push(V(-0.55 + i * 0.275, Math.sin(i * 1.4) * 0.02, 0));
+          var substrate = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.045, 10),
+            mat(0x22262a, 0.75, 0.05));
+          substrate.scale.y = 0.42;
+          substrate.position.set(0, y, z);
+          tiras.add(substrate);
+          for (var j = 0; j < 9; j++){
+            var led = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), ledMat);
+            led.position.set(-0.48 + j * 0.12, y + 0.032, z);
+            tiras.add(led);
+          }
+          tiras.add(box(0.11, 0.09, 0.11, dark, -0.63, y, z, 0.65, 0.1));
+        });
+        var stripGlow = glowSprite(0xffd76a, 1.9, 0.95);
+        stripGlow.position.set(0, 0, 0.05);
+        tiras.add(stripGlow);
+        var stripLight = new THREE.PointLight(0xffd76a, 0, 4.5);
+        stripLight.position.set(0, 0.1, 0.6);
+        tiras.add(stripLight);
+        registerPart("tiras", "Tiras LED 12V", "Fase 1, controladas en la fase 2",
+          "Las tiras de la fase 1, ahora encendidas por el canal 1 del módulo de relays: el comando llega del teléfono, el ESP32 manda la señal verde y la corriente sale por el cable naranja. El interruptor físico sigue funcionando como respaldo.",
+          ["accesorios"], tiras, V(3.65, 2.6, 0), V(0.75, 0.45, 0.25),
+          "Tiras LED · F1–2", V(0, 0.55, 0), 0.66);
+
+        var pantalla = new THREE.Group();
+        pantalla.add(box(0.88, 0.6, 0.09, 0x14171a, 0, 0, 0, 0.45, 0.2));
+        var sc = document.createElement("canvas"); sc.width = 384; sc.height = 256;
+        var sg = sc.getContext("2d");
+        sg.fillStyle = "#10243e"; sg.fillRect(0, 0, 384, 256);
+        sg.strokeStyle = "#2c4a73"; sg.lineWidth = 10;
+        for (var gi = 0; gi < 6; gi++){ sg.beginPath(); sg.moveTo(gi * 76, 0); sg.lineTo(gi * 76 - 40, 256); sg.stroke(); }
+        sg.strokeStyle = "#35c4ff"; sg.lineWidth = 16; sg.lineJoin = "round";
+        sg.beginPath(); sg.moveTo(30, 220); sg.lineTo(140, 150); sg.lineTo(210, 170); sg.lineTo(330, 60); sg.stroke();
+        sg.fillStyle = "#ffd43b"; sg.beginPath(); sg.arc(140, 150, 17, 0, 7); sg.fill();
+        sg.fillStyle = "#ffffff"; sg.font = "700 34px Barlow, Arial, sans-serif";
+        sg.fillText("GPS", 24, 48);
+        var displayMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc) });
+        var display = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.48), displayMat);
+        display.position.z = 0.052;
+        pantalla.add(display);
+        pantalla.add(box(0.12, 0.2, 0.09, 0x22262a, 0, -0.4, -0.02, 0.55, 0.3));
+        var screenGlow = glowSprite(0x35c4ff, 1.5, 1.0);
+        screenGlow.position.set(0, 0, 0.14);
+        pantalla.add(screenGlow);
+        registerPart("pantalla", "Pantalla GPS / CarPlay", "Fase 1, controlada en la fase 2",
+          "La pantalla de la fase 1, por el canal 2 de los relays: la puedes encender y apagar desde el teléfono o por voz, siempre con la llave en ON para no descargar la batería.",
+          ["accesorios"], pantalla, V(3.65, 1.85, 0), V(0.8, 0.15, 0.3),
+          "Pantalla GPS · F1–2", V(0, 0.62, 0), 0.72);
+
+        var claxon = new THREE.Group();
+        var hornBodyMat = mat(0x2b3036, 0.5, 0.4);
+        hornBodyMat.emissive = new THREE.Color(0xff8c1a);
+        hornBodyMat.emissiveIntensity = 0;
+        var hornDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.1, 32), hornBodyMat);
+        hornDisc.rotation.x = Math.PI / 2;
+        claxon.add(hornDisc);
+        var hornCone = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.16, 32), mat(0x454c53, 0.45, 0.6));
+        hornCone.rotation.x = Math.PI / 2;
+        hornCone.position.z = 0.1;
+        claxon.add(hornCone);
+        var hornCenter = cyl(0.06, 0.06, 0xc8102e, 0, 0, 0.16, 0.5, 0.3);
+        hornCenter.rotation.x = Math.PI / 2;
+        claxon.add(hornCenter);
+        claxon.add(box(0.1, 0.18, 0.06, dark, 0, -0.33, 0, 0.6, 0.3));
+        var hornWaves = [];
+        for (var hw = 0; hw < 3; hw++){
+          var hWave = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.016, 8, 40),
+            new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0, depthWrite: false }));
+          hWave.position.z = 0.22;
+          hWave.userData.noDim = true;
+          claxon.add(hWave);
+          hornWaves.push(hWave);
+        }
+        registerPart("claxon", "Claxon (solo toque corto)", "Fase 2",
+          "Canal 3 de los relays, programado solo para un toque corto: sirve para ubicar la moto o un aviso breve, nunca para dejarlo sonando. El botón físico del manillar sigue siendo el principal.",
+          ["accesorios"], claxon, V(3.65, 1.12, 0), V(0.8, -0.05, 0.35),
+          "Claxon · F2", V(0, 0.55, 0), 0.6);
+
+        var cortesia = new THREE.Group();
+        cortesia.add(cyl(0.22, 0.08, dark, 0, -0.06, 0, 0.6, 0.2));
+        var domeMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffd76a, emissiveIntensity: 0.06, roughness: 0.35 });
+        var dome = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 16), domeMat);
+        dome.scale.y = 0.72;
+        dome.position.y = 0.04;
+        cortesia.add(dome);
+        var courtesyGlow = glowSprite(0xffd76a, 1.0, 0.8);
+        courtesyGlow.position.set(0, 0.08, 0.1);
+        cortesia.add(courtesyGlow);
+        registerPart("cortesia", "Luz de cortesía", "Fase 2",
+          "Canal 4 de los relays: una luz suave de estacionamiento/cortesía que enciende con la llave para verte al subirte y bajarte, sin encender todo el sistema de luces.",
+          ["accesorios"], cortesia, V(3.65, 0.42, 0), V(0.8, -0.1, 0.4),
+          "Luz cortesía · F2", V(0, 0.52, 0), 0.66);
+
+        /* ---- Módulo de audio + bocina (la voz de la moto) ---- */
+        var audio = new THREE.Group();
+        audio.add(box(0.8, 0.5, 0.06, 0x14532d, 0, 0, 0, 0.55, 0.1));
+        audio.add(box(0.3, 0.3, 0.08, 0x14171a, -0.16, 0.02, 0.06, 0.5, 0.2));
+        audio.add(box(0.22, 0.05, 0.1, silver, 0.24, 0.14, 0.06, 0.35, 0.85));
+        audio.add(cyl(0.06, 0.16, 0x1d2126, 0.24, -0.12, 0.08, 0.5, 0.3));
+        var audioLedMat = new THREE.MeshStandardMaterial({ color: 0x3a2c08, emissive: 0xffb020, emissiveIntensity: 0.05, roughness: 0.4 });
+        var audioLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), audioLedMat);
+        audioLed.position.set(-0.34, 0.18, 0.05);
+        audio.add(audioLed);
+        registerPart("audio", "Módulo de audio (MP3/TTS)", "Fase 3",
+          "Guarda las frases pregrabadas en español y las reproduce cuando el ESP32 se lo pide por la señal verde: «Sistema listo», «Luces encendidas», «Batería 12.6V, cargando bien», avisos de batería baja o temperatura alta.",
+          ["sensoresVoz"], audio, V(0.35, 0.5, 0), V(0.05, 0.1, 0.75),
+          "Audio · F3", V(0, 0.58, 0), 0.6);
+
+        var bocina = new THREE.Group();
+        var spkHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.14, 36), mat(dark, 0.6, 0.2));
+        spkHousing.rotation.x = Math.PI / 2;
+        bocina.add(spkHousing);
+        var spkCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.18, 36), mat(0x454c53, 0.55, 0.3));
+        spkCone.rotation.x = -Math.PI / 2;
+        spkCone.position.z = 0.06;
+        bocina.add(spkCone);
+        var spkCenter = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), mat(0xc8102e, 0.5, 0.2));
+        spkCenter.scale.z = 0.55;
+        spkCenter.position.z = 0.13;
+        bocina.add(spkCenter);
+        var spkWaves = [];
+        for (var sw2 = 0; sw2 < 3; sw2++){
+          var sWave = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.018, 8, 44),
+            new THREE.MeshBasicMaterial({ color: 0x35c4ff, transparent: true, opacity: 0, depthWrite: false }));
+          sWave.position.z = 0.2;
+          sWave.userData.noDim = true;
+          bocina.add(sWave);
+          spkWaves.push(sWave);
+        }
+        registerPart("bocina", "Bocina impermeable (la voz)", "Fase 3",
+          "La voz de la moto: por aquí saluda al girar la llave («Sistema listo»), confirma comandos y responde preguntas como «¿cómo está la batería?». También puede mandar la voz por Bluetooth al intercomunicador del casco.",
+          ["sensoresVoz"], bocina, V(1.75, 0.5, 0), V(0.45, 0.05, 0.7),
+          "Bocina · F3", V(0, 0.68, 0), 0.62);
+
+        /* ---- Sensores (fase 4) ---- */
+        function sensorBoard(chipColor){
+          var g = new THREE.Group();
+          g.add(box(0.56, 0.4, 0.05, 0x123a5c, 0, 0, 0, 0.55, 0.1));
+          g.add(box(0.2, 0.2, 0.07, chipColor, 0, 0.02, 0.05, 0.5, 0.2));
+          [-0.18, 0.18].forEach(function(x){ g.add(box(0.08, 0.16, 0.06, silver, x, -0.05, 0.05, 0.35, 0.85)); });
+          return g;
+        }
+        var volt = sensorBoard(0x14171a);
+        volt.add(cyl(0.045, 0.14, 0xc99700, -0.18, 0.14, 0.06, 0.5, 0.4));
+        volt.add(cyl(0.045, 0.14, 0x7a4a21, 0.18, 0.14, 0.06, 0.5, 0.4));
+        registerPart("sensorVolt", "Sensor de voltaje de batería", "Fase 4",
+          "Mide el voltaje de la batería y se lo reporta al ESP32 por el cable morado. Con eso la moto responde «Batería 12.6V, cargando bien» y avisa si baja de 12.2V en reposo o si no está cargando con el motor encendido.",
+          ["sensoresVoz"], volt, V(-0.85, 3.25, 0), V(-0.3, 0.85, 0.35),
+          "Voltaje · F4", V(0, 0.52, 0), 0.62);
+
+        var temp = new THREE.Group();
+        var probe = cyl(0.055, 0.52, 0xc99700, 0.05, 0, 0, 0.35, 0.85);
+        probe.rotation.z = Math.PI / 2;
+        temp.add(probe);
+        var probeNut = cyl(0.09, 0.12, silver, -0.22, 0, 0, 0.35, 0.85);
+        probeNut.rotation.z = Math.PI / 2;
+        temp.add(probeNut);
+        temp.add(box(0.16, 0.2, 0.14, dark, -0.38, 0, 0, 0.6, 0.1));
+        registerPart("sensorTemp", "Sensor de temperatura del motor", "Fase 4",
+          "La punta de latón va roscada al motor y manda la temperatura al ESP32 (cable morado): si se calienta de más, la moto te avisa por la bocina antes de que sea problema.",
+          ["sensoresVoz"], temp, V(0.35, 3.25, 0), V(0.05, 0.9, 0.35),
+          "Temperatura · F4", V(0, 0.5, 0), 0.68);
+
+        var accel = sensorBoard(0x3b2a5c);
+        var axisX = box(0.3, 0.03, 0.03, 0xd92323, 0.05, 0.16, 0.1, 0.5, 0.1); accel.add(axisX);
+        var axisY = box(0.03, 0.3, 0.03, 0x2f9e44, -0.12, 0.08, 0.1, 0.5, 0.1); accel.add(axisY);
+        registerPart("sensorCaida", "Acelerómetro/giroscopio (caída)", "Fase 4",
+          "Detecta inclinación y golpes: si la moto se cae, el ESP32 manda la alerta al teléfono (y puede sonar la bocina). También sirve para registrar cómo manejas.",
+          ["sensoresVoz"], accel, V(1.55, 3.25, 0), V(0.4, 0.85, 0.35),
+          "Caída · F4", V(0, 0.52, 0), 0.6);
+
+        /* ---- Micrófono de voz directa (fase 5 opcional) ---- */
+        var mic = new THREE.Group();
+        mic.add(cyl(0.035, 0.42, silver, 0, -0.18, 0, 0.35, 0.85));
+        mic.add(cyl(0.09, 0.06, dark, 0, -0.4, 0, 0.6, 0.2));
+        var micFoam = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 18), mat(0x3a4046, 0.9, 0));
+        micFoam.scale.y = 1.25;
+        micFoam.position.y = 0.18;
+        mic.add(micFoam);
+        var micRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.015, 8, 40),
+          new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.85, depthWrite: false }));
+        micRing.position.y = 0.18;
+        mic.add(micRing);
+        mic.traverse(function(o){
+          if (o.isMesh && o.material && o.material.opacity === 1){
+            o.material = o.material.clone();
+            o.material.transparent = true;
+            o.material.opacity = 0.72;
+          }
+        });
+        registerPart("microfono", "Micrófono de voz directa", "Fase 5 (opcional)",
+          "Solo si todo lo anterior quedó estable: comandos cortos sin internet, directo a la moto («luces», «¿cómo está la batería?»). Con casco, viento y motor reconoce peor que el teléfono, por eso va al final y como extra — se ve semitransparente porque es opcional.",
+          ["sensoresVoz"], mic, V(2.85, 3.25, 0), V(0.75, 0.8, 0.3),
+          "Micrófono · F5 opc.", V(0, 0.72, 0), 0.72);
+
+        /* ---- Cables del mapa ---- */
+        var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eff,
+            VERDE = 0x2f9e44, MORADO = 0x9775fa, NEGRO = 0x111417;
+        junctionNode = W(-2.2, 0.18, 0.28, { bateria: 0.7, esp32: 0.3 });
+        /* Alimentación: batería → ACC → fusible → regulador → 5V al ESP32 */
+        cable([A("bateria", 0.18, 0.44, 0.08), W(-3.15, 1.45, 0.22, { bateria: 0.5, acc: 0.5 }), A("acc", -0.14, -0.1, 0.05)], ROJO, 0.032, ["control"], "siempre");
+        cable([A("acc", 0.18, -0.02, 0.08), W(-3.05, 2.0, 0.2, { acc: 0.5, fusibleEsp: 0.5 }), A("fusibleEsp", -0.36, 0, 0)], ROJO, 0.03, ["control"], "poder");
+        cable([A("fusibleEsp", 0.36, 0, 0), W(-1.98, 2.02, 0.22, { fusibleEsp: 0.5, regulador: 0.5 }), A("regulador", -0.4, 0.05, 0.05)], ROJO, 0.03, ["control"], "poder");
+        cable([A("regulador", 0.2, -0.28, 0.08), W(-0.85, 1.78, 0.3, { regulador: 0.5, esp32: 0.5 }), A("esp32", -0.52, 0.18, 0.1)], AZUL, 0.03, ["control"], "poder");
+        /* Señal ACC y alimentación 12V al módulo de relays */
+        cable([A("acc", 0.1, 0.2, 0.05), W(-1.6, 2.72, -0.12, { acc: 0.6, relays: 0.4 }), W(0.7, 2.72, -0.12, { acc: 0.3, relays: 0.7 }), A("relays", -0.3, 0.42, -0.05)], AMARILLO, 0.024, ["control", "accesorios"], "poder");
+        cable([A("bateria", 0.24, 0.3, -0.12), W(-1.4, 0.55, -0.42, { bateria: 0.6, relays: 0.4 }), W(0.8, 0.95, -0.42, { bateria: 0.3, relays: 0.7 }), A("relays", -0.52, -0.3, -0.05)], ROJO, 0.03, ["control", "accesorios"], "siempre");
+        /* Control verde: ESP32 → relays y ESP32 → audio → bocina */
+        var cVerdeRelays = cable([A("esp32", 0.52, 0.22, 0.12), W(0.78, 1.98, 0.34, { esp32: 0.5, relays: 0.5 }), A("relays", -0.58, 0.18, 0.1)], VERDE, 0.028, ["control", "accesorios"], "control");
+        var cVerdeAudio = cable([A("esp32", 0.18, -0.42, 0.12), W(0.32, 0.92, 0.36, { esp32: 0.5, audio: 0.5 }), A("audio", -0.2, 0.3, 0.08)], VERDE, 0.026, ["sensoresVoz"], "control");
+        var cAudioBocina = cable([A("audio", 0.44, 0.05, 0.08), W(1.05, 0.42, 0.3, { audio: 0.5, bocina: 0.5 }), A("bocina", -0.36, 0.05, 0.05)], VERDE, 0.026, ["sensoresVoz"], "control");
+        /* Salidas naranjas de los relays a cada accesorio */
+        var cSalida = {};
+        cSalida.tiras = cable([A("relays", -0.405, -0.42, 0.08), W(2.55, 1.35, 0.4, { relays: 0.5, tiras: 0.5 }), W(3.0, 2.35, 0.35, { relays: 0.3, tiras: 0.7 }), A("tiras", -0.68, 0.13, 0.16)], NARANJA, 0.028, ["accesorios"], "salTiras");
+        cSalida.pantalla = cable([A("relays", -0.135, -0.42, 0.08), W(2.62, 1.55, 0.28, { relays: 0.5, pantalla: 0.5 }), A("pantalla", -0.48, -0.1, 0.05)], NARANJA, 0.028, ["accesorios"], "salPantalla");
+        cSalida.claxon = cable([A("relays", 0.135, -0.42, 0.08), W(2.62, 1.05, 0.3, { relays: 0.5, claxon: 0.5 }), A("claxon", -0.3, 0.05, 0.05)], NARANJA, 0.028, ["accesorios"], "salClaxon");
+        cSalida.cortesia = cable([A("relays", 0.405, -0.42, 0.08), W(2.7, 0.55, 0.32, { relays: 0.5, cortesia: 0.5 }), A("cortesia", -0.24, -0.02, 0.05)], NARANJA, 0.028, ["accesorios"], "salCortesia");
+        /* Datos morados: sensores y micrófono hacia el ESP32 */
+        var cMoradoVolt = cable([A("sensorVolt", 0.1, -0.24, 0.05), W(-0.55, 2.55, 0.3, { sensorVolt: 0.5, esp32: 0.5 }), A("esp32", -0.3, 0.44, 0.1)], MORADO, 0.024, ["sensoresVoz"], "datos");
+        cable([A("sensorTemp", -0.42, -0.1, 0.05), W(0.05, 2.6, 0.32, { sensorTemp: 0.5, esp32: 0.5 }), A("esp32", 0, 0.46, 0.1)], MORADO, 0.024, ["sensoresVoz"], "datos");
+        cable([A("sensorCaida", -0.1, -0.24, 0.05), W(0.85, 2.55, 0.3, { sensorCaida: 0.5, esp32: 0.5 }), A("esp32", 0.3, 0.44, 0.1)], MORADO, 0.024, ["sensoresVoz"], "datos");
+        cable([A("microfono", -0.08, -0.44, 0), W(1.9, 2.5, 0.18, { microfono: 0.5, esp32: 0.5 }), A("esp32", 0.48, 0.38, 0.05)], MORADO, 0.02, ["sensoresVoz"], "datos");
+        /* Tierras negras al borne negativo */
+        cable([A("esp32", -0.3, -0.46, 0), W(-0.9, 0.55, 0.34, { esp32: 0.5, bateria: 0.5 }), junctionNode], NEGRO, 0.026, ["control"], "tierra");
+        cable([A("relays", 0.52, -0.34, -0.05), W(1.1, 0.3, -0.3, { relays: 0.6, bateria: 0.4 }), W(-0.8, 0.16, -0.05, { relays: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.026, ["control", "accesorios"], "tierra");
+        cable([A("tiras", -0.68, -0.13, -0.16), W(2.9, 1.9, -0.4, { tiras: 0.6, bateria: 0.4 }), W(0.6, 0.2, -0.35, { tiras: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("pantalla", -0.2, -0.42, -0.02), W(2.9, 1.0, -0.38, { pantalla: 0.6, bateria: 0.4 }), W(0.7, 0.18, -0.3, { pantalla: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("claxon", 0, -0.42, 0), W(3.0, 0.5, -0.35, { claxon: 0.6, bateria: 0.4 }), W(0.8, 0.2, -0.25, { claxon: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("cortesia", -0.1, -0.12, -0.05), W(2.6, 0.18, -0.3, { cortesia: 0.6, bateria: 0.4 }), W(0.9, 0.16, -0.2, { cortesia: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("audio", -0.44, -0.1, 0), W(-0.45, 0.22, 0.3, { audio: 0.5, bateria: 0.5 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
+        cable([A("bocina", -0.15, -0.34, 0), W(0.9, 0.14, 0.28, { bocina: 0.6, bateria: 0.4 }), W(-0.7, 0.16, 0.24, { bocina: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
+        cable([junctionNode, W(-3.2, 0.3, 0.24, { bateria: 1 }), A("bateria", -0.18, 0.44, 0.08)], NEGRO, 0.034, ["control", "accesorios", "sensoresVoz"], "tierra");
+        junctionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), mat(0x111417, 0.5, 0.2));
+        scene.add(junctionMesh);
+
+        /* ---- Enlace inalámbrico teléfono ↔ ESP32 (sin cable) ---- */
+        wirelessMesh = new THREE.Mesh(new THREE.BufferGeometry(),
+          new THREE.MeshBasicMaterial({ color: 0x35c4ff, transparent: true, opacity: 0.35, depthWrite: false }));
+        wirelessMesh.renderOrder = 11;
+        scene.add(wirelessMesh);
+        var wirelessRings = [];
+        for (var wr = 0; wr < 3; wr++){
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.014, 8, 44),
+            new THREE.MeshBasicMaterial({ color: 0x35c4ff, transparent: true, opacity: 0, depthWrite: false }));
+          ring.renderOrder = 11;
+          scene.add(ring);
+          wirelessRings.push(ring);
+        }
+        var idlePulses = [];
+        for (var ip = 0; ip < 2; ip++){
+          var ipulse = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10),
+            new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.9,
+              blending: THREE.AdditiveBlending, depthWrite: false }));
+          ipulse.renderOrder = 12;
+          scene.add(ipulse);
+          idlePulses.push(ipulse);
+        }
+        var cmdPulse = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98,
+            blending: THREE.AdditiveBlending, depthWrite: false }));
+        cmdPulse.renderOrder = 13;
+        cmdPulse.visible = false;
+        scene.add(cmdPulse);
+        rebuildAll();
+
+        /* ---- Simulación: llave, comandos y paso de corriente/señales ---- */
+        var accOn = true, stripsOn = false, screenOn = false;
+        var hornUntil = 0, speakerUntil = Date.now() + 2200;
+        var group = "todo", cmdAnim = null;
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function hornOn(){ return Date.now() < hornUntil; }
+        function speakerOn(){ return Date.now() < speakerUntil; }
+        function branchOn(branch){
+          if (branch === "siempre") return true;
+          if (!accOn) return false;
+          if (branch === "salTiras") return stripsOn;
+          if (branch === "salPantalla") return screenOn;
+          if (branch === "salClaxon") return hornOn();
+          return true; /* poder, control, datos, tierra, salCortesia */
+        }
+        function groupVisible(groups){ return group === "todo" || groups.indexOf(group) >= 0; }
+        function setStatus(html){ if (stateBox) stateBox.innerHTML = html; }
+        function syncCmdButtons(){
+          cmdButtons.forEach(function(b){
+            var cmd = b.getAttribute("data-smart-cmd");
+            var on = (cmd === "tiras" && stripsOn) || (cmd === "pantalla" && screenOn) ||
+                     (cmd === "claxon" && hornOn());
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+            if (cmd === "tiras")
+              b.innerHTML = '<span class="sim-dot"></span>' + (stripsOn ? "«Apaga las tiras»" : "«Enciende las tiras»");
+          });
+        }
+        function applyState(){
+          if (btnKey){
+            btnKey.setAttribute("aria-pressed", accOn ? "true" : "false");
+            btnKey.innerHTML = '<span class="sim-dot"></span>Llave (ACC): <b>' + (accOn ? "encendida" : "apagada") + "</b>";
+          }
+          espLedMat.emissiveIntensity = accOn ? 2.4 : 0.05;
+          regLedMat.emissiveIntensity = accOn ? 2.0 : 0.05;
+          accRingMat.emissiveIntensity = accOn ? 1.6 : 0.05;
+          audioLedMat.emissiveIntensity = speakerOn() ? 2.4 : (accOn ? 0.5 : 0.05);
+          ledMat.emissiveIntensity = (accOn && stripsOn) ? 2.4 : 0.06;
+          stripGlow.material.opacity = (accOn && stripsOn) ? 0.55 : 0;
+          stripLight.intensity = (accOn && stripsOn) ? 14 : 0;
+          displayMat.color.setHex((accOn && screenOn) ? 0xffffff : 0x151a20);
+          screenGlow.material.opacity = (accOn && screenOn) ? 0.3 : 0;
+          domeMat.emissiveIntensity = accOn ? 1.8 : 0.06;
+          courtesyGlow.material.opacity = accOn ? 0.4 : 0;
+          hornBodyMat.emissiveIntensity = hornOn() ? 0.35 : 0;
+          phoneMat.color.setHex(accOn ? 0xffffff : 0x8a939c);
+          relayLedMats[0].emissiveIntensity = (accOn && stripsOn) ? 2.4 : 0.05;
+          relayLedMats[1].emissiveIntensity = (accOn && screenOn) ? 2.4 : 0.05;
+          relayLedMats[2].emissiveIntensity = hornOn() ? 2.4 : 0.05;
+          relayLedMats[3].emissiveIntensity = accOn ? 2.4 : 0.05;
+          wirelessMesh.material.opacity = accOn ? 0.35 : 0.07;
+          cables.forEach(function(c){
+            c.energized = branchOn(c.branch);
+            c.mat.emissiveIntensity = c.energized ? 0.42 : 0;
+            var show = c.energized && groupVisible(c.groups);
+            c.pulses.forEach(function(s){ s.visible = show; });
+          });
+          syncCmdButtons();
+        }
+        function setKey(on){
+          accOn = !!on;
+          cmdAnim = null;
+          cmdPulse.visible = false;
+          if (accOn){
+            speakerUntil = Date.now() + 2200;
+            setStatus("<b>Sistema listo</b> — Llave en ON: fluye la corriente ACC → fusible → regulador → 5V, el ESP32 encendió, la luz de cortesía prendió y la moto saludó por la bocina. Manda un comando desde el teléfono.");
+          } else {
+            stripsOn = false; screenOn = false; hornUntil = 0; speakerUntil = 0;
+            setStatus("<b>Llave apagada</b> — Sin ACC el ESP32 está apagado y nada responde: ni tiras, ni pantalla, ni bocina. Solo queda 12V en la entrada de los relays, sin activar nada, y la batería no se descarga.");
+          }
+          applyState();
+        }
+        if (btnKey) btnKey.addEventListener("click", function(){ setKey(!accOn); });
+
+        function applyCommand(cmd){
+          if (cmd === "tiras"){
+            stripsOn = !stripsOn;
+            setStatus(stripsOn
+              ? "<b>«Tiras encendidas»</b> — El comando viajó del teléfono al ESP32, la señal verde activó el canal 1 y la corriente naranja encendió las tiras LED."
+              : "<b>«Tiras apagadas»</b> — El ESP32 soltó el canal 1 de los relays y las tiras se apagaron.");
+          } else if (cmd === "pantalla"){
+            screenOn = !screenOn;
+            setStatus(screenOn
+              ? "<b>«Pantalla encendida»</b> — Señal verde al canal 2, corriente naranja a la pantalla GPS, que ya muestra el mapa."
+              : "<b>«Pantalla apagada»</b> — El canal 2 se soltó y la pantalla se apagó; sigue protegida por la llave.");
+          } else if (cmd === "claxon"){
+            hornUntil = Date.now() + 750;
+            setStatus("<b>¡Pip! Toque corto</b> — El canal 3 dio un solo toque de claxon, como está programado: nunca se queda sonando.");
+          } else if (cmd === "bateria"){
+            speakerUntil = Date.now() + 2400;
+            setStatus("<b>La bocina responde: «Batería 12.6V, cargando bien»</b> — El sensor de voltaje reportó al ESP32 (morado) y la voz salió por el módulo de audio y la bocina (verde).");
+          }
+          applyState();
+        }
+        function command(cmd){
+          if (!accOn){
+            setStatus("<b>Sin llave no hay respuesta</b> — El ESP32 está apagado, así que el comando del teléfono no llega a ningún lado. Enciende la llave (ACC) y vuelve a intentarlo.");
+            return false;
+          }
+          if (cmdAnim) return false;
+          cmdAnim = { cmd: cmd, t0: Date.now(), applied: false };
+          setStatus("<b>Comando en camino…</b> — Del teléfono al ESP32 por Bluetooth/WiFi, sin cable.");
+          return true;
+        }
+        cmdButtons.forEach(function(b){
+          b.addEventListener("click", function(){ command(b.getAttribute("data-smart-cmd")); });
+        });
+
+        /* ---- Botones por grupo ---- */
+        function setGroup(name){
+          group = name;
+          groupButtons.forEach(function(b){
+            b.setAttribute("aria-pressed", b.getAttribute("data-smart-group") === name ? "true" : "false");
+          });
+          Object.keys(parts).forEach(function(id){
+            var part = parts[id];
+            var on = groupVisible(part.groups);
+            part.mats.forEach(function(m){
+              var base = m.userData.baseOpacity == null ? 1 : m.userData.baseOpacity;
+              m.transparent = true;
+              m.opacity = on ? base : Math.min(base, 0.13);
+              m.depthWrite = on && base >= 1;
+            });
+          });
+          cables.forEach(function(c){
+            var on = groupVisible(c.groups);
+            c.mat.transparent = true;
+            c.mat.opacity = on ? 1 : 0.07;
+            c.mat.depthWrite = on;
+          });
+          applyState();
+        }
+        groupButtons.forEach(function(b){
+          b.addEventListener("click", function(){ setGroup(b.getAttribute("data-smart-group")); });
+        });
+
+        /* ---- Despiece del sistema inteligente ---- */
+        if (explodeRange){
+          explodeRange.addEventListener("input", function(){
+            explodeTarget = explodeRange.value / 100;
+            if (explodeVal) explodeVal.textContent = explodeRange.value + "%";
+          });
+        }
+
+        /* ---- Cámara: girar y acercar desde muchos ángulos ---- */
+        var target = V(0, 1.7, 0);
+        var theta = 0.3, phi = 1.12, radius = 8.6, userZoom = false;
+        var autoRotate = !reduced;
+        function updateCamera(){
+          camera.position.set(
+            target.x + radius * Math.sin(phi) * Math.sin(theta),
+            target.y + radius * Math.cos(phi),
+            target.z + radius * Math.sin(phi) * Math.cos(theta)
+          );
+          camera.lookAt(target);
+        }
+        function resize(){
+          var w = canvas.clientWidth || 700, h = canvas.clientHeight || 520;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          if (!userZoom) radius = camera.aspect < 0.85 ? 12.6 : (camera.aspect < 1.25 ? 10.2 : 8.6);
+          updateCamera();
+        }
+        window.addEventListener("resize", resize);
+        if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+        resize();
+
+        var pointers = {}, pinchDist = 0, downAt = null, moved = 0;
+        canvas.addEventListener("pointerdown", function(e){
+          canvas.setPointerCapture(e.pointerId);
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
+          moved = 0; autoRotate = false;
+          var ids = Object.keys(pointers);
+          if (ids.length === 2){
+            var a = pointers[ids[0]], b = pointers[ids[1]];
+            pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+          }
+        });
+        canvas.addEventListener("pointermove", function(e){
+          var p = pointers[e.pointerId];
+          if (!p) return;
+          var dx = e.clientX - p.x, dy = e.clientY - p.y;
+          p.x = e.clientX; p.y = e.clientY;
+          moved += Math.abs(dx) + Math.abs(dy);
+          var ids = Object.keys(pointers);
+          if (ids.length === 2){
+            var a = pointers[ids[0]], b = pointers[ids[1]];
+            var d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (pinchDist > 0){ radius = Math.max(4, Math.min(15, radius * pinchDist / Math.max(d, 1))); userZoom = true; }
+            pinchDist = d;
+          } else {
+            theta -= dx * 0.008;
+            phi = Math.max(0.28, Math.min(1.5, phi - dy * 0.006));
+          }
+          updateCamera();
+        });
+        function endPointer(e){
+          var wasTap = downAt && moved < 8 && Date.now() - downAt.t < 450 && Object.keys(pointers).length === 1;
+          delete pointers[e.pointerId];
+          if (wasTap) pick(e);
+          downAt = null;
+        }
+        canvas.addEventListener("pointerup", endPointer);
+        canvas.addEventListener("pointercancel", function(e){ delete pointers[e.pointerId]; downAt = null; });
+        canvas.addEventListener("wheel", function(e){
+          e.preventDefault();
+          autoRotate = false; userZoom = true;
+          radius = Math.max(4, Math.min(15, radius * (e.deltaY > 0 ? 1.09 : 0.92)));
+          updateCamera();
+        }, { passive: false });
+
+        /* ---- Tocar una pieza ---- */
+        var raycaster = new THREE.Raycaster(), helper = null;
+        function pick(e){
+          var rect = canvas.getBoundingClientRect();
+          var ndc = new THREE.Vector2(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+          );
+          raycaster.setFromCamera(ndc, camera);
+          var hits = raycaster.intersectObjects(pickMeshes, false);
+          if (!hits.length) return;
+          var id = hits[0].object.userData.partId, part = parts[id];
+          if (!part) return;
+          if (helper){ scene.remove(helper); helper.geometry.dispose(); }
+          helper = new THREE.BoxHelper(part.group, 0xffb020);
+          scene.add(helper);
+          if (info) info.innerHTML = "<b>" + part.name + "</b> · " + part.phase + " — " + part.desc;
+        }
+
+        /* ---- Render solo cuando se ve; ondas, pulsos y despiece ---- */
+        var visible = true;
+        if ("IntersectionObserver" in window){
+          new IntersectionObserver(function(entries){ visible = entries[0].isIntersecting; }).observe(canvas);
+        }
+        applyState();
+        var last = Date.now(), phase = 0, wasHorn = false, wasSpeaker = true;
+        function loop(){
+          requestAnimationFrame(loop);
+          var now = Date.now(), dt = Math.min(now - last, 100) / 1000;
+          last = now;
+          if (!visible) return;
+          if (autoRotate){ theta += dt * 0.08; updateCamera(); }
+          var diff = explodeTarget - explodeCur;
+          if (Math.abs(diff) > 0.0004){
+            explodeCur += diff * (1 - Math.exp(-dt * 7));
+            if (Math.abs(explodeTarget - explodeCur) <= 0.0004) explodeCur = explodeTarget;
+            Object.keys(parts).forEach(function(id){
+              var p = parts[id];
+              p.group.position.set(p.base.x + p.dir.x * explodeCur,
+                                   p.base.y + p.dir.y * explodeCur,
+                                   p.base.z + p.dir.z * explodeCur);
+            });
+            rebuildAll();
+            if (helper) helper.update();
+          }
+          var keyTarget = accOn ? 0.4 : -0.45;
+          keyGroup.rotation.z += (keyTarget - keyGroup.rotation.z) * (1 - Math.exp(-dt * 8));
+          if (!reduced) phase = (phase + dt * 0.32) % 1;
+          cables.forEach(function(c){
+            if (!c.curve) return;
+            c.pulses.forEach(function(s, i){
+              if (!s.visible) return;
+              s.position.copy(c.curve.getPointAt((phase + i / 3) % 1));
+            });
+          });
+          /* Ondas inalámbricas teléfono ↔ ESP32 */
+          var phonePos = parts.telefono.group.position, espPos = parts.esp32.group.position;
+          wirelessRings.forEach(function(ring, i){
+            var t = reduced ? 0.5 : ((now / 1400 + i / 3) % 1);
+            var fromPhone = i !== 2;
+            ring.position.copy(fromPhone ? phonePos : espPos).add(V(fromPhone ? 0.34 : -0.42, fromPhone ? 0.1 : 0.42, 0.12));
+            var s = 0.45 + t * 1.5;
+            ring.scale.set(s, s, 1);
+            ring.material.opacity = accOn ? (1 - t) * 0.55 : 0;
+            ring.lookAt(camera.position);
+          });
+          idlePulses.forEach(function(s, i){
+            s.visible = accOn && !!wirelessCurve && !cmdAnim;
+            if (s.visible) s.position.copy(wirelessCurve.getPointAt((phase * 0.7 + i * 0.5) % 1));
+          });
+          /* Ondas de bocina y claxon */
+          spkWaves.forEach(function(wave, i){
+            var t = reduced ? 0.5 : ((now / 900 + i / 3) % 1);
+            var s = 0.6 + t * 1.6;
+            wave.scale.set(s, s, 1);
+            wave.material.opacity = speakerOn() ? (1 - t) * 0.8 : 0;
+          });
+          hornWaves.forEach(function(wave, i){
+            var t = reduced ? 0.5 : ((now / 550 + i / 3) % 1);
+            var s = 0.6 + t * 1.8;
+            wave.scale.set(s, s, 1);
+            wave.material.opacity = hornOn() ? (1 - t) * 0.85 : 0;
+          });
+          if (hornOn() !== wasHorn){ wasHorn = hornOn(); applyState(); }
+          if (speakerOn() !== wasSpeaker){ wasSpeaker = speakerOn(); applyState(); }
+          /* Secuencia del comando: inalámbrico → señal → salida → respuesta */
+          if (cmdAnim){
+            var elapsed = (now - cmdAnim.t0) / 1000;
+            cmdPulse.visible = true;
+            if (elapsed < 0.55){
+              if (wirelessCurve) cmdPulse.position.copy(wirelessCurve.getPointAt(elapsed / 0.55));
+            } else if (cmdAnim.cmd === "bateria" && elapsed < 0.95){
+              if (cMoradoVolt.curve) cmdPulse.position.copy(cMoradoVolt.curve.getPointAt(1 - (elapsed - 0.55) / 0.4));
+            } else if (cmdAnim.cmd === "bateria" && elapsed < 1.4){
+              var bt = (elapsed - 0.95) / 0.45;
+              if (bt < 0.55){ if (cVerdeAudio.curve) cmdPulse.position.copy(cVerdeAudio.curve.getPointAt(bt / 0.55)); }
+              else if (cAudioBocina.curve) cmdPulse.position.copy(cAudioBocina.curve.getPointAt((bt - 0.55) / 0.45));
+            } else if (cmdAnim.cmd !== "bateria" && elapsed < 1.0){
+              if (cVerdeRelays.curve) cmdPulse.position.copy(cVerdeRelays.curve.getPointAt((elapsed - 0.55) / 0.45));
+            } else if (cmdAnim.cmd !== "bateria" && elapsed < 1.45){
+              var out = cSalida[cmdAnim.cmd];
+              if (out && out.curve) cmdPulse.position.copy(out.curve.getPointAt((elapsed - 1.0) / 0.45));
+            } else {
+              if (!cmdAnim.applied){ cmdAnim.applied = true; applyCommand(cmdAnim.cmd); }
+              cmdAnim = null;
+              cmdPulse.visible = false;
+            }
+          }
+          renderer.render(scene, camera);
+        }
+        loop();
+
+        window.__smartSim = {
+          setKey: setKey,
+          command: command,
+          setGroup: setGroup,
+          setExplode: function(v){
+            explodeTarget = Math.max(0, Math.min(1, v));
+            if (explodeRange) explodeRange.value = Math.round(explodeTarget * 100);
+            if (explodeVal) explodeVal.textContent = Math.round(explodeTarget * 100) + "%";
+          },
+          getState: function(){
+            return { accOn: accOn, espOn: accOn, stripsOn: accOn && stripsOn,
+                     screenOn: accOn && screenOn, hornOn: hornOn(),
+                     courtesyOn: accOn, speakerOn: speakerOn(),
+                     animating: !!cmdAnim, group: group, explode: explodeTarget,
+                     parts: Object.keys(parts).length, cables: cables.length,
+                     status: stateBox ? stateBox.textContent : "",
                      energized: cables.map(function(c){ return c.branch + ":" + (c.energized ? 1 : 0); }) };
           }
         };
