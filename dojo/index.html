@@ -2724,20 +2724,20 @@ function demonPose(f,m,base){const t=f.mf;if(m.demon){const a=ease(Math.min(1,t/
 function winPose(f){const L=f.def.look,c=frame+(f===P1?0:37),s=Math.sin(c*.12),s2=Math.sin(c*.24),G=PZ.victory,P=k=>({...G,sy:0,hy:0,rz:0,by:0,...k});
   switch(L){
     case 'murillo':return smokePose(f);                                                                                       // fuma su cigarro
-    case 'samuel':return P({aFu:2.85+.12*s2,aFf:.55,aFx:.25,aNu:2.85-.12*s2,aNf:.55,aNx:.25,sp:.12,hd:-.2,lFt:.2,lFs:-.35,lNt:-.15,lNs:-.3,by:4*Math.abs(s2)});   // boxeador: los dos puños arriba, brincando
-    case 'fel':return P({aFu:.25,aFf:1.0,aFx:.35,aNu:2.15,aNf:2.6,aNx:-.1,hd:-.12+.04*s,sy:-.3,sp:.06,lFt:.12,lFs:-.15,lNt:-.12,lNs:-.12});   // mano en la bolsa y se acomoda el pelo, frío
-    case 'emmanuel':return P({aFu:1.55,aFf:2.55+.15*Math.abs(s2),aFx:1.25,aNu:1.55,aNf:2.55+.15*Math.abs(s2),aNx:1.25,sp:.08,hd:-.15,lFt:.28,lFs:-.3,lNt:-.28,lNs:-.3});   // saca los dos bíceps
+    case 'samuel':return P({aFu:2.85+.12*s2,aFf:.55,aFx:-.25,aNu:2.85-.12*s2,aNf:.55,aNx:-.25,sp:.12,hd:-.2,lFt:.2,lFs:-.35,lNt:-.15,lNs:-.3,by:4*Math.abs(s2)});   // boxeador: los dos puños arriba, brincando
+    case 'fel':return P({aFu:.25,aFf:1.0,aFx:-.35,aNu:2.15,aNf:2.6,aNx:.1,hd:-.12+.04*s,sy:-.3,sp:.06,lFt:.12,lFs:-.15,lNt:-.12,lNs:-.12});   // mano en la bolsa y se acomoda el pelo, frío
+    case 'emmanuel':return P({aFu:1.55,aFf:2.55+.15*Math.abs(s2),aFx:-1.2,aNu:1.55,aNf:2.55+.15*Math.abs(s2),aNx:-1.2,sp:.08,hd:-.15,lFt:.28,lFs:-.3,lNt:-.28,lNs:-.3});   // saca los dos bíceps
     case 'inge':return P({...PZ.phone,sp:.06,hd:.05*s,sy:.1*s});                                                            // contesta el teléfono: "sí, ya quedó"
-    case 'benja':return P({aNu:1.6,aNf:.12,aNx:.1,aFu:.45,aFf:1.85,aFx:.95,sp:.1,hd:-.15,sy:-.2,lFt:.22,lFs:-.25,lNt:-.12,lNs:-.12});   // te señala con una mano en la cintura
-    case 'angel':return P({aFu:2.9+.1*s2,aFf:.4+.3*Math.abs(s2),aFx:.4,aNu:2.9-.1*s2,aNf:.4+.3*Math.abs(s2),aNx:.4,hd:-.25,sp:.15,by:12*Math.abs(Math.sin(c*.15)),lFt:.3,lFs:-.6,lNt:.2,lNs:-.5});   // brinca con los brazos arriba
-    case 'garnacho':{const b=(c%120)<50,k=Math.sin(c*.45);return b?P({sp:-.62,hd:.35,aFu:-.35,aFf:.4,aNu:1.3,aNf:1.4,aNx:-.3,lFt:.12,lNt:-.2,sy:.1}):P({aFu:1.15+.25*k,aFf:2.35,aNu:1.15-.25*k,aNf:2.35,sp:.12,hd:-.2,sy:.12*k,lFt:.45,lFs:-.75,lNt:-.45,lNs:-.75,by:5*Math.abs(k)});}   // reverencia de payaso y se golpea el pecho como mandril
-    case 'luis':return P({aFu:1.35,aFf:2.45,aFx:-.55,aNu:1.25,aNf:2.5,aNx:-.6,sp:.14,hd:-.18+.03*s,lFt:.18,lFs:-.15,lNt:-.18,lNs:-.12});   // brazos cruzados, como jefe
-    case 'ricardo':return P({aNu:1.3,aNf:2.0,aNx:.1,aFu:1.0,aFf:2.15+.18*Math.sin(c*.6),aFx:-.25,hd:.32,sp:-.1,lFt:.1,lNt:-.1});   // firma su hoja de calidad
-    case 'shadow':case 'sombra':return P({aFu:.8,aFf:1.2,aFx:1.25,aNu:.8,aNf:1.2,aNx:1.25,sp:-.15,hd:.1,lFt:.3,lFs:-.4,lNt:-.3,lNs:-.4});   // amenazante
+    case 'benja':return P({aNu:1.6,aNf:.12,aNx:-.1,aFu:.45,aFf:1.85,aFx:-.95,sp:.1,hd:-.15,sy:-.2,lFt:.22,lFs:-.25,lNt:-.12,lNs:-.12});   // te señala con una mano en la cintura
+    case 'angel':return P({aFu:2.9+.1*s2,aFf:.4+.3*Math.abs(s2),aFx:-.4,aNu:2.9-.1*s2,aNf:.4+.3*Math.abs(s2),aNx:-.4,hd:-.25,sp:.15,by:12*Math.abs(Math.sin(c*.15)),lFt:.3,lFs:-.6,lNt:.2,lNs:-.5});   // brinca con los brazos arriba
+    case 'garnacho':{const b=(c%120)<50,k=Math.sin(c*.45);return b?P({sp:-.62,hd:.35,aFu:-.35,aFf:.4,aNu:1.3,aNf:1.4,aNx:.3,lFt:.12,lNt:-.2,sy:.1}):P({aFu:1.15+.25*k,aFf:2.35,aNu:1.15-.25*k,aNf:2.35,sp:.12,hd:-.2,sy:.12*k,lFt:.45,lFs:-.75,lNt:-.45,lNs:-.75,by:5*Math.abs(k)});}   // reverencia de payaso y se golpea el pecho como mandril
+    case 'luis':return P({aFu:1.35,aFf:2.45,aFx:.55,aNu:1.25,aNf:2.5,aNx:.6,sp:.14,hd:-.18+.03*s,lFt:.18,lFs:-.15,lNt:-.18,lNs:-.12});   // brazos cruzados, como jefe
+    case 'ricardo':return P({aNu:1.3,aNf:2.0,aNx:.1,aFu:1.0,aFf:2.15+.18*Math.sin(c*.6),aFx:.25,hd:.32,sp:-.1,lFt:.1,lNt:-.1});   // firma su hoja de calidad
+    case 'shadow':case 'sombra':return P({aFu:.8,aFf:1.2,aFx:-1.25,aNu:.8,aNf:1.2,aNx:-1.25,sp:-.15,hd:.1,lFt:.3,lFs:-.4,lNt:-.3,lNs:-.4});   // amenazante
   }
   return G;}
 function losePose(f){const c=frame+(f===P1?0:23),b=Math.sin(c*.2);   // se acabó el tiempo y perdió: manos en las rodillas, jadeando
-  return {...PZ.victory,sy:0,hy:0,rz:0,by:0,sp:-.72+.07*b,hd:.25+.06*b,aFu:.55,aFf:.25,aFx:.15,aNu:.55,aNf:.25,aNx:.15,lFt:.55,lFs:-.85,lNt:.42,lNs:-.75};}
+  return {...PZ.victory,sy:0,hy:0,rz:0,by:0,sp:-.72+.07*b,hd:.25+.06*b,aFu:.55,aFf:.25,aFx:-.15,aNu:.55,aNf:.25,aNx:-.15,lFt:.55,lFs:-.85,lNt:.42,lNs:-.75};}
 function smokePose(f){const c=frame%150,u=c<50?ease(Math.min(1,c/14))*(c<38?1:1-(c-38)/12):0;return mixP(PZ.smokeDn,PZ.smokeUp,u);}
 // Garnacho: bolita para la maroma y golpes en el pecho como mandril (piernas abiertas y flexionadas)
 Object.assign(PZ,{tuck:pz({sp:-.7,hd:.55,lFt:2.2,lFs:-2.4,lNt:2.1,lNs:-2.4,aFu:1.1,aFf:2.1,aNu:1.1,aNf:2.1}),
@@ -3016,11 +3016,14 @@ function pose3(f){
   const b=(Math.sin(frame*.09)+1)/2;return mixP(G,PZ.guard2,b);
 }
 const JL={aFu:[-1.1,3.15],aNu:[-1.1,3.15],aFf:[.02,2.95],aNf:[.02,2.95],aFx:[-1.6,1.6],aNx:[-1.6,1.6],lFt:[-1.2,2.5],lNt:[-1.2,2.5],lFs:[-2.65,-.02],lNs:[-2.65,-.02],sp:[-1.15,.75],hd:[-.75,.75],ftF:[-1.8,1.2],ftN:[-1.8,1.2]};
+const ELBOW_OUT=.45;   // los codos se abren un poco hacia afuera al levantar los brazos
 function r3Apply(M,p){p={...p};for(const k in JL)if(p[k]!=null)p[k]=Math.max(JL[k][0],Math.min(JL[k][1],p[k]));   // límites del cuerpo humano
   const H=M.hips,A=M.arm,Lg=M.leg;
   H.rotation.set(0,p.hy,p.rz);M.spine.rotation.set(0,p.sy-p.hy,p.sp);M.neck.rotation.set(0,0,p.hd*.4);M.head.rotation.set(0,-p.sy*.35+(p.hw||0),p.hd*.6);
-  A.f.up.rotation.set(-p.aFx,0,p.aFu);A.f.fo.rotation.set(0,0,p.aFf);
-  A.n.up.rotation.set(p.aNx,0,p.aNu);A.n.fo.rotation.set(0,0,p.aNf);A.f.hand.rotation.y=p.wrF||0;A.n.hand.rotation.y=p.wrN||0;
+  // hombro: primero abre/cierra el brazo hacia el lado y luego lo sube; así el codo apunta abajo/afuera y no se tuerce hacia adentro
+  A.f.up.rotation.order='ZYX';A.n.up.rotation.order='ZYX';const EO=ELBOW_OUT*Math.min(1,Math.max(0,p.aFu)/.6),EN=ELBOW_OUT*Math.min(1,Math.max(0,p.aNu)/.6);
+  A.f.up.rotation.set(-(p.aFx-EO),0,p.aFu);A.f.fo.rotation.set(0,0,p.aFf);
+  A.n.up.rotation.set(p.aNx-EN,0,p.aNu);A.n.fo.rotation.set(0,0,p.aNf);A.f.hand.rotation.y=p.wrF||0;A.n.hand.rotation.y=p.wrN||0;
   Lg.f.th.rotation.set(p.lFx,0,p.lFt);Lg.f.sh.rotation.set(0,0,p.lFs);Lg.f.ft.rotation.set(0,0,-(p.lFt+p.lFs)+(p.ftF||0)*.35);
   Lg.n.th.rotation.set(-p.lNx,0,p.lNt);Lg.n.sh.rotation.set(0,0,p.lNs);Lg.n.ft.rotation.set(0,0,-(p.lNt+p.lNs)+(p.ftN||0)*.35);
   // apoyar el punto más bajo en el piso
