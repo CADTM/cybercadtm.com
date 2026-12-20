@@ -3837,7 +3837,7 @@ const DUMMY_MODES=['parado','agachado','salta','bloquea','cpu','grabado'];
 const RETO_TIME=90*60;
 function bestTime(){try{return parseFloat(localStorage.getItem('reto-tarima-best'))||null;}catch(e){return null;}}
 function saveBest(t){try{const b=bestTime();if(!b||t<b)localStorage.setItem('reto-tarima-best',String(t));}catch(e){}}
-function go(s){if(s==='select'&&TEAM.on)TEAM.a=[];if(s==='title'){LOCAL2P=false;CPU1=false;CVC=false;VSPICK=false;if(TOR.on)TOR.on=false;TOR.picking=null;}if(PADEDIT&&s!=='padedit'){PADEDIT=false;document.body.classList.remove('padedit');}if(s==='title'){ARC.on=false;SURV.on=false;GOAL=null;cpuLevel=SAVE.opt.cpu;}if(s==='select')rosterSync();if(s==='select'&&scene!=='select')selFor=1;scene=s;paused=false;countT=s==='select'?15*60:s==='map'?10*60:0;
+function go(s){if(s==='select')SELWIN=null;if(s==='select'&&TEAM.on)TEAM.a=[];if(s==='title'){LOCAL2P=false;CPU1=false;CVC=false;VSPICK=false;if(TOR.on)TOR.on=false;TOR.picking=null;}if(PADEDIT&&s!=='padedit'){PADEDIT=false;document.body.classList.remove('padedit');}if(s==='title'){ARC.on=false;SURV.on=false;GOAL=null;cpuLevel=SAVE.opt.cpu;}if(s==='select')rosterSync();if(s==='select'&&scene!=='select')selFor=1;scene=s;paused=false;countT=s==='select'?15*60:s==='map'?10*60:0;
   document.body.classList.toggle('fight',s==='fight');}
 function startFight(){
   if(mode==='vs'&&VSPICK&&!ARC.on&&!SURV.on&&!TOR.on){CPU1=VSM===1;CVC=VSM===1;LOCAL2P=VSM===2;}   // tipo de pelea escogido
@@ -3853,18 +3853,37 @@ function menuTick(){
   if(countT>0){countT--;if(countT===0){if(scene==='select')confirmFighter();else if(scene==='map')confirmMap();}}
   if(menuMsg&&--menuMsg.t<=0)menuMsg=null;
 }
-function confirmFighter(){let c=ROSTER[selCur];if(c.lock){menuMsg={txt:'PRÓXIMAMENTE',t:60};return;}
+// ===== VISTA PREVIA 3D EN LA SELECCIÓN: el peleador en guardia respirando; al elegirlo hace su pose de victoria =====
+const SELF={};let SELWIN=null;
+function selFighter(slot,id,facing){const cos=selCos[id]||1,k=id+'|'+cos;let s=SELF[slot];if(!s||s.k!==k){s=SELF[slot]={k,f:makeFighter(variantDef(id,cos),0,facing)};}
+  const f=s.f;f.facing=facing;f.x=0;f.y=GY;f.ground=true;f.move=null;f.walking=false;f.hitstun=0;return f;}
+function drawSelFig(f,x,sc,win){f.victory=win?999:0;ctx.save();ctx.translate(x,438);ctx.scale(sc,sc);ctx.translate(-f.x,-GY);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x,GY+3,46,9,0,0,6.3);ctx.fill();drawFighter(f);ctx.restore();}
+function drawSelPreview(c){if(!R3.ok||mode==='online')return false;
+  try{ctx.save();rr(34,94,292,316+40,12);ctx.clip();
+    const bg=ctx.createRadialGradient(180,330,20,180,330,240);bg.addColorStop(0,'rgba(240,165,58,.28)');bg.addColorStop(1,'rgba(15,17,32,0)');ctx.fillStyle=bg;ctx.fillRect(34,94,292,356);
+    const hov=c.rand||c.lock?null:c.id,fin=!!SELWIN;
+    if(mode==='vs'&&TEAM.on&&!ARC.on){const L=TEAM.a.slice(0,3),n=L.length+(hov&&L.length<3&&!fin?1:0),sc=n>=3?.78:n===2?.95:1.2;let i=0;   // equipos: los 3 juntos
+      const xs=n===1?[180]:n===2?[118,242]:n===3?[86,180,274]:[74,140,206,276];
+      for(const id of L){drawSelFig(selFighter('t'+i,id,1),xs[i],sc,true);i++;}
+      if(hov&&L.length<3&&!fin)drawSelFig(selFighter('t'+i,hov,1),xs[i],sc,false);}
+    else if(mode==='vs'&&selFor===2&&!ARC.on&&!SURV.on){drawSelFig(selFighter('p1',selP1,1),112,.98,true);   // los dos lados: el ya elegido festeja y el rival espera
+      const id2=fin?selP2:hov;if(id2)drawSelFig(selFighter('p2',id2,-1),250,.98,fin);}
+    else{const id=fin?selP1:hov;if(id)drawSelFig(selFighter('p1',id,1),180,1.3,fin);}
+    ctx.restore();return !!hov||fin||TEAM.on;}catch(e){ctx.restore();return false;}}
+function selDone(fn){SELWIN={end:performance.now()+950,fn};sfx('ui');}   // deja ver la pose de victoria antes de seguir
+function confirmFighter(){if(SELWIN)return;let c=ROSTER[selCur];if(c.lock){menuMsg={txt:'PRÓXIMAMENTE',t:60};return;}
   if(c.rand){const ids=PLAYABLE.concat(sombraUnlocked()?['sombra']:[]);c={id:ids[Math.floor(Math.random()*ids.length)]};menuMsg={txt:'¡TE TOCÓ '+FIGHTERS[c.id].name+'!',t:70};sfx('ui');}   // peleador al azar
   if(mode==='online'){netPick(c.id);return;}
-  if(mode==='vs'&&ARC.on){selP1=c.id;arcBegin();return;}
-  if(mode==='vs'&&SURV.on){selP1=c.id;MC.surv=0;survBegin();return;}
+  if(mode==='vs'&&ARC.on){selP1=c.id;selDone(()=>arcBegin());return;}
+  if(mode==='vs'&&SURV.on){selP1=c.id;MC.surv=0;selDone(()=>survBegin());return;}
   if(TOR.picking!==null&&TOR.picking!==undefined&&!TOR.on){TOR.ents[TOR.picking].f=c.id;torNextPick();return;}
   if(mode==='vs'&&TEAM.on){TEAM.a.push(c.id);if(TEAM.a.length<3){sfx('ui');return;}
     const pool=PLAYABLE.slice();TEAM.b=[];for(let i=0;i<3;i++)TEAM.b.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-    TEAM.ia=0;TEAM.ib=0;TEAM.carry=null;TEAM.mpA=0;TEAM.mpB=0;selP1=TEAM.a[0];selP2=TEAM.b[0];go('map');return;}
+    TEAM.ia=0;TEAM.ib=0;TEAM.carry=null;TEAM.mpA=0;TEAM.mpB=0;selP1=TEAM.a[0];selP2=TEAM.b[0];selDone(()=>go('map'));return;}
   if(mode==='vs'&&selFor===1){selP1=c.id;selFor=2;selCur=(selCur+1)%ROSTER.length;if(ROSTER[selCur].lock)selCur=0;countT=15*60;return;}
-  if(mode==='vs'){selP2=c.id;go('map');return;}
-  selP1=c.id;go('map');}
+  if(mode==='vs'){selP2=c.id;selDone(()=>go('map'));return;}
+  selP1=c.id;selDone(()=>go('map'));}
 function confirmMap(){stageId=MAPS[mapCur].id;if(mode==='online'){netStart();return;}startFight();}
 function tick(){
   gamepadTick();if(REPLAY){replayTick();return;}
@@ -4058,7 +4077,8 @@ function drawSelect(){
   const c=ROSTER[selCur];ctx.save();rr(30,90,300,370,14);ctx.fillStyle='rgba(15,17,32,.85)';ctx.fill();ctx.strokeStyle='rgba(240,165,58,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
   if(c.rand){drawPortrait(PLAYABLE[Math.floor(frame/7)%PLAYABLE.length],34,94,292,316,{top:true});ctx.save();ctx.fillStyle='rgba(10,11,22,.55)';ctx.fillRect(34,94,292,316);ctx.fillStyle='#ffd166';ctx.font='120px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',180,300);ctx.restore();}
   else if(c.lock){ctx.save();ctx.fillStyle='#3a3f66';ctx.font='120px "Russo One",sans-serif';ctx.textAlign='center';ctx.fillText('?',180,330);ctx.restore();}
-  else drawPortrait(c.id,34,94,292,316,{covered:c.covered,top:true});
+  else if(!drawSelPreview(c))drawPortrait(c.id,34,94,292,316,{covered:c.covered,top:true});
+  if(SELWIN&&performance.now()>=SELWIN.end){const fn=SELWIN.fn;SELWIN=null;fn();}
   ctx.save();ctx.textAlign='center';ctx.font='26px "Russo One",sans-serif';ctx.fillStyle='#fff3d6';
   ctx.fillText(c.rand?'AL AZAR':c.lock?'PRÓXIMAMENTE':FIGHTERS[c.id].name.replace(/ A$/,''),180,445);ctx.restore();
   // rejilla 5×2 (6×2 cuando hay más de 10)
@@ -5059,7 +5079,7 @@ function teamRoundEnd(){const w=roundRes.winner,heal=f=>Math.min(f.def.health,Ma
   else{match.round++;startRound();const n=TEAM.carry?(TEAM.carry.side===1?P2:P1):null;if(n)pops.push({x:n.x,y:n.y-230,t:0,txt:'¡ENTRA '+n.def.name+'!',c:'#ffd166'});}}
 function drawTeamToggle(){if(mode!=='vs'||ARC.on||SURV.on||(TOR.picking!==null&&TOR.picking!==undefined))return;
   button(W/2-150,52,140,34,'1 VS 1',()=>{TEAM.on=false;TEAM.a=[];},!TEAM.on,{size:14});button(W/2+10,52,140,34,'EQUIPOS 3 VS 3',()=>{TEAM.on=true;TEAM.a=[];selFor=1;},TEAM.on,{size:13});
-  if(TEAM.on)TEAM.a.forEach((id,i)=>{drawPortrait(id,60+i*52,136,46,54,{top:true,r:6});});}
+  if(TEAM.on&&!R3.ok)TEAM.a.forEach((id,i)=>{drawPortrait(id,60+i*52,136,46,54,{top:true,r:6});});}
 const TOR={on:false,size:4,ents:[],round:0,matches:[],cur:0,picking:null,champ:null,last:null};
 function torNew(n){TOR.size=n;TOR.ents=[];for(let i=0;i<n;i++)TOR.ents.push({name:'J'+(i+1),cpu:i>=2,f:null});TOR.champ=null;TOR.last=null;}
 function torRename(i){try{const v=window.prompt('Nombre del jugador '+(i+1)+':',TOR.ents[i].name);if(v&&v.trim())TOR.ents[i].name=v.trim().slice(0,12).toUpperCase();}catch(e){toast('ESTE NAVEGADOR NO DEJA ESCRIBIR NOMBRES AQUÍ','#ff7a7e');}}
