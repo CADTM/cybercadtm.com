@@ -1959,7 +1959,6 @@ MAP=MAPS.cripta;
 // ---------- RING: cuadrilátero flotante entre las estrellas ----------
 (function(){const W=16,D=16,g=new THREE.Group(),m={id:'ring',name:'El Ring Astral',desc:'Cuadrilátero flotante: las cuerdas se saltan, afuera es el vacío.',W,D,group:g,floats:[]};
   m.H=gridArr(W,D,(x,z)=>x>=1&&x<=14&&z>=1&&z<=14?.5:null);m.PH=gridArr(W,D,0);
-  for(let i=2;i<=13;i++){m.PH[2][i]=m.PH[13][i]=m.PH[i][2]=m.PH[i][13]=1.25}
   const mBase=M({color:0x2a2630,map:T_side});
   buildColumns(m,g,{mats:{base:[mBase,mBase,M({color:0x15131a}),mBase,mBase,mBase]},kind:()=> 'base',bottom:islandBottom(m)});
   const lona=canvasT(256,256,(c,w,h)=>{const gr=c.createRadialGradient(128,128,10,128,128,180);gr.addColorStop(0,'#8a1e2e');gr.addColorStop(1,'#3a0a16');c.fillStyle=gr;c.fillRect(0,0,w,h);
@@ -1970,11 +1969,26 @@ MAP=MAPS.cripta;
   const gold=M({color:0xd9a441,metalness:.6,roughness:.35}),cols=[0xc0392e,0x2f6fc0,0xeeeeee,0xeeeeee];
   [[2.5,2.5],[13.5,2.5],[13.5,13.5],[2.5,13.5]].forEach(([x,z],i)=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,1.9,10),gold);p.position.set(x,1.45,z);p.castShadow=true;g.add(p);
     const pad=new THREE.Mesh(new THREE.BoxGeometry(.34,1.1,.34),M({color:cols[i]}));pad.position.set(x,1.25,z);g.add(pad)});
-  const rc=[0xc0392e,0xeeeeee,0x2f6fc0];
+  // cuerdas elásticas: cada lado se dobla donde lo empujan y rebota al peleador
+  const rc=[0xc0392e,0xeeeeee,0x2f6fc0],L0=2.5,L1=13.5,IN=.42,MAXP=.75;
+  const sides=[{ax:'z',v:L0,out:-1},{ax:'x',v:L1,out:1},{ax:'z',v:L1,out:1},{ax:'x',v:L0,out:-1}].map(sd=>({...sd,d:0,vel:0,at:8,segs:[]}));
+  const cylY=new THREE.Vector3(0,1,0);
   for(let k=0;k<3;k++){const y=.5+.55+k*.33,mr=M({color:rc[k]});
-    for(const [x0,z0,x1,z1] of [[2.5,2.5,13.5,2.5],[13.5,2.5,13.5,13.5],[13.5,13.5,2.5,13.5],[2.5,13.5,2.5,2.5]]){
-      const len=Math.hypot(x1-x0,z1-z0),r=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,len,6),mr);r.position.set((x0+x1)/2,y,(z0+z1)/2);
-      r.rotation.z=Math.PI/2;r.rotation.y=-Math.atan2(z1-z0,x1-x0);g.add(r)}}
+    for(const sd of sides){const pair=[0,1].map(()=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,6),mr);g.add(r);return r});sd.segs.push({y,pair})}}
+  const ropeDraw=()=>{for(const sd of sides){const bend=sd.ax==='z'?new THREE.Vector3(sd.at,0,sd.v+sd.out*sd.d):new THREE.Vector3(sd.v+sd.out*sd.d,0,sd.at);
+      const a=sd.ax==='z'?[new THREE.Vector3(L0,0,sd.v),new THREE.Vector3(L1,0,sd.v)]:[new THREE.Vector3(sd.v,0,L0),new THREE.Vector3(sd.v,0,L1)];
+      for(const sg of sd.segs){const kk=1-(sg.y-1.05)*.35;for(let h=0;h<2;h++){const p0=a[h].clone().setY(sg.y),p1=bend.clone().setY(sg.y);if(sd.d){p1.sub(new THREE.Vector3().subVectors(bend,a[h]).setY(0).multiplyScalar(0)).add(new THREE.Vector3(0,0,0))}
+        const bp=p1.clone();if(sd.ax==='z')bp.z=sd.v+sd.out*sd.d*kk;else bp.x=sd.v+sd.out*sd.d*kk;const dir=new THREE.Vector3().subVectors(bp,p0),len=dir.length()||.01;
+        const r=sg.pair[h];r.position.copy(p0).addScaledVector(dir,.5);r.scale.set(1,len,1);r.quaternion.setFromUnitVectors(cylY,dir.normalize())}}}};
+  ropeDraw();
+  m.ropeHit=(p,dt)=>{if(p.dead||p.y>1.75||p.y<.2)return;for(const sd of sides){const along=sd.ax==='z'?p.x:p.z;if(along<L0-.1||along>L1+.1)continue;
+      const pos=sd.ax==='z'?p.z:p.x,inner=sd.v-sd.out*IN,pen=(pos-inner)*sd.out;if(pen<=0)continue;
+      const vk=sd.ax==='z'?'vz':'vx',mk=sd.ax==='z'?'mvz2':'mvx2',vout=((p[vk]||0)+(p[mk]||0))*sd.out;
+      sd.at=Math.max(L0+.6,Math.min(L1-.6,along));sd.d=Math.max(sd.d,Math.min(MAXP,pen));
+      if(vout>3.2&&!p.ropeCd){p[vk]=-sd.out*Math.min(11,vout*.9+1.5);p[mk]=0;p.ropeCd=.25;sd.vel=-vout*.6;shake(.06);p.stun=Math.max(p.stun,.12)}
+      else{p[vk]-=sd.out*pen*40*dt;if(pen>MAXP){const lim=inner+sd.out*MAXP;if(sd.ax==='z')p.z=lim;else p.x=lim}}}
+    if(p.ropeCd){p.ropeCd-=dt;if(p.ropeCd<=0)p.ropeCd=0}};
+  const ropeStep=dt=>{let any=false;for(const sd of sides){const acc=-sd.d*90-sd.vel*7;sd.vel+=acc*dt;sd.d+=sd.vel*dt;if(sd.d<0&&sd.vel<0){sd.d*=.6}if(Math.abs(sd.d)<.002&&Math.abs(sd.vel)<.01){sd.d=0;sd.vel=0}else any=true}if(any)ropeDraw()};
   const beam=new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:.035,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
   for(const [x,z] of [[4,4],[12,4],[12,12],[4,12]]){const c=new THREE.Mesh(new THREE.ConeGeometry(2.4,10,24,1,true),beam);c.position.set(x,5.5,z);g.add(c)}
   plight(g,0xfff2d8,.9,22,8,9,8);plight(g,0xff6a5a,.8,12,2,4,14);plight(g,0x6ab0ff,.8,12,14,4,2);
@@ -1982,7 +1996,7 @@ MAP=MAPS.cripta;
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,c=new THREE.Mesh(new THREE.OctahedronGeometry(.45),cm);c.position.set(8+Math.cos(a)*10,2+R()*2,8+Math.sin(a)*10);g.add(c);crys.push(c)}
   starfield(g,8,8);
   m.spawn=[{x:5.5,z:8,col:'#ff6a5a'},{x:10.5,z:8,col:'#5aa8ff'}];m.center=new THREE.Vector3(8,.6,8);m.preview={x:8,z:8};m.ground=gridGround(m);
-  m.update=(dt,t)=>{crys.forEach((c,i)=>{c.rotation.y=t*.8+i;c.position.y=2.6+Math.sin(t*1.4+i)*.5})};
+  m.update=(dt,t)=>{crys.forEach((c,i)=>{c.rotation.y=t*.8+i;c.position.y=2.6+Math.sin(t*1.4+i)*.5});ropeStep(dt)};
   g.visible=false;scene.add(g);MAPS.ring=m;})();
 
 // ---------- BODEGA: almacén de un gremio de aventureros, con muelle al vacío ----------
@@ -2434,7 +2448,7 @@ function specFrom(ch){const cl=CAT.cls[ch.cls]||CAT.cls.asesino,wp=CAT.weapon[ch
   const DS=DISC[ch.disc]||DISC.libre;for(const k in DS.m){if(k==='range')continue;if(MUL.includes(k))M[k]*=DS.m[k];else M[k]+=DS.m[k]}
   const hg=ch.hgt||1,bl=ch.bld||1;M.speed*=Math.pow(bl,-.35)*Math.pow(hg,-.2);M.weight+=(bl-1)*.6+(hg-1)*.3;M.dmg*=1+(bl-1)*.18;
     if(cl.pwr)M.pwr*=cl.pwr;if(cl.heal)M.heal*=cl.heal;if(cl.cdr)M.cdr*=cl.cdr;M.block+=(cl.block||0)+(wp.block||0);M.block=Math.min(.85,M.block);
-  const ranged=!!wp.ranged,combo=ranged?[['jabW','jab'],['crossW','cross'],wp.ranged==='orb'?['hadoW','hado']:['upW','jab']]:DS.combo;
+  const ranged=!!wp.ranged,combo=ranged?[['jabW','jab'],['crossW','cross'],wp.ranged==='orb'?['hadoW','hado']:['upW','jab']]:(GRIP_COMBO[WGRIP[ch.weapon]]||DS.combo);
   return {name:ch.name||'Peleador',role:cl.n+' · '+DS.n+' · '+wp.n,speed:cl.speed*M.speed*({fem:1.03,garnacho:1.04,angel:1.08}[ch.body]||1),weight:cl.weight*({murillo:1.12,fem:.92,garnacho:.95,angel:.84}[ch.body]||1)+M.weight,
     atk:{range:wp.range*(DS.m.range||1)*(.9+.1*hg),dmg:8.5*cl.dmg*wp.dmg*M.dmg,kb:cl.kb*wp.kb*M.kb,cd:.36*cl.cd*wp.cd*M.atkcd,ranged:wp.ranged,multi:wp.multi,boom:wp.boom,lifesteal:wp.lifesteal||0},
     combo,mods:M,cls:ch.cls,pas:ch.pas||[],sp:ch.sp,pw:ch.pw,dp:ch.dp,cu:ch.cu,weapon:ch.weapon};}
@@ -2556,8 +2570,32 @@ function feetPieces(M,ch){const f=ch.feet;
     else if(f==='botasLigeras')piece(new THREE.TorusGeometry(7.2,1,6,16),0x3a2a1e,s.sh,[0,-30,0],[Math.PI/2,0,0],null,.4);
   }
 }
+// ---------- cómo se agarra cada arma: guardia y golpes propios ----------
+const WGRIP={dagas:'dagger',espadaEscudo:'sword1',espadaLarga:'sword2',martillo:'sword2',guadana:'sword2',lanza:'spear',baston:'staff2',baculo:'wand',baculoArcano:'wand',cetro:'wand',arco:'bow',arcoElfico:'bow'};
+const GRIP_GUARD={
+  dagger:{aFu:1.0,aFf:1.9,aFx:.25,aNu:.75,aNf:2.1,aNx:.3,wrF:0,wrN:0},
+  sword1:{aFu:.62,aFf:.45,aFx:.18,wrF:0,aNu:.95,aNf:1.25,aNx:.55,wrN:0},
+  sword2:{aFu:.62,aFf:.5,aFx:.55,wrF:0,aNu:.55,aNf:.62,aNx:.75,wrN:0},
+  spear:{aFu:.95,aFf:.55,aFx:.12,wrF:0,aNu:.15,aNf:1.25,aNx:.35,wrN:0},
+  staff2:{aFu:.9,aFf:.6,aFx:.2,wrF:0,aNu:.35,aNf:1.15,aNx:.45,wrN:0},
+  wand:{aFu:.32,aFf:.95,aFx:.15,wrF:0,aNu:1.05,aNf:.75,aNx:.2,wrN:0},
+  bow:null};
+const GRIP_KEYS=['aFu','aFf','aFx','aNu','aNf','aNx','wrF','wrN'];
+{const PZ=DOJO.PZ,b=o=>({...PZ.guard,...o}),S1={aNu:.95,aNf:1.25,aNx:.55,wrN:0},two=o=>({...o,aNu:o.aFu-.08,aNf:o.aFf+.12,aNx:.75,aFx:Math.max(.45,o.aFx||0)});
+  const sw={swHighW:{aFu:2.7,aFf:1.3,aFx:.1,sy:-.45,hy:-.25,sp:.05,wrF:0},swHigh:{aFu:1.15,aFf:.05,aFx:.2,sy:.12,hy:.1,sp:-.25,lFt:.5,lFs:-.6,wrF:0},
+    swSideW:{aFu:1.4,aFf:.4,aFx:-.7,sy:-.7,hy:-.35,wrF:0},swSide:{aFu:1.45,aFf:.1,aFx:.9,sy:.4,hy:.2,sp:-.15,wrF:0},
+    swThrW:{aFu:.25,aFf:.25,aFx:-.35,sy:-.55,hy:-.2,sp:-.1,wrF:0},swThr:{aFu:2.2,aFf:.1,aFx:.3,sy:.3,hy:.12,sp:.05,lFt:.6,lFs:-.7,wrF:0}};
+  for(const k in sw){PZ[k]=b({...sw[k],...S1});PZ[k+'2']=b(two(sw[k]))}
+  Object.assign(PZ,{spThrW:b({aFu:.55,aFf:1.25,aFx:.12,aNu:.05,aNf:1.5,aNx:.3,sy:-.55,sp:.05,wrF:0,wrN:0}),spThr:b({aFu:1.78,aFf:0,aFx:.12,aNu:1.05,aNf:.55,aNx:.35,sy:.08,hy:.05,sp:-.1,lFt:.65,lFs:-.75,wrF:0,wrN:0}),
+    spSweepW:b({aFu:1.0,aFf:.5,aFx:-.6,aNu:.3,aNf:1.2,aNx:.35,sy:-.9,hy:-.5,wrF:0,wrN:0}),spSweep:b({aFu:1.1,aFf:.3,aFx:.9,aNu:.5,aNf:1.0,aNx:.4,sy:.4,hy:.2,sp:-.15,wrF:0,wrN:0}),
+    stOverW:b({aFu:2.6,aFf:.9,aFx:.2,aNu:2.4,aNf:1.0,aNx:.4,sy:-.2,sp:.1,wrF:0,wrN:0}),stOver:b({aFu:1.2,aFf:.15,aFx:.2,aNu:1.0,aNf:.45,aNx:.45,sp:-.3,sy:.08,hy:.05,lFt:.55,lFs:-.65,wrF:0,wrN:0})});}
+const GRIP_COMBO={sword1:[['swHighW','swHigh'],['swSideW','swSide'],['swThrW','swThr']],sword2:[['swSideW2','swSide2'],['swThrW2','swThr2'],['swHighW2','swHigh2']],
+  spear:[['spThrW','spThr'],['spThrW','spThr'],['spSweepW','spSweep']],staff2:[['spThrW','spThr'],['spSweepW','spSweep'],['stOverW','stOver']]};
+const CLS_FX={novato:0xffd27a,asesino:0xb46bff,caballero:0xffc94a,mago:0x5aa8ff,monje:0xff9a3a,arquero:0x7dff9a,sabio:0xfff2a0};
+const HIT_LV=s=>['lowkick','sweep','cpoke'].includes(s)?'low':['bodyjab','bodykick','teep','knee','bodycross','shovel','hb','spThr','swThr','swThr2'].includes(s)?'mid':'high';
 function weaponModel(M,w){const hf=M.arm.f.hand,hn=M.arm.n.hand;
-  const mk=(hand,build)=>{const g=new THREE.Group();hand.add(g);g.position.set(-1,0,0);build(g);g.rotation.set(0,0,-Math.PI/2);return g};
+  const gr=WGRIP[w],rz=gr==='dagger'?Math.PI/2:gr==='spear'||gr==='staff2'?Math.PI:-Math.PI/2;
+  const mk=(hand,build)=>{const g=new THREE.Group();hand.add(g);g.position.set(-1,0,0);build(g);g.rotation.set(0,0,rz);return g};
   const dagger=g=>{piece(new THREE.CylinderGeometry(1.4,1.4,9,8),LEATHER,g,[0,0,0]);piece(DOJO.rbGeo(2,2,9,.5),0x9ea4ac,g,[0,5,0],null,null,.6,{metal:1});
     piece(DOJO.rbGeo(1,20,3.4,.4),BLADE,g,[0,15.5,0],null,null,.6,{metal:1});piece(new THREE.ConeGeometry(1.9,6,4),BLADE,g,[0,28,0],[0,Math.PI/4,0],[.45,1,1],.6,{metal:1})};
   const sword=(g,len)=>{piece(new THREE.CylinderGeometry(1.5,1.5,11,8),LEATHER,g,[0,0,0]);piece(DOJO.rbGeo(2.4,2.4,13,.6),GOLD,g,[0,6.5,0],null,null,.6,{metal:1});
@@ -2656,7 +2694,9 @@ function cpuInput(p){
 }
 function attackPose(p,G){const a=p.atk,t=ATK_T-p.poseT,PZ=DOJO.PZ,mixP=DOJO.mixP,ease=DOJO.ease;
   if(a.air)return mixP(G,PZ[a.air]||G,ease(Math.min(1,t/.08)));
-  const W=DOJO.relP(p.f,PZ[a.w])||G,S=DOJO.relP(p.f,PZ[a.s])||G;
+  let W=DOJO.relP(p.f,PZ[a.w])||G,S=DOJO.relP(p.f,PZ[a.s])||G;const gr=WGRIP[p.ch.weapon];
+  if(GRIP_COMBO[gr]&&!a.sp){W={...W};S={...S};for(const k of GRIP_KEYS){if(PZ[a.w]&&PZ[a.w][k]!=null)W[k]=PZ[a.w][k];if(PZ[a.s]&&PZ[a.s][k]!=null)S[k]=PZ[a.s][k]}}
+  if(gr==='dagger'){W={...W,wrF:-1.5,wrN:-1.5};S={...S,wrF:-1.5,wrN:-1.5}}
   if(t<.08)return mixP(G,W,ease(Math.max(0,t)/.08));
   if(t<.2)return mixP(W,S,ease(Math.min(1,(t-.08)/.05)));
   return mixP(S,G,ease(Math.min(1,(t-.2)/(ATK_T-.2))));}
@@ -2695,15 +2735,16 @@ function stepPlayer(p,dt,t){
   if(p.hitT>=0){p.hitT-=dt;if(p.hitT<0)resolveAttack(p)}
   const cur=groundAt(p.x,p.z);const inWater=MAP.id==='cripta'&&cur!==null&&cur<-.2&&p.y<-.2;
   if(MAP.lava&&!p.dead&&p.y<-.15&&MAP.lava(p.x,p.z)){p.pct+=6*dt;p.tint=.1;p.lavaT=(p.lavaT||0)-dt;if(p.lavaT<=0&&p.ground){p.lavaT=.7;p.vy=7;p.ground=false;spark(p.x,p.y+.3,p.z,0xff7a1a,.8);updateHud()}}
-  let sp=p.C.speed*(inWater?.55:1)*(p.def?.3:1)*(p.poseT>0?.35:1)*(B&&B.speed||1)*pbv(p,'spd')*(p.burT>0?1.6:1)*(p.engaged&&(mx*p.dir.x+mz*p.dir.z)<-.3?.75:1);
+  let sp=p.C.speed*(inWater?.55:1)*(p.def?.3:1)*(p.poseT>0?.35:1)*(B&&B.speed||1)*pbv(p,'spd')*(p.burT>0?1.6:1)*(p.engaged&&(mx*p.dir.x+mz*p.dir.z)<-.3?.58:1)*(p.stun>0?.2:1);
+  {const ac=(p.ground?11:4)/Math.max(.7,p.C.weight);p.mvx2=(p.mvx2||0)+(mx*sp-(p.mvx2||0))*Math.min(1,dt*ac);p.mvz2=(p.mvz2||0)+(mz*sp-(p.mvz2||0))*Math.min(1,dt*ac)}
   p.walk=(mx||mz)?1:0;
-  const fr=p.ground?Math.exp(-7*dt):Math.exp(-1.1*dt);p.vx*=fr;p.vz*=fr;
+  const fr=p.ground?Math.exp(-9.5*dt):Math.exp(-1.1*dt);p.vx*=fr;p.vz*=fr;
   const wx=MAP.wind&&p.y>.8?MAP.wind.x:0,wz=MAP.wind&&p.y>.8?MAP.wind.z:0;
   p.blocked=false;
   const tryAxis=(dx,dz,axis)=>{if(!dx&&!dz)return;const nx=p.x+dx,nz=p.z+dz;const g=groundAt(nx+Math.sign(dx)*.26,nz+Math.sign(dz)*.26);
     if(g!==null&&g>p.y+STEP){p.blocked=true;if(axis==='x')p.vx*=-.3;else p.vz*=-.3;return}p.x=nx;p.z=nz;
     const g2=groundAt(p.x,p.z);if(p.ground&&g2!==null&&g2>p.y&&g2-p.y<=STEP)p.y=g2};
-  tryAxis((mx*sp+p.vx+wx)*dt,0,'x');tryAxis(0,(mz*sp+p.vz+wz)*dt,'z');
+  tryAxis((p.mvx2+p.vx+wx)*dt,0,'x');tryAxis(0,(p.mvz2+p.vz+wz)*dt,'z');if(MAP.ropeHit)MAP.ropeHit(p,dt);
   if(ctrl&&inp.jump&&p.ground&&!p.jh&&!p.def){p.vy=JUMP*(inWater?.8:1)*pbv(p,'jmp');p.ground=false}p.jh=inp.jump;
   const prevY=p.y;p.vy-=GRAV*dt;p.y+=p.vy*dt;
   let sup=groundAt(p.x,p.z);sup=sup===null?-Infinity:sup;
@@ -2723,11 +2764,14 @@ function drawPlayer(p,dt,t){
   if(f.walking)f.stepT=(f.stepT||0)+dt*2.4;
   p.ring.position.set(p.x,(groundAt(p.x,p.z)??p.y)+.03,p.z);p.ring.material.opacity+=((p.engaged?.55:.14)-p.ring.material.opacity)*Math.min(1,dt*6);p.ring.visible=game.state!=='menu'&&!p.dead&&p.y>-3;
   f.vx=f.walking?3:0;f.facing=1;f.vy=-p.vy*(16/JUMP);
-  f.blocking=p.def;f.blockstun=0;f.hitstun=p.stun>0?Math.ceil(p.stun*60):0;f.hitLv=p.pct>80?'high':'mid';
+  f.blocking=p.def;f.blockstun=0;f.hitstun=p.stun>0?Math.ceil(p.stun*60):0;f.hitLv=p.hitLv||'mid';
   f.victory=0;f.lose=0;
   if(p.dead){f.down=40;f.downT=(f.downT||0)+1}else f.down=0;
   const G=DOJO.guardOf(f);
   let tgt=(p.poseT>0&&p.atk&&!p.dead&&p.stun<=0)?attackPose(p,G):DOJO.pose3(f);
+  {const GG=GRIP_GUARD[WGRIP[p.ch.weapon]];if(GG&&!(p.poseT>0&&p.atk)&&!p.dead&&!(p.stun>0)&&!p.def){tgt={...tgt};for(const k of GRIP_KEYS)tgt[k]=GG[k];if(f.walking){const sw=Math.sin((f.stepT||0)*Math.PI*2)*.08;tgt.aFu+=sw;tgt.aNu-=sw}}}
+  if(p.recoil){const rc=p.recoil;rc.t+=dt;const k=Math.max(0,1-rc.t/.42),e=Math.sin(Math.min(1,rc.t/.1)*Math.PI/2)*k*rc.k;
+    if(k<=0)p.recoil=null;else{tgt={...tgt};const fr=(p.dir.x*rc.dx+p.dir.z*rc.dz);tgt.sp=(tgt.sp||0)+e*(fr>-.2?.55:-.4)*(rc.lv==='mid'?-1.1:1);tgt.hd=(tgt.hd||0)+e*(rc.lv==='high'?.6:.2);tgt.sy=(tgt.sy||0)+e*.35*rc.tw;tgt.by=(tgt.by||0)-e*(rc.lv==='low'?6:2)}}
   if(!(p.poseT>0)&&!p.dead&&(p.emoteT>0||p.taunt>0||(game.state==='over'&&game.winner===p))){const E=EMOTES[p.ch.emote]||EMOTES.saludo;tgt={...G,...E.p}}
   tgt={...tgt};tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;
   if(!M.cur)M.cur={...tgt};
@@ -2770,9 +2814,14 @@ function hit(a,o,dx,dz,A,fromNet){if(game.online&&!fromNet){if(a&&a.remote)retur
   A.dmg*=o.C.mods.take;A.dmg*=pbv(a,'dmg')*pbv(o,'take')*(lowOn(a)?1.25:1)*(lowOn(o)?.8:1);if(a.critNext){A.dmg*=1.6;a.critNext=false;floatTxt(a,'¡CRÍTICO!',0xb46bff)}const arm=o.armorT>0;if(arm){A.dmg*=.8;A.kb*=.3}o.noHit=0;if(o.C.mods.take<1)A.kb*=.5+o.C.mods.take*.5;const blk=o.C.mods.block||0;
   const hx=o.x-dx*.2,hz=o.z-dz*.2,hy=o.y+1.4;
   const facing=(o.dir.x*-dx+o.dir.z*-dz)>-.3;
-  if(o.def&&facing){if(blockPassives(a,o,dx,dz,A))return;o.pct+=A.dmg*.15*(1-blk);o.vx+=dx*2*(1-blk);o.vz+=dz*2*(1-blk);spark(hx,hy,hz,0x8fd8ff,.9);shake(.06);updateHud();return}
-  o.pct+=A.dmg;onHitPassives(a,o,A);if(A.steal&&a.C.atk.lifesteal){a.pct=Math.max(0,a.pct-A.dmg*a.C.atk.lifesteal);spark(a.x,a.y+1.6,a.z,0xfff2a0,.4)}const f=(3+o.pct*.085*A.kb)/o.C.weight;o.vx=dx*f;o.vz=dz*f;o.vy=Math.max(o.vy,(3+o.pct*.045*A.kb)/o.C.weight);o.ground=false;
-  if(!arm){o.stun=.2+o.pct*.004;o.poseT=0;o.hitT=-1}else spark(o.x,o.y+1.4,o.z,0xffc94a,.8);o.tint=.15;
+  if(o.def&&facing){if(blockPassives(a,o,dx,dz,A))return;o.pct+=A.dmg*.15*(1-blk);o.vx+=dx*1.1*(1-blk);o.vz+=dz*1.1*(1-blk);if(o.recoil==null)o.recoil={dx,dz,k:.35,t:0,lv:'high',tw:0};spark(hx,hy,hz,0x8fd8ff,.9);shake(.06);updateHud();return}
+  o.pct+=A.dmg;onHitPassives(a,o,A);if(A.steal&&a.C.atk.lifesteal){a.pct=Math.max(0,a.pct-A.dmg*a.C.atk.lifesteal);spark(a.x,a.y+1.6,a.z,0xfff2a0,.4)}const Wt=o.C.weight*(o.ground?1.3:1),f=(1.5+o.pct*.03)*A.kb/Wt;o.vx=o.vx*.25+dx*f;o.vz=o.vz*.25+dz*f;
+  const lift=o.pct>85&&A.kb>1.15?(o.pct-85)*.022*A.kb/Wt:0;if(lift>.4){o.vy=Math.max(o.vy,1.4+lift);o.ground=false}
+  const as=a&&a.atk&&a.atk.s;o.hitLv=a&&a.atk&&a.atk.sp?'high':HIT_LV(as);o.recoil={dx,dz,k:Math.min(1.5,.45+A.dmg*.045+A.kb*.3),t:0,lv:o.hitLv,tw:(as&&/hook|Side|Sweep|spin/.test(as))?(R()<.5?-1:1):0};
+  {const gr=a&&a.ch&&WGRIP[a.ch.weapon],blade=gr==='dagger'||gr==='sword1'||gr==='sword2'||gr==='spear',magic=gr==='staff2'||gr==='wand'||(a&&a.atk&&a.atk.sp),cc=a&&CLS_FX[a.C.cls]||0xffd27a;
+   if(magic){shockwave(hx,hy-1.2,hz,cc,1.6+A.kb*.6);for(let i=0;i<6;i++)spark(hx+(R()-.5)*.6,hy+(R()-.5)*.6,hz+(R()-.5)*.6,cc,.5)}
+   else if(blade){for(let i=0;i<4;i++)spark(hx+(R()-.5)*.5,hy+(R()-.5)*.7,hz+(R()-.5)*.5,0xe8f2ff,.45)}}
+  if(!arm){o.stun=Math.min(.6,.24+A.dmg*.011+o.pct*.0015);o.poseT=0;o.hitT=-1}else spark(o.x,o.y+1.4,o.z,0xffc94a,.8);o.tint=.15;
   spark(hx,hy,hz,0xffd27a,1.1+o.pct*.004);shake(Math.min(.35,.1+o.pct*.002));updateHud()}
 
 // ---------- SP, dopas pasivas, dopas activas nuevas, burlas ----------
@@ -2843,7 +2892,7 @@ function shoot(p,a,tex,sc,spd,life,A,boom){const s=new THREE.Sprite(new THREE.Sp
   const x=p.x+Math.cos(a)*.6,z=p.z+Math.sin(a)*.6,y=p.y+1.3;s.position.set(x,y,z);scene.add(s);projs.push({s,owner:p,x,y,z,dx:Math.cos(a),dz:Math.sin(a),spd,life,A,boom,spin:tex===T_fire})}
 function ringHit(p,r,A,col){shockwave(p.x,p.y,p.z,col,r*2);const o=players[1-p.i];if(o&&!o.dead){const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d<r&&Math.abs(o.y-p.y)<1.4)hit(p,o,dx||1,dz,A)}}
 const PW=p=>p.C.mods.pwr,CDR=p=>p.C.mods.cdr;
-function useSpecial(p){const id=p.C.sp,S=CAT.sp[id];p.spCd=S.cd*CDR(p);p.combo=2;p.comboT=0;aimAt(p,8);p.poseT=ATK_T;p.hitT=.14;floatTxt(p,S.n,0xffe2a8,.9);const k=PW(p);
+function useSpecial(p){const id=p.C.sp,S=CAT.sp[id];aura(p,CLS_FX[p.C.cls]||0xffd27a,.55);p.spCd=S.cd*CDR(p);p.combo=2;p.comboT=0;aimAt(p,8);p.poseT=ATK_T;p.hitT=.14;floatTxt(p,S.n,0xffe2a8,.9);const k=PW(p);
   if(id==='pasoSombrio'){p.atk={w:'crossW',s:'cross',n:2,sp:1,mul:1.7*k,kbm:1.9,range:1.6};p.vx=p.dir.x*17;p.vz=p.dir.z*17;p.inv=Math.max(p.inv,.3);p.spDash=.3;p.dashCol=0xb46bff}
   else if(id==='punoTrueno'){p.atk={w:'bolW',s:'bolado',n:2,sp:1,mul:1.7*k,kbm:1.9,range:1.9,wave:0xffc94a};p.poseT=ATK_T+.15;p.hitT=.25}
   else if(id==='giroAcero'){p.atk={w:'spinW',s:'spin',n:2,sp:1,mul:1.4*k,kbm:1.6,range:2.1,radial:true};p.hitT=.16}
@@ -2852,7 +2901,7 @@ function useSpecial(p){const id=p.C.sp,S=CAT.sp[id];p.spCd=S.cd*CDR(p);p.combo=2
   else if(id==='luzSagrada'){p.atk={w:'hadoW',s:'hado',n:2,sp:1};p.hitT=-1;ringHit(p,2.3,{dmg:8*k,kb:1.25},0xfff2a0);p.pct=Math.max(0,p.pct-10*p.C.mods.heal);for(let i=0;i<10;i++)spark(p.x+(R()-.5),p.y+R()*2.2,p.z+(R()-.5),0xfff2a0,.5)}
   else{p.atk={w:'crossW',s:'cross',n:2,sp:1,mul:1.5*k,kbm:1.5,range:1.6};p.vx=p.dir.x*12;p.vz=p.dir.z*12;p.spDash=.22;p.dashCol=0xffd27a}
   updateHud()}
-function usePower(p){const id=p.C.pw,S=CAT.pw[id];p.pwCd=S.cd*CDR(p);aimAt(p,9);p.atk={w:'crossW',s:'smash',n:1,sp:1};p.poseT=ATK_T;p.hitT=-1;floatTxt(p,S.n,0xffe2a8,.9);
+function usePower(p){const id=p.C.pw,S=CAT.pw[id];aura(p,CLS_FX[p.C.cls]||0xffd27a,.7);p.pwCd=S.cd*CDR(p);aimAt(p,9);p.atk={w:'crossW',s:'smash',n:1,sp:1};p.poseT=ATK_T;p.hitT=-1;floatTxt(p,S.n,0xffe2a8,.9);
   const a0=Math.atan2(p.dir.z,p.dir.x),k=PW(p);
   if(id==='dagasSombrias'){for(const da of [-.22,0,.22])shoot(p,a0+da,T_dag,[1.1,.32,1],14,.55,{dmg:5*k,kb:.6})}
   else if(id==='bolaFuego'){p.atk={w:'hadoW',s:'hado',n:1,sp:1};shoot(p,a0,T_fire,[.9,.9,1],9,1.1,{dmg:10*k,kb:1.25},1)}
@@ -2938,7 +2987,7 @@ function rematch(){if(game.online){if(NET.host)netStart();else toast('El anfitri
 function endGame(w){game.state='over';game.winner=w;const o=document.getElementById('over');
   o.querySelector('h2').innerHTML=game.online?(w.remote?'Gana '+w.C.name:'¡GANASTE!'):'¡GANA '+(w.cpu?'CPU':'P'+(w.i+1))+'!';o.querySelector('h2').style.color=PCOL[w.i];
   o.querySelector('p').textContent=w.C.name+' se queda con '+MAP.name+'. Tiempo de la pelea: '+fmtTime(game.matchSec)+' · llevas '+save.pts+' puntos.';o.classList.add('show')}
-window.__dbg={keys,get FLOATS(){return FLOATS},get CHARGES(){return CHARGES},thumbRender:(a,b)=>thumbRender(a,b),get TH(){return TH},hit:(...a)=>hit(...a),weaponShot:(...a)=>weaponShot(...a),get projs(){return projs},get touch(){return typeof TOUCH!=='undefined'?TOUCH:null},get players(){return players},game,save,get nfx(){return fx.length},selectMap,startGame,openMenu:()=>openMenu(),get MAP(){return MAP},spawnChest,openChest};
+window.__dbg={keys,poseShot:(a,b,c)=>poseShot(a,b,(typeof c==='string'?undefined:c)),PZ:DOJO.PZ,get FLOATS(){return FLOATS},get CHARGES(){return CHARGES},thumbRender:(a,b)=>thumbRender(a,b),get TH(){return TH},hit:(...a)=>hit(...a),weaponShot:(...a)=>weaponShot(...a),get projs(){return projs},get touch(){return typeof TOUCH!=='undefined'?TOUCH:null},get players(){return players},game,save,get nfx(){return fx.length},selectMap,startGame,openMenu:(s)=>openMenu(s),get CREATE(){return CREATE},refreshPreview:()=>refreshPreview(),demoCombo:()=>demoCombo(),apAt:(n,t)=>{const p=previewP;const c=p.C.combo[n];p.atk={w:c[0],s:c[1],n};p.poseT=ATK_T-t;const G=DOJO.guardOf(p.f);const r=attackPose(p,G);p.poseT=0;return r},guardP:()=>{const p=previewP;return DOJO.guardOf(p.f)},get previewP(){return previewP},get MAP(){return MAP},spawnChest,openChest};
 
 // ===================== MENÚ DE INICIO, CREADOR, TIENDA, COFRES Y APOYO =====================
 let previewP=null;
@@ -3002,6 +3051,11 @@ function thumbRender(cat,id){thumbInit();const ch=thumbChar(cat,id),def=defFrom(
   const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),hh=Math.max(sz.x,sz.y,sz.z)*.62+.04;
   TH.cam.left=-hh;TH.cam.right=hh;TH.cam.top=hh;TH.cam.bottom=-hh;TH.cam.updateProjectionMatrix();TH.cam.position.set(c.x+5,c.y+1.6,c.z+3.5);TH.cam.lookAt(c);
   TH.r.render(TH.scene,TH.cam);const url=TH.r.domElement.toDataURL('image/png');TH.scene.remove(w);return url}
+function poseShot(ch,pose,yaw){thumbInit();TH.r.setSize(220,260);const def=defFrom(ch);const M=DOJO.r3Build(def);dressModel(M,def);for(const m of M.mats)m.toneMapped=false;
+  const w=new THREE.Group();w.add(M.root);M.root.visible=true;w.scale.setScalar(MSCALE);TH.scene.add(w);const G={...DOJO.guardOf({def}),...(pose||{})};G.hw=0;G.by=G.by||0;DOJO.r3Apply(M,G);
+  w.rotation.y=yaw??-.55;w.updateMatrixWorld(true);const box=new THREE.Box3().expandByObject(w);const c=box.getCenter(new THREE.Vector3()),hh=1.45;
+  TH.cam.left=-hh*220/260;TH.cam.right=hh*220/260;TH.cam.top=hh;TH.cam.bottom=-hh;TH.cam.updateProjectionMatrix();TH.cam.position.set(c.x+5,c.y+1.6,c.z+3.5);TH.cam.lookAt(c);
+  TH.r.render(TH.scene,TH.cam);const url=TH.r.domElement.toDataURL('image/png');TH.scene.remove(w);TH.r.setSize(104,104);return url}
 function thumbPump(){if(!TH.q.length)return;const t0=performance.now();while(TH.q.length&&performance.now()-t0<14){const [cat,id,k]=TH.q.shift();
   try{TH.cache[k]=thumbRender(cat,id)}catch(e){TH.cache[k]=iconURL('❔','#888')}delete TH.wait[k];
   document.querySelectorAll('img[data-tk="'+CSS.escape(k)+'"]').forEach(im=>{im.src=TH.cache[k];im.classList.add('ok')});break}}
