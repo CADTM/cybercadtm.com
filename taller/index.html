@@ -265,6 +265,23 @@
       .smart-note{ background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px;
         padding:12px 14px; margin:12px 0 0; font-size:.98rem; }
       .smart-note b{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:1.05rem; }
+      .detail-panel{ background:var(--surface2); border:1.5px solid var(--amber); border-radius:14px; padding:14px; margin-top:12px; }
+      .detail-panel[hidden]{ display:none; }
+      .detail-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .detail-head b{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:1.2rem; }
+      .detail-close{ min-height:44px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--ink); background:var(--ink); color:var(--bg);
+        font-family:"Barlow",sans-serif; font-weight:700; font-size:.98rem; cursor:pointer; }
+      .detail-close:focus-visible{ outline:3px solid var(--amber); outline-offset:2px; }
+      .detail-desc{ margin:8px 0 12px; color:var(--ink2); font-size:.97rem; }
+      .detail-conns{ display:grid; gap:8px; }
+      @media (min-width:760px){ .detail-conns{ grid-template-columns:1fr 1fr; } }
+      .detail-conn{ display:flex; align-items:flex-start; gap:10px; width:100%; min-height:48px; text-align:left; padding:10px 12px;
+        border-radius:12px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+        font-family:"Barlow",sans-serif; font-size:.96rem; line-height:1.35; cursor:pointer; }
+      .detail-conn[aria-pressed="true"]{ border-color:var(--amber); box-shadow:0 0 0 1.5px var(--amber); }
+      .detail-conn:focus-visible{ outline:3px solid var(--amber); outline-offset:2px; }
+      .detail-dot{ width:14px; height:14px; border-radius:50%; flex:none; margin-top:3px; border:1px solid var(--line); }
+      .detail-hint{ margin:10px 0 0; color:var(--ink2); font-size:.93rem; }
 
 
       /* Secciones reducidas: acordeones que se abren al tocar el título */
@@ -384,100 +401,123 @@
       <section class="block acc" id="luces-gps">
         <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="luces-gps-body"><span class="acc-title">Instalación: tiras LED + pantalla GPS</span><span class="acc-hint">Toca para abrir</span><span class="acc-chev" aria-hidden="true">›</span></button></h2>
         <div class="acc-body" id="luces-gps-body"><div class="acc-inner"><div class="acc-pad">
-        <p class="sub">El sistema completo para agregarle a tu Razzer las <b>tiras LED 12V</b> (por lo pronto tiras; el mismo sistema sirve para otro tipo de luz LED) y la pantalla con GPS: las tiras con <b>relay</b> para no cargar el interruptor ni el arnés original, y la pantalla alimentada por la <b>llave (ACC)</b> para que apague sola al quitarla y no te descargue la batería. Abajo, el <b>mapa interactivo de cableado</b> funciona sin estar montado, como en un banco de pruebas, con el paso de corriente animado.</p>
+        <p class="sub">El sistema completo para agregarle a tu Razzer las <b>tiras LED 12V</b> (por lo pronto tiras; el mismo sistema sirve para otro tipo de luz LED) y la pantalla con GPS, alimentado por tu <b>paquete auxiliar de litio 3S2P</b> armado con tus <b>6 celdas 18650</b>: la batería de la moto ya no alimenta los accesorios, así nunca te quedas sin arranque por una luz olvidada. La <b>llave (ACC)</b> ya no alimenta: solo da la <b>señal de encendido</b>, para que todo prenda y apague con la llave. Abajo, el <b>mapa interactivo de cableado</b> funciona sin estar montado, como en un banco de pruebas, con el paso de corriente animado.</p>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Tu paquete de litio 3S2P (6 celdas 18650)</h3>
+          <ul>
+            <li><b>Armado 3S2P:</b> 3 grupos en serie de 2 celdas en paralelo. <b>11.1V nominal, 12.6V cargado</b> y corte por bajo voltaje del BMS de aprox. <b>9V</b>: justo lo que piden las tiras, la pantalla y el regulador del ESP32.</li>
+            <li><b>Capacidad según tus celdas:</b> por ejemplo, si son de 2,600 mAh, el paquete da <b>5.2Ah, unos 58 Wh</b>: como <b>2 horas con todo encendido</b> (tiras + pantalla + ESP32, aprox. 25W). La autonomía exacta depende de los mAh que digan tus celdas.</li>
+            <li><b>BMS 3S con balanceo, obligatorio:</b> protege de sobrecarga, descarga profunda y cortos, y balancea los 3 grupos con sus cables <b>B−, B1, B2 y B+</b>. Sin BMS no se arma el paquete.</li>
+            <li><b>Fusible general</b> pegado al paquete e <b>interruptor general</b>: de ahí salen las ramas de siempre (fusible 5A → relay → tiras, y pantalla con fusible 3–5A).</li>
+            <li><b>Carga:</b> con <b>cargador de litio de 12.6V</b> dedicado, o con un módulo <b>DC-DC cargador</b> desde la moto solo con el motor encendido y corriente limitada. <b>Nunca directo al alternador y nunca en paralelo con la batería de la moto.</b></li>
+            <li><b>Montaje:</b> en <b>caja sellada bajo el asiento</b>, lejos del calor del motor y del escape, con el fusible general pegado al paquete.</li>
+          </ul>
+        </div>
         <div class="cols">
           <div class="card">
             <h3>Diagrama de conexión</h3>
             <div class="wiring-wrap">
-              <svg class="wiring" viewBox="0 0 400 486" role="img" aria-label="Diagrama de conexión: el borne positivo de la batería va con fusible de 5 amperes al pin 30 del relay; el pin 87 alimenta el positivo de las tiras LED; el interruptor recibe señal ACC de la llave y la manda al pin 86 del relay; el pin 85, el negativo de las tiras y el negativo de la pantalla van a tierra común; la pantalla GPS se alimenta del ACC con fusible de 3 a 5 amperes.">
-                <title>Diagrama de conexión de tiras LED y pantalla GPS</title>
+              <svg class="wiring" viewBox="0 0 416 540" role="img" aria-label="Diagrama de conexión: la salida positiva del paquete de litio 3S2P, con sus 6 celdas 18650 y su BMS 3S, pasa por el fusible general y el interruptor general; de ahí una rama va con fusible de 5 amperes al pin 30 del relay y el pin 87 alimenta el positivo de las tiras LED, y otra rama alimenta la pantalla GPS con fusible de 3 a 5 amperes. La llave ACC ya no alimenta: solo da la señal de encendido, con un cable amarillo al interruptor, que la manda al pin 86 del relay, y otro cable amarillo a la pantalla, que la habilita para prender solo con el paquete encendido y la llave en ON. El pin 85, el negativo de las tiras y el negativo de la pantalla regresan a la salida negativa del paquete.">
+                <title>Diagrama de conexión de tiras LED y pantalla GPS con paquete de litio 3S2P</title>
                 <!-- Cables -->
-                <path class="wire wire-red" d="M52 92 V152" />
-                <path class="wire wire-gnd" d="M136 92 H188 V189 a6 6 0 0 1 0 12 V436" />
-                <path class="wire wire-acc" d="M282 92 V152" />
-                <path class="wire wire-acc" d="M364 53 H382 V268 H330" />
-                <path class="wire wire-screen" d="M330 268 V312" />
-                <path class="wire wire-acc" d="M200 195 H176" />
-                <path class="wire wire-out" d="M52 258 V312" />
-                <path class="wire wire-gnd" d="M176 232 H188" />
-                <path class="wire wire-gnd" d="M136 404 V436 M240 404 V436 M96 436 H282" />
+                <path class="wire wire-red" d="M54 98 V108" />
+                <path class="wire wire-red" d="M96 124 H104" />
+                <path class="wire wire-red" d="M146 140 V164 H54 V172" />
+                <path class="wire wire-red" d="M146 164 H346 V172" />
+                <path class="wire wire-red" d="M54 204 V218" />
+                <path class="wire wire-screen" d="M346 204 V340 H330 V372" />
+                <path class="wire wire-acc" d="M300 98 V218" />
+                <path class="wire wire-acc" d="M388 56 H402 V418 H388" />
+                <path class="wire wire-acc" d="M212 261 H188" />
+                <path class="wire wire-out" d="M54 324 V372" />
+                <path class="wire wire-gnd" d="M160 98 H200 V490" />
+                <path class="wire wire-gnd" d="M188 300 H200" />
+                <path class="wire wire-gnd" d="M146 464 V490 M260 464 V490 M100 490 H300" />
                 <!-- Componentes -->
-                <rect class="w-box" x="12" y="14" width="164" height="78" rx="14" />
-                <rect class="w-box" x="200" y="14" width="164" height="78" rx="14" />
-                <rect class="w-box" x="12" y="152" width="164" height="106" rx="14" />
-                <rect class="w-box" x="200" y="152" width="164" height="86" rx="14" />
-                <rect class="w-box" x="12" y="312" width="164" height="92" rx="14" />
-                <rect class="w-box" x="200" y="312" width="164" height="92" rx="14" />
-                <!-- Fusibles en línea -->
-                <rect class="w-fusebox wire-red" x="10" y="106" width="84" height="32" rx="16" />
-                <text class="w-fuse" x="52" y="127" text-anchor="middle">Fusible 5A</text>
-                <rect class="w-fusebox wire-screen" x="282" y="276" width="96" height="32" rx="16" />
-                <text class="w-fuse" x="330" y="297" text-anchor="middle">Fusible 3–5A</text>
-                <!-- Batería y llave -->
-                <text class="w-title" x="94" y="42" text-anchor="middle">BATERÍA 12V</text>
-                <text class="w-sub" x="94" y="62" text-anchor="middle">alimenta las tiras</text>
-                <text class="w-pin fill-red" x="52" y="86" text-anchor="middle">borne +</text>
-                <text class="w-pin" x="136" y="86" text-anchor="middle">borne −</text>
-                <text class="w-title" x="282" y="40" text-anchor="middle">LLAVE (ACC)</text>
-                <text class="w-sub" x="282" y="60" text-anchor="middle">12V solo con llave en ON</text>
-                <text class="w-sub" x="282" y="79" text-anchor="middle">identificar con multímetro</text>
-                <text class="w-pin fill-acc" x="292" y="128">ACC</text>
+                <rect class="w-box" x="12" y="14" width="176" height="84" rx="14" />
+                <rect class="w-box" x="212" y="14" width="176" height="84" rx="14" />
+                <rect class="w-box" x="12" y="218" width="176" height="106" rx="14" />
+                <rect class="w-box" x="212" y="218" width="176" height="86" rx="14" />
+                <rect class="w-box" x="12" y="372" width="176" height="92" rx="14" />
+                <rect class="w-box" x="212" y="372" width="176" height="92" rx="14" />
+                <!-- Fusibles e interruptor general en línea -->
+                <rect class="w-fusebox wire-red" x="12" y="108" width="84" height="32" rx="16" />
+                <text class="w-fuse" x="54" y="129" text-anchor="middle">Fusible gral.</text>
+                <rect class="w-fusebox wire-red" x="104" y="108" width="84" height="32" rx="16" />
+                <text class="w-fuse" x="146" y="129" text-anchor="middle">Int. general</text>
+                <rect class="w-fusebox wire-red" x="12" y="172" width="84" height="32" rx="16" />
+                <text class="w-fuse" x="54" y="193" text-anchor="middle">Fusible 5A</text>
+                <rect class="w-fusebox wire-screen" x="298" y="172" width="96" height="32" rx="16" />
+                <text class="w-fuse" x="346" y="193" text-anchor="middle">Fusible 3–5A</text>
+                <!-- Paquete de litio y llave -->
+                <text class="w-title" x="100" y="38" text-anchor="middle">PAQUETE LITIO 3S2P</text>
+                <text class="w-sub" x="100" y="58" text-anchor="middle">6 celdas 18650 + BMS 3S</text>
+                <text class="w-sub" x="100" y="77" text-anchor="middle">11.1V nom · 12.6V cargado</text>
+                <text class="w-pin fill-red" x="54" y="92" text-anchor="middle">salida +</text>
+                <text class="w-pin" x="146" y="92" text-anchor="middle">salida −</text>
+                <text class="w-title" x="300" y="38" text-anchor="middle">LLAVE (ACC)</text>
+                <text class="w-sub" x="300" y="58" text-anchor="middle">solo señal de encendido</text>
+                <text class="w-sub" x="300" y="77" text-anchor="middle">12V solo con llave en ON</text>
+                <text class="w-pin fill-acc" x="310" y="150">ACC</text>
                 <!-- Relay -->
-                <text class="w-title" x="94" y="178" text-anchor="middle">RELAY 12V 30/40A</text>
-                <text class="w-pin" x="22" y="206">30 · entrada</text>
-                <text class="w-pin" x="166" y="206" text-anchor="end">86 · señal</text>
-                <text class="w-pin" x="22" y="244">87 · salida</text>
-                <text class="w-pin" x="166" y="244" text-anchor="end">85 · tierra</text>
+                <text class="w-title" x="100" y="244" text-anchor="middle">RELAY 12V 30/40A</text>
+                <text class="w-pin" x="22" y="272">30 · entrada</text>
+                <text class="w-pin" x="178" y="272" text-anchor="end">86 · señal</text>
+                <text class="w-pin" x="22" y="310">87 · salida</text>
+                <text class="w-pin" x="178" y="310" text-anchor="end">85 · tierra</text>
                 <!-- Interruptor -->
-                <text class="w-title" x="282" y="178" text-anchor="middle">INTERRUPTOR</text>
-                <text class="w-sub" x="282" y="198" text-anchor="middle">impermeable · en el manillar</text>
-                <text class="w-sub" x="282" y="218" text-anchor="middle">recibe ACC → señal al pin 86</text>
+                <text class="w-title" x="300" y="244" text-anchor="middle">INTERRUPTOR</text>
+                <text class="w-sub" x="300" y="264" text-anchor="middle">impermeable · en el manillar</text>
+                <text class="w-sub" x="300" y="284" text-anchor="middle">señal ACC → pin 86</text>
                 <!-- Luces -->
-                <text class="w-title" x="94" y="338" text-anchor="middle">TIRAS LED 12V</text>
-                <rect x="34" y="352" width="120" height="11" rx="5.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2" />
-                <rect x="34" y="372" width="120" height="11" rx="5.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2" />
-                <circle cx="50" cy="357.5" r="3.2" fill="var(--amber)" /><circle cx="74" cy="357.5" r="3.2" fill="var(--amber)" /><circle cx="98" cy="357.5" r="3.2" fill="var(--amber)" /><circle cx="122" cy="357.5" r="3.2" fill="var(--amber)" /><circle cx="142" cy="357.5" r="3.2" fill="var(--amber)" />
-                <circle cx="50" cy="377.5" r="3.2" fill="var(--amber)" /><circle cx="74" cy="377.5" r="3.2" fill="var(--amber)" /><circle cx="98" cy="377.5" r="3.2" fill="var(--amber)" /><circle cx="122" cy="377.5" r="3.2" fill="var(--amber)" /><circle cx="142" cy="377.5" r="3.2" fill="var(--amber)" />
-                <text class="w-sub" x="94" y="400" text-anchor="middle">tiras · 12V · 10–15W en total</text>
-                <text class="w-pin fill-out" x="38" y="292">+</text>
-                <text class="w-pin fill-gnd" x="146" y="426">−</text>
+                <text class="w-title" x="100" y="398" text-anchor="middle">TIRAS LED 12V</text>
+                <rect x="40" y="412" width="120" height="11" rx="5.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2" />
+                <rect x="40" y="432" width="120" height="11" rx="5.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2" />
+                <circle cx="56" cy="417.5" r="3.2" fill="var(--amber)" /><circle cx="80" cy="417.5" r="3.2" fill="var(--amber)" /><circle cx="104" cy="417.5" r="3.2" fill="var(--amber)" /><circle cx="128" cy="417.5" r="3.2" fill="var(--amber)" /><circle cx="148" cy="417.5" r="3.2" fill="var(--amber)" />
+                <circle cx="56" cy="437.5" r="3.2" fill="var(--amber)" /><circle cx="80" cy="437.5" r="3.2" fill="var(--amber)" /><circle cx="104" cy="437.5" r="3.2" fill="var(--amber)" /><circle cx="128" cy="437.5" r="3.2" fill="var(--amber)" /><circle cx="148" cy="437.5" r="3.2" fill="var(--amber)" />
+                <text class="w-sub" x="100" y="460" text-anchor="middle">tiras · 12V · 10–15W en total</text>
+                <text class="w-pin fill-out" x="44" y="352">+</text>
+                <text class="w-pin fill-gnd" x="152" y="486">−</text>
                 <!-- Pantalla -->
-                <text class="w-title" x="282" y="338" text-anchor="middle">PANTALLA GPS / CarPlay</text>
-                <text class="w-sub" x="282" y="362" text-anchor="middle">impermeable IP65 o más</text>
-                <text class="w-sub" x="282" y="382" text-anchor="middle">prende y apaga con la llave</text>
-                <text class="w-pin fill-screen" x="344" y="338">+</text>
-                <text class="w-pin fill-gnd" x="250" y="426">−</text>
+                <text class="w-title" x="300" y="398" text-anchor="middle">PANTALLA GPS / CarPlay</text>
+                <text class="w-sub" x="300" y="422" text-anchor="middle">alimentada del paquete</text>
+                <text class="w-sub" x="300" y="442" text-anchor="middle">habilitada por señal ACC</text>
+                <text class="w-pin fill-acc" x="404" y="330" text-anchor="middle" transform="rotate(-90 404 330)">señal ACC</text>
+                <text class="w-pin fill-screen" x="340" y="398">+</text>
+                <text class="w-pin fill-gnd" x="266" y="486">−</text>
                 <!-- Bornes y pines -->
-                <circle class="fill-red" cx="52" cy="92" r="5" />
-                <circle class="fill-gnd" cx="136" cy="92" r="5" />
-                <circle class="fill-acc" cx="282" cy="92" r="5" />
-                <circle class="fill-acc" cx="364" cy="53" r="5" />
-                <circle class="fill-red" cx="52" cy="152" r="5" />
-                <circle class="fill-acc" cx="176" cy="195" r="5" />
-                <circle class="fill-acc" cx="200" cy="195" r="5" />
-                <circle class="fill-acc" cx="282" cy="152" r="5" />
-                <circle class="fill-out" cx="52" cy="258" r="5" />
-                <circle class="fill-gnd" cx="176" cy="232" r="5" />
-                <circle class="fill-out" cx="52" cy="312" r="5" />
-                <circle class="fill-screen" cx="330" cy="312" r="5" />
-                <circle class="fill-gnd" cx="188" cy="232" r="4" />
-                <circle class="fill-gnd" cx="136" cy="436" r="4" />
-                <circle class="fill-gnd" cx="188" cy="436" r="4" />
-                <circle class="fill-gnd" cx="240" cy="436" r="4" />
+                <circle class="fill-red" cx="54" cy="98" r="5" />
+                <circle class="fill-gnd" cx="160" cy="98" r="5" />
+                <circle class="fill-acc" cx="300" cy="98" r="5" />
+                <circle class="fill-red" cx="54" cy="218" r="5" />
+                <circle class="fill-acc" cx="188" cy="261" r="5" />
+                <circle class="fill-acc" cx="212" cy="261" r="5" />
+                <circle class="fill-acc" cx="300" cy="218" r="5" />
+                <circle class="fill-acc" cx="388" cy="56" r="5" />
+                <circle class="fill-acc" cx="388" cy="418" r="5" />
+                <circle class="fill-out" cx="54" cy="324" r="5" />
+                <circle class="fill-gnd" cx="188" cy="300" r="5" />
+                <circle class="fill-out" cx="54" cy="372" r="5" />
+                <circle class="fill-screen" cx="330" cy="372" r="5" />
+                <circle class="fill-red" cx="146" cy="164" r="4" />
+                <circle class="fill-gnd" cx="200" cy="300" r="4" />
+                <circle class="fill-gnd" cx="146" cy="490" r="4" />
+                <circle class="fill-gnd" cx="200" cy="490" r="4" />
+                <circle class="fill-gnd" cx="260" cy="490" r="4" />
                 <!-- Tierra común -->
-                <path class="wire wire-gnd" d="M188 436 v8 M174 444 h28 M179 449 h18 M184 454 h8" />
-                <text class="w-pin" x="200" y="478" text-anchor="middle">Tierra común: borne − o chasis limpio</text>
+                <path class="wire wire-gnd" d="M200 490 v8 M186 498 h28 M191 503 h18 M196 508 h8" />
+                <text class="w-pin" x="200" y="532" text-anchor="middle">Tierra común: salida − del paquete</text>
               </svg>
             </div>
             <ul class="legend" aria-label="Leyenda de colores de cable">
-              <li><span class="sw sw-red"></span>Rojo — 12V directo (batería)</li>
-              <li><span class="sw sw-acc"></span>Amarillo — ACC, solo con llave en ON</li>
+              <li><span class="sw sw-red"></span>Rojo — paquete litio → fusible general → interruptor general → ramas</li>
+              <li><span class="sw sw-acc"></span>Amarillo — señal ACC al interruptor y a la pantalla, solo con llave en ON (ya no alimenta)</li>
               <li><span class="sw sw-out"></span>Naranja — salida a las tiras (pin 87)</li>
-              <li><span class="sw sw-screen"></span>Azul — alimentación de la pantalla</li>
-              <li><span class="sw sw-gnd"></span>Negro — tierra</li>
+              <li><span class="sw sw-screen"></span>Azul — alimentación de la pantalla, desde el paquete</li>
+              <li><span class="sw sw-gnd"></span>Negro — tierra, de regreso a la salida − del paquete</li>
             </ul>
             <ul class="pin-list" aria-label="Pines del relay">
-              <li><b>30</b> — entrada de batería, con el fusible de 5A</li>
+              <li><b>30</b> — entrada del paquete de litio, con fusible general, interruptor general y fusible de 5A</li>
               <li><b>87</b> — salida al positivo de las tiras</li>
               <li><b>86</b> — señal que viene del interruptor</li>
               <li><b>85</b> — tierra</li>
@@ -485,29 +525,31 @@
           </div>
           <div class="card install-how">
             <h3>Cómo funciona el sistema</h3>
-            <p><b>Tiras LED:</b> la corriente sale directo de la batería, pasa por el fusible de 5A y por el relay (pines 30 → 87) hasta el positivo de las tiras; el negativo de las tiras va a tierra. Así el interruptor y el arnés original no cargan con la corriente de las tiras. El mismo sistema sirve para otro tipo de luz LED, ajustando el fusible al consumo.</p>
+            <p><b>Paquete de litio:</b> tus 6 celdas 18650 en 3S2P con su <b>BMS 3S con balanceo</b> son la fuente de todo el sistema. La salida + pasa por el <b>fusible general</b> y el <b>interruptor general</b>, y de ahí salen las ramas. La batería de la moto ya no alimenta los accesorios: nunca se descarga la de arranque.</p>
+            <p><b>Tiras LED:</b> la corriente sale del paquete, pasa por el fusible de 5A y por el relay (pines 30 → 87) hasta el positivo de las tiras; el negativo regresa a la salida − del paquete. Así el interruptor y el arnés original no cargan con la corriente de las tiras. El mismo sistema sirve para otro tipo de luz LED, ajustando el fusible al consumo.</p>
             <p><b>Si tus tiras son RGB:</b> llevan su controlador entre el pin 87 del relay y las tiras: el cable naranja alimenta el controlador y de ahí salen los cables a las tiras.</p>
-            <p><b>Interruptor:</b> el impermeable solo manda la señal al relay (pin 86, con el 85 a tierra), y esa señal viene del ACC. Resultado: las tiras solo prenden con la llave en ON, aunque dejes el interruptor encendido.</p>
-            <p><b>Pantalla GPS:</b> se alimenta del ACC con su propio fusible de 3–5A y su negativo a tierra. Prende y apaga con la llave, así no te descarga la batería estacionada.</p>
-            <p><b>ACC</b> es cualquier cable que tenga 12V solo con la llave en ON. Se identifica con el multímetro, no adivinando colores.</p>
-            <div class="alert"><b>Si tu pantalla trae 3 cables</b>Rojo, negro y amarillo: el <b>rojo</b> va a la batería con fusible, el <b>amarillo</b> al ACC y el <b>negro</b> a tierra. En ese caso la alimentación principal viene de la batería y el amarillo solo le dice cuándo prender y apagar con la llave.</div>
+            <p><b>Interruptor:</b> el impermeable solo manda la señal al relay (pin 86, con el 85 a tierra), y esa señal viene del ACC. Resultado: las tiras solo prenden con el <b>paquete encendido, la llave en ON y el interruptor encendido</b>; si falta cualquiera de los tres, no prenden.</p>
+            <p><b>Pantalla GPS:</b> se alimenta del paquete con su propio fusible de 3–5A y su negativo a la salida − del paquete; la <b>señal ACC</b> le dice cuándo prender y apagar con la llave. Con el paquete y la llave encendidos prende; al quitar la llave apaga sola.</p>
+            <p><b>ACC</b> es cualquier cable que tenga 12V solo con la llave en ON. Ahora solo da la señal de encendido, ya no alimenta nada. Se identifica con el multímetro, no adivinando colores.</p>
+            <div class="alert"><b>Si tu pantalla trae 3 cables</b>Rojo, negro y amarillo: el <b>rojo</b> va al paquete de litio con su fusible de 3–5A, el <b>amarillo</b> a la señal ACC y el <b>negro</b> a la salida − del paquete. La alimentación principal viene del paquete y el amarillo solo le dice cuándo prender y apagar con la llave.</div>
           </div>
         </div>
         <div class="card wiring3d-card">
           <h3>Mapa interactivo de cableado 3D (sin la moto)</h3>
-          <p class="note" style="margin:0 0 12px">El sistema eléctrico solo, como en un <b>banco de pruebas</b>: cada pieza en 3D con su etiqueta y cada cable en su color, <b>funcional sin estar montado</b>. Prende y apaga la <b>llave (ACC)</b> y el <b>interruptor</b> y mira el <b>paso de corriente</b> recorriendo los cables. <b>Arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre y su función, y con el <b>despiece</b> separa las piezas para ver cada una.</p>
+          <p class="note" style="margin:0 0 12px">El sistema eléctrico solo, como en un <b>banco de pruebas</b>: cada pieza en 3D con su etiqueta y cada cable en su color, <b>funcional sin estar montado</b>. La fuente es tu <b>paquete de litio 3S2P</b> con sus 6 celdas y su BMS etiquetado. Prende y apaga el <b>paquete litio</b> (interruptor general), la <b>llave (ACC)</b> y el <b>interruptor</b> de las tiras y mira el <b>paso de corriente</b> recorriendo los cables: sin paquete nada fluye; con paquete y llave prende la pantalla; con los tres, el relay activa y prenden las tiras. <b>Arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre y su función, y con el <b>despiece</b> separa las piezas para ver cada una. <b>Al tocar un dispositivo se despliega en detalle</b>, con cada terminal rotulada (entrada o salida, señal y color) y la lista de sus conexiones.</p>
           <div class="sim-controls" role="group" aria-label="Simulación del circuito en banco de pruebas">
+            <button type="button" id="btnPack" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Paquete litio: <b>encendido</b></button>
             <button type="button" id="btnKey" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Llave (ACC): <b>encendida</b></button>
             <button type="button" id="btnSwitch" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Interruptor: <b>encendido</b></button>
           </div>
-          <div class="wiring-state" id="wiringState" aria-live="polite"><b>Llave e interruptor encendidos</b> — El relay se activa y la corriente fluye hasta las tiras LED; la pantalla también va encendida.</div>
+          <div class="wiring-state" id="wiringState" aria-live="polite"><b>Paquete, llave e interruptor encendidos</b> — El relay se activa y la corriente fluye del paquete hasta las tiras LED; la pantalla también va encendida.</div>
           <div class="ana-toggle" role="group" aria-label="Resaltar circuito en el diagrama 3D">
             <button type="button" data-circuit="todo" aria-pressed="true">Todo</button>
             <button type="button" data-circuit="tiras" aria-pressed="false">Tiras</button>
             <button type="button" data-circuit="pantalla" aria-pressed="false">Pantalla</button>
           </div>
           <div class="wiring3d-wrap">
-            <canvas id="wiring3d" aria-label="Mapa interactivo de cableado 3D sin la moto: batería, fusibles, relay, tiras LED, interruptor, toma ACC y pantalla GPS con sus cables de colores y el paso de corriente animado, en un banco de pruebas"></canvas>
+            <canvas id="wiring3d" aria-label="Mapa interactivo de cableado 3D sin la moto: paquete de litio 3S2P con sus 6 celdas 18650 y su BMS, fusible general, interruptor general, fusibles, relay, tiras LED, interruptor, toma ACC de señal y pantalla GPS con sus cables de colores y el paso de corriente animado, en un banco de pruebas"></canvas>
             <div id="wiring3d-error">Tu navegador no pudo mostrar este diagrama 3D. No pasa nada: el diagrama de conexión de arriba trae las mismas piezas y cables.</div>
             <div class="explode-bar">
               <label for="wiringExplode">Despiece</label>
@@ -515,26 +557,38 @@
               <span class="val" id="wiringExplodeVal">0%</span>
             </div>
           </div>
-          <div class="wiring3d-info" id="wiring3dInfo" aria-live="polite"><b>Toca una pieza</b> — batería, fusible, relay, tiras LED, interruptor, pantalla… y aquí te digo qué es y para qué sirve.</div>
+          <div class="wiring3d-info" id="wiring3dInfo" aria-live="polite"><b>Toca un dispositivo</b> — paquete de litio, fusibles, relay, tiras LED, interruptor, pantalla… y se <b>despliega en detalle</b>: la cámara se acerca, se separan sus partes internas y cada terminal queda rotulada con su entrada o salida, su señal y su color de cable.</div>
+          <div class="detail-panel" id="wiringDetail" hidden>
+            <div class="detail-head"><b id="wiringDetailTitle"></b><button type="button" id="wiringDetailClose" class="detail-close">Cerrar detalle ✕</button></div>
+            <p class="detail-desc" id="wiringDetailDesc"></p>
+            <div class="detail-conns" id="wiringDetailConns" role="group" aria-label="Conexiones de el dispositivo seleccionado del mapa de cableado"></div>
+            <p class="detail-hint">Toca una conexión para resaltar su cable en el mapa y el accesorio del otro extremo. Arrastra para girar el detalle, pellizca o usa la rueda para acercar; al cerrar vuelves a la vista completa sin perder el estado de la simulación.</p>
+          </div>
           <ul class="legend" aria-label="Leyenda de colores de cable del diagrama 3D">
-            <li><span class="sw sw-red"></span>Rojo — batería + → fusible 5A → pin 30</li>
+            <li><span class="sw sw-red"></span>Rojo — paquete + → fusible general → interruptor general → fusible 5A → pin 30, y a la rama de la pantalla</li>
             <li><span class="sw sw-out"></span>Naranja — pin 87 → positivo de las tiras</li>
-            <li><span class="sw sw-acc"></span>Amarillo — ACC → interruptor → pin 86, y ACC → fusible 3–5A</li>
+            <li><span class="sw sw-acc"></span>Amarillo — señal ACC → interruptor → pin 86, y señal ACC a la pantalla</li>
             <li><span class="sw sw-screen"></span>Azul — fusible 3–5A → positivo de la pantalla</li>
-            <li><span class="sw sw-gnd"></span>Negro — tierras al borne negativo</li>
+            <li><span class="sw sw-gnd"></span>Negro — tierras a la salida − del paquete</li>
           </ul>
         </div>
         <div class="cols" style="margin-top:16px">
           <div class="card">
             <h3>Piezas que necesitas</h3>
             <ul>
+              <li><b>Tus 6 celdas 18650</b> (ya las tienes) del mismo modelo y capacidad, para armar el paquete 3S2P</li>
+              <li><b>BMS 3S con balanceo</b> (protección de sobrecarga, descarga profunda y corto), con sus cables de balanceo B−, B1, B2 y B+</li>
+              <li><b>Portaceldas 18650 o tiras de níquel</b> para unir las celdas sin soldar directo a la celda</li>
+              <li><b>Cargador de litio de 12.6V</b> dedicado para el paquete 3S (o módulo DC-DC cargador con corriente limitada, si luego quieres cargar desde la moto)</li>
+              <li><b>Caja sellada</b> para el paquete, bajo el asiento y lejos del calor</li>
+              <li><b>Interruptor general</b> del paquete y <b>fusible general</b> pegado al paquete, con su portafusible</li>
               <li><b>Tiras LED 12V impermeables</b> (10–15W en total) con su adhesivo o clips de montaje; si son RGB, con su controlador</li>
               <li><b>Pantalla GPS / CarPlay para moto</b>, impermeable IP65 o más, con soporte de manillar</li>
               <li><b>Relay automotriz 12V 30/40A</b> con socket y cables</li>
-              <li><b>Dos portafusibles en línea impermeables</b> + fusibles de 5A (tiras) y de 3–5A (pantalla), con repuestos</li>
+              <li><b>Tres portafusibles en línea impermeables</b> + fusible general, fusible de 5A (tiras) y de 3–5A (pantalla), con repuestos</li>
               <li><b>Interruptor impermeable</b> para manillar</li>
               <li><b>Cable automotriz calibre 18 AWG</b> rojo, naranja, amarillo, azul y negro (16 AWG si el tramo de las tiras va largo)</li>
-              <li><b>Terminales de ojo</b> para los bornes, conectores impermeables y termocontráctil</li>
+              <li><b>Terminales de ojo</b> para las salidas del paquete, conectores impermeables y termocontráctil</li>
               <li><b>Tubo corrugado</b> para proteger el arnés, cinchos y cinta aislante</li>
               <li><b>Herramienta:</b> multímetro, pelacables y crimpadora</li>
             </ul>
@@ -542,26 +596,31 @@
           <div class="card">
             <h3>Pasos de instalación</h3>
             <ol class="steps">
-              <li><b>Desconecta primero el borne negativo</b> de la batería, antes de tocar cualquier cable.</li>
-              <li><b>Identifica el cable ACC con el multímetro:</b> debe marcar 12V solo con la llave en ON y 0V con la llave quitada. No adivines colores.</li>
+              <li><b>Arma el paquete 3S2P:</b> las 6 celdas del mismo modelo y capacidad, cargadas al mismo voltaje antes de unirlas, aisladas entre sí y unidas con portaceldas o tiras de níquel. Conecta el <b>BMS 3S</b> revisando polaridad y el orden de los cables de balanceo <b>B−, B1, B2 y B+</b> antes de conectarlo.</li>
+              <li><b>Primera carga vigilada</b> con el cargador de litio de 12.6V, sin dejar el paquete solo, y confirma que llega a 12.6V y que ningún grupo se calienta.</li>
+              <li><b>Monta el paquete en su caja sellada bajo el asiento</b>, lejos del calor del motor y del escape, con el <b>fusible general pegado al paquete</b> y el <b>interruptor general</b> accesible. Todo el trabajo se hace con el interruptor general apagado.</li>
+              <li><b>Identifica el cable ACC con el multímetro:</b> debe marcar 12V solo con la llave en ON y 0V con la llave quitada. Es solo la señal de encendido; no adivines colores.</li>
               <li><b>Monta las tiras y la pantalla</b> en su sitio: las tiras pegadas con su adhesivo o clips sobre una superficie limpia, sin tapar el faro ni el tablero.</li>
               <li><b>Pasa el arnés nuevo protegido con tubo corrugado</b>, siguiendo el recorrido del arnés original y lejos del escape y de partes que se mueven.</li>
-              <li><b>Conecta los fusibles lo más cerca posible</b> de la batería (el de 5A) y de la toma ACC (el de 3–5A): así todo el cable nuevo queda protegido.</li>
-              <li><b>Conecta el relay, el interruptor y las tierras</b> según el diagrama: 30 de batería, 87 a las tiras (o a su controlador si son RGB), 86 del interruptor y 85 a tierra; negativos de tiras y pantalla a tierra común.</li>
-              <li><b>Reconecta la batería y prueba:</b> llave en ON e interruptor encendido, las tiras prenden; la pantalla debe prender con la llave y apagar al quitarla, y las tiras no deben prender con la llave apagada.</li>
+              <li><b>Conecta las ramas desde el interruptor general:</b> fusible de 5A → pin 30 del relay para las tiras, y fusible de 3–5A para la pantalla, cada fusible lo más cerca posible del paquete. El cable amarillo de señal ACC va al interruptor y a la pantalla: es el que la habilita a prender solo con la llave en ON.</li>
+              <li><b>Conecta el relay, el interruptor y las tierras</b> según el diagrama: 87 a las tiras (o a su controlador si son RGB), 86 desde el interruptor con señal ACC y 85 a tierra; negativos de tiras y pantalla a la salida − del paquete.</li>
+              <li><b>Prueba los tres controles:</b> sin paquete nada prende; con paquete y llave prende la pantalla; con paquete, llave e interruptor prenden las tiras. Al quitar la llave, todo apaga aunque el interruptor quede encendido.</li>
               <li><b>Gira el manillar de tope a tope</b> y confirma que ningún cable se pellizque ni se tense, con cuidado especial en el chicote del acelerador, que ya te regresa despacio.</li>
-              <li><b>Mide el voltaje de carga</b> con la moto encendida y todo prendido (tiras y pantalla): debe quedar entre 13.5 y 14.5V.</li>
+              <li><b>Revisa el voltaje del paquete</b> con todo encendido: debe trabajar entre 12.6V cargado y el corte del BMS de aprox. 9V. Si baja rápido, alguna celda o conexión quedó mal.</li>
             </ol>
           </div>
         </div>
         <div class="alert warn-box">
           <b>Advertencias</b>
           <ul>
-            <li><b>Consumo total aproximado: 20–25W</b> (tiras 10–15W + pantalla 10W, unos 1.7–2.1A extra). Es poco, pero se suma a lo que ya consume la moto.</li>
-            <li>Con todo encendido y la moto andando, el <b>voltaje de carga debe quedar entre 13.5 y 14.5V</b>. Si baja de ahí, el sistema de carga no está dando abasto.</li>
+            <li><b>Consumo total aproximado: 25W</b> (tiras 10–15W + pantalla 10W + ESP32). Con celdas de 2,600 mAh el paquete da unos 58 Wh: como 2 horas con todo encendido. La autonomía exacta depende de los mAh de tus celdas.</li>
+            <li><b>Nunca conectes el paquete en paralelo con la batería de la moto ni directo al alternador.</b> Se carga solo con su cargador de litio de 12.6V, o con un módulo DC-DC cargador desde la moto con el motor encendido y corriente limitada.</li>
+            <li><b>Armado del paquete:</b> celdas del mismo modelo y capacidad, cargadas al mismo voltaje antes de armar, bien aisladas entre sí. No sueldes directo a la celda con cautín por mucho tiempo: usa portaceldas o tiras de níquel.</li>
+            <li>Revisa <b>polaridad y el orden de los cables de balanceo (B−, B1, B2, B+)</b> antes de conectar el BMS, y haz la <b>primera carga vigilada</b>.</li>
+            <li><b>No uses celdas hinchadas, golpeadas o dañadas</b>, y monta el paquete lejos del calor del motor y del escape.</li>
             <li><b>No peles ni puentees cables del arnés original sin identificarlos</b> primero con el multímetro.</li>
             <li>Todas las conexiones van <b>selladas contra el agua</b>: conectores impermeables y termocontráctil en cada unión.</li>
-            <li>Si algo <b>se calienta o huele a quemado</b>, desconecta la batería de inmediato y revisa antes de volver a prender.</li>
+            <li>Si algo <b>se calienta o huele a quemado</b>, apaga el interruptor general del paquete de inmediato y revisa antes de volver a prender.</li>
           </ul>
         </div>
         </div></div></div>
@@ -570,20 +629,22 @@
       <section class="block acc" id="moto-inteligente">
         <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="moto-inteligente-body"><span class="acc-title">Proyecto: moto inteligente</span><span class="acc-hint">Toca para abrir</span><span class="acc-chev" aria-hidden="true">›</span></button></h2>
         <div class="acc-body" id="moto-inteligente-body"><div class="acc-inner"><div class="acc-pad">
-        <p class="sub"><b>Objetivo:</b> que la moto te hable y poder controlar su sistema eléctrico casi con la voz, por fases: primero la base eléctrica que ya está en marcha, después el cerebro con control desde el teléfono y su voz, luego los sensores, y al final — solo si todo quedó estable — la voz directa en la moto.</p>
+        <p class="sub"><b>Objetivo:</b> que la moto te hable y poder controlar su sistema eléctrico casi con la voz, por fases: primero la base eléctrica que ya está en marcha, después el cerebro con control desde el teléfono y su voz, luego los sensores, y al final — solo si todo quedó estable — la voz directa en la moto. Todo el sistema se alimenta de tu <b>paquete auxiliar de litio 3S2P</b> (tus 6 celdas 18650 con BMS 3S): la batería de la moto queda solo para el arranque y la llave (ACC) solo da la señal de encendido.</p>
         <div class="alert warn-box">
           <b>Principios de seguridad</b>
           <ul>
             <li><b>Nunca controlar por voz ni por app:</b> el encendido del motor, el apagado de emergencia (kill switch) ni los frenos. Esos quedan siempre en tus manos, con llave y botones físicos.</li>
             <li>Todo lo nuevo va con <b>fusible propio, relays y conectores desmontables</b>; no se corta el arnés original de forma permanente.</li>
-            <li>Todo accesorio se alimenta por <b>ACC (llave en ON)</b>, salvo lo que necesite memoria, para no descargar la batería.</li>
+            <li>Todo accesorio se alimenta del <b>paquete de litio 3S2P</b> y solo despierta con la <b>señal ACC (llave en ON)</b>, para no descargar ni el paquete ni la batería de arranque.</li>
+            <li>El paquete de litio <b>nunca va en paralelo con la batería de la moto ni directo al alternador</b>: se carga solo con su cargador de litio de <b>12.6V</b> o con un módulo <b>DC-DC cargador</b> con corriente limitada y el motor encendido. El BMS 3S con balanceo es obligatorio.</li>
             <li>Si el sistema falla, <b>la moto debe funcionar normal</b> con su llave y sus botones físicos.</li>
           </ul>
         </div>
         <div class="card wiring3d-card">
           <h3>Mapa 3D del sistema inteligente (sin la moto)</h3>
-          <p class="note" style="margin:0 0 12px">El sistema inteligente completo, como en un <b>banco de pruebas ordenado por fases</b>: el <b>teléfono</b> manda los comandos sin cable, el <b>ESP32</b> en su caja sellada es el cerebro al centro, el <b>módulo de relays</b> enciende los accesorios, la <b>bocina</b> es la voz de la moto y los <b>sensores</b> le reportan al ESP32. Cada pieza lleva su etiqueta con su fase. <b>Prende la llave (ACC)</b> y manda comandos como si fueran la app o tu voz; <b>arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre, su fase y su función, y con el <b>despiece</b> separa las piezas con los cables acompañando.</p>
-          <div class="sim-controls" role="group" aria-label="Llave del sistema inteligente">
+          <p class="note" style="margin:0 0 12px">El sistema inteligente completo, como en un <b>banco de pruebas ordenado por fases</b>: el <b>teléfono</b> manda los comandos sin cable, el <b>ESP32</b> en su caja sellada es el cerebro al centro, el <b>módulo de relays</b> enciende los accesorios, la <b>bocina</b> es la voz de la moto y los <b>sensores</b> le reportan al ESP32. La fuente es tu <b>paquete de litio 3S2P</b> con sus 6 celdas y su BMS, que alimenta el regulador del ESP32 y las salidas de los relays; la llave solo da la señal. Cada pieza lleva su etiqueta con su fase. <b>Prende el paquete litio y la llave (ACC)</b> — sin cualquiera de los dos el ESP32 no responde — y manda comandos como si fueran la app o tu voz; <b>arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre, su fase y su función, y con el <b>despiece</b> separa las piezas con los cables acompañando. <b>Al tocar un dispositivo se despliega en detalle</b>, con cada terminal rotulada (entrada o salida, señal y color) y la lista de sus conexiones.</p>
+          <div class="sim-controls" role="group" aria-label="Paquete de litio y llave del sistema inteligente">
+            <button type="button" id="btnSmartPack" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Paquete litio: <b>encendido</b></button>
             <button type="button" id="btnSmartKey" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Llave (ACC): <b>encendida</b></button>
           </div>
           <div class="smart-cmds" role="group" aria-label="Comandos como si fueran la app o la voz del teléfono">
@@ -592,7 +653,7 @@
             <button type="button" class="sim-btn" data-smart-cmd="claxon" aria-pressed="false"><span class="sim-dot"></span>«Claxon (toque)»</button>
             <button type="button" class="sim-btn" data-smart-cmd="bateria" aria-pressed="false"><span class="sim-dot"></span>«¿Cómo está la batería?»</button>
           </div>
-          <div class="wiring-state" id="smartState" aria-live="polite"><b>Sistema listo</b> — Llave en ON: el ESP32 encendió y la moto saludó por la bocina. Manda un comando desde el teléfono.</div>
+          <div class="wiring-state" id="smartState" aria-live="polite"><b>Sistema listo</b> — Paquete encendido y llave en ON: el ESP32 encendió y la moto saludó por la bocina. Manda un comando desde el teléfono.</div>
           <div class="ana-toggle" role="group" aria-label="Resaltar grupo en el mapa del sistema inteligente">
             <button type="button" data-smart-group="todo" aria-pressed="true">Todo</button>
             <button type="button" data-smart-group="control" aria-pressed="false">Control</button>
@@ -600,7 +661,7 @@
             <button type="button" data-smart-group="sensoresVoz" aria-pressed="false">Sensores y voz</button>
           </div>
           <div class="wiring3d-wrap">
-            <canvas id="smart3d" aria-label="Mapa 3D del sistema inteligente sin la moto: teléfono, ESP32 en caja sellada al centro, regulador 12 a 5 volts, fusible, batería, toma ACC, módulo de relays de 4 canales, tiras LED, pantalla GPS, claxon, luz de cortesía, módulo de audio, bocina, sensores de voltaje, temperatura y caída, y micrófono opcional de fase 5, con cables de colores y enlace inalámbrico animado"></canvas>
+            <canvas id="smart3d" aria-label="Mapa 3D del sistema inteligente sin la moto: teléfono, ESP32 en caja sellada al centro, regulador 12 a 5 volts, fusible, paquete de litio 3S2P con sus 6 celdas 18650 y su BMS, fusible general, interruptor general, toma ACC de señal, módulo de relays de 4 canales, tiras LED, pantalla GPS, claxon, luz de cortesía, módulo de audio, bocina, sensores de voltaje del paquete, temperatura y caída, y micrófono opcional de fase 5, con cables de colores y enlace inalámbrico animado"></canvas>
             <div id="smart3d-error">Tu navegador no pudo mostrar este mapa 3D. No pasa nada: las fases de abajo traen las mismas piezas y conexiones explicadas.</div>
             <div class="explode-bar">
               <label for="smartExplode">Despiece</label>
@@ -608,15 +669,21 @@
               <span class="val" id="smartExplodeVal">0%</span>
             </div>
           </div>
-          <div class="wiring3d-info" id="smart3dInfo" aria-live="polite"><b>Toca una pieza</b> — teléfono, ESP32, relays, bocina, sensores… y aquí te digo qué es, de qué fase es y para qué sirve.</div>
+          <div class="wiring3d-info" id="smart3dInfo" aria-live="polite"><b>Toca un dispositivo</b> — paquete de litio, ESP32, relays, bocina, sensores… y se <b>despliega en detalle</b>: la cámara se acerca, se separan sus partes internas y cada terminal queda rotulada con su entrada o salida, su señal y su color de cable.</div>
+          <div class="detail-panel" id="smartDetail" hidden>
+            <div class="detail-head"><b id="smartDetailTitle"></b><button type="button" id="smartDetailClose" class="detail-close">Cerrar detalle ✕</button></div>
+            <p class="detail-desc" id="smartDetailDesc"></p>
+            <div class="detail-conns" id="smartDetailConns" role="group" aria-label="Conexiones de el dispositivo seleccionado del sistema inteligente"></div>
+            <p class="detail-hint">Toca una conexión para resaltar su cable en el mapa y el accesorio del otro extremo. Arrastra para girar el detalle, pellizca o usa la rueda para acercar; al cerrar vuelves a la vista completa sin perder el estado de la simulación.</p>
+          </div>
           <ul class="legend" aria-label="Leyenda de colores de cable del sistema inteligente">
-            <li><span class="sw sw-red"></span>Rojo — alimentación 12V de batería/ACC, con fusibles</li>
-            <li><span class="sw sw-acc"></span>Amarillo — señal ACC (solo con llave en ON)</li>
+            <li><span class="sw sw-red"></span>Rojo — alimentación del paquete de litio, con fusible general e interruptor general</li>
+            <li><span class="sw sw-acc"></span>Amarillo — señal ACC al ESP32 (solo con llave en ON, ya no alimenta)</li>
             <li><span class="sw sw-screen"></span>Azul — alimentación regulada 5V al ESP32</li>
             <li><span class="sw sw-green"></span>Verde — señales de control del ESP32 a los relays y a la bocina</li>
             <li><span class="sw sw-out"></span>Naranja — salidas de los relays a cada accesorio</li>
             <li><span class="sw sw-purple"></span>Morado — datos de sensores hacia el ESP32</li>
-            <li><span class="sw sw-gnd"></span>Negro — tierras al borne negativo</li>
+            <li><span class="sw sw-gnd"></span>Negro — tierras a la salida − del paquete</li>
           </ul>
           <p class="note">El enlace <b>teléfono ↔ ESP32</b> va <b>sin cable</b>: son las ondas de Bluetooth/WiFi entre los dos. El <b>micrófono</b> de arriba a la derecha es la <b>fase 5 opcional</b> (voz directa en la moto), por eso se ve semitransparente.</p>
           <div class="smart-note"><b>Lo que NO se conecta</b> — El <b>encendido del motor</b>, el <b>kill switch</b> y los <b>frenos</b> no se conectan a este sistema: quedan siempre en tus manos, con llave y botones físicos. Si el sistema falla, la moto funciona normal.</div>
@@ -624,29 +691,31 @@
         <div class="cols" style="margin-top:16px">
           <div class="card">
             <h3>Fase 1 — Base eléctrica</h3>
-            <p class="note" style="margin-top:0">Lo que ya está en marcha: las <b>tiras LED + pantalla GPS</b>, como quedó en la sección eléctrica de este taller.</p>
+            <p class="note" style="margin-top:0">Lo que ya está en marcha: las <b>tiras LED + pantalla GPS</b> sobre la base eléctrica nueva, como quedó en la sección eléctrica de este taller.</p>
             <ul>
-              <li><b>Tiras LED:</b> batería → fusible 5A → relay (30→87) → tiras; el interruptor en el manillar, alimentado por ACC, manda la señal (86/85).</li>
-              <li><b>Pantalla GPS:</b> ACC con fusible 3–5A; prende y apaga con la llave.</li>
+              <li><b>Paquete de litio 3S2P:</b> tus 6 celdas 18650 (3 grupos en serie de 2 en paralelo) con <b>BMS 3S con balanceo</b>, fusible general e interruptor general, en caja sellada bajo el asiento. 11.1V nominal, 12.6V cargado; con celdas de 2,600 mAh, unos 58 Wh (como 2 horas con todo encendido; depende de los mAh de tus celdas).</li>
+              <li><b>Tiras LED:</b> paquete → fusible general → interruptor general → fusible 5A → relay (30→87) → tiras; el interruptor en el manillar manda la señal (86/85) desde el ACC.</li>
+              <li><b>Pantalla GPS:</b> alimentada del paquete con fusible 3–5A; la señal ACC le dice cuándo prender y apagar con la llave.</li>
+              <li><b>Carga del paquete:</b> cargador de litio de 12.6V, o DC-DC cargador desde la moto solo con motor encendido y corriente limitada. Nunca en paralelo con la batería de la moto ni directo al alternador.</li>
               <li><b>Estado:</b> diagrama 2D/3D listo; falta comprar e instalar.</li>
             </ul>
-            <p class="note">Sin precios verificados todavía.</p>
+            <p class="note">BMS, portaceldas o tiras de níquel, cargador de 12.6V y caja sellada quedan <b>por cotizar</b>; sin precios verificados todavía.</p>
           </div>
           <div class="card">
             <h3>Fase 2 — Cerebro y control por teléfono</h3>
             <ul>
-              <li><b>ESP32</b> (WiFi + Bluetooth) bajo el asiento, en caja sellada, alimentado por ACC con fusible propio y regulador 12V→5V.</li>
+              <li><b>ESP32</b> (WiFi + Bluetooth) bajo el asiento, en caja sellada, alimentado del <b>paquete de litio</b> con fusible propio y regulador 12V→5V; la señal ACC solo lo despierta con la llave en ON, y el interruptor general del paquete lo apaga todo.</li>
               <li><b>Módulo de relays de 4 u 8 canales optoaislados</b> para tiras LED, pantalla, claxon (solo toque corto), luz de cortesía/estacionamiento y salidas libres.</li>
               <li><b>App en el teléfono o página web local del ESP32</b> con botones, y comandos de voz del teléfono («enciende las luces de la moto») que mandan la orden por Bluetooth/WiFi.</li>
               <li><b>Piezas:</b> ESP32, módulo de relays, regulador, caja y conectores.</li>
             </ul>
-            <p class="note"><b>Kit cotizado el 20 dic 2026: $628.90 MXN</b> con precios reales, dentro del estimado de $500–$900 MXN. Antes de comprar falta confirmar que la placa sea <b>ESP32 WROOM-32</b> y que el módulo de relays sea <b>optoaislado</b>; el envío de los conectores no está incluido. <b>Entrega:</b> encender y apagar accesorios desde el teléfono y por voz del teléfono, con la llave en ON.</p>
+            <p class="note"><b>Kit cotizado el 20 dic 2026: $628.90 MXN</b> con precios reales, dentro del estimado de $500–$900 MXN. Antes de comprar falta confirmar que la placa sea <b>ESP32 WROOM-32</b> y que el módulo de relays sea <b>optoaislado</b>; el envío de los conectores no está incluido. <b>Entrega:</b> encender y apagar accesorios desde el teléfono y por voz del teléfono, con el paquete encendido y la llave en ON.</p>
           </div>
           <div class="card">
             <h3>Fase 3 — Que te hable</h3>
             <ul>
               <li><b>Módulo de audio (MP3/TTS) + bocina pequeña impermeable</b>, o la voz por Bluetooth al intercomunicador del casco.</li>
-              <li><b>Avisos:</b> batería baja, luces encendidas al apagar, servicio próximo por kilometraje capturado, temperatura alta y «sistema listo» al girar la llave.</li>
+              <li><b>Avisos:</b> paquete de litio bajo, luces encendidas al apagar, servicio próximo por kilometraje capturado, temperatura alta y «sistema listo» al girar la llave.</li>
               <li><b>Frases pregrabadas</b> con voz generada en español y confirmaciones cortas («Luces encendidas»).</li>
             </ul>
             <p class="note"><b>Estimado: $300–$700 MXN</b> según bocina/módulo, por cotizar.</p>
@@ -654,7 +723,7 @@
           <div class="card">
             <h3>Fase 4 — Sensores y datos</h3>
             <ul>
-              <li><b>Voltaje de batería</b>, con aviso si baja de 12.2V en reposo o no carga (más de 14.8V o menos de 13V con el motor encendido).</li>
+              <li><b>Voltaje del paquete de litio</b>, con aviso si baja de <b>10.5V</b> para que lo cargues antes de que el BMS corte (aprox. 9V). A la pregunta «¿cómo está la batería?» responde con el paquete: por ejemplo, «Paquete al 80%, 12.3V».</li>
               <li><b>Temperatura del motor</b>, con aviso de sobrecalentamiento.</li>
               <li><b>Acelerómetro/giroscopio</b> con detección de caída y alerta al teléfono.</li>
               <li><b>GPS</b> con registro de recorridos y ubicación; opcional verla en cybercadtm.com.</li>
@@ -665,7 +734,7 @@
             <h3>Fase 5 — Voz directa en la moto (opcional)</h3>
             <ul>
               <li><b>Micrófono + reconocimiento de comandos cortos sin internet</b>, en el ESP32 o en una placa dedicada.</li>
-              <li><b>Solo comandos seguros:</b> luces, tiras, pantalla y «¿cómo está la batería?».</li>
+              <li><b>Solo comandos seguros:</b> luces, tiras, pantalla y «¿cómo está la batería?» (responde el estado del paquete de litio).</li>
             </ul>
             <p class="note"><b>Limitación honesta:</b> con casco, viento y motor reconoce peor que el teléfono; por eso va al final y como extra, no como control principal.</p>
           </div>
@@ -678,7 +747,7 @@
               <li>La <b>fase 4</b> sensor por sensor.</li>
               <li>La <b>fase 5</b> solo si las anteriores quedaron estables.</li>
             </ol>
-            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. La fase 2 ya quedó cotizada en <b>$628.90 MXN</b> (20 dic 2026); las fases 3 y 4 siguen por cotizar.</p>
+            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. La fase 2 ya quedó cotizada en <b>$628.90 MXN</b> (20 dic 2026); las fases 3 y 4 siguen por cotizar, igual que el <b>BMS 3S, los portaceldas o tiras de níquel, el cargador de 12.6V y la caja sellada</b> del paquete (tus 6 celdas ya las tienes).</p>
           </div>
         </div>
         </div></div></div>
@@ -6690,8 +6759,9 @@
     <script>
     /* Mapa interactivo de cableado 3D, independiente y sin la moto: las piezas
        del sistema eléctrico solas, como en un banco de pruebas, con paso de
-       corriente animado. Llave (ACC) + interruptor controlan la simulación;
-       el despiece separa las piezas y los cables acompañan el movimiento. */
+       corriente animado. La fuente es el paquete de litio 3S2P (6 celdas 18650
+       + BMS 3S); paquete + llave (ACC, solo señal) + interruptor controlan la
+       simulación; el despiece separa las piezas y los cables acompañan. */
     (function(){
       "use strict";
       var canvas = document.getElementById("wiring3d");
@@ -6699,6 +6769,7 @@
       var info = document.getElementById("wiring3dInfo");
       var errBox = document.getElementById("wiring3d-error");
       var stateBox = document.getElementById("wiringState");
+      var btnPack = document.getElementById("btnPack");
       var btnKey = document.getElementById("btnKey");
       var btnSwitch = document.getElementById("btnSwitch");
       var explodeRange = document.getElementById("wiringExplode");
@@ -6797,6 +6868,7 @@
           group.position.copy(basePos);
           var label = labelSprite(labelText, labelScale || 0.62, false);
           label.position.copy(labelOff);
+          label.userData.isPartLabel = true;
           group.add(label);
           var mats = [];
           group.traverse(function(o){
@@ -6882,20 +6954,77 @@
 
         var silver = 0x9aa3ab, dark = 0x1d2126;
 
-        /* ---- Batería 12V ---- */
-        var bat = new THREE.Group();
-        bat.add(box(0.62, 0.5, 0.42, dark, 0, 0, 0, 0.7, 0.1));
-        bat.add(box(0.62, 0.07, 0.42, 0x2b3036, 0, 0.285, 0, 0.7, 0.1));
-        bat.add(box(0.42, 0.28, 0.02, 0x24507e, 0, -0.02, 0.215, 0.55, 0.05));
-        bat.add(box(0.42, 0.08, 0.021, 0xc8102e, 0, 0.08, 0.216, 0.55, 0.05));
-        bat.add(cyl(0.045, 0.13, 0xc8102e, 0.18, 0.37, 0.08, 0.5, 0.3));
-        bat.add(cyl(0.045, 0.13, 0x565e66, -0.18, 0.37, 0.08, 0.4, 0.8));
-        var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.56, 0.14); bat.add(plus);
-        var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.56, 0.14); bat.add(minus);
-        registerPart("bateria", "Batería 12V",
-          "De su borne + sale la corriente de las tiras LED (cable rojo, con su fusible de 5A) y a su borne − regresan todas las tierras (cables negros). El pin 30 del relay siempre tiene 12V, aunque la llave esté apagada.",
-          ["tiras", "pantalla"], bat, V(-2.05, 0.82, 0), V(-0.55, 0.05, 0.25),
-          "Batería 12V", V(0, 0.82, 0), 0.62);
+        /* ---- Paquete de litio 3S2P: 6 celdas 18650 + BMS 3S ---- */
+        var packLedMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        function buildPack(){
+          var g = new THREE.Group();
+          /* Caja sellada: base y paredes bajas, las celdas quedan visibles */
+          g.add(box(0.74, 0.07, 0.48, dark, 0, -0.3, 0, 0.7, 0.1));
+          g.add(box(0.74, 0.18, 0.04, 0x2b3036, 0, -0.2, 0.22, 0.7, 0.1));
+          g.add(box(0.74, 0.18, 0.04, 0x2b3036, 0, -0.2, -0.22, 0.7, 0.1));
+          g.add(box(0.04, 0.18, 0.48, 0x2b3036, -0.35, -0.2, 0, 0.7, 0.1));
+          g.add(box(0.04, 0.18, 0.48, 0x2b3036, 0.35, -0.2, 0, 0.7, 0.1));
+          /* 6 celdas: 3 grupos en serie (columnas) de 2 en paralelo */
+          var cellColors = [0x1f8a70, 0x2471a3, 0x7d3c98];
+          for (var col = 0; col < 3; col++){
+            for (var row = 0; row < 2; row++){
+              var cx = -0.2 + col * 0.2, cz = -0.11 + row * 0.22;
+              g.add(cyl(0.085, 0.52, cellColors[col], cx, 0, cz, 0.45, 0.25));
+              g.add(cyl(0.087, 0.09, 0x14171a, cx, -0.14, cz, 0.6, 0.1));
+              g.add(cyl(0.06, 0.03, silver, cx, 0.275, cz, 0.3, 0.9));
+              g.add(cyl(0.028, 0.035, silver, cx, 0.3, cz, 0.3, 0.9));
+            }
+            /* Tira de níquel que une el par en paralelo */
+            g.add(box(0.13, 0.015, 0.36, silver, -0.2 + col * 0.2, 0.325, 0, 0.3, 0.9));
+          }
+          /* Puentes en serie entre grupos */
+          g.add(box(0.54, 0.015, 0.1, silver, 0, 0.345, -0.11, 0.3, 0.9));
+          /* BMS 3S al frente, etiquetado, con cables de balanceo */
+          g.add(box(0.58, 0.38, 0.035, 0x14532d, 0, -0.04, 0.25, 0.55, 0.1));
+          g.add(box(0.16, 0.16, 0.03, 0x14171a, -0.16, 0.02, 0.275, 0.5, 0.2));
+          g.add(box(0.1, 0.1, 0.03, 0x454c53, 0.08, 0.06, 0.275, 0.4, 0.8));
+          g.add(box(0.1, 0.1, 0.03, 0x454c53, 0.08, -0.08, 0.275, 0.4, 0.8));
+          var packLed = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), packLedMat);
+          packLed.position.set(0.22, 0.1, 0.28);
+          g.add(packLed);
+          var bmsText = labelSprite("BMS 3S", 0.34, true); bmsText.position.set(-0.05, -0.13, 0.32); g.add(bmsText);
+          var balNames = ["B−", "B1", "B2", "B+"];
+          var balColors = [0x111417, 0xffd43b, 0xf76707, 0xd92323];
+          balNames.forEach(function(nm, i){
+            var bx = -0.21 + i * 0.14;
+            var dot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), mat(balColors[i], 0.5, 0.1));
+            dot.position.set(bx, -0.2, 0.28); g.add(dot);
+            var bl = labelSprite(nm, 0.13, true); bl.position.set(bx, -0.3, 0.32); g.add(bl);
+          });
+          /* Salidas + y − del paquete */
+          g.add(cyl(0.045, 0.16, 0xc8102e, 0.18, 0.38, 0.08, 0.5, 0.3));
+          g.add(cyl(0.045, 0.16, 0x565e66, -0.18, 0.38, 0.08, 0.4, 0.8));
+          var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.58, 0.14); g.add(plus);
+          var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.58, 0.14); g.add(minus);
+          return g;
+        }
+        /* Interruptor general del paquete, con su balancín */
+        var packRockerPivot = null;
+        var packSwitchLedMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        function buildPackSwitch(){
+          var g = new THREE.Group();
+          g.add(box(0.34, 0.44, 0.22, dark, 0, 0, 0, 0.6, 0.1));
+          var bezel = cyl(0.135, 0.06, 0x454c53, 0, 0, 0.12, 0.45, 0.6);
+          bezel.rotation.x = Math.PI / 2; g.add(bezel);
+          packRockerPivot = new THREE.Group();
+          packRockerPivot.position.set(0, 0, 0.15);
+          packRockerPivot.add(box(0.17, 0.26, 0.08, 0x2f9e44, 0, 0, 0.02, 0.5, 0.1));
+          packRockerPivot.rotation.x = -0.3;
+          g.add(packRockerPivot);
+          var led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), packSwitchLedMat);
+          led.position.set(0, 0.17, 0.12);
+          g.add(led);
+          return g;
+        }
+        registerPart("paquete", "Paquete de litio 3S2P (6 celdas 18650 + BMS 3S)",
+          "Tus 6 celdas en 3 grupos en serie de 2 en paralelo: 11.1V nominal, 12.6V cargado, corte del BMS aprox. 9V. Al frente va el BMS 3S con balanceo (cables B−, B1, B2, B+): protege de sobrecarga, descarga profunda y cortos. De su salida + sale la corriente (rojo, por el fusible general y el interruptor general) y a su salida − regresan todas las tierras (negro). Se carga con cargador de litio de 12.6V o DC-DC limitado; nunca en paralelo con la batería de la moto ni directo al alternador. Va en caja sellada bajo el asiento, lejos del calor.",
+          ["tiras", "pantalla"], buildPack(), V(-2.45, 0.82, 0), V(-0.55, 0.05, 0.25),
+          "Paquete litio 3S2P", V(0, 0.88, 0), 0.8);
 
         /* ---- Fusible 5A de las tiras ---- */
         function fuseGroup(bladeColor, text){
@@ -6911,9 +7040,19 @@
           return g;
         }
         registerPart("fusible5", "Fusible 5A en su portafusible",
-          "Va pegado a la batería, entre el borne + y el pin 30 del relay. Es de 5A porque las tiras consumen poco (unos 10–15W). Si algo hace corto, se funde él y no el cable.",
-          ["tiras"], fuseGroup(0xd92323, "5A"), V(-1.12, 1.12, 0), V(-0.25, 0.5, 0.4),
+          "Protege la rama de las tiras: va entre el interruptor general del paquete y el pin 30 del relay. Es de 5A porque las tiras consumen poco (unos 10–15W). Si algo hace corto, se funde él y no el cable.",
+          ["tiras"], fuseGroup(0xd92323, "5A"), V(-0.78, 1.12, 0), V(-0.15, 0.5, 0.4),
           "Fusible 5A", V(0, 0.68, 0), 0.58);
+
+        /* ---- Fusible general e interruptor general del paquete ---- */
+        registerPart("fusibleGeneral", "Fusible general del paquete",
+          "Va pegado al paquete de litio, justo a la salida + y antes de todo lo demás: si cualquier rama hace corto, se funde él y protege las celdas y el cableado completo.",
+          ["tiras", "pantalla"], fuseGroup(0x9775fa, "Gral."), V(-1.6, 0.58, 0), V(-0.3, -0.2, 0.45),
+          "Fusible general", V(0, 0.68, 0), 0.66);
+        registerPart("interruptorGeneral", "Interruptor general del paquete",
+          "El control «Paquete litio» de la simulación: enciende y apaga todo el sistema auxiliar de un solo toque. Con él apagado nada fluye, aunque la llave y el interruptor de las tiras estén encendidos. De aquí salen las ramas de las tiras y la pantalla.",
+          ["tiras", "pantalla"], buildPackSwitch(), V(-1.6, 1.42, 0), V(-0.25, 0.3, 0.55),
+          "Interruptor general", V(0, 0.62, 0), 0.72);
 
         /* ---- Relay con pines rotulados ---- */
         var relay = new THREE.Group();
@@ -6939,8 +7078,8 @@
           relay.add(s);
         });
         registerPart("relay", "Relay 12V 30/40A",
-          "Pin 30: entrada de batería con fusible de 5A. Pin 87: salida al positivo de las tiras. Pin 86: señal del interruptor. Pin 85: tierra. Solo se activa (foco verde) con la llave y el interruptor encendidos; él carga la corriente de las tiras para que el interruptor no la cargue.",
-          ["tiras"], relay, V(-0.18, 0.88, 0), V(0, 0.12, 0.7),
+          "Pin 30: entrada del paquete de litio (fusible general, interruptor general y fusible de 5A). Pin 87: salida al positivo de las tiras. Pin 86: señal del interruptor. Pin 85: tierra. Solo se activa (foco verde) con el paquete, la llave y el interruptor encendidos; él carga la corriente de las tiras para que el interruptor no la cargue.",
+          ["tiras"], relay, V(-0.05, 0.88, 0), V(0, 0.12, 0.7),
           "Relay 12V 30/40A", V(0, 0.68, 0), 0.72);
 
         /* ---- Tiras LED 12V ---- */
@@ -6975,7 +7114,7 @@
         tiras.add(stripLight);
         registerPart("tiras", "Tiras LED 12V",
           "Por lo pronto tiras LED de 12V, unos 10–15W entre las dos. El positivo les llega del pin 87 del relay (cable naranja) y el negativo va a tierra (negro). Si tus tiras son RGB, su controlador va entre el pin 87 y las tiras. El mismo sistema sirve para otro tipo de luz LED, ajustando el fusible al consumo.",
-          ["tiras"], tiras, V(1.5, 0.92, 0), V(0.65, -0.05, 0.3),
+          ["tiras"], tiras, V(1.55, 0.92, 0), V(0.65, -0.05, 0.3),
           "Tiras LED 12V", V(0, 0.68, 0), 0.66);
 
         /* ---- Toma ACC (llave) ---- */
@@ -6994,9 +7133,9 @@
         bow.position.y = 0.48; keyGroup.add(bow);
         keyGroup.rotation.z = 0.4;
         acc.add(keyGroup);
-        registerPart("acc", "Toma ACC (llave)",
-          "12V solo con la llave en ON. De aquí salen la señal del interruptor y la alimentación de la pantalla (cables amarillos). En la moto se identifica con el multímetro, no adivinando colores. Con la llave apagada no hay señal ACC y nada de este sistema prende.",
-          ["tiras", "pantalla"], acc, V(-1.55, 2.05, 0), V(-0.5, 0.55, 0.2),
+        registerPart("acc", "Toma ACC (llave, solo señal)",
+          "12V solo con la llave en ON. Ya no alimenta nada: solo da la señal de encendido (cables amarillos) al interruptor de las tiras y a la pantalla, que se alimentan del paquete de litio. En la moto se identifica con el multímetro, no adivinando colores. Con la llave apagada no hay señal y nada de este sistema prende.",
+          ["tiras", "pantalla"], acc, V(-1.45, 2.18, 0), V(-0.5, 0.55, 0.2),
           "ACC (llave)", V(0, 0.92, 0), 0.6);
 
         /* ---- Interruptor impermeable ---- */
@@ -7014,14 +7153,14 @@
         switchLed.position.set(0, 0.17, 0.12);
         interruptor.add(switchLed);
         registerPart("interruptor", "Interruptor impermeable",
-          "Recibe la señal ACC (amarillo) y la manda al pin 86 del relay. Solo manda señal: por él no pasa la corriente de las tiras. Aunque esté encendido, sin la llave en ON las tiras no prenden.",
-          ["tiras"], interruptor, V(-0.45, 2.05, 0), V(-0.1, 0.72, 0.45),
+          "Recibe la señal ACC (amarillo) y la manda al pin 86 del relay. Solo manda señal: por él no pasa la corriente de las tiras. Aunque esté encendido, sin el paquete encendido y la llave en ON las tiras no prenden.",
+          ["tiras"], interruptor, V(-0.35, 2.12, 0), V(-0.1, 0.72, 0.45),
           "Interruptor", V(0, 0.62, 0), 0.62);
 
         /* ---- Fusible 3–5A de la pantalla ---- */
         registerPart("fusible35", "Fusible 3–5A en su portafusible",
-          "Protege la alimentación de la pantalla. Va cerca de la toma ACC: el cable amarillo entra y el azul sale hacia la pantalla.",
-          ["pantalla"], fuseGroup(0xe8a10c, "3–5A"), V(0.65, 2.05, 0), V(0.3, 0.72, 0.35),
+          "Protege la alimentación de la pantalla, que ahora viene del paquete de litio: el cable rojo entra desde el interruptor general y el azul sale hacia la pantalla. La señal ACC (amarillo) solo le dice cuándo prender.",
+          ["pantalla"], fuseGroup(0xe8a10c, "3–5A"), V(0.68, 2.05, 0), V(0.3, 0.72, 0.35),
           "Fusible 3–5A", V(0, 0.68, 0), 0.6);
 
         /* ---- Pantalla GPS ---- */
@@ -7050,44 +7189,56 @@
         screenGlow.position.set(0, 0, 0.14);
         pantalla.add(screenGlow);
         registerPart("pantalla", "Pantalla GPS / CarPlay",
-          "Impermeable IP65 o más. Se alimenta del ACC con su fusible de 3–5A (cable azul) y su negativo va a tierra: prende con la llave y apaga sola al quitarla, sin descargar la batería.",
-          ["pantalla"], pantalla, V(1.78, 2.02, 0), V(0.7, 0.6, 0.15),
+          "Impermeable IP65 o más. Se alimenta del paquete de litio con su fusible de 3–5A (cable azul), su negativo va a la salida − del paquete y la señal ACC (amarillo) la enciende y apaga con la llave: prende con paquete y llave encendidos, y apaga sola al quitar la llave.",
+          ["pantalla"], pantalla, V(1.82, 2.02, 0), V(0.7, 0.6, 0.15),
           "Pantalla GPS", V(0, 0.68, 0), 0.62);
 
         /* ---- Cables del mapa ---- */
         var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eff, NEGRO = 0x111417;
-        junctionNode = W(-1.5, 0.22, 0.18, { bateria: 0.6, relay: 0.2, tiras: 0.2 });
-        splitNode = W(0.58, 0.92, 0.12, { relay: 0.5, tiras: 0.5 });
-        cable([A("bateria", 0.18, 0.44, 0.08), W(-1.66, 1.34, 0.16, { bateria: 0.5, fusible5: 0.5 }), A("fusible5", -0.36, 0, 0)], ROJO, 0.032, ["tiras"], "tiras");
-        cable([A("fusible5", 0.36, 0, 0), W(-0.62, 1.2, 0.24, { fusible5: 0.5, relay: 0.5 }), A("relay", -0.13, 0.14, 0.3)], ROJO, 0.032, ["tiras"], "tiras");
-        cable([A("relay", -0.13, -0.14, 0.3), W(0.26, 0.66, 0.32, { relay: 0.6, tiras: 0.4 }), splitNode], NARANJA, 0.032, ["tiras"], "tiras");
+        junctionNode = W(-1.55, 0.2, 0.2, { paquete: 0.6, relay: 0.2, tiras: 0.2 });
+        splitNode = W(0.62, 0.92, 0.12, { relay: 0.5, tiras: 0.5 });
+        /* Cadena del paquete: salida + → fusible general → interruptor general → ramas */
+        cable([A("paquete", 0.18, 0.46, 0.08), W(-2.0, 1.15, 0.16, { paquete: 0.5, fusibleGeneral: 0.5 }), A("fusibleGeneral", -0.36, 0, 0)], ROJO, 0.034, ["tiras", "pantalla"], "paquete");
+        cable([A("fusibleGeneral", 0.36, 0, 0), W(-1.25, 0.95, 0.2, { fusibleGeneral: 0.5, interruptorGeneral: 0.5 }), A("interruptorGeneral", -0.2, -0.1, 0.05)], ROJO, 0.034, ["tiras", "pantalla"], "paquete");
+        cable([A("interruptorGeneral", 0.2, 0.1, 0.05), W(-1.15, 1.35, 0.22, { interruptorGeneral: 0.5, fusible5: 0.5 }), A("fusible5", -0.36, 0, 0)], ROJO, 0.032, ["tiras"], "paquete");
+        cable([A("interruptorGeneral", 0.12, 0.24, 0), W(-0.4, 1.95, -0.18, { interruptorGeneral: 0.4, fusible35: 0.6 }), W(0.2, 2.2, -0.1, { interruptorGeneral: 0.2, fusible35: 0.8 }), A("fusible35", -0.36, 0, 0)], ROJO, 0.03, ["pantalla"], "paquete");
+        cable([A("fusible5", 0.36, 0, 0), W(-0.45, 1.2, 0.24, { fusible5: 0.5, relay: 0.5 }), A("relay", -0.13, 0.14, 0.3)], ROJO, 0.032, ["tiras"], "paquete");
+        cable([A("relay", -0.13, -0.14, 0.3), W(0.35, 0.66, 0.32, { relay: 0.6, tiras: 0.4 }), splitNode], NARANJA, 0.032, ["tiras"], "tiras");
         cable([splitNode, W(0.7, 1.14, 0.3, { relay: 0.3, tiras: 0.7 }), A("tiras", -0.88, 0.21, 0.34)], NARANJA, 0.026, ["tiras"], "tiras");
         cable([splitNode, W(0.7, 0.7, -0.3, { relay: 0.3, tiras: 0.7 }), A("tiras", -0.88, -0.07, -0.26)], NARANJA, 0.026, ["tiras"], "tiras");
-        cable([A("acc", 0.2, -0.05, 0.1), W(-1.02, 2.14, 0.14, { acc: 0.5, interruptor: 0.5 }), A("interruptor", -0.2, 0.05, 0.05)], AMARILLO, 0.026, ["tiras"], "senal");
-        cable([A("interruptor", 0.08, -0.24, 0.08), W(-0.26, 1.52, 0.28, { interruptor: 0.5, relay: 0.5 }), A("relay", 0.13, 0.14, 0.3)], AMARILLO, 0.026, ["tiras"], "senal");
-        cable([A("acc", 0.1, 0.18, 0.1), W(-1.0, 2.56, 0.05, { acc: 0.7, fusible35: 0.3 }), W(0.12, 2.56, 0.05, { acc: 0.3, fusible35: 0.7 }), A("fusible35", -0.36, 0, 0)], AMARILLO, 0.026, ["pantalla"], "accPantalla");
-        cable([A("fusible35", 0.36, 0, 0), W(1.2, 2.02, 0.14, { fusible35: 0.5, pantalla: 0.5 }), A("pantalla", -0.48, -0.16, 0.05)], AZUL, 0.028, ["pantalla"], "pantalla");
-        cable([A("relay", 0.13, -0.14, 0.3), W(0.02, 0.34, 0.28, { relay: 0.6, bateria: 0.4 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
-        cable([A("tiras", -0.88, 0.21, 0.26), W(0.72, 0.36, 0.38, { tiras: 0.7, bateria: 0.3 }), W(-0.62, 0.22, 0.32, { tiras: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
-        cable([A("tiras", -0.88, -0.07, -0.34), W(0.72, 0.3, -0.28, { tiras: 0.7, bateria: 0.3 }), W(-0.62, 0.16, 0.02, { tiras: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
-        cable([A("pantalla", -0.28, -0.38, 0), W(1.5, 1.12, -0.18, { pantalla: 0.7, bateria: 0.3 }), W(0.85, 0.28, -0.12, { pantalla: 0.4, bateria: 0.6 }), W(-0.62, 0.18, 0.1, { pantalla: 0.2, bateria: 0.8 }), junctionNode], NEGRO, 0.026, ["pantalla"], "pantalla");
-        cable([junctionNode, W(-2.18, 0.34, 0.2, { bateria: 1 }), A("bateria", -0.18, 0.44, 0.08)], NEGRO, 0.034, ["tiras", "pantalla"], "tierraComun");
+        cable([A("acc", 0.2, -0.05, 0.1), W(-0.95, 2.2, 0.14, { acc: 0.5, interruptor: 0.5 }), A("interruptor", -0.2, 0.05, 0.05)], AMARILLO, 0.026, ["tiras"], "senalAcc");
+        cable([A("interruptor", 0.08, -0.24, 0.08), W(-0.15, 1.55, 0.28, { interruptor: 0.5, relay: 0.5 }), A("relay", 0.13, 0.14, 0.3)], AMARILLO, 0.026, ["tiras"], "senal86");
+        cable([A("acc", 0.16, 0.14, 0.05), W(-0.2, 2.62, -0.05, { acc: 0.5, pantalla: 0.5 }), W(1.35, 2.62, -0.05, { acc: 0.2, pantalla: 0.8 }), A("pantalla", 0.1, 0.36, 0)], AMARILLO, 0.022, ["pantalla"], "senalAcc");
+        cable([A("fusible35", 0.36, 0, 0), W(1.25, 2.02, 0.14, { fusible35: 0.5, pantalla: 0.5 }), A("pantalla", -0.48, -0.16, 0.05)], AZUL, 0.028, ["pantalla"], "pantalla");
+        cable([A("relay", 0.13, -0.14, 0.3), W(0.1, 0.34, 0.28, { relay: 0.6, paquete: 0.4 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
+        cable([A("tiras", -0.88, 0.21, 0.26), W(0.75, 0.36, 0.38, { tiras: 0.7, paquete: 0.3 }), W(-0.7, 0.22, 0.32, { tiras: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
+        cable([A("tiras", -0.88, -0.07, -0.34), W(0.75, 0.3, -0.28, { tiras: 0.7, paquete: 0.3 }), W(-0.7, 0.16, 0.02, { tiras: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
+        cable([A("pantalla", -0.28, -0.38, 0), W(1.55, 1.12, -0.18, { pantalla: 0.7, paquete: 0.3 }), W(0.85, 0.28, -0.12, { pantalla: 0.4, paquete: 0.6 }), W(-0.7, 0.18, 0.1, { pantalla: 0.2, paquete: 0.8 }), junctionNode], NEGRO, 0.026, ["pantalla"], "pantalla");
+        cable([junctionNode, W(-2.55, 0.34, 0.2, { paquete: 1 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.034, ["tiras", "pantalla"], "tierraComun");
         junctionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), mat(0x111417, 0.5, 0.2));
         scene.add(junctionMesh);
         splitMesh = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), mat(NARANJA, 0.5, 0.1));
         scene.add(splitMesh);
         rebuildAll();
 
-        /* ---- Simulación: llave, interruptor y paso de corriente ---- */
-        var accOn = true, switchOn = true, circuit = "todo";
+        /* ---- Simulación: paquete, llave, interruptor y paso de corriente ---- */
+        var packOn = true, accOn = true, switchOn = true, circuit = "todo";
+        var highlightedCable = null;
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         function branchOn(branch){
-          if (branch === "pantalla" || branch === "accPantalla" || branch === "tierraComun") return accOn;
-          return accOn && switchOn; /* senal y tiras: solo con llave e interruptor */
+          if (branch === "paquete") return packOn; /* cadena del paquete: viva con el interruptor general */
+          if (!packOn || !accOn) return false; /* sin paquete o sin llave nada fluye */
+          if (branch === "pantalla" || branch === "senalAcc" || branch === "tierraComun") return true;
+          return switchOn; /* senal86 y tiras: solo con paquete, llave e interruptor */
         }
         function circuitVisible(circuits){ return circuit === "todo" || circuits.indexOf(circuit) >= 0; }
         function applyState(){
-          var relayOn = accOn && switchOn;
+          var relayOn = packOn && accOn && switchOn;
+          var screenOn = packOn && accOn;
+          if (btnPack){
+            btnPack.setAttribute("aria-pressed", packOn ? "true" : "false");
+            btnPack.innerHTML = '<span class="sim-dot"></span>Paquete litio: <b>' + (packOn ? "encendido" : "apagado") + "</b>";
+          }
           if (btnKey){
             btnKey.setAttribute("aria-pressed", accOn ? "true" : "false");
             btnKey.innerHTML = '<span class="sim-dot"></span>Llave (ACC): <b>' + (accOn ? "encendida" : "apagada") + "</b>";
@@ -7097,28 +7248,32 @@
             btnSwitch.innerHTML = '<span class="sim-dot"></span>Interruptor: <b>' + (switchOn ? "encendido" : "apagado") + "</b>";
           }
           if (stateBox){
-            if (!accOn && switchOn) stateBox.innerHTML = "<b>Llave apagada, interruptor encendido</b> — No hay señal ACC: la pantalla está apagada y las tiras no prenden aunque el interruptor esté encendido. El pin 30 sí tiene 12V, pero el relay no se activa.";
-            else if (!accOn) stateBox.innerHTML = "<b>Llave apagada</b> — Sin señal ACC: pantalla y tiras apagadas. Solo el cable rojo hasta el pin 30 tiene 12V de la batería.";
-            else if (!switchOn) stateBox.innerHTML = "<b>Llave encendida, interruptor apagado</b> — La pantalla prende (corriente por el cable azul) y hay ACC en el interruptor, pero sin señal al pin 86 el relay no se activa y las tiras quedan apagadas.";
-            else stateBox.innerHTML = "<b>Llave e interruptor encendidos</b> — El relay se activa (foco verde) y la corriente fluye rojo → naranja hasta las tiras LED, que prenden; la pantalla también va encendida por el cable azul.";
+            if (!packOn) stateBox.innerHTML = "<b>Paquete litio apagado</b> — Con el interruptor general apagado nada fluye: ni pantalla ni tiras, aunque la llave y el interruptor estén encendidos. La batería de la moto no alimenta este sistema.";
+            else if (!accOn && switchOn) stateBox.innerHTML = "<b>Paquete encendido, llave apagada, interruptor encendido</b> — Hay voltaje del paquete hasta el pin 30 y la rama de la pantalla, pero sin señal ACC la pantalla está apagada y el relay no se activa: las tiras no prenden.";
+            else if (!accOn) stateBox.innerHTML = "<b>Paquete encendido, llave apagada</b> — Sin señal ACC: pantalla y tiras apagadas. Solo la cadena roja del paquete (fusible general → interruptor general → ramas) tiene voltaje.";
+            else if (!switchOn) stateBox.innerHTML = "<b>Paquete y llave encendidos, interruptor apagado</b> — La pantalla prende (corriente por el cable azul) y hay señal ACC en el interruptor, pero sin señal al pin 86 el relay no se activa y las tiras quedan apagadas.";
+            else stateBox.innerHTML = "<b>Paquete, llave e interruptor encendidos</b> — El relay se activa (foco verde) y la corriente fluye del paquete, rojo → naranja, hasta las tiras LED, que prenden; la pantalla también va encendida por el cable azul.";
           }
           ledMat.emissiveIntensity = relayOn ? 2.4 : 0.06;
           stripGlow.material.opacity = relayOn ? 0.55 : 0;
           stripLight.intensity = relayOn ? 14 : 0;
-          displayMat.color.setHex(accOn ? 0xffffff : 0x151a20);
-          screenGlow.material.opacity = accOn ? 0.3 : 0;
-          screenLedMat.emissiveIntensity = accOn ? 2.2 : 0.05;
+          displayMat.color.setHex(screenOn ? 0xffffff : 0x151a20);
+          screenGlow.material.opacity = screenOn ? 0.3 : 0;
+          screenLedMat.emissiveIntensity = screenOn ? 2.2 : 0.05;
+          packLedMat.emissiveIntensity = packOn ? 2.4 : 0.05;
+          packSwitchLedMat.emissiveIntensity = packOn ? 2.4 : 0.05;
           relayLedMat.emissiveIntensity = relayOn ? 2.4 : 0.05;
           relayBodyMat.emissiveIntensity = relayOn ? 0.22 : 0;
           switchLedMat.emissiveIntensity = relayOn ? 2.2 : 0.05;
           accRingMat.emissiveIntensity = accOn ? 1.6 : 0.05;
           cables.forEach(function(c){
             c.energized = branchOn(c.branch);
-            c.mat.emissiveIntensity = c.energized ? 0.42 : 0;
-            var show = c.energized && circuitVisible(c.circuits);
+            c.mat.emissiveIntensity = c === highlightedCable ? 1.15 : (c.energized ? 0.42 : 0);
+            var show = (c.energized || c === highlightedCable) && circuitVisible(c.circuits);
             c.pulses.forEach(function(s){ s.visible = show; });
           });
         }
+        if (btnPack) btnPack.addEventListener("click", function(){ packOn = !packOn; applyState(); });
         if (btnKey) btnKey.addEventListener("click", function(){ accOn = !accOn; applyState(); });
         if (btnSwitch) btnSwitch.addEventListener("click", function(){ switchOn = !switchOn; applyState(); });
 
@@ -7187,7 +7342,7 @@
           canvas.setPointerCapture(e.pointerId);
           pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
           downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
-          moved = 0; autoRotate = false;
+          moved = 0; autoRotate = false; camAnim = null;
           var ids = Object.keys(pointers);
           if (ids.length === 2){
             var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -7227,6 +7382,193 @@
           updateCamera();
         }, { passive: false });
 
+        /* ---- Detalle desplegable por dispositivo ----
+           Al tocar un dispositivo la cámara se acerca, sus partes internas se
+           separan, cada terminal queda rotulada (pin, ENTRADA/SALIDA, señal y
+           color de cable) y el panel lista sus conexiones: tocar una resalta
+           ese cable y el accesorio del otro extremo. Cerrar vuelve a la vista
+           completa sin tocar el estado de la simulación. */
+        var detailPanel = document.getElementById("wiringDetail");
+        var detailTitle = document.getElementById("wiringDetailTitle");
+        var detailDesc = document.getElementById("wiringDetailDesc");
+        var detailConns = document.getElementById("wiringDetailConns");
+        var detailCloseBtn = document.getElementById("wiringDetailClose");
+        var DETAIL = {
+          paquete: { radius: 2.7, view: "Desplegado se ven tus 6 celdas 18650 en 3 grupos (columnas de colores) de 2 en paralelo — el 3S2P —, las tiras de níquel que unen cada par y los puentes en serie, y al frente el BMS 3S con sus cables de balanceo B−, B1, B2 y B+.", terminals: [
+            { pin: "Salida +", io: "SALIDA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleGeneral", otherName: "el fusible general", cable: 0, at: [0.18, 0.46, 0.08] },
+            { pin: "Salida −", io: "ENTRADA", sig: "tierra común", colorName: "negro", css: "#212529", hex: 0x111417, other: "relay", otherName: "la tierra común (relay, tiras y pantalla)", cable: 16, at: [-0.18, 0.46, 0.08] },
+            { pin: "B−", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "el grupo 1 de celdas (interno)", cable: -1, at: [-0.21, -0.2, 0.28] },
+            { pin: "B1", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1–2", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "paquete", otherName: "los grupos 1 y 2 (interno)", cable: -1, at: [-0.07, -0.2, 0.28] },
+            { pin: "B2", io: "ENTRADA/SALIDA", sig: "balanceo grupo 2–3", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "paquete", otherName: "los grupos 2 y 3 (interno)", cable: -1, at: [0.07, -0.2, 0.28] },
+            { pin: "B+", io: "ENTRADA/SALIDA", sig: "balanceo grupo 3", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "paquete", otherName: "el grupo 3 de celdas (interno)", cable: -1, at: [0.21, -0.2, 0.28] }
+          ] },
+          fusibleGeneral: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible general que protege todo el paquete.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "paquete", otherName: "la salida + del paquete de litio", cable: 0, at: [-0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "12V protegido", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general", cable: 1, at: [0.36, 0, 0] }
+          ] },
+          interruptorGeneral: { radius: 2.1, view: "Desplegado se ven la carcasa, el balancín verde que enciende y apaga todo el sistema y su foco indicador. De aquí salen las dos ramas.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleGeneral", otherName: "el fusible general", cable: 1, at: [-0.2, -0.1, 0.05] },
+            { pin: "Salida tiras", io: "SALIDA", sig: "12V a la rama de tiras", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusible5", otherName: "el fusible de 5A de las tiras", cable: 2, at: [0.2, 0.1, 0.05] },
+            { pin: "Salida pantalla", io: "SALIDA", sig: "12V a la rama de pantalla", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusible35", otherName: "el fusible de 3–5A de la pantalla", cable: 3, at: [0.12, 0.24, 0] }
+          ] },
+          fusible5: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible de 5A de la rama de las tiras.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general", cable: 2, at: [-0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "12V protegido 5A", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "relay", otherName: "el pin 30 del relay", cable: 4, at: [0.36, 0, 0] }
+          ] },
+          relay: { radius: 2.3, view: "Desplegado se separan la carcasa, el foco verde indicador y sus 4 pines rotulados: 30 y 87 son el contacto de potencia (la bobina interna los une al activarse) y 86/85 son la bobina que recibe la señal.", terminals: [
+            { pin: "30", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusible5", otherName: "el fusible de 5A", cable: 4, at: [-0.13, 0.14, 0.3] },
+            { pin: "87", io: "SALIDA", sig: "12V a las tiras", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "tiras", otherName: "el positivo de las tiras LED", cable: 5, at: [-0.13, -0.14, 0.3] },
+            { pin: "86", io: "ENTRADA", sig: "señal ACC del interruptor", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "interruptor", otherName: "el interruptor del manillar", cable: 9, at: [0.13, 0.14, 0.3] },
+            { pin: "85", io: "SALIDA", sig: "tierra de la bobina", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 12, at: [0.13, -0.14, 0.3] }
+          ] },
+          tiras: { radius: 3.3, view: "Desplegadas se separan las dos tiras con sus LEDs y los conectores de cada una, con sus pads + y − rotulados.", terminals: [
+            { pin: "+ tira 1", io: "ENTRADA", sig: "12V del relay", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relay", otherName: "el pin 87 del relay", cable: 6, at: [-0.88, 0.21, 0.34] },
+            { pin: "+ tira 2", io: "ENTRADA", sig: "12V del relay", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relay", otherName: "el pin 87 del relay", cable: 7, at: [-0.88, -0.07, -0.26] },
+            { pin: "− tiras", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 13, at: [-0.88, 0.21, 0.26] }
+          ] },
+          acc: { radius: 2.2, view: "Desplegado se ven el cilindro de la llave, su aro indicador amarillo y la llave. Ya no alimenta nada: solo reparte la señal de encendido.", terminals: [
+            { pin: "ACC", io: "SALIDA", sig: "señal 12V con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "interruptor", otherName: "el interruptor del manillar", cable: 8, at: [0.2, -0.05, 0.1] },
+            { pin: "ACC", io: "SALIDA", sig: "señal que habilita la pantalla", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "pantalla", otherName: "la pantalla GPS", cable: 10, at: [0.16, 0.14, 0.05] }
+          ] },
+          interruptor: { radius: 2.1, view: "Desplegado se ven la carcasa impermeable, el balancín rojo y su foco indicador. Solo manda señal: por él no pasa la corriente de las tiras.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "señal ACC", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "acc", otherName: "la toma ACC (llave)", cable: 8, at: [-0.2, 0.05, 0.05] },
+            { pin: "Salida", io: "SALIDA", sig: "señal al pin 86", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "relay", otherName: "el pin 86 del relay", cable: 9, at: [0.08, -0.24, 0.08] }
+          ] },
+          fusible35: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible de 3–5A de la rama de la pantalla.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general", cable: 3, at: [-0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "12V protegido 3–5A", colorName: "azul", css: "#1971c2", hex: 0x2f9eff, other: "pantalla", otherName: "el positivo de la pantalla GPS", cable: 11, at: [0.36, 0, 0] }
+          ] },
+          pantalla: { radius: 2.8, view: "Desplegada se separan la carcasa, la pantalla con el mapa, su foco indicador y el soporte de manillar, con su conector rotulado.", terminals: [
+            { pin: "+", io: "ENTRADA", sig: "12V del paquete", colorName: "azul", css: "#1971c2", hex: 0x2f9eff, other: "fusible35", otherName: "el fusible de 3–5A", cable: 11, at: [-0.48, -0.16, 0.05] },
+            { pin: "ACC", io: "ENTRADA", sig: "señal que la habilita", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "acc", otherName: "la toma ACC (llave)", cable: 10, at: [0.1, 0.36, 0] },
+            { pin: "−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 15, at: [-0.28, -0.38, 0] }
+          ] }
+        };
+        var detailId = null, detailMarkers = null, detailHelper2 = null;
+        var prevView = null, camAnim = null, highlightedConn = -1;
+        function deployedPos(a){
+          return [a[0] * 1.5, a[1] * 1.5 + (a[1] > 0.15 ? 0.08 : 0), a[2] * 1.5 + (a[2] > 0.12 ? 0.22 : 0)];
+        }
+        function deployPart(part, on){
+          part.group.children.forEach(function(ch){
+            if (ch.userData.isPartLabel || ch.userData.isDetailMarkers) return;
+            if (!ch.userData.origPos) ch.userData.origPos = ch.position.clone();
+            var o = ch.userData.origPos;
+            if (on){
+              var d = deployedPos([o.x, o.y, o.z]);
+              ch.position.set(d[0], d[1], d[2]);
+            } else ch.position.copy(o);
+          });
+        }
+        function flyCamera(toTarget, toRadius){
+          camAnim = { t: 0, fromTarget: target.clone(), toTarget: toTarget.clone(),
+                      fromRadius: radius, toRadius: toRadius };
+          autoRotate = false;
+        }
+        function stepCamAnim(dt){
+          if (!camAnim) return;
+          camAnim.t += dt / 0.7;
+          var k = Math.min(1, camAnim.t);
+          var e = 1 - Math.pow(1 - k, 3);
+          target.set(
+            camAnim.fromTarget.x + (camAnim.toTarget.x - camAnim.fromTarget.x) * e,
+            camAnim.fromTarget.y + (camAnim.toTarget.y - camAnim.fromTarget.y) * e,
+            camAnim.fromTarget.z + (camAnim.toTarget.z - camAnim.fromTarget.z) * e);
+          radius = camAnim.fromRadius + (camAnim.toRadius - camAnim.fromRadius) * e;
+          if (k >= 1) camAnim = null;
+          updateCamera();
+        }
+        function clearDetailMarkers(){
+          if (detailMarkers && detailMarkers.parent) detailMarkers.parent.remove(detailMarkers);
+          detailMarkers = null;
+          if (detailHelper2){ scene.remove(detailHelper2); detailHelper2.geometry.dispose(); detailHelper2 = null; }
+        }
+        function openDetail(id){
+          var part = parts[id], data = DETAIL[id];
+          if (!part || !data) return false;
+          if (detailId && detailId !== id && parts[detailId]) deployPart(parts[detailId], false);
+          clearDetailMarkers();
+          if (!detailId) prevView = { target: target.clone(), radius: radius };
+          detailId = id;
+          highlightedConn = -1;
+          highlightedCable = null;
+          deployPart(part, true);
+          /* Rótulos de terminales sobre el dispositivo desplegado */
+          detailMarkers = new THREE.Group();
+          detailMarkers.userData.isDetailMarkers = true;
+          data.terminals.forEach(function(term, i){
+            var d = deployedPos(term.at);
+            var dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12),
+              new THREE.MeshStandardMaterial({ color: term.hex, emissive: term.hex, emissiveIntensity: 0.85, roughness: 0.4 }));
+            dot.position.set(d[0], d[1], d[2] + 0.06);
+            detailMarkers.add(dot);
+            var text = term.pin + " · " + term.io + " · " + term.sig;
+            var lab = labelSprite(text, Math.min(1.05, 0.36 + text.length * 0.024), false);
+            lab.position.set(d[0] + ((i % 3) - 1) * 0.14, d[1] + (i % 2 ? -0.24 : 0.24), d[2] + 0.18);
+            detailMarkers.add(lab);
+          });
+          part.group.add(detailMarkers);
+          /* Panel con la lista completa de conexiones */
+          if (detailTitle) detailTitle.textContent = "Detalle: " + part.name;
+          if (detailDesc) detailDesc.textContent = data.view;
+          if (detailConns){
+            detailConns.innerHTML = data.terminals.map(function(term, i){
+              var flow = term.flow || (term.io === "ENTRADA" ? "entra desde " + term.otherName
+                        : term.io === "SALIDA" ? "sale hacia " + term.otherName
+                        : "conecta con " + term.otherName);
+              return '<button type="button" class="detail-conn" data-conn="' + i + '" aria-pressed="false">' +
+                '<span class="detail-dot" style="background:' + term.css + '"></span>' +
+                '<span><b>' + term.pin + ' · ' + term.io + ' · ' + term.sig + '</b><br>' +
+                'Cable ' + term.colorName + ' — ' + flow + '</span></button>';
+            }).join("");
+            detailConns.querySelectorAll("[data-conn]").forEach(function(b){
+              b.addEventListener("click", function(){ highlightConnection(parseInt(b.getAttribute("data-conn"), 10)); });
+            });
+          }
+          if (detailPanel) detailPanel.hidden = false;
+          var gp = part.group.position;
+          flyCamera(V(gp.x, gp.y + 0.08, gp.z), data.radius || 2.5);
+          applyState();
+          return true;
+        }
+        function highlightConnection(i){
+          var data = detailId ? DETAIL[detailId] : null;
+          if (!data || !data.terminals[i]) return false;
+          var term = data.terminals[i];
+          highlightedConn = i;
+          highlightedCable = term.cable >= 0 ? cables[term.cable] : null;
+          if (detailHelper2){ scene.remove(detailHelper2); detailHelper2.geometry.dispose(); detailHelper2 = null; }
+          if (term.other && parts[term.other]){
+            detailHelper2 = new THREE.BoxHelper(parts[term.other].group, 0x2ee66b);
+            scene.add(detailHelper2);
+          }
+          if (detailConns) detailConns.querySelectorAll("[data-conn]").forEach(function(b){
+            b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-conn"), 10) === i ? "true" : "false");
+          });
+          applyState();
+          return true;
+        }
+        function closeDetail(){
+          if (!detailId) return false;
+          if (parts[detailId]) deployPart(parts[detailId], false);
+          clearDetailMarkers();
+          detailId = null;
+          highlightedConn = -1;
+          highlightedCable = null;
+          if (detailPanel) detailPanel.hidden = true;
+          if (prevView){ flyCamera(prevView.target, prevView.radius); prevView = null; }
+          applyState();
+          return true;
+        }
+        function getDetail(){
+          var data = detailId ? DETAIL[detailId] : null;
+          return { open: detailId, terminals: data ? data.terminals.length : 0,
+                   highlightedConn: highlightedConn,
+                   highlightedCable: highlightedCable ? cables.indexOf(highlightedCable) : -1,
+                   panelHidden: detailPanel ? !!detailPanel.hidden : null };
+        }
+        if (detailCloseBtn) detailCloseBtn.addEventListener("click", closeDetail);
+
         /* ---- Tocar una pieza ---- */
         var raycaster = new THREE.Raycaster(), helper = null;
         function pick(e){
@@ -7244,6 +7586,7 @@
           helper = new THREE.BoxHelper(part.group, 0xffb020);
           scene.add(helper);
           if (info) info.innerHTML = "<b>" + part.name + "</b> — " + part.desc;
+          openDetail(id);
         }
 
         /* ---- Render solo cuando se ve; pulsos de corriente y despiece ---- */
@@ -7259,6 +7602,7 @@
           last = now;
           if (!visible) return;
           if (autoRotate){ theta += dt * 0.1; updateCamera(); }
+          stepCamAnim(dt);
           var diff = explodeTarget - explodeCur;
           if (Math.abs(diff) > 0.0004){
             explodeCur += diff * (1 - Math.exp(-dt * 7));
@@ -7276,6 +7620,10 @@
           keyGroup.rotation.z += (keyTarget - keyGroup.rotation.z) * (1 - Math.exp(-dt * 8));
           var rockerTarget = switchOn ? -0.3 : 0.3;
           rockerPivot.rotation.x += (rockerTarget - rockerPivot.rotation.x) * (1 - Math.exp(-dt * 10));
+          if (packRockerPivot){
+            var packRockerTarget = packOn ? -0.3 : 0.3;
+            packRockerPivot.rotation.x += (packRockerTarget - packRockerPivot.rotation.x) * (1 - Math.exp(-dt * 10));
+          }
           if (!reduced) phase = (phase + dt * 0.32) % 1;
           cables.forEach(function(c){
             if (!c.curve) return;
@@ -7289,17 +7637,22 @@
         loop();
 
         window.__wiringSim = {
+          setPack: function(v){ packOn = !!v; applyState(); },
           setKey: function(v){ accOn = !!v; applyState(); },
           setSwitch: function(v){ switchOn = !!v; applyState(); },
           setCircuit: setCircuit,
+          openDetail: openDetail, closeDetail: closeDetail,
+          highlightConnection: highlightConnection, getDetail: getDetail,
+          partIds: function(){ return Object.keys(parts); },
           setExplode: function(v){
             explodeTarget = Math.max(0, Math.min(1, v));
             if (explodeRange) explodeRange.value = Math.round(explodeTarget * 100);
             if (explodeVal) explodeVal.textContent = Math.round(explodeTarget * 100) + "%";
           },
           getState: function(){
-            return { accOn: accOn, switchOn: switchOn, relayOn: accOn && switchOn,
-                     stripsOn: accOn && switchOn, screenOn: accOn,
+            return { packOn: packOn, accOn: accOn, switchOn: switchOn, relayOn: packOn && accOn && switchOn,
+                     stripsOn: packOn && accOn && switchOn, screenOn: packOn && accOn,
+                     parts: Object.keys(parts).length, cables: cables.length,
                      circuit: circuit, explode: explodeTarget,
                      energized: cables.map(function(c){ return c.branch + ":" + (c.energized ? 1 : 0); }) };
           }
@@ -7311,9 +7664,10 @@
     /* Mapa 3D del sistema inteligente, escena separada y sin la moto: banco de
        pruebas ordenado por fases. El teléfono manda comandos sin cable
        (Bluetooth/WiFi), el ESP32 decide, los relays encienden los accesorios,
-       la bocina es la voz y los sensores reportan. Sin llave (ACC) el ESP32
-       está apagado y nada responde. Encendido, kill switch y frenos no se
-       conectan a este sistema. */
+       la bocina es la voz y los sensores reportan. La fuente es el paquete de
+       litio 3S2P (6 celdas 18650 + BMS 3S); la llave (ACC) solo da la señal.
+       Sin paquete o sin llave el ESP32 no responde. Encendido, kill switch y
+       frenos no se conectan a este sistema. */
     (function(){
       "use strict";
       var canvas = document.getElementById("smart3d");
@@ -7321,6 +7675,7 @@
       var info = document.getElementById("smart3dInfo");
       var errBox = document.getElementById("smart3d-error");
       var stateBox = document.getElementById("smartState");
+      var btnPack = document.getElementById("btnSmartPack");
       var btnKey = document.getElementById("btnSmartKey");
       var explodeRange = document.getElementById("smartExplode");
       var explodeVal = document.getElementById("smartExplodeVal");
@@ -7421,6 +7776,7 @@
           group.position.copy(basePos);
           var label = labelSprite(labelText, labelScale || 0.66, false);
           label.position.copy(labelOff);
+          label.userData.isPartLabel = true;
           group.add(label);
           var mats = [];
           group.traverse(function(o){
@@ -7518,20 +7874,77 @@
 
         var silver = 0x9aa3ab, dark = 0x1d2126;
 
-        /* ---- Batería 12V ---- */
-        var bat = new THREE.Group();
-        bat.add(box(0.6, 0.5, 0.42, dark, 0, 0, 0, 0.7, 0.1));
-        bat.add(box(0.6, 0.07, 0.42, 0x2b3036, 0, 0.285, 0, 0.7, 0.1));
-        bat.add(box(0.4, 0.28, 0.02, 0x24507e, 0, -0.02, 0.215, 0.55, 0.05));
-        bat.add(box(0.4, 0.08, 0.021, 0xc8102e, 0, 0.08, 0.216, 0.55, 0.05));
-        bat.add(cyl(0.045, 0.13, 0xc8102e, 0.18, 0.37, 0.08, 0.5, 0.3));
-        bat.add(cyl(0.045, 0.13, 0x565e66, -0.18, 0.37, 0.08, 0.4, 0.8));
-        var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.56, 0.14); bat.add(plus);
-        var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.56, 0.14); bat.add(minus);
-        registerPart("bateria", "Batería 12V", "Base eléctrica (fase 1)",
-          "De su borne + sale la alimentación 12V (cables rojos, con fusibles) y a su borne − regresan todas las tierras (cables negros). El sensor de voltaje la vigila y te avisa si baja o si no carga.",
-          ["control", "accesorios"], bat, V(-3.6, 0.72, 0), V(-0.6, 0, 0.25),
-          "Batería 12V", V(0, 0.82, 0), 0.62);
+        /* ---- Paquete de litio 3S2P: 6 celdas 18650 + BMS 3S ---- */
+        var packLedMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        function buildPack(){
+          var g = new THREE.Group();
+          /* Caja sellada: base y paredes bajas, las celdas quedan visibles */
+          g.add(box(0.74, 0.07, 0.48, dark, 0, -0.3, 0, 0.7, 0.1));
+          g.add(box(0.74, 0.18, 0.04, 0x2b3036, 0, -0.2, 0.22, 0.7, 0.1));
+          g.add(box(0.74, 0.18, 0.04, 0x2b3036, 0, -0.2, -0.22, 0.7, 0.1));
+          g.add(box(0.04, 0.18, 0.48, 0x2b3036, -0.35, -0.2, 0, 0.7, 0.1));
+          g.add(box(0.04, 0.18, 0.48, 0x2b3036, 0.35, -0.2, 0, 0.7, 0.1));
+          /* 6 celdas: 3 grupos en serie (columnas) de 2 en paralelo */
+          var cellColors = [0x1f8a70, 0x2471a3, 0x7d3c98];
+          for (var col = 0; col < 3; col++){
+            for (var row = 0; row < 2; row++){
+              var cx = -0.2 + col * 0.2, cz = -0.11 + row * 0.22;
+              g.add(cyl(0.085, 0.52, cellColors[col], cx, 0, cz, 0.45, 0.25));
+              g.add(cyl(0.087, 0.09, 0x14171a, cx, -0.14, cz, 0.6, 0.1));
+              g.add(cyl(0.06, 0.03, silver, cx, 0.275, cz, 0.3, 0.9));
+              g.add(cyl(0.028, 0.035, silver, cx, 0.3, cz, 0.3, 0.9));
+            }
+            /* Tira de níquel que une el par en paralelo */
+            g.add(box(0.13, 0.015, 0.36, silver, -0.2 + col * 0.2, 0.325, 0, 0.3, 0.9));
+          }
+          /* Puentes en serie entre grupos */
+          g.add(box(0.54, 0.015, 0.1, silver, 0, 0.345, -0.11, 0.3, 0.9));
+          /* BMS 3S al frente, etiquetado, con cables de balanceo */
+          g.add(box(0.58, 0.38, 0.035, 0x14532d, 0, -0.04, 0.25, 0.55, 0.1));
+          g.add(box(0.16, 0.16, 0.03, 0x14171a, -0.16, 0.02, 0.275, 0.5, 0.2));
+          g.add(box(0.1, 0.1, 0.03, 0x454c53, 0.08, 0.06, 0.275, 0.4, 0.8));
+          g.add(box(0.1, 0.1, 0.03, 0x454c53, 0.08, -0.08, 0.275, 0.4, 0.8));
+          var packLed = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), packLedMat);
+          packLed.position.set(0.22, 0.1, 0.28);
+          g.add(packLed);
+          var bmsText = labelSprite("BMS 3S", 0.34, true); bmsText.position.set(-0.05, -0.13, 0.32); g.add(bmsText);
+          var balNames = ["B−", "B1", "B2", "B+"];
+          var balColors = [0x111417, 0xffd43b, 0xf76707, 0xd92323];
+          balNames.forEach(function(nm, i){
+            var bx = -0.21 + i * 0.14;
+            var dot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), mat(balColors[i], 0.5, 0.1));
+            dot.position.set(bx, -0.2, 0.28); g.add(dot);
+            var bl = labelSprite(nm, 0.13, true); bl.position.set(bx, -0.3, 0.32); g.add(bl);
+          });
+          /* Salidas + y − del paquete */
+          g.add(cyl(0.045, 0.16, 0xc8102e, 0.18, 0.38, 0.08, 0.5, 0.3));
+          g.add(cyl(0.045, 0.16, 0x565e66, -0.18, 0.38, 0.08, 0.4, 0.8));
+          var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.58, 0.14); g.add(plus);
+          var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.58, 0.14); g.add(minus);
+          return g;
+        }
+        /* Interruptor general del paquete, con su balancín */
+        var packRockerPivot = null;
+        var packSwitchLedMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        function buildPackSwitch(){
+          var g = new THREE.Group();
+          g.add(box(0.34, 0.44, 0.22, dark, 0, 0, 0, 0.6, 0.1));
+          var bezel = cyl(0.135, 0.06, 0x454c53, 0, 0, 0.12, 0.45, 0.6);
+          bezel.rotation.x = Math.PI / 2; g.add(bezel);
+          packRockerPivot = new THREE.Group();
+          packRockerPivot.position.set(0, 0, 0.15);
+          packRockerPivot.add(box(0.17, 0.26, 0.08, 0x2f9e44, 0, 0, 0.02, 0.5, 0.1));
+          packRockerPivot.rotation.x = -0.3;
+          g.add(packRockerPivot);
+          var led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 10), packSwitchLedMat);
+          led.position.set(0, 0.17, 0.12);
+          g.add(led);
+          return g;
+        }
+        registerPart("paquete", "Paquete de litio 3S2P (6 celdas 18650 + BMS 3S)", "Base eléctrica (fase 1)",
+          "La fuente de todo el sistema inteligente: tus 6 celdas en 3 grupos en serie de 2 en paralelo (11.1V nominal, 12.6V cargado, corte del BMS aprox. 9V), con su BMS 3S con balanceo al frente (cables B−, B1, B2, B+). De su salida + sale la alimentación (rojo, por el fusible general y el interruptor general) hacia el regulador del ESP32 y las salidas de los relays; a su salida − regresan todas las tierras (negro). La batería de la moto queda solo para el arranque. Carga con cargador de litio de 12.6V o DC-DC limitado; nunca en paralelo con la batería de la moto ni directo al alternador.",
+          ["control", "accesorios"], buildPack(), V(-3.6, 0.72, 0), V(-0.6, 0, 0.25),
+          "Paquete litio 3S2P", V(0, 0.88, 0), 0.8);
 
         /* ---- Toma ACC (llave) ---- */
         var acc = new THREE.Group();
@@ -7549,8 +7962,8 @@
         bow.position.y = 0.48; keyGroup.add(bow);
         keyGroup.rotation.z = 0.4;
         acc.add(keyGroup);
-        registerPart("acc", "Toma ACC (llave)", "Base eléctrica (fase 1)",
-          "12V solo con la llave en ON. De aquí se alimenta todo el sistema inteligente: sin llave, el ESP32 está apagado, no hay señal ACC (amarillo) y ningún comando responde, para no descargar la batería.",
+        registerPart("acc", "Toma ACC (llave, solo señal)", "Base eléctrica (fase 1)",
+          "12V solo con la llave en ON. Ya no alimenta el sistema: solo manda la señal de encendido (amarillo) que despierta al ESP32, que se alimenta del paquete de litio. Sin llave, el ESP32 duerme y ningún comando responde, para no descargar el paquete.",
           ["control", "accesorios"], acc, V(-3.6, 2.15, 0), V(-0.6, 0.45, 0.2),
           "ACC (llave)", V(0, 0.92, 0), 0.6);
 
@@ -7568,9 +7981,19 @@
           return g;
         }
         registerPart("fusibleEsp", "Fusible propio del ESP32", "Fase 2",
-          "Protege la alimentación del cerebro: el 12V del ACC (rojo) pasa por este fusible antes del regulador. Si algo hace corto, se funde él y no el cable ni la placa.",
+          "Protege la alimentación del cerebro: el voltaje del paquete de litio (rojo, desde el interruptor general) pasa por este fusible antes del regulador. Si algo hace corto, se funde él y no el cable ni la placa.",
           ["control"], fuseGroup(0xd92323, "3A"), V(-2.5, 2.15, 0), V(-0.35, 0.65, 0.4),
           "Fusible ESP32 · F2", V(0, 0.68, 0), 0.66);
+
+        /* ---- Fusible general e interruptor general del paquete ---- */
+        registerPart("fusibleGeneral", "Fusible general del paquete", "Base eléctrica (fase 1)",
+          "Va pegado al paquete de litio, justo a la salida + y antes de todo lo demás: si cualquier rama hace corto, se funde él y protege las celdas y el cableado completo.",
+          ["control", "accesorios"], fuseGroup(0x9775fa, "Gral."), V(-2.45, 0.55, 0), V(-0.35, -0.15, 0.45),
+          "Fusible general", V(0, 0.68, 0), 0.66);
+        registerPart("interruptorGeneral", "Interruptor general del paquete", "Base eléctrica (fase 1)",
+          "El control «Paquete litio» de la simulación: enciende y apaga todo el sistema de un solo toque. Con él apagado el ESP32 no responde aunque la llave esté en ON. De aquí salen la alimentación del regulador y la de las salidas de los relays.",
+          ["control", "accesorios"], buildPackSwitch(), V(-1.45, 0.55, 0), V(-0.15, 0, 0.6),
+          "Interruptor general", V(0, 0.62, 0), 0.72);
 
         /* ---- Regulador / reductor 12V→5V ---- */
         var reg = new THREE.Group();
@@ -7583,7 +8006,7 @@
         regLed.position.set(-0.3, 0.16, 0.06); reg.add(regLed);
         var regText = labelSprite("12V→5V", 0.34, true); regText.position.set(0, -0.34, 0.1); reg.add(regText);
         registerPart("regulador", "Regulador/reductor 12V→5V", "Fase 2",
-          "Convierte los 12V del ACC en los 5V regulados (cable azul) que necesita el ESP32. Sin él, los 12V de la moto quemarían la placa.",
+          "Convierte el voltaje del paquete de litio (11.1–12.6V) en los 5V regulados (cable azul) que necesita el ESP32. Sin él, el voltaje del paquete quemaría la placa. Solo trabaja con el paquete encendido y la llave en ON.",
           ["control"], reg, V(-1.45, 2.15, 0), V(-0.15, 0.75, 0.45),
           "Regulador 12→5V · F2", V(0, 0.62, 0), 0.72);
 
@@ -7596,7 +8019,7 @@
         pg.fillStyle = "#ffffff"; pg.font = "700 34px Barlow, Arial, sans-serif";
         pg.fillText("Mi moto", 24, 52);
         pg.fillStyle = "#35d07f"; pg.beginPath(); pg.arc(222, 42, 11, 0, 7); pg.fill();
-        ["Luces", "Pantalla", "Claxon", "Batería"].forEach(function(t, i){
+        ["Luces", "Pantalla", "Claxon", "Paquete"].forEach(function(t, i){
           pg.fillStyle = "#1b3a52";
           pg.beginPath();
           var y = 86 + i * 88;
@@ -7611,7 +8034,7 @@
         phone.add(phoneScreen);
         phone.rotation.z = -0.08;
         registerPart("telefono", "Teléfono (app y voz)", "Fase 2",
-          "De aquí salen los comandos: los botones de la app o tu voz («enciende las luces de la moto»). Viajan sin cable, por Bluetooth/WiFi — las ondas azules — hasta el ESP32. Sin llave en ON, el ESP32 no está despierto y no responde.",
+          "De aquí salen los comandos: los botones de la app o tu voz («enciende las luces de la moto»). Viajan sin cable, por Bluetooth/WiFi — las ondas azules — hasta el ESP32. Sin el paquete encendido o sin llave en ON, el ESP32 no está despierto y no responde.",
           ["control", "sensoresVoz"], phone, V(-2.55, 3.25, 0), V(-0.55, 0.8, 0.3),
           "Teléfono · F2", V(0, 0.82, 0), 0.66);
 
@@ -7635,7 +8058,7 @@
           esp.add(gland);
         });
         registerPart("esp32", "ESP32 (el cerebro)", "Fase 2",
-          "Placa con WiFi y Bluetooth, bajo el asiento en su caja sellada contra el agua. Recibe los comandos del teléfono, manda las señales verdes a los relays y a la bocina, y lee los sensores (morado). Se alimenta de 5V regulados desde el ACC: con la llave apagada está apagado.",
+          "Placa con WiFi y Bluetooth, bajo el asiento en su caja sellada contra el agua. Recibe los comandos del teléfono, manda las señales verdes a los relays y a la bocina, y lee los sensores (morado). Se alimenta de 5V regulados desde el paquete de litio y la señal ACC solo lo despierta: sin paquete o sin llave está apagado.",
           ["control", "sensoresVoz"], esp, V(0, 1.55, 0), V(0, 0.15, 0.85),
           "ESP32 · F2", V(0, 0.78, 0), 0.62);
 
@@ -7660,7 +8083,7 @@
           relays.add(term);
         }
         registerPart("relays", "Módulo de relays 4 canales", "Fase 2",
-          "Cuatro relays optoaislados con sus canales rotulados: 1 tiras LED, 2 pantalla, 3 claxon (solo toque corto) y 4 luz de cortesía. El ESP32 solo manda la señal verde; la corriente de cada accesorio sale por el cable naranja del relay, sin cargar la placa ni el arnés original. El foco verde marca el canal activo.",
+          "Cuatro relays optoaislados con sus canales rotulados: 1 tiras LED, 2 pantalla, 3 claxon (solo toque corto) y 4 luz de cortesía. El ESP32 solo manda la señal verde; la corriente de cada accesorio viene del paquete de litio y sale por el cable naranja del relay, sin cargar la placa ni el arnés original. El foco verde marca el canal activo.",
           ["control", "accesorios"], relays, V(1.55, 1.55, 0), V(0.35, 0.1, 0.8),
           "Relays ×4 · F2", V(0, 0.92, 0), 0.66);
 
@@ -7715,7 +8138,7 @@
         screenGlow.position.set(0, 0, 0.14);
         pantalla.add(screenGlow);
         registerPart("pantalla", "Pantalla GPS / CarPlay", "Fase 1, controlada en la fase 2",
-          "La pantalla de la fase 1, por el canal 2 de los relays: la puedes encender y apagar desde el teléfono o por voz, siempre con la llave en ON para no descargar la batería.",
+          "La pantalla de la fase 1, por el canal 2 de los relays: la puedes encender y apagar desde el teléfono o por voz, siempre con el paquete encendido y la llave en ON para no descargar el paquete.",
           ["accesorios"], pantalla, V(3.65, 1.85, 0), V(0.8, 0.15, 0.3),
           "Pantalla GPS · F1–2", V(0, 0.62, 0), 0.72);
 
@@ -7774,7 +8197,7 @@
         audioLed.position.set(-0.34, 0.18, 0.05);
         audio.add(audioLed);
         registerPart("audio", "Módulo de audio (MP3/TTS)", "Fase 3",
-          "Guarda las frases pregrabadas en español y las reproduce cuando el ESP32 se lo pide por la señal verde: «Sistema listo», «Luces encendidas», «Batería 12.6V, cargando bien», avisos de batería baja o temperatura alta.",
+          "Guarda las frases pregrabadas en español y las reproduce cuando el ESP32 se lo pide por la señal verde: «Sistema listo», «Luces encendidas», «Paquete al 80%, 12.3V», avisos de paquete bajo o temperatura alta.",
           ["sensoresVoz"], audio, V(0.35, 0.5, 0), V(0.05, 0.1, 0.75),
           "Audio · F3", V(0, 0.58, 0), 0.6);
 
@@ -7815,8 +8238,8 @@
         var volt = sensorBoard(0x14171a);
         volt.add(cyl(0.045, 0.14, 0xc99700, -0.18, 0.14, 0.06, 0.5, 0.4));
         volt.add(cyl(0.045, 0.14, 0x7a4a21, 0.18, 0.14, 0.06, 0.5, 0.4));
-        registerPart("sensorVolt", "Sensor de voltaje de batería", "Fase 4",
-          "Mide el voltaje de la batería y se lo reporta al ESP32 por el cable morado. Con eso la moto responde «Batería 12.6V, cargando bien» y avisa si baja de 12.2V en reposo o si no está cargando con el motor encendido.",
+        registerPart("sensorVolt", "Sensor de voltaje del paquete", "Fase 4",
+          "Mide el voltaje del paquete de litio y se lo reporta al ESP32 por el cable morado. Con eso la moto responde «Paquete al 80%, 12.3V» a la pregunta «¿cómo está la batería?» y avisa si el paquete baja de 10.5V, antes de que el BMS corte (aprox. 9V).",
           ["sensoresVoz"], volt, V(-0.85, 3.25, 0), V(-0.3, 0.85, 0.35),
           "Voltaje · F4", V(0, 0.52, 0), 0.62);
 
@@ -7868,15 +8291,16 @@
         /* ---- Cables del mapa ---- */
         var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eff,
             VERDE = 0x2f9e44, MORADO = 0x9775fa, NEGRO = 0x111417;
-        junctionNode = W(-2.2, 0.18, 0.28, { bateria: 0.7, esp32: 0.3 });
-        /* Alimentación: batería → ACC → fusible → regulador → 5V al ESP32 */
-        cable([A("bateria", 0.18, 0.44, 0.08), W(-3.15, 1.45, 0.22, { bateria: 0.5, acc: 0.5 }), A("acc", -0.14, -0.1, 0.05)], ROJO, 0.032, ["control"], "siempre");
-        cable([A("acc", 0.18, -0.02, 0.08), W(-3.05, 2.0, 0.2, { acc: 0.5, fusibleEsp: 0.5 }), A("fusibleEsp", -0.36, 0, 0)], ROJO, 0.03, ["control"], "poder");
+        junctionNode = W(-2.2, 0.18, 0.28, { paquete: 0.7, esp32: 0.3 });
+        /* Alimentación: paquete → fusible general → interruptor general → fusible → regulador → 5V al ESP32 */
+        cable([A("paquete", 0.18, 0.46, 0.08), W(-3.05, 0.95, 0.18, { paquete: 0.5, fusibleGeneral: 0.5 }), A("fusibleGeneral", -0.36, 0, 0)], ROJO, 0.034, ["control", "accesorios"], "paquete");
+        cable([A("fusibleGeneral", 0.36, 0, 0), W(-1.95, 0.72, 0.18, { fusibleGeneral: 0.5, interruptorGeneral: 0.5 }), A("interruptorGeneral", -0.2, -0.05, 0.05)], ROJO, 0.034, ["control", "accesorios"], "paquete");
+        cable([A("interruptorGeneral", -0.15, 0.24, 0.05), W(-2.9, 1.35, 0.22, { interruptorGeneral: 0.4, fusibleEsp: 0.6 }), A("fusibleEsp", -0.36, 0, 0)], ROJO, 0.03, ["control"], "poder");
         cable([A("fusibleEsp", 0.36, 0, 0), W(-1.98, 2.02, 0.22, { fusibleEsp: 0.5, regulador: 0.5 }), A("regulador", -0.4, 0.05, 0.05)], ROJO, 0.03, ["control"], "poder");
         cable([A("regulador", 0.2, -0.28, 0.08), W(-0.85, 1.78, 0.3, { regulador: 0.5, esp32: 0.5 }), A("esp32", -0.52, 0.18, 0.1)], AZUL, 0.03, ["control"], "poder");
-        /* Señal ACC y alimentación 12V al módulo de relays */
-        cable([A("acc", 0.1, 0.2, 0.05), W(-1.6, 2.72, -0.12, { acc: 0.6, relays: 0.4 }), W(0.7, 2.72, -0.12, { acc: 0.3, relays: 0.7 }), A("relays", -0.3, 0.42, -0.05)], AMARILLO, 0.024, ["control", "accesorios"], "poder");
-        cable([A("bateria", 0.24, 0.3, -0.12), W(-1.4, 0.55, -0.42, { bateria: 0.6, relays: 0.4 }), W(0.8, 0.95, -0.42, { bateria: 0.3, relays: 0.7 }), A("relays", -0.52, -0.3, -0.05)], ROJO, 0.03, ["control", "accesorios"], "siempre");
+        /* Señal ACC al ESP32 (solo despierta) y alimentación del paquete a los relays */
+        cable([A("acc", 0.18, 0, 0.08), W(-2.6, 1.55, 0.25, { acc: 0.5, esp32: 0.5 }), W(-1.0, 1.35, 0.3, { acc: 0.2, esp32: 0.8 }), A("esp32", -0.52, -0.05, 0.1)], AMARILLO, 0.024, ["control"], "poder");
+        cable([A("interruptorGeneral", 0.2, 0.05, -0.05), W(-0.4, 0.75, -0.42, { interruptorGeneral: 0.5, relays: 0.5 }), W(0.8, 0.95, -0.42, { interruptorGeneral: 0.3, relays: 0.7 }), A("relays", -0.52, -0.3, -0.05)], ROJO, 0.03, ["control", "accesorios"], "paquete");
         /* Control verde: ESP32 → relays y ESP32 → audio → bocina */
         var cVerdeRelays = cable([A("esp32", 0.52, 0.22, 0.12), W(0.78, 1.98, 0.34, { esp32: 0.5, relays: 0.5 }), A("relays", -0.58, 0.18, 0.1)], VERDE, 0.028, ["control", "accesorios"], "control");
         var cVerdeAudio = cable([A("esp32", 0.18, -0.42, 0.12), W(0.32, 0.92, 0.36, { esp32: 0.5, audio: 0.5 }), A("audio", -0.2, 0.3, 0.08)], VERDE, 0.026, ["sensoresVoz"], "control");
@@ -7892,16 +8316,16 @@
         cable([A("sensorTemp", -0.42, -0.1, 0.05), W(0.05, 2.6, 0.32, { sensorTemp: 0.5, esp32: 0.5 }), A("esp32", 0, 0.46, 0.1)], MORADO, 0.024, ["sensoresVoz"], "datos");
         cable([A("sensorCaida", -0.1, -0.24, 0.05), W(0.85, 2.55, 0.3, { sensorCaida: 0.5, esp32: 0.5 }), A("esp32", 0.3, 0.44, 0.1)], MORADO, 0.024, ["sensoresVoz"], "datos");
         cable([A("microfono", -0.08, -0.44, 0), W(1.9, 2.5, 0.18, { microfono: 0.5, esp32: 0.5 }), A("esp32", 0.48, 0.38, 0.05)], MORADO, 0.02, ["sensoresVoz"], "datos");
-        /* Tierras negras al borne negativo */
-        cable([A("esp32", -0.3, -0.46, 0), W(-0.9, 0.55, 0.34, { esp32: 0.5, bateria: 0.5 }), junctionNode], NEGRO, 0.026, ["control"], "tierra");
-        cable([A("relays", 0.52, -0.34, -0.05), W(1.1, 0.3, -0.3, { relays: 0.6, bateria: 0.4 }), W(-0.8, 0.16, -0.05, { relays: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.026, ["control", "accesorios"], "tierra");
-        cable([A("tiras", -0.68, -0.13, -0.16), W(2.9, 1.9, -0.4, { tiras: 0.6, bateria: 0.4 }), W(0.6, 0.2, -0.35, { tiras: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
-        cable([A("pantalla", -0.2, -0.42, -0.02), W(2.9, 1.0, -0.38, { pantalla: 0.6, bateria: 0.4 }), W(0.7, 0.18, -0.3, { pantalla: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
-        cable([A("claxon", 0, -0.42, 0), W(3.0, 0.5, -0.35, { claxon: 0.6, bateria: 0.4 }), W(0.8, 0.2, -0.25, { claxon: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
-        cable([A("cortesia", -0.1, -0.12, -0.05), W(2.6, 0.18, -0.3, { cortesia: 0.6, bateria: 0.4 }), W(0.9, 0.16, -0.2, { cortesia: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
-        cable([A("audio", -0.44, -0.1, 0), W(-0.45, 0.22, 0.3, { audio: 0.5, bateria: 0.5 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
-        cable([A("bocina", -0.15, -0.34, 0), W(0.9, 0.14, 0.28, { bocina: 0.6, bateria: 0.4 }), W(-0.7, 0.16, 0.24, { bocina: 0.3, bateria: 0.7 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
-        cable([junctionNode, W(-3.2, 0.3, 0.24, { bateria: 1 }), A("bateria", -0.18, 0.44, 0.08)], NEGRO, 0.034, ["control", "accesorios", "sensoresVoz"], "tierra");
+        /* Tierras negras a la salida − del paquete */
+        cable([A("esp32", -0.3, -0.46, 0), W(-0.9, 0.55, 0.34, { esp32: 0.5, paquete: 0.5 }), junctionNode], NEGRO, 0.026, ["control"], "tierra");
+        cable([A("relays", 0.52, -0.34, -0.05), W(1.1, 0.3, -0.3, { relays: 0.6, paquete: 0.4 }), W(-0.8, 0.16, -0.05, { relays: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.026, ["control", "accesorios"], "tierra");
+        cable([A("tiras", -0.68, -0.13, -0.16), W(2.9, 1.9, -0.4, { tiras: 0.6, paquete: 0.4 }), W(0.6, 0.2, -0.35, { tiras: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("pantalla", -0.2, -0.42, -0.02), W(2.9, 1.0, -0.38, { pantalla: 0.6, paquete: 0.4 }), W(0.7, 0.18, -0.3, { pantalla: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("claxon", 0, -0.42, 0), W(3.0, 0.5, -0.35, { claxon: 0.6, paquete: 0.4 }), W(0.8, 0.2, -0.25, { claxon: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("cortesia", -0.1, -0.12, -0.05), W(2.6, 0.18, -0.3, { cortesia: 0.6, paquete: 0.4 }), W(0.9, 0.16, -0.2, { cortesia: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
+        cable([A("audio", -0.44, -0.1, 0), W(-0.45, 0.22, 0.3, { audio: 0.5, paquete: 0.5 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
+        cable([A("bocina", -0.15, -0.34, 0), W(0.9, 0.14, 0.28, { bocina: 0.6, paquete: 0.4 }), W(-0.7, 0.16, 0.24, { bocina: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
+        cable([junctionNode, W(-3.2, 0.3, 0.24, { paquete: 1 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.034, ["control", "accesorios", "sensoresVoz"], "tierra");
         junctionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), mat(0x111417, 0.5, 0.2));
         scene.add(junctionMesh);
 
@@ -7936,15 +8360,17 @@
         rebuildAll();
 
         /* ---- Simulación: llave, comandos y paso de corriente/señales ---- */
-        var accOn = true, stripsOn = false, screenOn = false;
+        var packOn = true, accOn = true, stripsOn = false, screenOn = false;
+        function espOn(){ return packOn && accOn; }
         var hornUntil = 0, speakerUntil = Date.now() + 2200;
         var group = "todo", cmdAnim = null;
+        var highlightedCable = null;
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         function hornOn(){ return Date.now() < hornUntil; }
         function speakerOn(){ return Date.now() < speakerUntil; }
         function branchOn(branch){
-          if (branch === "siempre") return true;
-          if (!accOn) return false;
+          if (branch === "paquete") return packOn; /* cadena del paquete y entrada de relays */
+          if (!espOn()) return false; /* sin paquete o sin llave el ESP32 no responde */
           if (branch === "salTiras") return stripsOn;
           if (branch === "salPantalla") return screenOn;
           if (branch === "salClaxon") return hornOn();
@@ -7963,49 +8389,63 @@
           });
         }
         function applyState(){
+          var on = espOn();
+          if (btnPack){
+            btnPack.setAttribute("aria-pressed", packOn ? "true" : "false");
+            btnPack.innerHTML = '<span class="sim-dot"></span>Paquete litio: <b>' + (packOn ? "encendido" : "apagado") + "</b>";
+          }
           if (btnKey){
             btnKey.setAttribute("aria-pressed", accOn ? "true" : "false");
             btnKey.innerHTML = '<span class="sim-dot"></span>Llave (ACC): <b>' + (accOn ? "encendida" : "apagada") + "</b>";
           }
-          espLedMat.emissiveIntensity = accOn ? 2.4 : 0.05;
-          regLedMat.emissiveIntensity = accOn ? 2.0 : 0.05;
+          espLedMat.emissiveIntensity = on ? 2.4 : 0.05;
+          regLedMat.emissiveIntensity = on ? 2.0 : 0.05;
           accRingMat.emissiveIntensity = accOn ? 1.6 : 0.05;
-          audioLedMat.emissiveIntensity = speakerOn() ? 2.4 : (accOn ? 0.5 : 0.05);
-          ledMat.emissiveIntensity = (accOn && stripsOn) ? 2.4 : 0.06;
-          stripGlow.material.opacity = (accOn && stripsOn) ? 0.55 : 0;
-          stripLight.intensity = (accOn && stripsOn) ? 14 : 0;
-          displayMat.color.setHex((accOn && screenOn) ? 0xffffff : 0x151a20);
-          screenGlow.material.opacity = (accOn && screenOn) ? 0.3 : 0;
-          domeMat.emissiveIntensity = accOn ? 1.8 : 0.06;
-          courtesyGlow.material.opacity = accOn ? 0.4 : 0;
+          packLedMat.emissiveIntensity = packOn ? 2.4 : 0.05;
+          packSwitchLedMat.emissiveIntensity = packOn ? 2.4 : 0.05;
+          audioLedMat.emissiveIntensity = speakerOn() ? 2.4 : (on ? 0.5 : 0.05);
+          ledMat.emissiveIntensity = (on && stripsOn) ? 2.4 : 0.06;
+          stripGlow.material.opacity = (on && stripsOn) ? 0.55 : 0;
+          stripLight.intensity = (on && stripsOn) ? 14 : 0;
+          displayMat.color.setHex((on && screenOn) ? 0xffffff : 0x151a20);
+          screenGlow.material.opacity = (on && screenOn) ? 0.3 : 0;
+          domeMat.emissiveIntensity = on ? 1.8 : 0.06;
+          courtesyGlow.material.opacity = on ? 0.4 : 0;
           hornBodyMat.emissiveIntensity = hornOn() ? 0.35 : 0;
-          phoneMat.color.setHex(accOn ? 0xffffff : 0x8a939c);
-          relayLedMats[0].emissiveIntensity = (accOn && stripsOn) ? 2.4 : 0.05;
-          relayLedMats[1].emissiveIntensity = (accOn && screenOn) ? 2.4 : 0.05;
+          phoneMat.color.setHex(on ? 0xffffff : 0x8a939c);
+          relayLedMats[0].emissiveIntensity = (on && stripsOn) ? 2.4 : 0.05;
+          relayLedMats[1].emissiveIntensity = (on && screenOn) ? 2.4 : 0.05;
           relayLedMats[2].emissiveIntensity = hornOn() ? 2.4 : 0.05;
-          relayLedMats[3].emissiveIntensity = accOn ? 2.4 : 0.05;
-          wirelessMesh.material.opacity = accOn ? 0.35 : 0.07;
+          relayLedMats[3].emissiveIntensity = on ? 2.4 : 0.05;
+          wirelessMesh.material.opacity = on ? 0.35 : 0.07;
           cables.forEach(function(c){
             c.energized = branchOn(c.branch);
-            c.mat.emissiveIntensity = c.energized ? 0.42 : 0;
-            var show = c.energized && groupVisible(c.groups);
+            c.mat.emissiveIntensity = c === highlightedCable ? 1.15 : (c.energized ? 0.42 : 0);
+            var show = (c.energized || c === highlightedCable) && groupVisible(c.groups);
             c.pulses.forEach(function(s){ s.visible = show; });
           });
           syncCmdButtons();
         }
-        function setKey(on){
-          accOn = !!on;
+        function powerChanged(){
           cmdAnim = null;
           cmdPulse.visible = false;
-          if (accOn){
+          if (espOn()){
             speakerUntil = Date.now() + 2200;
-            setStatus("<b>Sistema listo</b> — Llave en ON: fluye la corriente ACC → fusible → regulador → 5V, el ESP32 encendió, la luz de cortesía prendió y la moto saludó por la bocina. Manda un comando desde el teléfono.");
+            setStatus("<b>Sistema listo</b> — Paquete encendido y llave en ON: fluye la corriente del paquete → fusible → regulador → 5V, el ESP32 encendió, la luz de cortesía prendió y la moto saludó por la bocina. Manda un comando desde el teléfono.");
           } else {
             stripsOn = false; screenOn = false; hornUntil = 0; speakerUntil = 0;
-            setStatus("<b>Llave apagada</b> — Sin ACC el ESP32 está apagado y nada responde: ni tiras, ni pantalla, ni bocina. Solo queda 12V en la entrada de los relays, sin activar nada, y la batería no se descarga.");
+            if (!packOn && accOn)
+              setStatus("<b>Paquete litio apagado</b> — La llave da la señal ACC, pero con el interruptor general apagado el ESP32 no tiene alimentación y nada responde: ni tiras, ni pantalla, ni bocina. Enciende el paquete litio.");
+            else if (packOn && !accOn)
+              setStatus("<b>Llave apagada</b> — El paquete está encendido y hay voltaje en la entrada de los relays, pero sin señal ACC el ESP32 duerme y nada responde: ni tiras, ni pantalla, ni bocina. Así no se descarga el paquete.");
+            else
+              setStatus("<b>Paquete y llave apagados</b> — Sin alimentación del paquete y sin señal ACC el ESP32 está apagado y nada responde. Enciende el paquete litio y la llave.");
           }
           applyState();
         }
+        function setKey(on){ accOn = !!on; powerChanged(); }
+        function setPack(on){ packOn = !!on; powerChanged(); }
+        if (btnPack) btnPack.addEventListener("click", function(){ setPack(!packOn); });
         if (btnKey) btnKey.addEventListener("click", function(){ setKey(!accOn); });
 
         function applyCommand(cmd){
@@ -8024,13 +8464,16 @@
             setStatus("<b>¡Pip! Toque corto</b> — El canal 3 dio un solo toque de claxon, como está programado: nunca se queda sonando.");
           } else if (cmd === "bateria"){
             speakerUntil = Date.now() + 2400;
-            setStatus("<b>La bocina responde: «Batería 12.6V, cargando bien»</b> — El sensor de voltaje reportó al ESP32 (morado) y la voz salió por el módulo de audio y la bocina (verde).");
+            setStatus("<b>La bocina responde: «Paquete al 80%, 12.3V»</b> — El sensor de voltaje del paquete reportó al ESP32 (morado) y la voz salió por el módulo de audio y la bocina (verde). Si el paquete baja de 10.5V, la moto avisa antes de que el BMS corte.");
           }
           applyState();
         }
         function command(cmd){
-          if (!accOn){
-            setStatus("<b>Sin llave no hay respuesta</b> — El ESP32 está apagado, así que el comando del teléfono no llega a ningún lado. Enciende la llave (ACC) y vuelve a intentarlo.");
+          if (!espOn()){
+            if (!packOn)
+              setStatus("<b>Sin paquete no hay respuesta</b> — Con el interruptor general apagado el ESP32 no tiene alimentación, así que el comando del teléfono no llega a ningún lado. Enciende el paquete litio y vuelve a intentarlo.");
+            else
+              setStatus("<b>Sin llave no hay respuesta</b> — Sin señal ACC el ESP32 está dormido, así que el comando del teléfono no llega a ningún lado. Enciende la llave (ACC) y vuelve a intentarlo.");
             return false;
           }
           if (cmdAnim) return false;
@@ -8107,7 +8550,7 @@
           canvas.setPointerCapture(e.pointerId);
           pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
           downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
-          moved = 0; autoRotate = false;
+          moved = 0; autoRotate = false; camAnim = null;
           var ids = Object.keys(pointers);
           if (ids.length === 2){
             var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -8147,6 +8590,236 @@
           updateCamera();
         }, { passive: false });
 
+        /* ---- Detalle desplegable por dispositivo ----
+           Al tocar un dispositivo la cámara se acerca, sus partes internas se
+           separan, cada terminal queda rotulada (pin, ENTRADA/SALIDA, señal y
+           color de cable) y el panel lista sus conexiones: tocar una resalta
+           ese cable y el accesorio del otro extremo. Cerrar vuelve a la vista
+           completa sin tocar el estado de la simulación. */
+        var detailPanel = document.getElementById("smartDetail");
+        var detailTitle = document.getElementById("smartDetailTitle");
+        var detailDesc = document.getElementById("smartDetailDesc");
+        var detailConns = document.getElementById("smartDetailConns");
+        var detailCloseBtn = document.getElementById("smartDetailClose");
+        var DETAIL = {
+          paquete: { radius: 2.7, view: "Desplegado se ven tus 6 celdas 18650 en 3 grupos (columnas de colores) de 2 en paralelo — el 3S2P —, las tiras de níquel y puentes en serie, y al frente el BMS 3S con sus cables de balanceo B−, B1, B2 y B+.", terminals: [
+            { pin: "Salida +", io: "SALIDA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleGeneral", otherName: "el fusible general", cable: 0, at: [0.18, 0.46, 0.08] },
+            { pin: "Salida −", io: "ENTRADA", sig: "tierra común", colorName: "negro", css: "#212529", hex: 0x111417, other: "esp32", otherName: "la tierra común de todo el sistema", cable: 26, at: [-0.18, 0.46, 0.08] },
+            { pin: "B−", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "el grupo 1 de celdas (interno)", cable: -1, at: [-0.21, -0.2, 0.28] },
+            { pin: "B1", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1–2", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "paquete", otherName: "los grupos 1 y 2 (interno)", cable: -1, at: [-0.07, -0.2, 0.28] },
+            { pin: "B2", io: "ENTRADA/SALIDA", sig: "balanceo grupo 2–3", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "paquete", otherName: "los grupos 2 y 3 (interno)", cable: -1, at: [0.07, -0.2, 0.28] },
+            { pin: "B+", io: "ENTRADA/SALIDA", sig: "balanceo grupo 3", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "paquete", otherName: "el grupo 3 de celdas (interno)", cable: -1, at: [0.21, -0.2, 0.28] }
+          ] },
+          fusibleGeneral: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible general que protege todo el paquete.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "paquete", otherName: "la salida + del paquete de litio", cable: 0, at: [-0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "12V protegido", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general", cable: 1, at: [0.36, 0, 0] }
+          ] },
+          interruptorGeneral: { radius: 2.1, view: "Desplegado se ven la carcasa, el balancín verde que enciende y apaga todo el sistema y su foco indicador. De aquí salen la rama del ESP32 y la de los relays.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleGeneral", otherName: "el fusible general", cable: 1, at: [-0.2, -0.05, 0.05] },
+            { pin: "Salida ESP32", io: "SALIDA", sig: "12V al regulador", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleEsp", otherName: "el fusible propio del ESP32", cable: 2, at: [-0.15, 0.24, 0.05] },
+            { pin: "Salida relays", io: "SALIDA", sig: "12V a los accesorios", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "relays", otherName: "la entrada de potencia del módulo de relays", cable: 6, at: [0.2, 0.05, -0.05] }
+          ] },
+          acc: { radius: 2.2, view: "Desplegado se ven el cilindro de la llave, su aro indicador amarillo y la llave. Ya no alimenta nada: solo manda la señal que despierta al ESP32.", terminals: [
+            { pin: "ACC", io: "SALIDA", sig: "señal 12V con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "esp32", otherName: "el ESP32 (lo despierta)", cable: 5, at: [0.18, 0, 0.08] }
+          ] },
+          fusibleEsp: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible propio que protege la alimentación del ESP32.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general", cable: 2, at: [-0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "12V protegido", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "regulador", otherName: "la entrada del regulador 12V→5V", cable: 3, at: [0.36, 0, 0] }
+          ] },
+          regulador: { radius: 2.3, view: "Desplegado se separan la placa, el disipador de aletas, los capacitores y su foco indicador, con su entrada y su salida rotuladas.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "11.1–12.6V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleEsp", otherName: "el fusible propio del ESP32", cable: 3, at: [-0.4, 0.05, 0.05] },
+            { pin: "Salida", io: "SALIDA", sig: "5V regulados", colorName: "azul", css: "#1971c2", hex: 0x2f9eff, other: "esp32", otherName: "la alimentación del ESP32", cable: 4, at: [0.2, -0.28, 0.08] }
+          ] },
+          telefono: { radius: 2.8, view: "Desplegado se ven la carcasa y la pantalla de la app con sus botones. No lleva cables a la moto: todo viaja sin cable por Bluetooth/WiFi.", terminals: [
+            { pin: "Bluetooth/WiFi", io: "SALIDA", sig: "comandos sin cable", colorName: "azul celeste (ondas)", css: "#35c4ff", hex: 0x35c4ff, other: "esp32", otherName: "el ESP32", cable: -1, at: [0.3, 0.3, 0.1], flow: "manda los comandos sin cable al ESP32" },
+            { pin: "Bluetooth/WiFi", io: "ENTRADA", sig: "respuestas y alertas", colorName: "azul celeste (ondas)", css: "#35c4ff", hex: 0x35c4ff, other: "esp32", otherName: "el ESP32", cable: -1, at: [-0.3, 0.3, 0.1], flow: "recibe respuestas y alertas del ESP32" }
+          ] },
+          esp32: { radius: 2.9, view: "Desplegado se separan la caja sellada, su tapa con tornillos, el foco de estado, la antena y los prensaestopas por donde entran los cables, con cada pin rotulado.", terminals: [
+            { pin: "5V", io: "ENTRADA", sig: "5V regulados", colorName: "azul", css: "#1971c2", hex: 0x2f9eff, other: "regulador", otherName: "la salida del regulador 12V→5V", cable: 4, at: [-0.52, 0.18, 0.1] },
+            { pin: "ACC", io: "ENTRADA", sig: "señal de llave", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "acc", otherName: "la toma ACC (llave)", cable: 5, at: [-0.52, -0.05, 0.1] },
+            { pin: "GPIO relays", io: "SALIDA", sig: "señal de control", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "relays", otherName: "el módulo de relays", cable: 7, at: [0.52, 0.22, 0.12] },
+            { pin: "GPIO audio", io: "SALIDA", sig: "señal de voz", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "audio", otherName: "el módulo de audio", cable: 8, at: [0.18, -0.42, 0.12] },
+            { pin: "ADC voltaje", io: "ENTRADA", sig: "datos del paquete", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "sensorVolt", otherName: "el sensor de voltaje del paquete", cable: 14, at: [-0.3, 0.44, 0.1] },
+            { pin: "Temp.", io: "ENTRADA", sig: "datos de temperatura", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "sensorTemp", otherName: "el sensor de temperatura del motor", cable: 15, at: [0, 0.46, 0.1] },
+            { pin: "I2C caída", io: "ENTRADA", sig: "datos de inclinación", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "sensorCaida", otherName: "el acelerómetro/giroscopio", cable: 16, at: [0.3, 0.44, 0.1] },
+            { pin: "Micrófono", io: "ENTRADA", sig: "voz directa (fase 5)", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "microfono", otherName: "el micrófono de voz directa", cable: 17, at: [0.48, 0.38, 0.05] },
+            { pin: "Bluetooth/WiFi", io: "ENTRADA/SALIDA", sig: "comandos del teléfono", colorName: "azul celeste (ondas)", css: "#35c4ff", hex: 0x35c4ff, other: "telefono", otherName: "el teléfono", cable: -1, at: [-0.24, 0.46, 0], flow: "recibe comandos y manda respuestas al teléfono, sin cable" },
+            { pin: "GND", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 18, at: [-0.3, -0.46, 0] }
+          ] },
+          relays: { radius: 2.9, view: "Desplegado se separan la placa y sus 4 canales rotulados (1 tiras, 2 pantalla, 3 claxon, 4 cortesía), cada uno con su foco y su salida.", terminals: [
+            { pin: "12V común", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general del paquete", cable: 6, at: [-0.52, -0.3, -0.05] },
+            { pin: "Control", io: "ENTRADA", sig: "señal del ESP32", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "esp32", otherName: "el ESP32", cable: 7, at: [-0.58, 0.18, 0.1] },
+            { pin: "Canal 1", io: "SALIDA", sig: "12V a las tiras", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "tiras", otherName: "las tiras LED", cable: 10, at: [-0.405, -0.42, 0.08] },
+            { pin: "Canal 2", io: "SALIDA", sig: "12V a la pantalla", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "pantalla", otherName: "la pantalla GPS", cable: 11, at: [-0.135, -0.42, 0.08] },
+            { pin: "Canal 3", io: "SALIDA", sig: "12V al claxon (toque)", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "claxon", otherName: "el claxon", cable: 12, at: [0.135, -0.42, 0.08] },
+            { pin: "Canal 4", io: "SALIDA", sig: "12V a la cortesía", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "cortesia", otherName: "la luz de cortesía", cable: 13, at: [0.405, -0.42, 0.08] },
+            { pin: "GND", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 19, at: [0.52, -0.34, -0.05] }
+          ] },
+          tiras: { radius: 3.1, view: "Desplegadas se separan las tiras con sus LEDs y su conector, con los pads + y − rotulados.", terminals: [
+            { pin: "+", io: "ENTRADA", sig: "12V del canal 1", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relays", otherName: "el canal 1 del módulo de relays", cable: 10, at: [-0.68, 0.13, 0.16] },
+            { pin: "−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 20, at: [-0.68, -0.13, -0.16] }
+          ] },
+          pantalla: { radius: 2.8, view: "Desplegada se separan la carcasa, la pantalla con el mapa, su foco indicador y el soporte, con su conector rotulado.", terminals: [
+            { pin: "+", io: "ENTRADA", sig: "12V del canal 2", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relays", otherName: "el canal 2 del módulo de relays", cable: 11, at: [-0.48, -0.1, 0.05] },
+            { pin: "−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 21, at: [-0.2, -0.42, -0.02] }
+          ] },
+          claxon: { radius: 2.4, view: "Desplegado se ven el disco del claxon, su centro y sus terminales + y −. Solo da un toque corto por el canal 3.", terminals: [
+            { pin: "+", io: "ENTRADA", sig: "12V del canal 3 (toque)", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relays", otherName: "el canal 3 del módulo de relays", cable: 12, at: [-0.3, 0.05, 0.05] },
+            { pin: "−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 22, at: [0, -0.42, 0] }
+          ] },
+          cortesia: { radius: 2.3, view: "Desplegada se ven la cúpula de la luz de cortesía y su base, con sus terminales + y −.", terminals: [
+            { pin: "+", io: "ENTRADA", sig: "12V del canal 4", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relays", otherName: "el canal 4 del módulo de relays", cable: 13, at: [-0.24, -0.02, 0.05] },
+            { pin: "−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 23, at: [-0.1, -0.12, -0.05] }
+          ] },
+          audio: { radius: 2.4, view: "Desplegado se separan la placa del módulo de audio, su chip, su foco indicador y sus terminales de entrada y salida.", terminals: [
+            { pin: "Señal", io: "ENTRADA", sig: "frases del ESP32", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "esp32", otherName: "el ESP32", cable: 8, at: [-0.2, 0.3, 0.08] },
+            { pin: "Salida audio", io: "SALIDA", sig: "voz a la bocina", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "bocina", otherName: "la bocina impermeable", cable: 9, at: [0.44, 0.05, 0.08] },
+            { pin: "GND", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 24, at: [-0.44, -0.1, 0] }
+          ] },
+          bocina: { radius: 2.4, view: "Desplegada se ven el cono de la bocina, su rejilla y sus terminales + y −: es la voz de la moto.", terminals: [
+            { pin: "+", io: "ENTRADA", sig: "voz del módulo de audio", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "audio", otherName: "el módulo de audio", cable: 9, at: [-0.36, 0.05, 0.05] },
+            { pin: "−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 25, at: [-0.15, -0.34, 0] }
+          ] },
+          sensorVolt: { radius: 2.3, view: "Desplegado se separan la placa, el chip y las resistencias del divisor que mide el voltaje del paquete, con sus terminales.", terminals: [
+            { pin: "Medición", io: "ENTRADA", sig: "voltaje del paquete", colorName: "rojo (sensado)", css: "#d92323", hex: 0xd92323, other: "paquete", otherName: "el paquete de litio (lo mide, aviso bajo 10.5V)", cable: -1, at: [-0.18, 0.2, 0.06], flow: "mide el voltaje del paquete de litio" },
+            { pin: "Datos", io: "SALIDA", sig: "lectura al ESP32", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "esp32", otherName: "el ESP32", cable: 14, at: [0.1, -0.24, 0.05] }
+          ] },
+          sensorTemp: { radius: 2.3, view: "Desplegado se ven la punta de latón que se rosca al motor, su tuerca y el conector de datos.", terminals: [
+            { pin: "Punta", io: "ENTRADA", sig: "temperatura del motor", colorName: "latón (roscado)", css: "#c99700", hex: 0xc99700, other: "sensorTemp", otherName: "el motor (va roscado)", cable: -1, at: [0.3, 0, 0], flow: "mide la temperatura directo en el motor" },
+            { pin: "Datos", io: "SALIDA", sig: "lectura al ESP32", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "esp32", otherName: "el ESP32", cable: 15, at: [-0.42, -0.1, 0.05] }
+          ] },
+          sensorCaida: { radius: 2.3, view: "Desplegado se separan la placa, el chip del acelerómetro/giroscopio y sus ejes X/Y de referencia, con su terminal de datos.", terminals: [
+            { pin: "Datos I2C", io: "SALIDA", sig: "inclinación y golpes", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "esp32", otherName: "el ESP32", cable: 16, at: [-0.1, -0.24, 0.05] }
+          ] },
+          microfono: { radius: 2.4, view: "Desplegado se ven la espuma del micrófono, su aro indicador y su base. Es la fase 5 opcional, por eso se ve semitransparente.", terminals: [
+            { pin: "Datos", io: "SALIDA", sig: "comandos de voz cortos", colorName: "morado", css: "#9775fa", hex: 0x9775fa, other: "esp32", otherName: "el ESP32", cable: 17, at: [-0.08, -0.44, 0] }
+          ] }
+        };
+        var detailId = null, detailMarkers = null, detailHelper2 = null;
+        var prevView = null, camAnim = null, highlightedConn = -1;
+        function deployedPos(a){
+          return [a[0] * 1.5, a[1] * 1.5 + (a[1] > 0.15 ? 0.08 : 0), a[2] * 1.5 + (a[2] > 0.12 ? 0.22 : 0)];
+        }
+        function deployPart(part, on){
+          part.group.children.forEach(function(ch){
+            if (ch.userData.isPartLabel || ch.userData.isDetailMarkers) return;
+            if (!ch.userData.origPos) ch.userData.origPos = ch.position.clone();
+            var o = ch.userData.origPos;
+            if (on){
+              var d = deployedPos([o.x, o.y, o.z]);
+              ch.position.set(d[0], d[1], d[2]);
+            } else ch.position.copy(o);
+          });
+        }
+        function flyCamera(toTarget, toRadius){
+          camAnim = { t: 0, fromTarget: target.clone(), toTarget: toTarget.clone(),
+                      fromRadius: radius, toRadius: toRadius };
+          autoRotate = false;
+        }
+        function stepCamAnim(dt){
+          if (!camAnim) return;
+          camAnim.t += dt / 0.7;
+          var k = Math.min(1, camAnim.t);
+          var e = 1 - Math.pow(1 - k, 3);
+          target.set(
+            camAnim.fromTarget.x + (camAnim.toTarget.x - camAnim.fromTarget.x) * e,
+            camAnim.fromTarget.y + (camAnim.toTarget.y - camAnim.fromTarget.y) * e,
+            camAnim.fromTarget.z + (camAnim.toTarget.z - camAnim.fromTarget.z) * e);
+          radius = camAnim.fromRadius + (camAnim.toRadius - camAnim.fromRadius) * e;
+          if (k >= 1) camAnim = null;
+          updateCamera();
+        }
+        function clearDetailMarkers(){
+          if (detailMarkers && detailMarkers.parent) detailMarkers.parent.remove(detailMarkers);
+          detailMarkers = null;
+          if (detailHelper2){ scene.remove(detailHelper2); detailHelper2.geometry.dispose(); detailHelper2 = null; }
+        }
+        function openDetail(id){
+          var part = parts[id], data = DETAIL[id];
+          if (!part || !data) return false;
+          if (detailId && detailId !== id && parts[detailId]) deployPart(parts[detailId], false);
+          clearDetailMarkers();
+          if (!detailId) prevView = { target: target.clone(), radius: radius };
+          detailId = id;
+          highlightedConn = -1;
+          highlightedCable = null;
+          deployPart(part, true);
+          /* Rótulos de terminales sobre el dispositivo desplegado */
+          detailMarkers = new THREE.Group();
+          detailMarkers.userData.isDetailMarkers = true;
+          data.terminals.forEach(function(term, i){
+            var d = deployedPos(term.at);
+            var dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12),
+              new THREE.MeshStandardMaterial({ color: term.hex, emissive: term.hex, emissiveIntensity: 0.85, roughness: 0.4 }));
+            dot.position.set(d[0], d[1], d[2] + 0.06);
+            detailMarkers.add(dot);
+            var text = term.pin + " · " + term.io + " · " + term.sig;
+            var lab = labelSprite(text, Math.min(1.05, 0.36 + text.length * 0.024), false);
+            lab.position.set(d[0] + ((i % 3) - 1) * 0.14, d[1] + (i % 2 ? -0.24 : 0.24), d[2] + 0.18);
+            detailMarkers.add(lab);
+          });
+          part.group.add(detailMarkers);
+          /* Panel con la lista completa de conexiones */
+          if (detailTitle) detailTitle.textContent = "Detalle: " + part.name;
+          if (detailDesc) detailDesc.textContent = data.view;
+          if (detailConns){
+            detailConns.innerHTML = data.terminals.map(function(term, i){
+              var flow = term.flow || (term.io === "ENTRADA" ? "entra desde " + term.otherName
+                        : term.io === "SALIDA" ? "sale hacia " + term.otherName
+                        : "conecta con " + term.otherName);
+              return '<button type="button" class="detail-conn" data-conn="' + i + '" aria-pressed="false">' +
+                '<span class="detail-dot" style="background:' + term.css + '"></span>' +
+                '<span><b>' + term.pin + ' · ' + term.io + ' · ' + term.sig + '</b><br>' +
+                'Cable ' + term.colorName + ' — ' + flow + '</span></button>';
+            }).join("");
+            detailConns.querySelectorAll("[data-conn]").forEach(function(b){
+              b.addEventListener("click", function(){ highlightConnection(parseInt(b.getAttribute("data-conn"), 10)); });
+            });
+          }
+          if (detailPanel) detailPanel.hidden = false;
+          var gp = part.group.position;
+          flyCamera(V(gp.x, gp.y + 0.08, gp.z), data.radius || 2.5);
+          applyState();
+          return true;
+        }
+        function highlightConnection(i){
+          var data = detailId ? DETAIL[detailId] : null;
+          if (!data || !data.terminals[i]) return false;
+          var term = data.terminals[i];
+          highlightedConn = i;
+          highlightedCable = term.cable >= 0 ? cables[term.cable] : null;
+          if (detailHelper2){ scene.remove(detailHelper2); detailHelper2.geometry.dispose(); detailHelper2 = null; }
+          if (term.other && parts[term.other]){
+            detailHelper2 = new THREE.BoxHelper(parts[term.other].group, 0x2ee66b);
+            scene.add(detailHelper2);
+          }
+          if (detailConns) detailConns.querySelectorAll("[data-conn]").forEach(function(b){
+            b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-conn"), 10) === i ? "true" : "false");
+          });
+          applyState();
+          return true;
+        }
+        function closeDetail(){
+          if (!detailId) return false;
+          if (parts[detailId]) deployPart(parts[detailId], false);
+          clearDetailMarkers();
+          detailId = null;
+          highlightedConn = -1;
+          highlightedCable = null;
+          if (detailPanel) detailPanel.hidden = true;
+          if (prevView){ flyCamera(prevView.target, prevView.radius); prevView = null; }
+          applyState();
+          return true;
+        }
+        function getDetail(){
+          var data = detailId ? DETAIL[detailId] : null;
+          return { open: detailId, terminals: data ? data.terminals.length : 0,
+                   highlightedConn: highlightedConn,
+                   highlightedCable: highlightedCable ? cables.indexOf(highlightedCable) : -1,
+                   panelHidden: detailPanel ? !!detailPanel.hidden : null };
+        }
+        if (detailCloseBtn) detailCloseBtn.addEventListener("click", closeDetail);
+
         /* ---- Tocar una pieza ---- */
         var raycaster = new THREE.Raycaster(), helper = null;
         function pick(e){
@@ -8164,6 +8837,7 @@
           helper = new THREE.BoxHelper(part.group, 0xffb020);
           scene.add(helper);
           if (info) info.innerHTML = "<b>" + part.name + "</b> · " + part.phase + " — " + part.desc;
+          openDetail(id);
         }
 
         /* ---- Render solo cuando se ve; ondas, pulsos y despiece ---- */
@@ -8179,6 +8853,7 @@
           last = now;
           if (!visible) return;
           if (autoRotate){ theta += dt * 0.08; updateCamera(); }
+          stepCamAnim(dt);
           var diff = explodeTarget - explodeCur;
           if (Math.abs(diff) > 0.0004){
             explodeCur += diff * (1 - Math.exp(-dt * 7));
@@ -8194,6 +8869,10 @@
           }
           var keyTarget = accOn ? 0.4 : -0.45;
           keyGroup.rotation.z += (keyTarget - keyGroup.rotation.z) * (1 - Math.exp(-dt * 8));
+          if (packRockerPivot){
+            var packRockerTarget = packOn ? -0.3 : 0.3;
+            packRockerPivot.rotation.x += (packRockerTarget - packRockerPivot.rotation.x) * (1 - Math.exp(-dt * 10));
+          }
           if (!reduced) phase = (phase + dt * 0.32) % 1;
           cables.forEach(function(c){
             if (!c.curve) return;
@@ -8210,11 +8889,11 @@
             ring.position.copy(fromPhone ? phonePos : espPos).add(V(fromPhone ? 0.34 : -0.42, fromPhone ? 0.1 : 0.42, 0.12));
             var s = 0.45 + t * 1.5;
             ring.scale.set(s, s, 1);
-            ring.material.opacity = accOn ? (1 - t) * 0.55 : 0;
+            ring.material.opacity = espOn() ? (1 - t) * 0.55 : 0;
             ring.lookAt(camera.position);
           });
           idlePulses.forEach(function(s, i){
-            s.visible = accOn && !!wirelessCurve && !cmdAnim;
+            s.visible = espOn() && !!wirelessCurve && !cmdAnim;
             if (s.visible) s.position.copy(wirelessCurve.getPointAt((phase * 0.7 + i * 0.5) % 1));
           });
           /* Ondas de bocina y claxon */
@@ -8260,8 +8939,12 @@
         loop();
 
         window.__smartSim = {
+          setPack: setPack,
           setKey: setKey,
           command: command,
+          openDetail: openDetail, closeDetail: closeDetail,
+          highlightConnection: highlightConnection, getDetail: getDetail,
+          partIds: function(){ return Object.keys(parts); },
           setGroup: setGroup,
           setExplode: function(v){
             explodeTarget = Math.max(0, Math.min(1, v));
@@ -8269,9 +8952,9 @@
             if (explodeVal) explodeVal.textContent = Math.round(explodeTarget * 100) + "%";
           },
           getState: function(){
-            return { accOn: accOn, espOn: accOn, stripsOn: accOn && stripsOn,
-                     screenOn: accOn && screenOn, hornOn: hornOn(),
-                     courtesyOn: accOn, speakerOn: speakerOn(),
+            return { packOn: packOn, accOn: accOn, espOn: espOn(), stripsOn: espOn() && stripsOn,
+                     screenOn: espOn() && screenOn, hornOn: hornOn(),
+                     courtesyOn: espOn(), speakerOn: speakerOn(),
                      animating: !!cmdAnim, group: group, explode: explodeTarget,
                      parts: Object.keys(parts).length, cables: cables.length,
                      status: stateBox ? stateBox.textContent : "",
