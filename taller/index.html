@@ -213,15 +213,15 @@
       .wiring .w-box{ fill:var(--surface2); stroke:var(--ink2); stroke-width:1.5; }
       .wiring .w-fusebox{ fill:var(--surface); stroke-width:2; }
       .wire-red{ stroke:#d92323; } .wire-acc{ stroke:#c99700; } .wire-out{ stroke:#e8590c; }
-      .wire-screen{ stroke:#1971c2; } .wire-gnd{ stroke:#343a40; }
+      .wire-screen{ stroke:#1971c2; } .wire-gnd{ stroke:#343a40; } .wire-charge{ stroke:#d6336c; }
       .wiring .wire{ fill:none; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
       .fill-red{ fill:#d92323; } .fill-acc{ fill:#c99700; } .fill-out{ fill:#e8590c; }
-      .fill-screen{ fill:#1971c2; } .fill-gnd{ fill:#343a40; }
+      .fill-screen{ fill:#1971c2; } .fill-gnd{ fill:#343a40; } .fill-charge{ fill:#d6336c; }
       @media (prefers-color-scheme: dark){
         .wire-red{ stroke:#ff5c5c; } .wire-acc{ stroke:#ffd43b; } .wire-out{ stroke:#ffa94d; }
-        .wire-screen{ stroke:#4dabf7; } .wire-gnd{ stroke:#ced4da; }
+        .wire-screen{ stroke:#4dabf7; } .wire-gnd{ stroke:#ced4da; } .wire-charge{ stroke:#f06595; }
         .fill-red{ fill:#ff5c5c; } .fill-acc{ fill:#ffd43b; } .fill-out{ fill:#ffa94d; }
-        .fill-screen{ fill:#4dabf7; } .fill-gnd{ fill:#ced4da; }
+        .fill-screen{ fill:#4dabf7; } .fill-gnd{ fill:#ced4da; } .fill-charge{ fill:#f06595; }
       }
       .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:14px 0 4px; padding:0; list-style:none; font-size:.95rem; font-weight:600; }
       .card ul.legend li, .card ul.pin-list li{ padding:0; border-bottom:none; }
@@ -229,10 +229,10 @@
       .legend li{ display:inline-flex; align-items:center; gap:8px; }
       .legend .sw{ width:26px; height:5px; border-radius:3px; flex:none; }
       .sw-red{ background:#d92323; } .sw-acc{ background:#e6b800; } .sw-out{ background:#e8590c; }
-      .sw-screen{ background:#1971c2; } .sw-gnd{ background:#212529; border:1px solid var(--line); }
+      .sw-screen{ background:#1971c2; } .sw-gnd{ background:#212529; border:1px solid var(--line); } .sw-charge{ background:#d6336c; }
       @media (prefers-color-scheme: dark){
         .sw-red{ background:#ff5c5c; } .sw-acc{ background:#ffd43b; } .sw-out{ background:#ffa94d; }
-        .sw-screen{ background:#4dabf7; } .sw-gnd{ background:#212529; }
+        .sw-screen{ background:#4dabf7; } .sw-gnd{ background:#212529; } .sw-charge{ background:#f06595; }
       }
       .pin-list{ display:grid; grid-template-columns:1fr; gap:6px 18px; margin:12px 0 2px; padding:0; list-style:none; font-size:.97rem; }
       @media (min-width:560px){ .pin-list{ grid-template-columns:1fr 1fr; } }
@@ -401,7 +401,7 @@
       <section class="block acc" id="luces-gps">
         <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="luces-gps-body"><span class="acc-title">Instalación: tiras LED + pantalla GPS</span><span class="acc-hint">Toca para abrir</span><span class="acc-chev" aria-hidden="true">›</span></button></h2>
         <div class="acc-body" id="luces-gps-body"><div class="acc-inner"><div class="acc-pad">
-        <p class="sub">El sistema completo para agregarle a tu Razzer las <b>tiras LED 12V</b> (por lo pronto tiras; el mismo sistema sirve para otro tipo de luz LED) y la pantalla con GPS, alimentado por tu <b>paquete auxiliar de litio 3S2P</b> armado con tus <b>6 celdas 18650</b>: la batería de la moto ya no alimenta los accesorios, así nunca te quedas sin arranque por una luz olvidada. La <b>llave (ACC)</b> ya no alimenta: solo da la <b>señal de encendido</b>, para que todo prenda y apague con la llave. Abajo, el <b>mapa interactivo de cableado</b> funciona sin estar montado, como en un banco de pruebas, con el paso de corriente animado.</p>
+        <p class="sub">El sistema completo para agregarle a tu Razzer las <b>tiras LED 12V</b> (por lo pronto tiras; el mismo sistema sirve para otro tipo de luz LED) y la pantalla con GPS, alimentado por tu <b>paquete auxiliar de litio 3S2P</b> armado con tus <b>6 celdas 18650</b>: la batería de la moto ya no alimenta los accesorios, así nunca te quedas sin arranque por una luz olvidada. Eso sí: <b>la batería de plomo sí carga tu paquete de litio</b>, pero solo a través de un <b>módulo cargador DC-DC CC/CV</b> que limita la carga a <b>12.6V y 1A máximo</b> — nunca conexión directa ni en paralelo. La <b>llave (ACC)</b> da la <b>señal de encendido</b> para que todo prenda y apague con la llave, y también habilita esa carga: sin llave no carga ni descarga nada. Abajo, el <b>mapa interactivo de cableado</b> funciona sin estar montado, como en un banco de pruebas, con el paso de corriente animado.</p>
         <div class="card" style="margin-bottom:16px">
           <h3>Tu paquete de litio 3S2P (6 celdas 18650)</h3>
           <ul>
@@ -409,7 +409,10 @@
             <li><b>Capacidad según tus celdas:</b> por ejemplo, si son de 2,600 mAh, el paquete da <b>5.2Ah, unos 58 Wh</b>: como <b>2 horas con todo encendido</b> (tiras + pantalla + ESP32, aprox. 25W). La autonomía exacta depende de los mAh que digan tus celdas.</li>
             <li><b>BMS 3S con balanceo, obligatorio:</b> protege de sobrecarga, descarga profunda y cortos, y balancea los 3 grupos con sus cables <b>B−, B1, B2 y B+</b>. Sin BMS no se arma el paquete.</li>
             <li><b>Fusible general</b> pegado al paquete e <b>interruptor general</b>: de ahí salen las ramas de siempre (fusible 5A → relay → tiras, y pantalla con fusible 3–5A).</li>
-            <li><b>Carga:</b> con <b>cargador de litio de 12.6V</b> dedicado, o con un módulo <b>DC-DC cargador</b> desde la moto solo con el motor encendido y corriente limitada. <b>Nunca directo al alternador y nunca en paralelo con la batería de la moto.</b></li>
+            <li><b>Carga desde la batería de plomo:</b> la de plomo, con el alternador (<b>13.5–14.5V con el motor encendido</b>), carga el paquete <b>solo a través de un módulo cargador DC-DC CC/CV</b>: la entrada viene del <b>ACC (llave en ON) con fusible de 3A</b> y la salida va ajustada a <b>12.6V con límite de 1A</b> hacia el paquete, <b>pasando por el BMS</b>. <b>Nunca conexión directa ni en paralelo entre plomo y litio, y nunca directo al alternador.</b></li>
+            <li><b>La pieza concreta:</b> módulo <b>LM2596 CC/CV ajustable 15W 3A de UNIT Electronics, $42 MXN</b> (precio real del 20 dic 2026), con trimmers de voltaje, de corriente y de corte por carga completa, y LED de carga completa. Se ajusta <b>una sola vez en banco con multímetro</b>: salida a <b>12.6V sin carga</b> y límite de corriente a <b>1A</b>, y se <b>sellan los trimmers</b> para que no se muevan con la vibración.</li>
+            <li><b>Advertencia honesta:</b> el módulo es <b>reductor (buck)</b>, necesita entrada mayor que la salida, así que <b>carga bien rodando</b> con el alternador en 13.5–14.5V; <b>al ralentí o con el motor apagado carga lento o nada</b>, y eso protege la batería de plomo. Con la llave quitada no carga ni descarga nada. El <b>cargador de pared de 12.6V</b> queda como <b>complemento opcional</b> para la carga completa en casa.</li>
+            <li><b>Tiempo de carga de referencia:</b> a 1A, reponer la mitad del paquete (ejemplo de 5.2Ah) toma <b>unas 2.5 horas rodando</b>: es <b>carga de mantenimiento mientras ruedas</b>, no carga rápida. Cable de <b>18 AWG</b>, fusible en la entrada del módulo, módulo en <b>caja ventilada o con disipador</b>, lejos del calor del motor y del escape, y <b>tierras comunes</b> al negativo.</li>
             <li><b>Montaje:</b> en <b>caja sellada bajo el asiento</b>, lejos del calor del motor y del escape, con el fusible general pegado al paquete.</li>
           </ul>
         </div>
@@ -417,7 +420,7 @@
           <div class="card">
             <h3>Diagrama de conexión</h3>
             <div class="wiring-wrap">
-              <svg class="wiring" viewBox="0 0 416 540" role="img" aria-label="Diagrama de conexión: la salida positiva del paquete de litio 3S2P, con sus 6 celdas 18650 y su BMS 3S, pasa por el fusible general y el interruptor general; de ahí una rama va con fusible de 5 amperes al pin 30 del relay y el pin 87 alimenta el positivo de las tiras LED, y otra rama alimenta la pantalla GPS con fusible de 3 a 5 amperes. La llave ACC ya no alimenta: solo da la señal de encendido, con un cable amarillo al interruptor, que la manda al pin 86 del relay, y otro cable amarillo a la pantalla, que la habilita para prender solo con el paquete encendido y la llave en ON. El pin 85, el negativo de las tiras y el negativo de la pantalla regresan a la salida negativa del paquete.">
+              <svg class="wiring" viewBox="0 0 416 756" role="img" aria-label="Diagrama de conexión: la salida positiva del paquete de litio 3S2P, con sus 6 celdas 18650 y su BMS 3S, pasa por el fusible general y el interruptor general; de ahí una rama va con fusible de 5 amperes al pin 30 del relay y el pin 87 alimenta el positivo de las tiras LED, y otra rama alimenta la pantalla GPS con fusible de 3 a 5 amperes. La llave ACC da la señal de encendido, con un cable amarillo al interruptor, que la manda al pin 86 del relay, y otro cable amarillo a la pantalla. Abajo, la carga: la batería de plomo con el alternador, de 13.5 a 14.5 volts rodando, alimenta por el ACC con fusible de 3 amperes la entrada del cargador DC-DC LM2596 CC/CV, y su salida rosa de 12.6 volts con límite de 1 ampere carga el paquete de litio pasando por el BMS. Nunca conexión directa ni en paralelo entre la de plomo y el litio. El pin 85, el negativo de las tiras, el negativo de la pantalla y las tierras del cargador regresan a la tierra común, la salida negativa del paquete.">
                 <title>Diagrama de conexión de tiras LED y pantalla GPS con paquete de litio 3S2P</title>
                 <!-- Cables -->
                 <path class="wire wire-red" d="M54 98 V108" />
@@ -456,7 +459,7 @@
                 <text class="w-pin fill-red" x="54" y="92" text-anchor="middle">salida +</text>
                 <text class="w-pin" x="146" y="92" text-anchor="middle">salida −</text>
                 <text class="w-title" x="300" y="38" text-anchor="middle">LLAVE (ACC)</text>
-                <text class="w-sub" x="300" y="58" text-anchor="middle">solo señal de encendido</text>
+                <text class="w-sub" x="300" y="58" text-anchor="middle">señal + habilita la carga</text>
                 <text class="w-sub" x="300" y="77" text-anchor="middle">12V solo con llave en ON</text>
                 <text class="w-pin fill-acc" x="310" y="150">ACC</text>
                 <!-- Relay -->
@@ -507,14 +510,50 @@
                 <!-- Tierra común -->
                 <path class="wire wire-gnd" d="M200 490 v8 M186 498 h28 M191 503 h18 M196 508 h8" />
                 <text class="w-pin" x="200" y="532" text-anchor="middle">Tierra común: salida − del paquete</text>
+                <!-- Carga desde la batería de plomo -->
+                <line x1="12" y1="552" x2="404" y2="552" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 5" />
+                <text class="w-title" x="208" y="576" text-anchor="middle">CARGA DESDE LA BATERÍA DE PLOMO</text>
+                <path class="wire wire-acc" d="M188 618 H228" />
+                <path class="wire wire-gnd" d="M188 640 H208 V714 H228" />
+                <path class="wire wire-charge" d="M316 652 V684" />
+                <path class="wire wire-gnd" d="M262 652 V714 H228" />
+                <rect class="w-box" x="12" y="590" width="176" height="62" rx="14" />
+                <rect class="w-box" x="228" y="590" width="176" height="62" rx="14" />
+                <rect class="w-box" x="228" y="684" width="176" height="62" rx="14" />
+                <rect class="w-fusebox wire-acc" x="176" y="602" width="64" height="32" rx="16" />
+                <text class="w-fuse" x="208" y="623" text-anchor="middle">Fus. 3A</text>
+                <text class="w-title" x="100" y="614" text-anchor="middle">BATERÍA DE PLOMO</text>
+                <text class="w-sub" x="100" y="632" text-anchor="middle">arranque + alternador</text>
+                <text class="w-sub" x="100" y="648" text-anchor="middle">13.5–14.5V rodando</text>
+                <text class="w-pin fill-acc" x="208" y="596" text-anchor="middle">ACC · llave en ON</text>
+                <text class="w-title" x="316" y="614" text-anchor="middle">CARGADOR DC-DC</text>
+                <text class="w-sub" x="316" y="632" text-anchor="middle">LM2596 CC/CV · $42 MXN</text>
+                <text class="w-sub" x="316" y="648" text-anchor="middle">IN: ACC · OUT: 12.6V / 1A</text>
+                <text class="w-pin fill-charge" x="326" y="672">OUT+ 12.6V · máx. 1A</text>
+                <text class="w-title" x="316" y="708" text-anchor="middle">PAQUETE LITIO 3S2P</text>
+                <text class="w-sub" x="316" y="728" text-anchor="middle">la carga entra por el BMS</text>
+                <text class="w-sub" x="100" y="694" text-anchor="middle">La de plomo NO alimenta</text>
+                <text class="w-sub" x="100" y="712" text-anchor="middle">los accesorios: solo carga</text>
+                <text class="w-sub" x="100" y="730" text-anchor="middle">el litio por el DC-DC.</text>
+                <text class="w-pin fill-acc" x="180" y="622" text-anchor="end">+</text>
+                <text class="w-pin fill-gnd" x="180" y="644" text-anchor="end">−</text>
+                <circle class="fill-acc" cx="188" cy="618" r="5" />
+                <circle class="fill-gnd" cx="188" cy="640" r="5" />
+                <circle class="fill-gnd" cx="208" cy="714" r="4" />
+                <circle class="fill-acc" cx="228" cy="618" r="5" />
+                <circle class="fill-charge" cx="316" cy="652" r="5" />
+                <circle class="fill-charge" cx="316" cy="684" r="5" />
+                <circle class="fill-gnd" cx="262" cy="652" r="5" />
+                <circle class="fill-gnd" cx="228" cy="714" r="5" />
               </svg>
             </div>
             <ul class="legend" aria-label="Leyenda de colores de cable">
               <li><span class="sw sw-red"></span>Rojo — paquete litio → fusible general → interruptor general → ramas</li>
-              <li><span class="sw sw-acc"></span>Amarillo — señal ACC al interruptor y a la pantalla, solo con llave en ON (ya no alimenta)</li>
+              <li><span class="sw sw-acc"></span>Amarillo — señal ACC al interruptor y a la pantalla, solo con llave en ON; y entrada de carga al DC-DC, con fusible de 3A</li>
               <li><span class="sw sw-out"></span>Naranja — salida a las tiras (pin 87)</li>
               <li><span class="sw sw-screen"></span>Azul — alimentación de la pantalla, desde el paquete</li>
-              <li><span class="sw sw-gnd"></span>Negro — tierra, de regreso a la salida − del paquete</li>
+              <li><span class="sw sw-charge"></span>Rosa — carga 12.6V CC/CV (máx. 1A) del cargador DC-DC al paquete, por el BMS</li>
+              <li><span class="sw sw-gnd"></span>Negro — tierras comunes: de regreso a la salida − del paquete, incluida la del cargador y la de plomo</li>
             </ul>
             <ul class="pin-list" aria-label="Pines del relay">
               <li><b>30</b> — entrada del paquete de litio, con fusible general, interruptor general y fusible de 5A</li>
@@ -525,31 +564,34 @@
           </div>
           <div class="card install-how">
             <h3>Cómo funciona el sistema</h3>
-            <p><b>Paquete de litio:</b> tus 6 celdas 18650 en 3S2P con su <b>BMS 3S con balanceo</b> son la fuente de todo el sistema. La salida + pasa por el <b>fusible general</b> y el <b>interruptor general</b>, y de ahí salen las ramas. La batería de la moto ya no alimenta los accesorios: nunca se descarga la de arranque.</p>
+            <p><b>Paquete de litio:</b> tus 6 celdas 18650 en 3S2P con su <b>BMS 3S con balanceo</b> son la fuente de todo el sistema. La salida + pasa por el <b>fusible general</b> y el <b>interruptor general</b>, y de ahí salen las ramas. La batería de plomo ya no alimenta los accesorios — nunca se descarga la de arranque por una luz olvidada — pero sí carga el paquete por el DC-DC cuando la llave está en ON.</p>
             <p><b>Tiras LED:</b> la corriente sale del paquete, pasa por el fusible de 5A y por el relay (pines 30 → 87) hasta el positivo de las tiras; el negativo regresa a la salida − del paquete. Así el interruptor y el arnés original no cargan con la corriente de las tiras. El mismo sistema sirve para otro tipo de luz LED, ajustando el fusible al consumo.</p>
             <p><b>Si tus tiras son RGB:</b> llevan su controlador entre el pin 87 del relay y las tiras: el cable naranja alimenta el controlador y de ahí salen los cables a las tiras.</p>
             <p><b>Interruptor:</b> el impermeable solo manda la señal al relay (pin 86, con el 85 a tierra), y esa señal viene del ACC. Resultado: las tiras solo prenden con el <b>paquete encendido, la llave en ON y el interruptor encendido</b>; si falta cualquiera de los tres, no prenden.</p>
             <p><b>Pantalla GPS:</b> se alimenta del paquete con su propio fusible de 3–5A y su negativo a la salida − del paquete; la <b>señal ACC</b> le dice cuándo prender y apagar con la llave. Con el paquete y la llave encendidos prende; al quitar la llave apaga sola.</p>
-            <p><b>ACC</b> es cualquier cable que tenga 12V solo con la llave en ON. Ahora solo da la señal de encendido, ya no alimenta nada. Se identifica con el multímetro, no adivinando colores.</p>
+            <p><b>ACC</b> es cualquier cable que tenga 12V solo con la llave en ON. Da la señal de encendido de los accesorios y habilita la carga del paquete. Se identifica con el multímetro, no adivinando colores.</p>
+            <p><b>Carga desde la batería de plomo:</b> con la llave en ON y el motor encendido, el alternador mantiene la de plomo en <b>13.5–14.5V</b>; de ahí, por el <b>ACC con fusible de 3A</b>, entra al <b>cargador DC-DC LM2596 CC/CV</b> (IN+/IN−) y sale por OUT+/OUT− a <b>12.6V con límite de 1A</b> hacia el paquete, <b>pasando por el BMS</b>. La de plomo nunca alimenta los accesorios ni va en paralelo con el litio: solo lo carga, y solo con la llave puesta. Como el módulo es reductor (buck), carga bien rodando; al ralentí o con el motor apagado carga lento o nada, y eso protege la de plomo. A 1A, reponer la mitad del paquete (ejemplo 5.2Ah) toma unas <b>2.5 horas rodando</b>: carga de mantenimiento, no rápida. El cargador de pared de 12.6V queda como complemento opcional en casa.</p>
             <div class="alert"><b>Si tu pantalla trae 3 cables</b>Rojo, negro y amarillo: el <b>rojo</b> va al paquete de litio con su fusible de 3–5A, el <b>amarillo</b> a la señal ACC y el <b>negro</b> a la salida − del paquete. La alimentación principal viene del paquete y el amarillo solo le dice cuándo prender y apagar con la llave.</div>
           </div>
         </div>
         <div class="card wiring3d-card">
           <h3>Mapa interactivo de cableado 3D (sin la moto)</h3>
-          <p class="note" style="margin:0 0 12px">El sistema eléctrico solo, como en un <b>banco de pruebas</b>: cada pieza en 3D con su etiqueta y cada cable en su color, <b>funcional sin estar montado</b>. La fuente es tu <b>paquete de litio 3S2P</b> con sus 6 celdas y su BMS etiquetado. Prende y apaga el <b>paquete litio</b> (interruptor general), la <b>llave (ACC)</b> y el <b>interruptor</b> de las tiras y mira el <b>paso de corriente</b> recorriendo los cables: sin paquete nada fluye; con paquete y llave prende la pantalla; con los tres, el relay activa y prenden las tiras. <b>Arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre y su función, y con el <b>despiece</b> separa las piezas para ver cada una. <b>Al tocar un dispositivo se despliega en detalle</b>, con cada terminal rotulada (entrada o salida, señal y color) y la lista de sus conexiones.</p>
+          <p class="note" style="margin:0 0 12px">El sistema eléctrico solo, como en un <b>banco de pruebas</b>: cada pieza en 3D con su etiqueta y cada cable en su color, <b>funcional sin estar montado</b>. La fuente de los accesorios es tu <b>paquete de litio 3S2P</b> con sus 6 celdas y su BMS etiquetado, y a la izquierda están la <b>batería de plomo</b> y el <b>cargador DC-DC CC/CV</b> que la conecta con el paquete. Prende y apaga el <b>paquete litio</b> (interruptor general), la <b>llave (ACC)</b> y el <b>interruptor</b> de las tiras y mira el <b>paso de corriente</b> recorriendo los cables: sin paquete nada fluye a los accesorios; con paquete y llave prende la pantalla; con los tres, el relay activa y prenden las tiras; y <b>con la llave encendida, el cable rosa anima la carga</b> de la de plomo al paquete y el indicador muestra el porcentaje subiendo poco a poco. Sin llave no hay carga. <b>Arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre y su función, y con el <b>despiece</b> separa las piezas para ver cada una. <b>Al tocar un dispositivo se despliega en detalle</b>, con cada terminal rotulada (entrada o salida, señal y color) y la lista de sus conexiones.</p>
           <div class="sim-controls" role="group" aria-label="Simulación del circuito en banco de pruebas">
             <button type="button" id="btnPack" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Paquete litio: <b>encendido</b></button>
             <button type="button" id="btnKey" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Llave (ACC): <b>encendida</b></button>
             <button type="button" id="btnSwitch" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Interruptor: <b>encendido</b></button>
           </div>
           <div class="wiring-state" id="wiringState" aria-live="polite"><b>Paquete, llave e interruptor encendidos</b> — El relay se activa y la corriente fluye del paquete hasta las tiras LED; la pantalla también va encendida.</div>
+          <div class="wiring-state" id="wiringCharge" aria-live="polite"><b>Cargando el paquete: 80%</b> — La batería de plomo (13.5–14.5V rodando) carga el litio por el DC-DC CC/CV a máx. 1A: es carga de mantenimiento mientras ruedas.</div>
           <div class="ana-toggle" role="group" aria-label="Resaltar circuito en el diagrama 3D">
             <button type="button" data-circuit="todo" aria-pressed="true">Todo</button>
             <button type="button" data-circuit="tiras" aria-pressed="false">Tiras</button>
             <button type="button" data-circuit="pantalla" aria-pressed="false">Pantalla</button>
+            <button type="button" data-circuit="carga" aria-pressed="false">Carga</button>
           </div>
           <div class="wiring3d-wrap">
-            <canvas id="wiring3d" aria-label="Mapa interactivo de cableado 3D sin la moto: paquete de litio 3S2P con sus 6 celdas 18650 y su BMS, fusible general, interruptor general, fusibles, relay, tiras LED, interruptor, toma ACC de señal y pantalla GPS con sus cables de colores y el paso de corriente animado, en un banco de pruebas"></canvas>
+            <canvas id="wiring3d" aria-label="Mapa interactivo de cableado 3D sin la moto: batería de plomo como fuente de carga, cargador DC-DC CC/CV LM2596 con fusible de 3 amperes en su entrada ACC y salida rosa de 12.6 volts y 1 ampere hacia el paquete de litio 3S2P con sus 6 celdas 18650 y su BMS, fusible general, interruptor general, fusibles, relay, tiras LED, interruptor, toma ACC y pantalla GPS con sus cables de colores y el paso de corriente animado, en un banco de pruebas"></canvas>
             <div id="wiring3d-error">Tu navegador no pudo mostrar este diagrama 3D. No pasa nada: el diagrama de conexión de arriba trae las mismas piezas y cables.</div>
             <div class="explode-bar">
               <label for="wiringExplode">Despiece</label>
@@ -557,7 +599,7 @@
               <span class="val" id="wiringExplodeVal">0%</span>
             </div>
           </div>
-          <div class="wiring3d-info" id="wiring3dInfo" aria-live="polite"><b>Toca un dispositivo</b> — paquete de litio, fusibles, relay, tiras LED, interruptor, pantalla… y se <b>despliega en detalle</b>: la cámara se acerca, se separan sus partes internas y cada terminal queda rotulada con su entrada o salida, su señal y su color de cable.</div>
+          <div class="wiring3d-info" id="wiring3dInfo" aria-live="polite"><b>Toca un dispositivo</b> — batería de plomo, cargador DC-DC, paquete de litio, fusibles, relay, tiras LED, interruptor, pantalla… y se <b>despliega en detalle</b>: la cámara se acerca, se separan sus partes internas y cada terminal queda rotulada con su entrada o salida, su señal y su color de cable.</div>
           <div class="detail-panel" id="wiringDetail" hidden>
             <div class="detail-head"><b id="wiringDetailTitle"></b><button type="button" id="wiringDetailClose" class="detail-close">Cerrar detalle ✕</button></div>
             <p class="detail-desc" id="wiringDetailDesc"></p>
@@ -567,9 +609,10 @@
           <ul class="legend" aria-label="Leyenda de colores de cable del diagrama 3D">
             <li><span class="sw sw-red"></span>Rojo — paquete + → fusible general → interruptor general → fusible 5A → pin 30, y a la rama de la pantalla</li>
             <li><span class="sw sw-out"></span>Naranja — pin 87 → positivo de las tiras</li>
-            <li><span class="sw sw-acc"></span>Amarillo — señal ACC → interruptor → pin 86, y señal ACC a la pantalla</li>
+            <li><span class="sw sw-acc"></span>Amarillo — señal ACC → interruptor → pin 86, señal ACC a la pantalla, y entrada de carga ACC → fusible 3A → cargador DC-DC</li>
             <li><span class="sw sw-screen"></span>Azul — fusible 3–5A → positivo de la pantalla</li>
-            <li><span class="sw sw-gnd"></span>Negro — tierras a la salida − del paquete</li>
+            <li><span class="sw sw-charge"></span>Rosa — salida de carga 12.6V CC/CV (máx. 1A) del DC-DC → paquete, por el BMS</li>
+            <li><span class="sw sw-gnd"></span>Negro — tierras comunes a la salida − del paquete (incluidas la del cargador y la de plomo)</li>
           </ul>
         </div>
         <div class="cols" style="margin-top:16px">
@@ -579,15 +622,17 @@
               <li><b>Tus 6 celdas 18650</b> (ya las tienes) del mismo modelo y capacidad, para armar el paquete 3S2P</li>
               <li><b>BMS 3S con balanceo</b> (protección de sobrecarga, descarga profunda y corto), con sus cables de balanceo B−, B1, B2 y B+</li>
               <li><b>Portaceldas 18650 o tiras de níquel</b> para unir las celdas sin soldar directo a la celda</li>
-              <li><b>Cargador de litio de 12.6V</b> dedicado para el paquete 3S (o módulo DC-DC cargador con corriente limitada, si luego quieres cargar desde la moto)</li>
+              <li><b>Módulo cargador DC-DC LM2596 CC/CV ajustable 15W 3A</b> (UNIT Electronics, <b>$42 MXN</b>, precio real del 20 dic 2026) con trimmers de voltaje, corriente y corte por carga completa y LED de carga completa, en <b>caja ventilada o con disipador</b></li>
+              <li><b>Fusible de 3A con su portafusible en línea</b> para la entrada del cargador DC-DC, pegado a la toma ACC</li>
+              <li><b>Cargador de pared de litio de 12.6V</b> (opcional, complemento para la carga completa en casa; ya no es la única forma de cargar)</li>
               <li><b>Caja sellada</b> para el paquete, bajo el asiento y lejos del calor</li>
               <li><b>Interruptor general</b> del paquete y <b>fusible general</b> pegado al paquete, con su portafusible</li>
               <li><b>Tiras LED 12V impermeables</b> (10–15W en total) con su adhesivo o clips de montaje; si son RGB, con su controlador</li>
               <li><b>Pantalla GPS / CarPlay para moto</b>, impermeable IP65 o más, con soporte de manillar</li>
               <li><b>Relay automotriz 12V 30/40A</b> con socket y cables</li>
-              <li><b>Tres portafusibles en línea impermeables</b> + fusible general, fusible de 5A (tiras) y de 3–5A (pantalla), con repuestos</li>
+              <li><b>Cuatro portafusibles en línea impermeables</b> + fusible general, fusible de 5A (tiras), de 3–5A (pantalla) y de 3A (entrada del cargador DC-DC), con repuestos</li>
               <li><b>Interruptor impermeable</b> para manillar</li>
-              <li><b>Cable automotriz calibre 18 AWG</b> rojo, naranja, amarillo, azul y negro (16 AWG si el tramo de las tiras va largo)</li>
+              <li><b>Cable automotriz calibre 18 AWG</b> rojo, naranja, amarillo, azul, rosa (la salida de carga del DC-DC) y negro (16 AWG si el tramo de las tiras va largo)</li>
               <li><b>Terminales de ojo</b> para las salidas del paquete, conectores impermeables y termocontráctil</li>
               <li><b>Tubo corrugado</b> para proteger el arnés, cinchos y cinta aislante</li>
               <li><b>Herramienta:</b> multímetro, pelacables y crimpadora</li>
@@ -597,14 +642,16 @@
             <h3>Pasos de instalación</h3>
             <ol class="steps">
               <li><b>Arma el paquete 3S2P:</b> las 6 celdas del mismo modelo y capacidad, cargadas al mismo voltaje antes de unirlas, aisladas entre sí y unidas con portaceldas o tiras de níquel. Conecta el <b>BMS 3S</b> revisando polaridad y el orden de los cables de balanceo <b>B−, B1, B2 y B+</b> antes de conectarlo.</li>
-              <li><b>Primera carga vigilada</b> con el cargador de litio de 12.6V, sin dejar el paquete solo, y confirma que llega a 12.6V y que ningún grupo se calienta.</li>
+              <li><b>Ajusta el cargador DC-DC en banco, antes de montarlo:</b> con una fuente de 13.5–14.5V y el multímetro, deja la salida en <b>12.6V sin carga</b> con el trimmer de voltaje, el <b>límite de corriente en 1A</b> con el trimmer de corriente y el corte por carga completa según el módulo; después <b>sella los trimmers</b> para que la vibración no los mueva.</li>
+              <li><b>Primera carga vigilada</b> (con el cargador de pared opcional de 12.6V o con el DC-DC ya ajustado), sin dejar el paquete solo, y confirma que llega a 12.6V y que ningún grupo se calienta.</li>
               <li><b>Monta el paquete en su caja sellada bajo el asiento</b>, lejos del calor del motor y del escape, con el <b>fusible general pegado al paquete</b> y el <b>interruptor general</b> accesible. Todo el trabajo se hace con el interruptor general apagado.</li>
               <li><b>Identifica el cable ACC con el multímetro:</b> debe marcar 12V solo con la llave en ON y 0V con la llave quitada. Es solo la señal de encendido; no adivines colores.</li>
               <li><b>Monta las tiras y la pantalla</b> en su sitio: las tiras pegadas con su adhesivo o clips sobre una superficie limpia, sin tapar el faro ni el tablero.</li>
               <li><b>Pasa el arnés nuevo protegido con tubo corrugado</b>, siguiendo el recorrido del arnés original y lejos del escape y de partes que se mueven.</li>
+              <li><b>Instala la carga desde la de plomo:</b> el módulo DC-DC en <b>caja ventilada o con disipador</b>, lejos del calor del motor y del escape. Su <b>IN+</b> va al <b>ACC con el fusible de 3A</b> pegado a la toma, su <b>OUT+</b> (cable rosa, 18 AWG) a la entrada de carga del paquete <b>pasando por el BMS</b>, y <b>IN−/OUT−</b> a la tierra común (salida − del paquete). Nada de conectar plomo y litio directo ni en paralelo.</li>
               <li><b>Conecta las ramas desde el interruptor general:</b> fusible de 5A → pin 30 del relay para las tiras, y fusible de 3–5A para la pantalla, cada fusible lo más cerca posible del paquete. El cable amarillo de señal ACC va al interruptor y a la pantalla: es el que la habilita a prender solo con la llave en ON.</li>
               <li><b>Conecta el relay, el interruptor y las tierras</b> según el diagrama: 87 a las tiras (o a su controlador si son RGB), 86 desde el interruptor con señal ACC y 85 a tierra; negativos de tiras y pantalla a la salida − del paquete.</li>
-              <li><b>Prueba los tres controles:</b> sin paquete nada prende; con paquete y llave prende la pantalla; con paquete, llave e interruptor prenden las tiras. Al quitar la llave, todo apaga aunque el interruptor quede encendido.</li>
+              <li><b>Prueba los tres controles y la carga:</b> sin paquete nada prende; con paquete y llave prende la pantalla; con paquete, llave e interruptor prenden las tiras. Con la llave en ON y el motor encendido, el LED del DC-DC marca carga y el voltaje del paquete sube poco a poco hacia 12.6V; al quitar la llave, todo apaga y la carga se detiene: no carga ni descarga nada.</li>
               <li><b>Gira el manillar de tope a tope</b> y confirma que ningún cable se pellizque ni se tense, con cuidado especial en el chicote del acelerador, que ya te regresa despacio.</li>
               <li><b>Revisa el voltaje del paquete</b> con todo encendido: debe trabajar entre 12.6V cargado y el corte del BMS de aprox. 9V. Si baja rápido, alguna celda o conexión quedó mal.</li>
             </ol>
@@ -614,7 +661,10 @@
           <b>Advertencias</b>
           <ul>
             <li><b>Consumo total aproximado: 25W</b> (tiras 10–15W + pantalla 10W + ESP32). Con celdas de 2,600 mAh el paquete da unos 58 Wh: como 2 horas con todo encendido. La autonomía exacta depende de los mAh de tus celdas.</li>
-            <li><b>Nunca conectes el paquete en paralelo con la batería de la moto ni directo al alternador.</b> Se carga solo con su cargador de litio de 12.6V, o con un módulo DC-DC cargador desde la moto con el motor encendido y corriente limitada.</li>
+            <li><b>Nunca conectes el paquete en paralelo con la batería de plomo ni directo al alternador.</b> La de plomo lo carga <b>solo a través del cargador DC-DC CC/CV</b> (entrada ACC con fusible de 3A, salida 12.6V y 1A máximo, por el BMS). El cargador de pared de 12.6V es solo un complemento opcional en casa.</li>
+            <li><b>El DC-DC es reductor (buck):</b> carga bien rodando con el alternador en 13.5–14.5V; al ralentí o con el motor apagado carga lento o nada, y eso protege la de plomo. No esperes carga rápida: a 1A, media carga (ejemplo 5.2Ah) son unas 2.5 horas rodando.</li>
+            <li><b>Ajuste único en banco y trimmers sellados:</b> 12.6V sin carga y límite de 1A, verificados con multímetro antes de montar. Si se mueven los trimmers, el paquete puede sobrecargarse: el BMS es la última protección, no la única.</li>
+            <li>El módulo va en <b>caja ventilada o con disipador</b>, lejos del calor del motor y del escape, con cable <b>18 AWG</b> y las <b>tierras comunes</b> al negativo.</li>
             <li><b>Armado del paquete:</b> celdas del mismo modelo y capacidad, cargadas al mismo voltaje antes de armar, bien aisladas entre sí. No sueldes directo a la celda con cautín por mucho tiempo: usa portaceldas o tiras de níquel.</li>
             <li>Revisa <b>polaridad y el orden de los cables de balanceo (B−, B1, B2, B+)</b> antes de conectar el BMS, y haz la <b>primera carga vigilada</b>.</li>
             <li><b>No uses celdas hinchadas, golpeadas o dañadas</b>, y monta el paquete lejos del calor del motor y del escape.</li>
@@ -629,20 +679,20 @@
       <section class="block acc" id="moto-inteligente">
         <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="moto-inteligente-body"><span class="acc-title">Proyecto: moto inteligente</span><span class="acc-hint">Toca para abrir</span><span class="acc-chev" aria-hidden="true">›</span></button></h2>
         <div class="acc-body" id="moto-inteligente-body"><div class="acc-inner"><div class="acc-pad">
-        <p class="sub"><b>Objetivo:</b> que la moto te hable y poder controlar su sistema eléctrico casi con la voz, por fases: primero la base eléctrica que ya está en marcha, después el cerebro con control desde el teléfono y su voz, luego los sensores, y al final — solo si todo quedó estable — la voz directa en la moto. Todo el sistema se alimenta de tu <b>paquete auxiliar de litio 3S2P</b> (tus 6 celdas 18650 con BMS 3S): la batería de la moto queda solo para el arranque y la llave (ACC) solo da la señal de encendido.</p>
+        <p class="sub"><b>Objetivo:</b> que la moto te hable y poder controlar su sistema eléctrico casi con la voz, por fases: primero la base eléctrica que ya está en marcha, después el cerebro con control desde el teléfono y su voz, luego los sensores, y al final — solo si todo quedó estable — la voz directa en la moto. Todo el sistema se alimenta de tu <b>paquete auxiliar de litio 3S2P</b> (tus 6 celdas 18650 con BMS 3S): la batería de plomo queda para el arranque y, a través de un <b>cargador DC-DC CC/CV</b>, también <b>carga el paquete de litio</b> mientras ruedas; la llave (ACC) da la señal de encendido y habilita esa carga.</p>
         <div class="alert warn-box">
           <b>Principios de seguridad</b>
           <ul>
             <li><b>Nunca controlar por voz ni por app:</b> el encendido del motor, el apagado de emergencia (kill switch) ni los frenos. Esos quedan siempre en tus manos, con llave y botones físicos.</li>
             <li>Todo lo nuevo va con <b>fusible propio, relays y conectores desmontables</b>; no se corta el arnés original de forma permanente.</li>
             <li>Todo accesorio se alimenta del <b>paquete de litio 3S2P</b> y solo despierta con la <b>señal ACC (llave en ON)</b>, para no descargar ni el paquete ni la batería de arranque.</li>
-            <li>El paquete de litio <b>nunca va en paralelo con la batería de la moto ni directo al alternador</b>: se carga solo con su cargador de litio de <b>12.6V</b> o con un módulo <b>DC-DC cargador</b> con corriente limitada y el motor encendido. El BMS 3S con balanceo es obligatorio.</li>
+            <li>El paquete de litio <b>nunca va en paralelo con la batería de plomo ni directo al alternador</b>: la de plomo lo carga <b>solo a través del cargador DC-DC CC/CV</b> — entrada desde el <b>ACC con fusible de 3A</b>, salida ajustada a <b>12.6V con límite de 1A</b>, pasando por el BMS — y solo con la llave en ON. El módulo concreto es el <b>LM2596 CC/CV 15W 3A de UNIT Electronics ($42 MXN</b>, precio real del 20 dic 2026), ajustado una vez en banco con multímetro (12.6V sin carga, 1A de límite) y con los trimmers sellados. Como es reductor (buck), carga bien rodando con el alternador en 13.5–14.5V; al ralentí o con el motor apagado carga lento o nada, y eso protege la de plomo. El cargador de pared de 12.6V queda como complemento opcional en casa. El BMS 3S con balanceo es obligatorio.</li>
             <li>Si el sistema falla, <b>la moto debe funcionar normal</b> con su llave y sus botones físicos.</li>
           </ul>
         </div>
         <div class="card wiring3d-card">
           <h3>Mapa 3D del sistema inteligente (sin la moto)</h3>
-          <p class="note" style="margin:0 0 12px">El sistema inteligente completo, como en un <b>banco de pruebas ordenado por fases</b>: el <b>teléfono</b> manda los comandos sin cable, el <b>ESP32</b> en su caja sellada es el cerebro al centro, el <b>módulo de relays</b> enciende los accesorios, la <b>bocina</b> es la voz de la moto y los <b>sensores</b> le reportan al ESP32. La fuente es tu <b>paquete de litio 3S2P</b> con sus 6 celdas y su BMS, que alimenta el regulador del ESP32 y las salidas de los relays; la llave solo da la señal. Cada pieza lleva su etiqueta con su fase. <b>Prende el paquete litio y la llave (ACC)</b> — sin cualquiera de los dos el ESP32 no responde — y manda comandos como si fueran la app o tu voz; <b>arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre, su fase y su función, y con el <b>despiece</b> separa las piezas con los cables acompañando. <b>Al tocar un dispositivo se despliega en detalle</b>, con cada terminal rotulada (entrada o salida, señal y color) y la lista de sus conexiones.</p>
+          <p class="note" style="margin:0 0 12px">El sistema inteligente completo, como en un <b>banco de pruebas ordenado por fases</b>: el <b>teléfono</b> manda los comandos sin cable, el <b>ESP32</b> en su caja sellada es el cerebro al centro, el <b>módulo de relays</b> enciende los accesorios, la <b>bocina</b> es la voz de la moto y los <b>sensores</b> le reportan al ESP32. La fuente es tu <b>paquete de litio 3S2P</b> con sus 6 celdas y su BMS, que alimenta el regulador del ESP32 y las salidas de los relays; a la izquierda, la <b>batería de plomo</b> carga ese paquete por el <b>cargador DC-DC CC/CV</b> (cable rosa) y la llave da la señal y habilita la carga. Cada pieza lleva su etiqueta con su fase. <b>Prende el paquete litio y la llave (ACC)</b> — sin cualquiera de los dos el ESP32 no responde; con la llave encendida el paquete va cargando y el indicador muestra el porcentaje subiendo poco a poco — y manda comandos como si fueran la app o tu voz; <b>arrastra para girar desde muchos ángulos, pellizca o usa la rueda para acercar, toca una pieza</b> para ver su nombre, su fase y su función, y con el <b>despiece</b> separa las piezas con los cables acompañando. <b>Al tocar un dispositivo se despliega en detalle</b>, con cada terminal rotulada (entrada o salida, señal y color) y la lista de sus conexiones.</p>
           <div class="sim-controls" role="group" aria-label="Paquete de litio y llave del sistema inteligente">
             <button type="button" id="btnSmartPack" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Paquete litio: <b>encendido</b></button>
             <button type="button" id="btnSmartKey" class="sim-btn" aria-pressed="true"><span class="sim-dot"></span>Llave (ACC): <b>encendida</b></button>
@@ -654,14 +704,16 @@
             <button type="button" class="sim-btn" data-smart-cmd="bateria" aria-pressed="false"><span class="sim-dot"></span>«¿Cómo está la batería?»</button>
           </div>
           <div class="wiring-state" id="smartState" aria-live="polite"><b>Sistema listo</b> — Paquete encendido y llave en ON: el ESP32 encendió y la moto saludó por la bocina. Manda un comando desde el teléfono.</div>
+          <div class="wiring-state" id="smartCharge" aria-live="polite"><b>Cargando el paquete: 80%</b> — La batería de plomo (13.5–14.5V rodando) carga el litio por el DC-DC CC/CV a máx. 1A: es carga de mantenimiento mientras ruedas.</div>
           <div class="ana-toggle" role="group" aria-label="Resaltar grupo en el mapa del sistema inteligente">
             <button type="button" data-smart-group="todo" aria-pressed="true">Todo</button>
             <button type="button" data-smart-group="control" aria-pressed="false">Control</button>
             <button type="button" data-smart-group="accesorios" aria-pressed="false">Accesorios</button>
             <button type="button" data-smart-group="sensoresVoz" aria-pressed="false">Sensores y voz</button>
+            <button type="button" data-smart-group="carga" aria-pressed="false">Carga</button>
           </div>
           <div class="wiring3d-wrap">
-            <canvas id="smart3d" aria-label="Mapa 3D del sistema inteligente sin la moto: teléfono, ESP32 en caja sellada al centro, regulador 12 a 5 volts, fusible, paquete de litio 3S2P con sus 6 celdas 18650 y su BMS, fusible general, interruptor general, toma ACC de señal, módulo de relays de 4 canales, tiras LED, pantalla GPS, claxon, luz de cortesía, módulo de audio, bocina, sensores de voltaje del paquete, temperatura y caída, y micrófono opcional de fase 5, con cables de colores y enlace inalámbrico animado"></canvas>
+            <canvas id="smart3d" aria-label="Mapa 3D del sistema inteligente sin la moto: batería de plomo como fuente de carga, cargador DC-DC CC/CV LM2596 con fusible de 3 amperes en su entrada ACC y salida rosa de 12.6 volts y 1 ampere hacia el paquete de litio 3S2P con sus 6 celdas 18650 y su BMS, teléfono, ESP32 en caja sellada al centro, regulador 12 a 5 volts, fusibles, fusible general, interruptor general, toma ACC, módulo de relays de 4 canales, tiras LED, pantalla GPS, claxon, luz de cortesía, módulo de audio, bocina, sensores de voltaje del paquete, temperatura y caída, y micrófono opcional de fase 5, con cables de colores y enlace inalámbrico animado"></canvas>
             <div id="smart3d-error">Tu navegador no pudo mostrar este mapa 3D. No pasa nada: las fases de abajo traen las mismas piezas y conexiones explicadas.</div>
             <div class="explode-bar">
               <label for="smartExplode">Despiece</label>
@@ -669,7 +721,7 @@
               <span class="val" id="smartExplodeVal">0%</span>
             </div>
           </div>
-          <div class="wiring3d-info" id="smart3dInfo" aria-live="polite"><b>Toca un dispositivo</b> — paquete de litio, ESP32, relays, bocina, sensores… y se <b>despliega en detalle</b>: la cámara se acerca, se separan sus partes internas y cada terminal queda rotulada con su entrada o salida, su señal y su color de cable.</div>
+          <div class="wiring3d-info" id="smart3dInfo" aria-live="polite"><b>Toca un dispositivo</b> — batería de plomo, cargador DC-DC, paquete de litio, ESP32, relays, bocina, sensores… y se <b>despliega en detalle</b>: la cámara se acerca, se separan sus partes internas y cada terminal queda rotulada con su entrada o salida, su señal y su color de cable.</div>
           <div class="detail-panel" id="smartDetail" hidden>
             <div class="detail-head"><b id="smartDetailTitle"></b><button type="button" id="smartDetailClose" class="detail-close">Cerrar detalle ✕</button></div>
             <p class="detail-desc" id="smartDetailDesc"></p>
@@ -678,12 +730,13 @@
           </div>
           <ul class="legend" aria-label="Leyenda de colores de cable del sistema inteligente">
             <li><span class="sw sw-red"></span>Rojo — alimentación del paquete de litio, con fusible general e interruptor general</li>
-            <li><span class="sw sw-acc"></span>Amarillo — señal ACC al ESP32 (solo con llave en ON, ya no alimenta)</li>
+            <li><span class="sw sw-acc"></span>Amarillo — señal ACC al ESP32 (solo con llave en ON) y entrada de carga ACC → fusible 3A → cargador DC-DC</li>
+            <li><span class="sw sw-charge"></span>Rosa — salida de carga 12.6V CC/CV (máx. 1A) del DC-DC → paquete, por el BMS</li>
             <li><span class="sw sw-screen"></span>Azul — alimentación regulada 5V al ESP32</li>
             <li><span class="sw sw-green"></span>Verde — señales de control del ESP32 a los relays y a la bocina</li>
             <li><span class="sw sw-out"></span>Naranja — salidas de los relays a cada accesorio</li>
             <li><span class="sw sw-purple"></span>Morado — datos de sensores hacia el ESP32</li>
-            <li><span class="sw sw-gnd"></span>Negro — tierras a la salida − del paquete</li>
+            <li><span class="sw sw-gnd"></span>Negro — tierras comunes a la salida − del paquete (incluidas la del cargador y la de plomo)</li>
           </ul>
           <p class="note">El enlace <b>teléfono ↔ ESP32</b> va <b>sin cable</b>: son las ondas de Bluetooth/WiFi entre los dos. El <b>micrófono</b> de arriba a la derecha es la <b>fase 5 opcional</b> (voz directa en la moto), por eso se ve semitransparente.</p>
           <div class="smart-note"><b>Lo que NO se conecta</b> — El <b>encendido del motor</b>, el <b>kill switch</b> y los <b>frenos</b> no se conectan a este sistema: quedan siempre en tus manos, con llave y botones físicos. Si el sistema falla, la moto funciona normal.</div>
@@ -696,10 +749,10 @@
               <li><b>Paquete de litio 3S2P:</b> tus 6 celdas 18650 (3 grupos en serie de 2 en paralelo) con <b>BMS 3S con balanceo</b>, fusible general e interruptor general, en caja sellada bajo el asiento. 11.1V nominal, 12.6V cargado; con celdas de 2,600 mAh, unos 58 Wh (como 2 horas con todo encendido; depende de los mAh de tus celdas).</li>
               <li><b>Tiras LED:</b> paquete → fusible general → interruptor general → fusible 5A → relay (30→87) → tiras; el interruptor en el manillar manda la señal (86/85) desde el ACC.</li>
               <li><b>Pantalla GPS:</b> alimentada del paquete con fusible 3–5A; la señal ACC le dice cuándo prender y apagar con la llave.</li>
-              <li><b>Carga del paquete:</b> cargador de litio de 12.6V, o DC-DC cargador desde la moto solo con motor encendido y corriente limitada. Nunca en paralelo con la batería de la moto ni directo al alternador.</li>
+              <li><b>Carga del paquete desde la de plomo:</b> la batería de plomo con el alternador (13.5–14.5V rodando) carga el litio <b>solo por el cargador DC-DC CC/CV</b>: entrada del <b>ACC con fusible de 3A</b>, salida a <b>12.6V y 1A máximo</b> por el BMS, cable 18 AWG y tierras comunes. Módulo concreto: <b>LM2596 CC/CV 15W 3A de UNIT Electronics, $42 MXN</b> (20 dic 2026), ajustado en banco con multímetro (12.6V sin carga, límite 1A) y trimmers sellados, en caja ventilada o con disipador lejos del calor. Es reductor (buck): carga bien rodando; al ralentí o apagado, lento o nada, y eso protege la de plomo. A 1A, media carga (ejemplo 5.2Ah) son unas 2.5 horas rodando: mantenimiento, no carga rápida. Sin llave no carga ni descarga nada. Nunca en paralelo con la de plomo ni directo al alternador; el cargador de pared de 12.6V queda opcional en casa.</li>
               <li><b>Estado:</b> diagrama 2D/3D listo; falta comprar e instalar.</li>
             </ul>
-            <p class="note">BMS, portaceldas o tiras de níquel, cargador de 12.6V y caja sellada quedan <b>por cotizar</b>; sin precios verificados todavía.</p>
+            <p class="note">El <b>módulo DC-DC LM2596 CC/CV ya quedó cotizado en $42 MXN</b> (UNIT Electronics, 20 dic 2026) y falta su fusible de 3A; BMS, portaceldas o tiras de níquel y caja sellada quedan <b>por cotizar</b>, y el cargador de pared de 12.6V es opcional.</p>
           </div>
           <div class="card">
             <h3>Fase 2 — Cerebro y control por teléfono</h3>
@@ -715,7 +768,7 @@
             <h3>Fase 3 — Que te hable</h3>
             <ul>
               <li><b>Módulo de audio (MP3/TTS) + bocina pequeña impermeable</b>, o la voz por Bluetooth al intercomunicador del casco.</li>
-              <li><b>Avisos:</b> paquete de litio bajo, luces encendidas al apagar, servicio próximo por kilometraje capturado, temperatura alta y «sistema listo» al girar la llave.</li>
+              <li><b>Avisos:</b> paquete de litio bajo, <b>«cargando» cuando la de plomo está cargando el paquete por el DC-DC</b>, luces encendidas al apagar, servicio próximo por kilometraje capturado, temperatura alta y «sistema listo» al girar la llave.</li>
               <li><b>Frases pregrabadas</b> con voz generada en español y confirmaciones cortas («Luces encendidas»).</li>
             </ul>
             <p class="note"><b>Estimado: $300–$700 MXN</b> según bocina/módulo, por cotizar.</p>
@@ -723,7 +776,7 @@
           <div class="card">
             <h3>Fase 4 — Sensores y datos</h3>
             <ul>
-              <li><b>Voltaje del paquete de litio</b>, con aviso si baja de <b>10.5V</b> para que lo cargues antes de que el BMS corte (aprox. 9V). A la pregunta «¿cómo está la batería?» responde con el paquete: por ejemplo, «Paquete al 80%, 12.3V».</li>
+              <li><b>Voltaje del paquete de litio</b>, con aviso si baja de <b>10.5V</b> para que lo cargues antes de que el BMS corte (aprox. 9V), y aviso de <b>«cargando» cuando entra corriente al paquete</b> desde la de plomo por el DC-DC. A la pregunta «¿cómo está la batería?» responde con el paquete: por ejemplo, «Paquete al 80%, 12.3V, cargando».</li>
               <li><b>Temperatura del motor</b>, con aviso de sobrecalentamiento.</li>
               <li><b>Acelerómetro/giroscopio</b> con detección de caída y alerta al teléfono.</li>
               <li><b>GPS</b> con registro de recorridos y ubicación; opcional verla en cybercadtm.com.</li>
@@ -747,7 +800,7 @@
               <li>La <b>fase 4</b> sensor por sensor.</li>
               <li>La <b>fase 5</b> solo si las anteriores quedaron estables.</li>
             </ol>
-            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. La fase 2 ya quedó cotizada en <b>$628.90 MXN</b> (20 dic 2026); las fases 3 y 4 siguen por cotizar, igual que el <b>BMS 3S, los portaceldas o tiras de níquel, el cargador de 12.6V y la caja sellada</b> del paquete (tus 6 celdas ya las tienes).</p>
+            <p class="note"><b>Costo total estimado:</b> fases 2–4, aprox. <b>$1,200–$2,600 MXN</b> en piezas, sin contar las tiras LED ni la pantalla GPS de la fase 1. La fase 2 ya quedó cotizada en <b>$628.90 MXN</b> (20 dic 2026) y el <b>cargador DC-DC LM2596 CC/CV en $42 MXN</b> (más su fusible de 3A); las fases 3 y 4 siguen por cotizar, igual que el <b>BMS 3S, los portaceldas o tiras de níquel y la caja sellada</b> del paquete (tus 6 celdas ya las tienes), y el cargador de pared de 12.6V es opcional.</p>
           </div>
         </div>
         </div></div></div>
@@ -6759,9 +6812,12 @@
     <script>
     /* Mapa interactivo de cableado 3D, independiente y sin la moto: las piezas
        del sistema eléctrico solas, como en un banco de pruebas, con paso de
-       corriente animado. La fuente es el paquete de litio 3S2P (6 celdas 18650
-       + BMS 3S); paquete + llave (ACC, solo señal) + interruptor controlan la
-       simulación; el despiece separa las piezas y los cables acompañan. */
+       corriente animado. La fuente de los accesorios es el paquete de litio
+       3S2P (6 celdas 18650 + BMS 3S) y la batería de plomo lo carga solo por
+       el cargador DC-DC CC/CV (ACC + fusible 3A, salida rosa 12.6V/1A por el
+       BMS); paquete + llave (ACC) + interruptor controlan la simulación y la
+       carga solo fluye con la llave en ON; el despiece separa las piezas y
+       los cables acompañan. */
     (function(){
       "use strict";
       var canvas = document.getElementById("wiring3d");
@@ -6769,6 +6825,7 @@
       var info = document.getElementById("wiring3dInfo");
       var errBox = document.getElementById("wiring3d-error");
       var stateBox = document.getElementById("wiringState");
+      var chargeBox = document.getElementById("wiringCharge");
       var btnPack = document.getElementById("btnPack");
       var btnKey = document.getElementById("btnKey");
       var btnSwitch = document.getElementById("btnSwitch");
@@ -6796,7 +6853,7 @@
         key.position.set(3.5, 6, 4.5);
         key.castShadow = true;
         key.shadow.mapSize.set(1024, 1024);
-        key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+        key.shadow.camera.left = -5.5; key.shadow.camera.right = 4.5;
         key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
         key.shadow.bias = -0.0004;
         scene.add(key);
@@ -6943,14 +7000,14 @@
         }
 
         /* ---- Banco de pruebas (sin moto) ---- */
-        var bench = box(6.6, 0.12, 2.7, 0x16191c, 0, -0.06, 0, 0.95, 0);
+        var bench = box(8.6, 0.12, 2.7, 0x16191c, -0.85, -0.06, 0, 0.95, 0);
         bench.receiveShadow = true;
         scene.add(bench);
-        var grid = new THREE.GridHelper(6.6, 22, 0x2e353d, 0x21272e);
-        grid.position.y = 0.005;
-        grid.scale.set(1, 1, 0.41);
+        var grid = new THREE.GridHelper(8.6, 28, 0x2e353d, 0x21272e);
+        grid.position.set(-0.85, 0.005, 0);
+        grid.scale.set(1, 1, 0.31);
         scene.add(grid);
-        scene.add(box(6.6, 0.035, 0.035, 0x8c0f26, 0, 0.01, 1.35, 0.6, 0.1));
+        scene.add(box(8.6, 0.035, 0.035, 0x8c0f26, -0.85, 0.01, 1.35, 0.6, 0.1));
 
         var silver = 0x9aa3ab, dark = 0x1d2126;
 
@@ -7022,8 +7079,8 @@
           return g;
         }
         registerPart("paquete", "Paquete de litio 3S2P (6 celdas 18650 + BMS 3S)",
-          "Tus 6 celdas en 3 grupos en serie de 2 en paralelo: 11.1V nominal, 12.6V cargado, corte del BMS aprox. 9V. Al frente va el BMS 3S con balanceo (cables B−, B1, B2, B+): protege de sobrecarga, descarga profunda y cortos. De su salida + sale la corriente (rojo, por el fusible general y el interruptor general) y a su salida − regresan todas las tierras (negro). Se carga con cargador de litio de 12.6V o DC-DC limitado; nunca en paralelo con la batería de la moto ni directo al alternador. Va en caja sellada bajo el asiento, lejos del calor.",
-          ["tiras", "pantalla"], buildPack(), V(-2.45, 0.82, 0), V(-0.55, 0.05, 0.25),
+          "Tus 6 celdas en 3 grupos en serie de 2 en paralelo: 11.1V nominal, 12.6V cargado, corte del BMS aprox. 9V. Al frente va el BMS 3S con balanceo (cables B−, B1, B2, B+): protege de sobrecarga, descarga profunda y cortos. De su salida + sale la corriente (rojo, por el fusible general y el interruptor general) y a su salida − regresan todas las tierras (negro). La batería de plomo lo carga solo por el cargador DC-DC CC/CV (12.6V, máx. 1A, por el BMS, con la llave en ON); nunca en paralelo con la de plomo ni directo al alternador. El cargador de pared de 12.6V es opcional en casa. Va en caja sellada bajo el asiento, lejos del calor.",
+          ["tiras", "pantalla", "carga"], buildPack(), V(-2.45, 0.82, 0), V(-0.55, 0.05, 0.25),
           "Paquete litio 3S2P", V(0, 0.88, 0), 0.8);
 
         /* ---- Fusible 5A de las tiras ---- */
@@ -7133,9 +7190,9 @@
         bow.position.y = 0.48; keyGroup.add(bow);
         keyGroup.rotation.z = 0.4;
         acc.add(keyGroup);
-        registerPart("acc", "Toma ACC (llave, solo señal)",
-          "12V solo con la llave en ON. Ya no alimenta nada: solo da la señal de encendido (cables amarillos) al interruptor de las tiras y a la pantalla, que se alimentan del paquete de litio. En la moto se identifica con el multímetro, no adivinando colores. Con la llave apagada no hay señal y nada de este sistema prende.",
-          ["tiras", "pantalla"], acc, V(-1.45, 2.18, 0), V(-0.5, 0.55, 0.2),
+        registerPart("acc", "Toma ACC (llave: señal y carga)",
+          "12V solo con la llave en ON. Da la señal de encendido (cables amarillos) al interruptor de las tiras y a la pantalla, que se alimentan del paquete de litio, y habilita la carga: por el fusible de 3A alimenta la entrada del cargador DC-DC que carga el paquete desde la batería de plomo. En la moto se identifica con el multímetro, no adivinando colores. Con la llave apagada no hay señal ni carga.",
+          ["tiras", "pantalla", "carga"], acc, V(-1.45, 2.18, 0), V(-0.5, 0.55, 0.2),
           "ACC (llave)", V(0, 0.92, 0), 0.6);
 
         /* ---- Interruptor impermeable ---- */
@@ -7193,8 +7250,66 @@
           ["pantalla"], pantalla, V(1.82, 2.02, 0), V(0.7, 0.6, 0.15),
           "Pantalla GPS", V(0, 0.68, 0), 0.62);
 
+        /* ---- Carga: batería de plomo -> ACC + fusible 3A -> DC-DC CC/CV -> paquete ---- */
+        var chargerLedMat = new THREE.MeshStandardMaterial({ color: 0x3a1408, emissive: 0xff7b1c, emissiveIntensity: 0.05, roughness: 0.4 });
+        var chargerFullMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        function buildCharger(){
+          var g = new THREE.Group();
+          g.add(box(0.76, 0.52, 0.05, 0x14532d, 0, 0, 0, 0.55, 0.1));
+          for (var fi = 0; fi < 4; fi++) g.add(box(0.045, 0.34, 0.14, 0x454c53, -0.3 + fi * 0.09, 0.02, 0.09, 0.4, 0.8));
+          var coil = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.04, 12, 28), mat(0xb87333, 0.45, 0.7));
+          coil.position.set(0.16, 0.1, 0.08); g.add(coil);
+          g.add(cyl(0.055, 0.16, 0x1d2126, 0.33, -0.05, 0.08, 0.5, 0.3));
+          g.add(cyl(0.045, 0.13, 0x24507e, -0.02, 0.12, 0.07, 0.5, 0.3));
+          [["CV", -0.05], ["CC", 0.08], ["Corte", 0.21]].forEach(function(t){
+            g.add(box(0.09, 0.09, 0.07, 0x24507e, t[1], -0.18, 0.06, 0.5, 0.2));
+            var screw = cyl(0.026, 0.03, silver, t[1], -0.18, 0.11, 0.3, 0.9);
+            screw.rotation.x = Math.PI / 2; g.add(screw);
+            var tl = labelSprite(t[0], 0.16, true); tl.position.set(t[1], -0.3, 0.1); g.add(tl);
+          });
+          var ledC = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), chargerLedMat);
+          ledC.position.set(-0.3, 0.2, 0.06); g.add(ledC);
+          var ledF = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), chargerFullMat);
+          ledF.position.set(-0.18, 0.2, 0.06); g.add(ledF);
+          var lm = labelSprite("LM2596 CC/CV", 0.42, true); lm.position.set(-0.08, 0.36, 0.08); g.add(lm);
+          [["IN+", 0.18, 0.34, 0xe6b800], ["OUT+", 0.42, 0.05, 0xf06595],
+           ["IN−", -0.18, -0.34, 0x111417], ["OUT−", 0.18, -0.34, 0x111417]].forEach(function(t){
+            var dot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), mat(t[3], 0.5, 0.1));
+            dot.position.set(t[1], t[2], 0.08); g.add(dot);
+            var tl2 = labelSprite(t[0], 0.18, true);
+            tl2.position.set(t[1] + (t[0] === "OUT+" ? 0.12 : 0),
+                             t[2] + (t[2] > 0.2 ? 0.14 : (t[2] < -0.2 ? -0.14 : 0.14)), 0.1);
+            g.add(tl2);
+          });
+          return g;
+        }
+        function buildLeadBattery(){
+          var g = new THREE.Group();
+          g.add(box(0.8, 0.6, 0.44, 0x22262a, 0, -0.05, 0, 0.65, 0.15));
+          g.add(box(0.84, 0.1, 0.48, 0x2b3036, 0, 0.3, 0, 0.6, 0.15));
+          g.add(box(0.6, 0.34, 0.02, 0xc8102e, 0, -0.05, 0.23, 0.6, 0.1));
+          var lt = labelSprite("PLOMO 12V", 0.4, true); lt.position.set(0, -0.05, 0.3); g.add(lt);
+          g.add(cyl(0.05, 0.14, 0xc8102e, 0.18, 0.42, 0.05, 0.5, 0.3));
+          g.add(cyl(0.05, 0.14, silver, -0.18, 0.42, 0.05, 0.35, 0.85));
+          var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.62, 0.1); g.add(plus);
+          var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.62, 0.1); g.add(minus);
+          return g;
+        }
+        registerPart("bateriaPlomo", "Batería de plomo (arranque + alternador)",
+          "La batería de arranque de la moto, con el alternador: rodando se mantiene en 13.5–14.5V. Ya no alimenta los accesorios: su único trabajo en este sistema es cargar el paquete de litio, y solo a través del cargador DC-DC CC/CV (entrada ACC con fusible de 3A). Nunca va en paralelo con el litio ni directo a él. Con la llave quitada no carga ni descarga nada.",
+          ["carga"], buildLeadBattery(), V(-3.85, 0.62, 0), V(-0.7, 0, 0.25),
+          "Batería de plomo", V(0, 0.85, 0), 0.72);
+        registerPart("cargador", "Cargador DC-DC CC/CV (LM2596)",
+          "Módulo LM2596 CC/CV ajustable 15W 3A (UNIT Electronics, $42 MXN): recibe por IN+ el ACC de la batería de plomo (13.5–14.5V rodando, con fusible de 3A) y entrega por OUT+ 12.6V con límite de 1A al paquete, pasando por el BMS. Se ajusta una sola vez en banco con multímetro — 12.6V sin carga y límite de 1A con los trimmers CV/CC — y se sellan los trimmers; el LED naranja marca cargando y el verde, carga completa. Es reductor (buck): carga bien rodando; al ralentí o con el motor apagado carga lento o nada, y eso protege la de plomo. A 1A, media carga (ejemplo 5.2Ah) son unas 2.5 horas rodando. Va en caja ventilada o con disipador, lejos del calor, con cable 18 AWG y tierras comunes.",
+          ["carga"], buildCharger(), V(-3.85, 2.0, 0), V(-0.7, 0.45, 0.3),
+          "Cargador DC-DC CC/CV", V(0, 0.78, 0), 0.8);
+        registerPart("fusibleCarga", "Fusible 3A de la entrada del cargador",
+          "Protege la entrada del cargador DC-DC: va pegado a la toma ACC, antes del IN+ del módulo. Es de 3A porque la carga al paquete va limitada a 1A. Si el cable de entrada hace corto, se funde él y no el arnés.",
+          ["carga"], fuseGroup(0x12b886, "3A"), V(-2.6, 2.18, 0), V(-0.35, 0.7, 0.35),
+          "Fusible 3A carga", V(0, 0.68, 0), 0.66);
+
         /* ---- Cables del mapa ---- */
-        var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eff, NEGRO = 0x111417;
+        var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eff, ROSA = 0xf06595, NEGRO = 0x111417;
         junctionNode = W(-1.55, 0.2, 0.2, { paquete: 0.6, relay: 0.2, tiras: 0.2 });
         splitNode = W(0.62, 0.92, 0.12, { relay: 0.5, tiras: 0.5 });
         /* Cadena del paquete: salida + → fusible general → interruptor general → ramas */
@@ -7214,7 +7329,14 @@
         cable([A("tiras", -0.88, 0.21, 0.26), W(0.75, 0.36, 0.38, { tiras: 0.7, paquete: 0.3 }), W(-0.7, 0.22, 0.32, { tiras: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
         cable([A("tiras", -0.88, -0.07, -0.34), W(0.75, 0.3, -0.28, { tiras: 0.7, paquete: 0.3 }), W(-0.7, 0.16, 0.02, { tiras: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.026, ["tiras"], "tiras");
         cable([A("pantalla", -0.28, -0.38, 0), W(1.55, 1.12, -0.18, { pantalla: 0.7, paquete: 0.3 }), W(0.85, 0.28, -0.12, { pantalla: 0.4, paquete: 0.6 }), W(-0.7, 0.18, 0.1, { pantalla: 0.2, paquete: 0.8 }), junctionNode], NEGRO, 0.026, ["pantalla"], "pantalla");
-        cable([junctionNode, W(-2.55, 0.34, 0.2, { paquete: 1 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.034, ["tiras", "pantalla"], "tierraComun");
+        cable([junctionNode, W(-2.55, 0.34, 0.2, { paquete: 1 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.034, ["tiras", "pantalla", "carga"], "tierraComun");
+        /* Carga: plomo -> llave (ACC) -> fusible 3A -> DC-DC -> paquete (por el BMS) */
+        cable([A("bateriaPlomo", 0.18, 0.42, 0.05), W(-4.45, 1.5, -0.3, { bateriaPlomo: 0.6, acc: 0.4 }), W(-2.6, 2.5, -0.3, { bateriaPlomo: 0.3, acc: 0.7 }), A("acc", -0.18, 0.12, 0)], ROJO, 0.03, ["carga"], "carga");
+        cable([A("acc", -0.2, -0.05, 0.08), W(-2.05, 2.18, 0.12, { acc: 0.5, fusibleCarga: 0.5 }), A("fusibleCarga", 0.36, 0, 0)], AMARILLO, 0.028, ["carga"], "carga");
+        cable([A("fusibleCarga", -0.36, 0, 0), W(-3.15, 2.3, 0.12, { fusibleCarga: 0.5, cargador: 0.5 }), A("cargador", 0.18, 0.34, 0.08)], AMARILLO, 0.028, ["carga"], "carga");
+        cable([A("cargador", 0.42, 0.05, 0.08), W(-3.1, 1.7, 0.28, { cargador: 0.5, paquete: 0.5 }), A("paquete", 0.18, 0.46, 0.08)], ROSA, 0.03, ["carga"], "carga");
+        cable([A("cargador", -0.18, -0.34, 0.08), W(-3.7, 0.8, 0.32, { cargador: 0.5, paquete: 0.5 }), W(-2.5, 0.35, 0.32, { cargador: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.026, ["carga"], "carga");
+        cable([A("bateriaPlomo", -0.18, 0.42, 0.05), W(-3.5, 0.25, 0.18, { bateriaPlomo: 0.6, paquete: 0.4 }), junctionNode], NEGRO, 0.028, ["carga"], "carga");
         junctionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), mat(0x111417, 0.5, 0.2));
         scene.add(junctionMesh);
         splitMesh = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), mat(NARANJA, 0.5, 0.1));
@@ -7223,12 +7345,21 @@
 
         /* ---- Simulación: paquete, llave, interruptor y paso de corriente ---- */
         var packOn = true, accOn = true, switchOn = true, circuit = "todo";
+        var chargePct = 80;
+        function updateChargeBox(){
+          if (!chargeBox) return;
+          if (!accOn) chargeBox.innerHTML = "<b>Sin carga</b> — Con la llave quitada el cargador DC-DC no recibe ACC: no carga ni descarga nada y la batería de plomo queda protegida. Paquete al " + Math.floor(chargePct) + "%.";
+          else if (chargePct >= 100) chargeBox.innerHTML = "<b>Paquete cargado al 100%</b> — El LED verde de carga completa del DC-DC se enciende y la corriente baja sola (CC/CV a 12.6V).";
+          else chargeBox.innerHTML = "<b>Cargando el paquete: " + Math.floor(chargePct) + "%</b> — La batería de plomo (13.5–14.5V rodando) carga el litio por el DC-DC CC/CV a máx. 1A: es carga de mantenimiento mientras ruedas.";
+        }
         var highlightedCable = null;
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         function branchOn(branch){
+          if (branch === "carga") return accOn; /* la de plomo carga el litio solo con llave en ON, aunque el interruptor general esté apagado */
+          if (branch === "tierraComun") return accOn; /* retorno común: accesorios con paquete+llave y carga con llave */
           if (branch === "paquete") return packOn; /* cadena del paquete: viva con el interruptor general */
-          if (!packOn || !accOn) return false; /* sin paquete o sin llave nada fluye */
-          if (branch === "pantalla" || branch === "senalAcc" || branch === "tierraComun") return true;
+          if (!packOn || !accOn) return false; /* sin paquete o sin llave nada fluye a los accesorios */
+          if (branch === "pantalla" || branch === "senalAcc") return true;
           return switchOn; /* senal86 y tiras: solo con paquete, llave e interruptor */
         }
         function circuitVisible(circuits){ return circuit === "todo" || circuits.indexOf(circuit) >= 0; }
@@ -7248,11 +7379,12 @@
             btnSwitch.innerHTML = '<span class="sim-dot"></span>Interruptor: <b>' + (switchOn ? "encendido" : "apagado") + "</b>";
           }
           if (stateBox){
-            if (!packOn) stateBox.innerHTML = "<b>Paquete litio apagado</b> — Con el interruptor general apagado nada fluye: ni pantalla ni tiras, aunque la llave y el interruptor estén encendidos. La batería de la moto no alimenta este sistema.";
-            else if (!accOn && switchOn) stateBox.innerHTML = "<b>Paquete encendido, llave apagada, interruptor encendido</b> — Hay voltaje del paquete hasta el pin 30 y la rama de la pantalla, pero sin señal ACC la pantalla está apagada y el relay no se activa: las tiras no prenden.";
-            else if (!accOn) stateBox.innerHTML = "<b>Paquete encendido, llave apagada</b> — Sin señal ACC: pantalla y tiras apagadas. Solo la cadena roja del paquete (fusible general → interruptor general → ramas) tiene voltaje.";
-            else if (!switchOn) stateBox.innerHTML = "<b>Paquete y llave encendidos, interruptor apagado</b> — La pantalla prende (corriente por el cable azul) y hay señal ACC en el interruptor, pero sin señal al pin 86 el relay no se activa y las tiras quedan apagadas.";
-            else stateBox.innerHTML = "<b>Paquete, llave e interruptor encendidos</b> — El relay se activa (foco verde) y la corriente fluye del paquete, rojo → naranja, hasta las tiras LED, que prenden; la pantalla también va encendida por el cable azul.";
+            if (!packOn && accOn) stateBox.innerHTML = "<b>Paquete litio apagado, llave encendida</b> — Con el interruptor general apagado nada fluye a pantalla ni tiras, pero el paquete sí va cargando: la batería de plomo lo carga por el DC-DC (cable rosa). La de plomo no alimenta los accesorios.";
+            else if (!packOn) stateBox.innerHTML = "<b>Paquete litio y llave apagados</b> — Nada fluye: ni pantalla ni tiras, y sin llave tampoco hay carga. La batería de plomo no alimenta este sistema ni descarga nada.";
+            else if (!accOn && switchOn) stateBox.innerHTML = "<b>Paquete encendido, llave apagada, interruptor encendido</b> — Hay voltaje del paquete hasta el pin 30 y la rama de la pantalla, pero sin señal ACC la pantalla está apagada, el relay no se activa y no hay carga del paquete.";
+            else if (!accOn) stateBox.innerHTML = "<b>Paquete encendido, llave apagada</b> — Sin señal ACC: pantalla y tiras apagadas y sin carga. Solo la cadena roja del paquete (fusible general → interruptor general → ramas) tiene voltaje.";
+            else if (!switchOn) stateBox.innerHTML = "<b>Paquete y llave encendidos, interruptor apagado</b> — La pantalla prende (corriente por el cable azul), hay señal ACC en el interruptor y el paquete va cargando desde la de plomo, pero sin señal al pin 86 el relay no se activa y las tiras quedan apagadas.";
+            else stateBox.innerHTML = "<b>Paquete, llave e interruptor encendidos</b> — El relay se activa (foco verde) y la corriente fluye del paquete, rojo → naranja, hasta las tiras LED, que prenden; la pantalla también va encendida por el cable azul, y la de plomo va cargando el paquete por el cable rosa.";
           }
           ledMat.emissiveIntensity = relayOn ? 2.4 : 0.06;
           stripGlow.material.opacity = relayOn ? 0.55 : 0;
@@ -7266,6 +7398,9 @@
           relayBodyMat.emissiveIntensity = relayOn ? 0.22 : 0;
           switchLedMat.emissiveIntensity = relayOn ? 2.2 : 0.05;
           accRingMat.emissiveIntensity = accOn ? 1.6 : 0.05;
+          chargerLedMat.emissiveIntensity = (accOn && chargePct < 100) ? 2.4 : 0.05;
+          chargerFullMat.emissiveIntensity = (accOn && chargePct >= 100) ? 2.4 : 0.05;
+          updateChargeBox();
           cables.forEach(function(c){
             c.energized = branchOn(c.branch);
             c.mat.emissiveIntensity = c === highlightedCable ? 1.15 : (c.energized ? 0.42 : 0);
@@ -7314,8 +7449,8 @@
         }
 
         /* ---- Cámara: girar y acercar desde muchos ángulos ---- */
-        var target = V(0, 1.3, 0);
-        var theta = 0.32, phi = 1.12, radius = 6.4, userZoom = false;
+        var target = V(-0.45, 1.3, 0);
+        var theta = 0.32, phi = 1.12, radius = 7.0, userZoom = false;
         var autoRotate = !reduced;
         function updateCamera(){
           camera.position.set(
@@ -7330,7 +7465,7 @@
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          if (!userZoom) radius = camera.aspect < 0.85 ? 9.2 : (camera.aspect < 1.25 ? 7.6 : 6.4);
+          if (!userZoom) radius = camera.aspect < 0.85 ? 10.2 : (camera.aspect < 1.25 ? 8.4 : 7.0);
           updateCamera();
         }
         window.addEventListener("resize", resize);
@@ -7359,7 +7494,7 @@
           if (ids.length === 2){
             var a = pointers[ids[0]], b = pointers[ids[1]];
             var d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (pinchDist > 0){ radius = Math.max(3.2, Math.min(11, radius * pinchDist / Math.max(d, 1))); userZoom = true; }
+            if (pinchDist > 0){ radius = Math.max(3.2, Math.min(12.5, radius * pinchDist / Math.max(d, 1))); userZoom = true; }
             pinchDist = d;
           } else {
             theta -= dx * 0.008;
@@ -7378,7 +7513,7 @@
         canvas.addEventListener("wheel", function(e){
           e.preventDefault();
           autoRotate = false; userZoom = true;
-          radius = Math.max(3.2, Math.min(11, radius * (e.deltaY > 0 ? 1.09 : 0.92)));
+          radius = Math.max(3.2, Math.min(12.5, radius * (e.deltaY > 0 ? 1.09 : 0.92)));
           updateCamera();
         }, { passive: false });
 
@@ -7397,6 +7532,7 @@
           paquete: { radius: 2.7, view: "Desplegado se ven tus 6 celdas 18650 en 3 grupos (columnas de colores) de 2 en paralelo — el 3S2P —, las tiras de níquel que unen cada par y los puentes en serie, y al frente el BMS 3S con sus cables de balanceo B−, B1, B2 y B+.", terminals: [
             { pin: "Salida +", io: "SALIDA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleGeneral", otherName: "el fusible general", cable: 0, at: [0.18, 0.46, 0.08] },
             { pin: "Salida −", io: "ENTRADA", sig: "tierra común", colorName: "negro", css: "#212529", hex: 0x111417, other: "relay", otherName: "la tierra común (relay, tiras y pantalla)", cable: 16, at: [-0.18, 0.46, 0.08] },
+            { pin: "Carga +", io: "ENTRADA", sig: "12.6V CC/CV máx. 1A por el BMS", colorName: "rosa", css: "#d6336c", hex: 0xf06595, other: "cargador", otherName: "la salida OUT+ del cargador DC-DC", cable: 20, at: [0.3, 0.4, 0.16] },
             { pin: "B−", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "el grupo 1 de celdas (interno)", cable: -1, at: [-0.21, -0.2, 0.28] },
             { pin: "B1", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1–2", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "paquete", otherName: "los grupos 1 y 2 (interno)", cable: -1, at: [-0.07, -0.2, 0.28] },
             { pin: "B2", io: "ENTRADA/SALIDA", sig: "balanceo grupo 2–3", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "paquete", otherName: "los grupos 2 y 3 (interno)", cable: -1, at: [0.07, -0.2, 0.28] },
@@ -7426,9 +7562,27 @@
             { pin: "+ tira 2", io: "ENTRADA", sig: "12V del relay", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "relay", otherName: "el pin 87 del relay", cable: 7, at: [-0.88, -0.07, -0.26] },
             { pin: "− tiras", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 13, at: [-0.88, 0.21, 0.26] }
           ] },
-          acc: { radius: 2.2, view: "Desplegado se ven el cilindro de la llave, su aro indicador amarillo y la llave. Ya no alimenta nada: solo reparte la señal de encendido.", terminals: [
+          acc: { radius: 2.2, view: "Desplegado se ven el cilindro de la llave, su aro indicador amarillo y la llave. Reparte la señal de encendido y habilita la carga del paquete desde la batería de plomo.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V de la batería de plomo", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "bateriaPlomo", otherName: "el positivo de la batería de plomo (13.5–14.5V rodando)", cable: 17, at: [-0.18, 0.12, 0] },
             { pin: "ACC", io: "SALIDA", sig: "señal 12V con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "interruptor", otherName: "el interruptor del manillar", cable: 8, at: [0.2, -0.05, 0.1] },
-            { pin: "ACC", io: "SALIDA", sig: "señal que habilita la pantalla", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "pantalla", otherName: "la pantalla GPS", cable: 10, at: [0.16, 0.14, 0.05] }
+            { pin: "ACC", io: "SALIDA", sig: "señal que habilita la pantalla", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "pantalla", otherName: "la pantalla GPS", cable: 10, at: [0.16, 0.14, 0.05] },
+            { pin: "ACC carga", io: "SALIDA", sig: "entrada del cargador DC-DC", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "fusibleCarga", otherName: "el fusible de 3A de la entrada del cargador", cable: 18, at: [-0.2, -0.05, 0.08] }
+          ] },
+          bateriaPlomo: { radius: 2.5, view: "Desplegada se ven la carcasa de la batería de plomo, su tapa, su etiqueta y sus bornes + y −. Es la fuente de carga: con el alternador se mantiene en 13.5–14.5V rodando, pero nunca alimenta los accesorios ni va en paralelo con el litio.", terminals: [
+            { pin: "+", io: "SALIDA", sig: "12V a la llave (13.5–14.5V rodando)", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "acc", otherName: "la entrada de la llave (ACC)", cable: 17, at: [0.18, 0.42, 0.05] },
+            { pin: "−", io: "SALIDA", sig: "tierra común", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 22, at: [-0.18, 0.42, 0.05] }
+          ] },
+          cargador: { radius: 2.5, view: "Desplegado se separan la placa del LM2596, el disipador, la bobina, los capacitores, los tres trimmers (CV voltaje, CC corriente y corte por carga completa) y los LEDs de cargando (naranja) y carga completa (verde), con sus terminales IN+/IN− y OUT+/OUT− rotuladas. Se ajusta en banco a 12.6V y 1A y se sellan los trimmers.", terminals: [
+            { pin: "IN+", io: "ENTRADA", sig: "ACC 13.5–14.5V (motor encendido)", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "fusibleCarga", otherName: "el fusible de 3A desde el ACC", cable: 19, at: [0.18, 0.34, 0.08] },
+            { pin: "IN−", io: "ENTRADA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la tierra común (salida − del paquete)", cable: 21, at: [-0.18, -0.34, 0.08], flow: "regresa a la tierra común, la salida − del paquete" },
+            { pin: "OUT+", io: "SALIDA", sig: "12.6V CC/CV, máx. 1A", colorName: "rosa", css: "#d6336c", hex: 0xf06595, other: "paquete", otherName: "la entrada de carga del paquete, por el BMS", cable: 20, at: [0.42, 0.05, 0.08] },
+            { pin: "OUT−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 21, at: [0.18, -0.34, 0.08] },
+            { pin: "Trimmers CV/CC", io: "ENTRADA/SALIDA", sig: "ajuste 12.6V y 1A, sellados", colorName: "azul (trimmers)", css: "#24507e", hex: 0x24507e, other: "cargador", otherName: "el propio módulo (ajuste en banco)", cable: -1, at: [0.08, -0.18, 0.1], flow: "se ajustan una vez en banco con multímetro y se sellan" },
+            { pin: "LED carga completa", io: "SALIDA", sig: "verde al llegar a 12.6V", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "cargador", otherName: "el propio módulo (indicador)", cable: -1, at: [-0.18, 0.2, 0.06], flow: "enciende verde cuando el paquete llega a carga completa" }
+          ] },
+          fusibleCarga: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible de 3A que protege la entrada del cargador DC-DC.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "ACC con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "acc", otherName: "la toma ACC (llave)", cable: 18, at: [0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "ACC protegido 3A", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "cargador", otherName: "la entrada IN+ del cargador DC-DC", cable: 19, at: [-0.36, 0, 0] }
           ] },
           interruptor: { radius: 2.1, view: "Desplegado se ven la carcasa impermeable, el balancín rojo y su foco indicador. Solo manda señal: por él no pasa la corriente de las tiras.", terminals: [
             { pin: "Entrada", io: "ENTRADA", sig: "señal ACC", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "acc", otherName: "la toma ACC (llave)", cable: 8, at: [-0.2, 0.05, 0.05] },
@@ -7624,6 +7778,11 @@
             var packRockerTarget = packOn ? -0.3 : 0.3;
             packRockerPivot.rotation.x += (packRockerTarget - packRockerPivot.rotation.x) * (1 - Math.exp(-dt * 10));
           }
+          if (accOn && chargePct < 100){
+            var chargeBefore = Math.floor(chargePct);
+            chargePct = Math.min(100, chargePct + dt * 0.45);
+            if (Math.floor(chargePct) !== chargeBefore || chargePct >= 100){ updateChargeBox(); applyState(); }
+          }
           if (!reduced) phase = (phase + dt * 0.32) % 1;
           cables.forEach(function(c){
             if (!c.curve) return;
@@ -7640,6 +7799,7 @@
           setPack: function(v){ packOn = !!v; applyState(); },
           setKey: function(v){ accOn = !!v; applyState(); },
           setSwitch: function(v){ switchOn = !!v; applyState(); },
+          setCharge: function(v){ chargePct = Math.max(0, Math.min(100, v)); updateChargeBox(); applyState(); },
           setCircuit: setCircuit,
           openDetail: openDetail, closeDetail: closeDetail,
           highlightConnection: highlightConnection, getDetail: getDetail,
@@ -7651,6 +7811,7 @@
           },
           getState: function(){
             return { packOn: packOn, accOn: accOn, switchOn: switchOn, relayOn: packOn && accOn && switchOn,
+                     charging: accOn && chargePct < 100, chargePct: Math.round(chargePct * 10) / 10,
                      stripsOn: packOn && accOn && switchOn, screenOn: packOn && accOn,
                      parts: Object.keys(parts).length, cables: cables.length,
                      circuit: circuit, explode: explodeTarget,
@@ -7665,9 +7826,11 @@
        pruebas ordenado por fases. El teléfono manda comandos sin cable
        (Bluetooth/WiFi), el ESP32 decide, los relays encienden los accesorios,
        la bocina es la voz y los sensores reportan. La fuente es el paquete de
-       litio 3S2P (6 celdas 18650 + BMS 3S); la llave (ACC) solo da la señal.
-       Sin paquete o sin llave el ESP32 no responde. Encendido, kill switch y
-       frenos no se conectan a este sistema. */
+       litio 3S2P (6 celdas 18650 + BMS 3S) y la batería de plomo lo carga solo
+       por el cargador DC-DC CC/CV (ACC + fusible 3A, salida rosa 12.6V/1A por
+       el BMS); la llave (ACC) da la señal y habilita la carga. Sin paquete o
+       sin llave el ESP32 no responde; sin llave no hay carga. Encendido, kill
+       switch y frenos no se conectan a este sistema. */
     (function(){
       "use strict";
       var canvas = document.getElementById("smart3d");
@@ -7675,6 +7838,7 @@
       var info = document.getElementById("smart3dInfo");
       var errBox = document.getElementById("smart3d-error");
       var stateBox = document.getElementById("smartState");
+      var chargeBox = document.getElementById("smartCharge");
       var btnPack = document.getElementById("btnSmartPack");
       var btnKey = document.getElementById("btnSmartKey");
       var explodeRange = document.getElementById("smartExplode");
@@ -7696,14 +7860,14 @@
         if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         var scene = new THREE.Scene();
         scene.background = new THREE.Color(0x0d0f11);
-        scene.fog = new THREE.Fog(0x0d0f11, 14, 27);
+        scene.fog = new THREE.Fog(0x0d0f11, 16, 31);
         var camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 70);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2f34, 0.95));
         var key = new THREE.DirectionalLight(0xffffff, 1.6);
         key.position.set(4, 7, 5);
         key.castShadow = true;
         key.shadow.mapSize.set(1024, 1024);
-        key.shadow.camera.left = -5.5; key.shadow.camera.right = 5.5;
+        key.shadow.camera.left = -7; key.shadow.camera.right = 5.5;
         key.shadow.camera.top = 5.5; key.shadow.camera.bottom = -5.5;
         key.shadow.bias = -0.0004;
         scene.add(key);
@@ -7863,14 +8027,14 @@
         }
 
         /* ---- Banco de pruebas (sin moto) ---- */
-        var bench = box(8.8, 0.12, 3.0, 0x16191c, 0, -0.06, 0, 0.95, 0);
+        var bench = box(10.8, 0.12, 3.0, 0x16191c, -1.0, -0.06, 0, 0.95, 0);
         bench.receiveShadow = true;
         scene.add(bench);
-        var grid = new THREE.GridHelper(8.8, 30, 0x2e353d, 0x21272e);
-        grid.position.y = 0.005;
-        grid.scale.set(1, 1, 0.34);
+        var grid = new THREE.GridHelper(10.8, 36, 0x2e353d, 0x21272e);
+        grid.position.set(-1.0, 0.005, 0);
+        grid.scale.set(1, 1, 0.28);
         scene.add(grid);
-        scene.add(box(8.8, 0.035, 0.035, 0x8c0f26, 0, 0.01, 1.5, 0.6, 0.1));
+        scene.add(box(10.8, 0.035, 0.035, 0x8c0f26, -1.0, 0.01, 1.5, 0.6, 0.1));
 
         var silver = 0x9aa3ab, dark = 0x1d2126;
 
@@ -7942,8 +8106,8 @@
           return g;
         }
         registerPart("paquete", "Paquete de litio 3S2P (6 celdas 18650 + BMS 3S)", "Base eléctrica (fase 1)",
-          "La fuente de todo el sistema inteligente: tus 6 celdas en 3 grupos en serie de 2 en paralelo (11.1V nominal, 12.6V cargado, corte del BMS aprox. 9V), con su BMS 3S con balanceo al frente (cables B−, B1, B2, B+). De su salida + sale la alimentación (rojo, por el fusible general y el interruptor general) hacia el regulador del ESP32 y las salidas de los relays; a su salida − regresan todas las tierras (negro). La batería de la moto queda solo para el arranque. Carga con cargador de litio de 12.6V o DC-DC limitado; nunca en paralelo con la batería de la moto ni directo al alternador.",
-          ["control", "accesorios"], buildPack(), V(-3.6, 0.72, 0), V(-0.6, 0, 0.25),
+          "La fuente de todo el sistema inteligente: tus 6 celdas en 3 grupos en serie de 2 en paralelo (11.1V nominal, 12.6V cargado, corte del BMS aprox. 9V), con su BMS 3S con balanceo al frente (cables B−, B1, B2, B+). De su salida + sale la alimentación (rojo, por el fusible general y el interruptor general) hacia el regulador del ESP32 y las salidas de los relays; a su salida − regresan todas las tierras (negro). La batería de plomo queda para el arranque y carga este paquete solo por el cargador DC-DC CC/CV (12.6V, máx. 1A, por el BMS, con la llave en ON); nunca en paralelo con la de plomo ni directo al alternador. El cargador de pared de 12.6V es opcional en casa.",
+          ["control", "accesorios", "carga"], buildPack(), V(-3.6, 0.72, 0), V(-0.6, 0, 0.25),
           "Paquete litio 3S2P", V(0, 0.88, 0), 0.8);
 
         /* ---- Toma ACC (llave) ---- */
@@ -7962,9 +8126,9 @@
         bow.position.y = 0.48; keyGroup.add(bow);
         keyGroup.rotation.z = 0.4;
         acc.add(keyGroup);
-        registerPart("acc", "Toma ACC (llave, solo señal)", "Base eléctrica (fase 1)",
-          "12V solo con la llave en ON. Ya no alimenta el sistema: solo manda la señal de encendido (amarillo) que despierta al ESP32, que se alimenta del paquete de litio. Sin llave, el ESP32 duerme y ningún comando responde, para no descargar el paquete.",
-          ["control", "accesorios"], acc, V(-3.6, 2.15, 0), V(-0.6, 0.45, 0.2),
+        registerPart("acc", "Toma ACC (llave: señal y carga)", "Base eléctrica (fase 1)",
+          "12V solo con la llave en ON. Manda la señal de encendido (amarillo) que despierta al ESP32, que se alimenta del paquete de litio, y habilita la carga: por el fusible de 3A alimenta la entrada del cargador DC-DC que carga el paquete desde la batería de plomo. Sin llave, el ESP32 duerme, ningún comando responde y no hay carga, para no descargar ni el paquete ni la de plomo.",
+          ["control", "accesorios", "carga"], acc, V(-3.6, 2.15, 0), V(-0.6, 0.45, 0.2),
           "ACC (llave)", V(0, 0.92, 0), 0.6);
 
         /* ---- Fusible propio del ESP32 ---- */
@@ -8239,7 +8403,7 @@
         volt.add(cyl(0.045, 0.14, 0xc99700, -0.18, 0.14, 0.06, 0.5, 0.4));
         volt.add(cyl(0.045, 0.14, 0x7a4a21, 0.18, 0.14, 0.06, 0.5, 0.4));
         registerPart("sensorVolt", "Sensor de voltaje del paquete", "Fase 4",
-          "Mide el voltaje del paquete de litio y se lo reporta al ESP32 por el cable morado. Con eso la moto responde «Paquete al 80%, 12.3V» a la pregunta «¿cómo está la batería?» y avisa si el paquete baja de 10.5V, antes de que el BMS corte (aprox. 9V).",
+          "Mide el voltaje del paquete de litio y se lo reporta al ESP32 por el cable morado. Con eso la moto responde «Paquete al 80%, 12.3V, cargando» a la pregunta «¿cómo está la batería?», avisa «cargando» cuando entra corriente al paquete desde la de plomo por el DC-DC, y avisa si el paquete baja de 10.5V, antes de que el BMS corte (aprox. 9V).",
           ["sensoresVoz"], volt, V(-0.85, 3.25, 0), V(-0.3, 0.85, 0.35),
           "Voltaje · F4", V(0, 0.52, 0), 0.62);
 
@@ -8288,9 +8452,67 @@
           ["sensoresVoz"], mic, V(2.85, 3.25, 0), V(0.75, 0.8, 0.3),
           "Micrófono · F5 opc.", V(0, 0.72, 0), 0.72);
 
+        /* ---- Carga: batería de plomo -> ACC + fusible 3A -> DC-DC CC/CV -> paquete ---- */
+        var chargerLedMat = new THREE.MeshStandardMaterial({ color: 0x3a1408, emissive: 0xff7b1c, emissiveIntensity: 0.05, roughness: 0.4 });
+        var chargerFullMat = new THREE.MeshStandardMaterial({ color: 0x1d3a24, emissive: 0x2ee66b, emissiveIntensity: 0.05, roughness: 0.4 });
+        function buildCharger(){
+          var g = new THREE.Group();
+          g.add(box(0.76, 0.52, 0.05, 0x14532d, 0, 0, 0, 0.55, 0.1));
+          for (var fi = 0; fi < 4; fi++) g.add(box(0.045, 0.34, 0.14, 0x454c53, -0.3 + fi * 0.09, 0.02, 0.09, 0.4, 0.8));
+          var coil = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.04, 12, 28), mat(0xb87333, 0.45, 0.7));
+          coil.position.set(0.16, 0.1, 0.08); g.add(coil);
+          g.add(cyl(0.055, 0.16, 0x1d2126, 0.33, -0.05, 0.08, 0.5, 0.3));
+          g.add(cyl(0.045, 0.13, 0x24507e, -0.02, 0.12, 0.07, 0.5, 0.3));
+          [["CV", -0.05], ["CC", 0.08], ["Corte", 0.21]].forEach(function(t){
+            g.add(box(0.09, 0.09, 0.07, 0x24507e, t[1], -0.18, 0.06, 0.5, 0.2));
+            var screw = cyl(0.026, 0.03, silver, t[1], -0.18, 0.11, 0.3, 0.9);
+            screw.rotation.x = Math.PI / 2; g.add(screw);
+            var tl = labelSprite(t[0], 0.16, true); tl.position.set(t[1], -0.3, 0.1); g.add(tl);
+          });
+          var ledC = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), chargerLedMat);
+          ledC.position.set(-0.3, 0.2, 0.06); g.add(ledC);
+          var ledF = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), chargerFullMat);
+          ledF.position.set(-0.18, 0.2, 0.06); g.add(ledF);
+          var lm = labelSprite("LM2596 CC/CV", 0.42, true); lm.position.set(-0.08, 0.36, 0.08); g.add(lm);
+          [["IN+", 0.18, 0.34, 0xe6b800], ["OUT+", 0.42, 0.05, 0xf06595],
+           ["IN−", -0.18, -0.34, 0x111417], ["OUT−", 0.18, -0.34, 0x111417]].forEach(function(t){
+            var dot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), mat(t[3], 0.5, 0.1));
+            dot.position.set(t[1], t[2], 0.08); g.add(dot);
+            var tl2 = labelSprite(t[0], 0.18, true);
+            tl2.position.set(t[1] + (t[0] === "OUT+" ? 0.12 : 0),
+                             t[2] + (t[2] > 0.2 ? 0.14 : (t[2] < -0.2 ? -0.14 : 0.14)), 0.1);
+            g.add(tl2);
+          });
+          return g;
+        }
+        function buildLeadBattery(){
+          var g = new THREE.Group();
+          g.add(box(0.8, 0.6, 0.44, 0x22262a, 0, -0.05, 0, 0.65, 0.15));
+          g.add(box(0.84, 0.1, 0.48, 0x2b3036, 0, 0.3, 0, 0.6, 0.15));
+          g.add(box(0.6, 0.34, 0.02, 0xc8102e, 0, -0.05, 0.23, 0.6, 0.1));
+          var lt = labelSprite("PLOMO 12V", 0.4, true); lt.position.set(0, -0.05, 0.3); g.add(lt);
+          g.add(cyl(0.05, 0.14, 0xc8102e, 0.18, 0.42, 0.05, 0.5, 0.3));
+          g.add(cyl(0.05, 0.14, silver, -0.18, 0.42, 0.05, 0.35, 0.85));
+          var plus = labelSprite("+", 0.14, true); plus.position.set(0.18, 0.62, 0.1); g.add(plus);
+          var minus = labelSprite("−", 0.14, true); minus.position.set(-0.18, 0.62, 0.1); g.add(minus);
+          return g;
+        }
+        registerPart("bateriaPlomo", "Batería de plomo (arranque + alternador)", "Base eléctrica (fase 1)",
+          "La batería de arranque de la moto, con el alternador: rodando se mantiene en 13.5–14.5V. Ya no alimenta los accesorios: su único trabajo en este sistema es cargar el paquete de litio, y solo a través del cargador DC-DC CC/CV (entrada ACC con fusible de 3A). Nunca va en paralelo con el litio ni directo a él. Con la llave quitada no carga ni descarga nada.",
+          ["carga"], buildLeadBattery(), V(-5.15, 0.62, 0), V(-0.7, 0, 0.25),
+          "Batería de plomo", V(0, 0.85, 0), 0.72);
+        registerPart("cargador", "Cargador DC-DC CC/CV (LM2596)", "Base eléctrica (fase 1)",
+          "Módulo LM2596 CC/CV ajustable 15W 3A (UNIT Electronics, $42 MXN): recibe por IN+ el ACC de la batería de plomo (13.5–14.5V rodando, con fusible de 3A) y entrega por OUT+ 12.6V con límite de 1A al paquete, pasando por el BMS. Se ajusta una sola vez en banco con multímetro — 12.6V sin carga y límite de 1A con los trimmers CV/CC — y se sellan los trimmers; el LED naranja marca cargando y el verde, carga completa. Es reductor (buck): carga bien rodando; al ralentí o con el motor apagado carga lento o nada, y eso protege la de plomo. A 1A, media carga (ejemplo 5.2Ah) son unas 2.5 horas rodando. Va en caja ventilada o con disipador, lejos del calor, con cable 18 AWG y tierras comunes. En la fase 4, el ESP32 puede avisar «cargando» cuando entra corriente al paquete.",
+          ["carga"], buildCharger(), V(-5.15, 2.0, 0), V(-0.7, 0.45, 0.3),
+          "Cargador DC-DC CC/CV", V(0, 0.78, 0), 0.8);
+        registerPart("fusibleCarga", "Fusible 3A de la entrada del cargador", "Base eléctrica (fase 1)",
+          "Protege la entrada del cargador DC-DC: va pegado a la toma ACC, antes del IN+ del módulo. Es de 3A porque la carga al paquete va limitada a 1A. Si el cable de entrada hace corto, se funde él y no el arnés.",
+          ["carga"], fuseGroup(0x12b886, "3A"), V(-4.3, 2.18, 0), V(-0.4, 0.7, 0.35),
+          "Fusible 3A carga", V(0, 0.68, 0), 0.66);
+
         /* ---- Cables del mapa ---- */
         var ROJO = 0xd92323, NARANJA = 0xf76707, AMARILLO = 0xffd43b, AZUL = 0x2f9eff,
-            VERDE = 0x2f9e44, MORADO = 0x9775fa, NEGRO = 0x111417;
+            VERDE = 0x2f9e44, MORADO = 0x9775fa, ROSA = 0xf06595, NEGRO = 0x111417;
         junctionNode = W(-2.2, 0.18, 0.28, { paquete: 0.7, esp32: 0.3 });
         /* Alimentación: paquete → fusible general → interruptor general → fusible → regulador → 5V al ESP32 */
         cable([A("paquete", 0.18, 0.46, 0.08), W(-3.05, 0.95, 0.18, { paquete: 0.5, fusibleGeneral: 0.5 }), A("fusibleGeneral", -0.36, 0, 0)], ROJO, 0.034, ["control", "accesorios"], "paquete");
@@ -8325,7 +8547,14 @@
         cable([A("cortesia", -0.1, -0.12, -0.05), W(2.6, 0.18, -0.3, { cortesia: 0.6, paquete: 0.4 }), W(0.9, 0.16, -0.2, { cortesia: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["accesorios"], "tierra");
         cable([A("audio", -0.44, -0.1, 0), W(-0.45, 0.22, 0.3, { audio: 0.5, paquete: 0.5 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
         cable([A("bocina", -0.15, -0.34, 0), W(0.9, 0.14, 0.28, { bocina: 0.6, paquete: 0.4 }), W(-0.7, 0.16, 0.24, { bocina: 0.3, paquete: 0.7 }), junctionNode], NEGRO, 0.024, ["sensoresVoz"], "tierra");
-        cable([junctionNode, W(-3.2, 0.3, 0.24, { paquete: 1 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.034, ["control", "accesorios", "sensoresVoz"], "tierra");
+        cable([junctionNode, W(-3.2, 0.3, 0.24, { paquete: 1 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.034, ["control", "accesorios", "sensoresVoz", "carga"], "tierra");
+        /* Carga: plomo -> llave (ACC) -> fusible 3A -> DC-DC -> paquete (por el BMS) */
+        cable([A("bateriaPlomo", 0.18, 0.42, 0.05), W(-5.75, 1.6, -0.3, { bateriaPlomo: 0.6, acc: 0.4 }), W(-4.4, 2.55, -0.3, { bateriaPlomo: 0.3, acc: 0.7 }), A("acc", -0.18, 0.12, 0)], ROJO, 0.03, ["carga"], "carga");
+        cable([A("acc", -0.2, -0.05, 0.08), W(-3.95, 2.18, 0.12, { acc: 0.5, fusibleCarga: 0.5 }), A("fusibleCarga", 0.36, 0, 0)], AMARILLO, 0.028, ["carga"], "carga");
+        cable([A("fusibleCarga", -0.36, 0, 0), W(-4.75, 2.32, 0.12, { fusibleCarga: 0.5, cargador: 0.5 }), A("cargador", 0.18, 0.34, 0.08)], AMARILLO, 0.028, ["carga"], "carga");
+        cable([A("cargador", 0.42, 0.05, 0.08), W(-4.35, 1.65, 0.28, { cargador: 0.5, paquete: 0.5 }), A("paquete", 0.18, 0.46, 0.08)], ROSA, 0.03, ["carga"], "carga");
+        cable([A("cargador", -0.18, -0.34, 0.08), W(-4.85, 1.05, 0.32, { cargador: 0.5, paquete: 0.5 }), W(-4.1, 0.7, 0.3, { cargador: 0.3, paquete: 0.7 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.026, ["carga"], "carga");
+        cable([A("bateriaPlomo", -0.18, 0.42, 0.05), W(-4.9, 0.25, 0.18, { bateriaPlomo: 0.6, paquete: 0.4 }), W(-4.0, 0.35, 0.18, { bateriaPlomo: 0.3, paquete: 0.7 }), A("paquete", -0.18, 0.46, 0.08)], NEGRO, 0.028, ["carga"], "carga");
         junctionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), mat(0x111417, 0.5, 0.2));
         scene.add(junctionMesh);
 
@@ -8361,6 +8590,13 @@
 
         /* ---- Simulación: llave, comandos y paso de corriente/señales ---- */
         var packOn = true, accOn = true, stripsOn = false, screenOn = false;
+        var chargePct = 80;
+        function updateChargeBox(){
+          if (!chargeBox) return;
+          if (!accOn) chargeBox.innerHTML = "<b>Sin carga</b> — Con la llave quitada el cargador DC-DC no recibe ACC: no carga ni descarga nada y la batería de plomo queda protegida. Paquete al " + Math.floor(chargePct) + "%.";
+          else if (chargePct >= 100) chargeBox.innerHTML = "<b>Paquete cargado al 100%</b> — El LED verde de carga completa del DC-DC se enciende y la corriente baja sola (CC/CV a 12.6V).";
+          else chargeBox.innerHTML = "<b>Cargando el paquete: " + Math.floor(chargePct) + "%</b> — La batería de plomo (13.5–14.5V rodando) carga el litio por el DC-DC CC/CV a máx. 1A: es carga de mantenimiento mientras ruedas.";
+        }
         function espOn(){ return packOn && accOn; }
         var hornUntil = 0, speakerUntil = Date.now() + 2200;
         var group = "todo", cmdAnim = null;
@@ -8369,6 +8605,7 @@
         function hornOn(){ return Date.now() < hornUntil; }
         function speakerOn(){ return Date.now() < speakerUntil; }
         function branchOn(branch){
+          if (branch === "carga") return accOn; /* la de plomo carga el litio solo con llave en ON, aunque el interruptor general esté apagado */
           if (branch === "paquete") return packOn; /* cadena del paquete y entrada de relays */
           if (!espOn()) return false; /* sin paquete o sin llave el ESP32 no responde */
           if (branch === "salTiras") return stripsOn;
@@ -8401,6 +8638,9 @@
           espLedMat.emissiveIntensity = on ? 2.4 : 0.05;
           regLedMat.emissiveIntensity = on ? 2.0 : 0.05;
           accRingMat.emissiveIntensity = accOn ? 1.6 : 0.05;
+          chargerLedMat.emissiveIntensity = (accOn && chargePct < 100) ? 2.4 : 0.05;
+          chargerFullMat.emissiveIntensity = (accOn && chargePct >= 100) ? 2.4 : 0.05;
+          updateChargeBox();
           packLedMat.emissiveIntensity = packOn ? 2.4 : 0.05;
           packSwitchLedMat.emissiveIntensity = packOn ? 2.4 : 0.05;
           audioLedMat.emissiveIntensity = speakerOn() ? 2.4 : (on ? 0.5 : 0.05);
@@ -8431,13 +8671,13 @@
           cmdPulse.visible = false;
           if (espOn()){
             speakerUntil = Date.now() + 2200;
-            setStatus("<b>Sistema listo</b> — Paquete encendido y llave en ON: fluye la corriente del paquete → fusible → regulador → 5V, el ESP32 encendió, la luz de cortesía prendió y la moto saludó por la bocina. Manda un comando desde el teléfono.");
+            setStatus("<b>Sistema listo</b> — Paquete encendido y llave en ON: fluye la corriente del paquete → fusible → regulador → 5V, el ESP32 encendió, la luz de cortesía prendió y la moto saludó por la bocina. Y el paquete va cargando desde la batería de plomo por el DC-DC (cable rosa). Manda un comando desde el teléfono.");
           } else {
             stripsOn = false; screenOn = false; hornUntil = 0; speakerUntil = 0;
             if (!packOn && accOn)
-              setStatus("<b>Paquete litio apagado</b> — La llave da la señal ACC, pero con el interruptor general apagado el ESP32 no tiene alimentación y nada responde: ni tiras, ni pantalla, ni bocina. Enciende el paquete litio.");
+              setStatus("<b>Paquete litio apagado</b> — La llave da la señal ACC, pero con el interruptor general apagado el ESP32 no tiene alimentación y nada responde: ni tiras, ni pantalla, ni bocina. Eso sí, el paquete va cargando desde la batería de plomo por el DC-DC. Enciende el paquete litio.");
             else if (packOn && !accOn)
-              setStatus("<b>Llave apagada</b> — El paquete está encendido y hay voltaje en la entrada de los relays, pero sin señal ACC el ESP32 duerme y nada responde: ni tiras, ni pantalla, ni bocina. Así no se descarga el paquete.");
+              setStatus("<b>Llave apagada</b> — El paquete está encendido y hay voltaje en la entrada de los relays, pero sin señal ACC el ESP32 duerme, nada responde y no hay carga del paquete. Así no se descarga ni el paquete ni la batería de plomo.");
             else
               setStatus("<b>Paquete y llave apagados</b> — Sin alimentación del paquete y sin señal ACC el ESP32 está apagado y nada responde. Enciende el paquete litio y la llave.");
           }
@@ -8464,7 +8704,7 @@
             setStatus("<b>¡Pip! Toque corto</b> — El canal 3 dio un solo toque de claxon, como está programado: nunca se queda sonando.");
           } else if (cmd === "bateria"){
             speakerUntil = Date.now() + 2400;
-            setStatus("<b>La bocina responde: «Paquete al 80%, 12.3V»</b> — El sensor de voltaje del paquete reportó al ESP32 (morado) y la voz salió por el módulo de audio y la bocina (verde). Si el paquete baja de 10.5V, la moto avisa antes de que el BMS corte.");
+            setStatus("<b>La bocina responde: «Paquete al " + Math.floor(chargePct) + "%, 12.3V" + (accOn ? ", cargando" : "") + "»</b> — El sensor de voltaje del paquete reportó al ESP32 (morado) y la voz salió por el módulo de audio y la bocina (verde)." + (accOn ? " Como entra corriente desde la de plomo por el DC-DC, la fase 4 avisa «cargando»." : " Sin llave no hay carga.") + " Si el paquete baja de 10.5V, la moto avisa antes de que el BMS corte.");
           }
           applyState();
         }
@@ -8522,8 +8762,8 @@
         }
 
         /* ---- Cámara: girar y acercar desde muchos ángulos ---- */
-        var target = V(0, 1.7, 0);
-        var theta = 0.3, phi = 1.12, radius = 8.6, userZoom = false;
+        var target = V(-0.7, 1.7, 0);
+        var theta = 0.3, phi = 1.12, radius = 9.6, userZoom = false;
         var autoRotate = !reduced;
         function updateCamera(){
           camera.position.set(
@@ -8538,7 +8778,7 @@
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          if (!userZoom) radius = camera.aspect < 0.85 ? 12.6 : (camera.aspect < 1.25 ? 10.2 : 8.6);
+          if (!userZoom) radius = camera.aspect < 0.85 ? 13.8 : (camera.aspect < 1.25 ? 11.2 : 9.6);
           updateCamera();
         }
         window.addEventListener("resize", resize);
@@ -8567,7 +8807,7 @@
           if (ids.length === 2){
             var a = pointers[ids[0]], b = pointers[ids[1]];
             var d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (pinchDist > 0){ radius = Math.max(4, Math.min(15, radius * pinchDist / Math.max(d, 1))); userZoom = true; }
+            if (pinchDist > 0){ radius = Math.max(4, Math.min(16.5, radius * pinchDist / Math.max(d, 1))); userZoom = true; }
             pinchDist = d;
           } else {
             theta -= dx * 0.008;
@@ -8586,7 +8826,7 @@
         canvas.addEventListener("wheel", function(e){
           e.preventDefault();
           autoRotate = false; userZoom = true;
-          radius = Math.max(4, Math.min(15, radius * (e.deltaY > 0 ? 1.09 : 0.92)));
+          radius = Math.max(4, Math.min(16.5, radius * (e.deltaY > 0 ? 1.09 : 0.92)));
           updateCamera();
         }, { passive: false });
 
@@ -8605,6 +8845,7 @@
           paquete: { radius: 2.7, view: "Desplegado se ven tus 6 celdas 18650 en 3 grupos (columnas de colores) de 2 en paralelo — el 3S2P —, las tiras de níquel y puentes en serie, y al frente el BMS 3S con sus cables de balanceo B−, B1, B2 y B+.", terminals: [
             { pin: "Salida +", io: "SALIDA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleGeneral", otherName: "el fusible general", cable: 0, at: [0.18, 0.46, 0.08] },
             { pin: "Salida −", io: "ENTRADA", sig: "tierra común", colorName: "negro", css: "#212529", hex: 0x111417, other: "esp32", otherName: "la tierra común de todo el sistema", cable: 26, at: [-0.18, 0.46, 0.08] },
+            { pin: "Carga +", io: "ENTRADA", sig: "12.6V CC/CV máx. 1A por el BMS", colorName: "rosa", css: "#d6336c", hex: 0xf06595, other: "cargador", otherName: "la salida OUT+ del cargador DC-DC", cable: 30, at: [0.3, 0.4, 0.16] },
             { pin: "B−", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "el grupo 1 de celdas (interno)", cable: -1, at: [-0.21, -0.2, 0.28] },
             { pin: "B1", io: "ENTRADA/SALIDA", sig: "balanceo grupo 1–2", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "paquete", otherName: "los grupos 1 y 2 (interno)", cable: -1, at: [-0.07, -0.2, 0.28] },
             { pin: "B2", io: "ENTRADA/SALIDA", sig: "balanceo grupo 2–3", colorName: "naranja", css: "#e8590c", hex: 0xf76707, other: "paquete", otherName: "los grupos 2 y 3 (interno)", cable: -1, at: [0.07, -0.2, 0.28] },
@@ -8619,8 +8860,26 @@
             { pin: "Salida ESP32", io: "SALIDA", sig: "12V al regulador", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "fusibleEsp", otherName: "el fusible propio del ESP32", cable: 2, at: [-0.15, 0.24, 0.05] },
             { pin: "Salida relays", io: "SALIDA", sig: "12V a los accesorios", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "relays", otherName: "la entrada de potencia del módulo de relays", cable: 6, at: [0.2, 0.05, -0.05] }
           ] },
-          acc: { radius: 2.2, view: "Desplegado se ven el cilindro de la llave, su aro indicador amarillo y la llave. Ya no alimenta nada: solo manda la señal que despierta al ESP32.", terminals: [
-            { pin: "ACC", io: "SALIDA", sig: "señal 12V con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "esp32", otherName: "el ESP32 (lo despierta)", cable: 5, at: [0.18, 0, 0.08] }
+          acc: { radius: 2.2, view: "Desplegado se ven el cilindro de la llave, su aro indicador amarillo y la llave. Manda la señal que despierta al ESP32 y habilita la carga del paquete desde la batería de plomo.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "12V de la batería de plomo", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "bateriaPlomo", otherName: "el positivo de la batería de plomo (13.5–14.5V rodando)", cable: 27, at: [-0.18, 0.12, 0] },
+            { pin: "ACC", io: "SALIDA", sig: "señal 12V con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "esp32", otherName: "el ESP32 (lo despierta)", cable: 5, at: [0.18, 0, 0.08] },
+            { pin: "ACC carga", io: "SALIDA", sig: "entrada del cargador DC-DC", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "fusibleCarga", otherName: "el fusible de 3A de la entrada del cargador", cable: 28, at: [-0.2, -0.05, 0.08] }
+          ] },
+          bateriaPlomo: { radius: 2.5, view: "Desplegada se ven la carcasa de la batería de plomo, su tapa, su etiqueta y sus bornes + y −. Es la fuente de carga: con el alternador se mantiene en 13.5–14.5V rodando, pero nunca alimenta los accesorios ni va en paralelo con el litio.", terminals: [
+            { pin: "+", io: "SALIDA", sig: "12V a la llave (13.5–14.5V rodando)", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "acc", otherName: "la entrada de la llave (ACC)", cable: 27, at: [0.18, 0.42, 0.05] },
+            { pin: "−", io: "SALIDA", sig: "tierra común", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 32, at: [-0.18, 0.42, 0.05] }
+          ] },
+          cargador: { radius: 2.5, view: "Desplegado se separan la placa del LM2596, el disipador, la bobina, los capacitores, los tres trimmers (CV voltaje, CC corriente y corte por carga completa) y los LEDs de cargando (naranja) y carga completa (verde), con sus terminales IN+/IN− y OUT+/OUT− rotuladas. Se ajusta en banco a 12.6V y 1A y se sellan los trimmers.", terminals: [
+            { pin: "IN+", io: "ENTRADA", sig: "ACC 13.5–14.5V (motor encendido)", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "fusibleCarga", otherName: "el fusible de 3A desde el ACC", cable: 29, at: [0.18, 0.34, 0.08] },
+            { pin: "IN−", io: "ENTRADA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la tierra común (salida − del paquete)", cable: 31, at: [-0.18, -0.34, 0.08], flow: "regresa a la tierra común, la salida − del paquete" },
+            { pin: "OUT+", io: "SALIDA", sig: "12.6V CC/CV, máx. 1A", colorName: "rosa", css: "#d6336c", hex: 0xf06595, other: "paquete", otherName: "la entrada de carga del paquete, por el BMS", cable: 30, at: [0.42, 0.05, 0.08] },
+            { pin: "OUT−", io: "SALIDA", sig: "tierra", colorName: "negro", css: "#212529", hex: 0x111417, other: "paquete", otherName: "la salida − del paquete (tierra común)", cable: 31, at: [0.18, -0.34, 0.08] },
+            { pin: "Trimmers CV/CC", io: "ENTRADA/SALIDA", sig: "ajuste 12.6V y 1A, sellados", colorName: "azul (trimmers)", css: "#24507e", hex: 0x24507e, other: "cargador", otherName: "el propio módulo (ajuste en banco)", cable: -1, at: [0.08, -0.18, 0.1], flow: "se ajustan una vez en banco con multímetro y se sellan" },
+            { pin: "LED carga completa", io: "SALIDA", sig: "verde al llegar a 12.6V", colorName: "verde", css: "#2f9e44", hex: 0x2f9e44, other: "cargador", otherName: "el propio módulo (indicador)", cable: -1, at: [-0.18, 0.2, 0.06], flow: "enciende verde cuando el paquete llega a carga completa" }
+          ] },
+          fusibleCarga: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible de 3A que protege la entrada del cargador DC-DC.", terminals: [
+            { pin: "Entrada", io: "ENTRADA", sig: "ACC con llave en ON", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "acc", otherName: "la toma ACC (llave)", cable: 28, at: [0.36, 0, 0] },
+            { pin: "Salida", io: "SALIDA", sig: "ACC protegido 3A", colorName: "amarillo", css: "#e6b800", hex: 0xffd43b, other: "cargador", otherName: "la entrada IN+ del cargador DC-DC", cable: 29, at: [-0.36, 0, 0] }
           ] },
           fusibleEsp: { radius: 2.1, view: "Desplegado se ven el portafusible en línea, sus tapas y el fusible propio que protege la alimentación del ESP32.", terminals: [
             { pin: "Entrada", io: "ENTRADA", sig: "12V del paquete", colorName: "rojo", css: "#d92323", hex: 0xd92323, other: "interruptorGeneral", otherName: "el interruptor general", cable: 2, at: [-0.36, 0, 0] },
@@ -8873,6 +9132,11 @@
             var packRockerTarget = packOn ? -0.3 : 0.3;
             packRockerPivot.rotation.x += (packRockerTarget - packRockerPivot.rotation.x) * (1 - Math.exp(-dt * 10));
           }
+          if (accOn && chargePct < 100){
+            var chargeBefore = Math.floor(chargePct);
+            chargePct = Math.min(100, chargePct + dt * 0.45);
+            if (Math.floor(chargePct) !== chargeBefore || chargePct >= 100){ updateChargeBox(); applyState(); }
+          }
           if (!reduced) phase = (phase + dt * 0.32) % 1;
           cables.forEach(function(c){
             if (!c.curve) return;
@@ -8941,6 +9205,7 @@
         window.__smartSim = {
           setPack: setPack,
           setKey: setKey,
+          setCharge: function(v){ chargePct = Math.max(0, Math.min(100, v)); updateChargeBox(); applyState(); },
           command: command,
           openDetail: openDetail, closeDetail: closeDetail,
           highlightConnection: highlightConnection, getDetail: getDetail,
@@ -8953,6 +9218,7 @@
           },
           getState: function(){
             return { packOn: packOn, accOn: accOn, espOn: espOn(), stripsOn: espOn() && stripsOn,
+                     charging: accOn && chargePct < 100, chargePct: Math.round(chargePct * 10) / 10,
                      screenOn: espOn() && screenOn, hornOn: hornOn(),
                      courtesyOn: espOn(), speakerOn: speakerOn(),
                      animating: !!cmdAnim, group: group, explode: explodeTarget,
