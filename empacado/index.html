@@ -678,6 +678,29 @@ function pack(items, u){
     const pcN = parseInt(it.pc,10)||0; if (pcN > G.pc) G.pc = pcN; if (it.pat==='molino') G.pat = 'molino';
     for (let k=0;k<c;k++) G.list.push({h, g});
   });
+  if (groups.length >= 2) {
+    // modelos de distinta base en la misma pallet: primero se llena el piso, lado a lado; lo que no cabe va encima
+    const EX = 7.7, AX = PX + EX, AZ = PZ + EX, ox = -PX/2, oz = -PZ/2, placed = [];
+    const all = groups.flatMap(G => G.list.map(b => ({a:G.a, b:G.b, h:b.h, g:b.g}))).sort((p,q)=>(q.a*q.b-p.a*p.b)||(q.h-p.h));
+    for (const bx of all) {
+      const xs = [0, ...placed.map(q=>q.x1)], zs = [0, ...placed.map(q=>q.z1)];
+      let best = null;
+      for (const [w,d] of [[bx.a,bx.b],[bx.b,bx.a]]) for (const x of xs) for (const z of zs) {
+        if (x + w > AX + .01 || z + d > AZ + .01) continue;
+        let rest = 0; for (const q of placed) if (x < q.x1-.01 && x+w > q.x0+.01 && z < q.z1-.01 && z+d > q.z0+.01) rest = Math.max(rest, q.y1);
+        if (rest > 0) { let sup = 0; for (const q of placed) if (Math.abs(q.y1-rest) < .5) sup += Math.max(0, Math.min(x+w,q.x1)-Math.max(x,q.x0)) * Math.max(0, Math.min(z+d,q.z1)-Math.max(z,q.z0)); if (sup < .7*w*d) continue; }
+        const ext = Math.max(x+w, ...placed.map(q=>q.x1), 0) * Math.max(z+d, ...placed.map(q=>q.z1), 0);
+        const sc = [rest, ext, x+z];
+        if (!best || sc[0] < best.sc[0]-.01 || (Math.abs(sc[0]-best.sc[0])<.01 && (sc[1] < best.sc[1]-.01 || (Math.abs(sc[1]-best.sc[1])<.01 && sc[2] < best.sc[2])))) best = {x, z, w, d, rest, sc};
+      }
+      if (!best) { const top = Math.max(0, ...placed.map(q=>q.y1)); best = {x:0, z:0, w:bx.a, d:bx.b, rest:top}; }
+      placed.push({x0:best.x, x1:best.x+best.w, z0:best.z, z1:best.z+best.d, y0:best.rest, y1:best.rest+bx.h, g:bx.g, h:bx.h});
+    }
+    const mx = (Math.min(...placed.map(q=>q.x0)) + Math.max(...placed.map(q=>q.x1)))/2, mz = (Math.min(...placed.map(q=>q.z0)) + Math.max(...placed.map(q=>q.z1)))/2;
+    for (const q of placed) boxes.push({x:(q.x0+q.x1)/2-mx, y:q.y0+q.h/2, z:(q.z0+q.z1)/2-mz, sx:q.x1-q.x0-.2, sy:q.h, sz:q.z1-q.z0-.2, g:q.g});
+    base = Math.max(...placed.map(q=>q.y1)); layers = new Set(placed.map(q=>Math.round(q.y0))).size;
+    groups.length = 0;
+  }
   for (const G of groups) {
     let slots, cost;
     if (G.pat==='molino') { const P = pinwheel(G.l, G.w, 4); slots = P.slots; cost = P.cost; }
