@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-21 · ORILLAS LIMPIAS DEL CHALECO Y LA PLAYERA (Murillo, Garnacho, Emmanuel, Benja, Angelito, Fel y la Sombra; también la manga de Ricardo y el resorte de Luis): adiós a la orilla en sierra donde el chaleco neón se cruzaba con la playera y donde la manga se cruzaba con el brazo; el chaleco, la parte negra, las cintas reflejantes y la bastilla ahora son un cascarón que sigue la forma de la playera a distancia fija (grosor de tela) y en la orilla se dobla hacia adentro, con la orilla de arriba asentada en la curva del hombro; la manga corta del polo es un tubo abierto más ancho que el brazo (nunca se atraviesan) que sale de abajo del deltoide y termina en bastilla doblada con cordón y la orilla metida hacia el brazo (la franja blanca de Emmanuel y la bastilla de Ricardo sobre ella).
 // 2026-12-20 · PELO CON MECHONES Y VOLUMEN (Garnacho y Angelito primero; también Fel, Murillo, Jesús, Benja, Luis, Samuel, Ricardo y la Sombra; Emmanuel sigue rapado): adiós al pelo de «casco» (esferas, cajas y conos); casco delgado pegado al cráneo con nacimiento del pelo limpio (frente, patilla, vuelta de la oreja y nuca) y encima mechones curvos con grosor, raya y punta que siguen la forma de la cabeza, con raíz oscura, brillo y tono distinto en cada mechón. Garnacho copete cobre que se levanta y cae sobre la frente con raíz oscura a los lados; Angelito lacio de la coronilla a la nuca con fleco; Fel despeinado; Murillo corte de barbería con degradado y textura; Jesús rizos apretados; Benja lados rasurados y copete largo de lado; Luis y Ricardo copete con lados degradados; Samuel peinado hacia atrás. Con gorro navideño el volumen se aplasta. Todo fundido en 2 geometrías por peinado (menos piezas que antes, ~5% más vértices).
 // 2026-12-19 · CADERA, CINTURÓN Y BOLSAS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la caja de la cadera, a la «bola» de la pelvis y al cinturón de tabla que se salía por atrás; pelvis esculpida que se abre de la cintura a los trocánteres, glúteos con su separación y vientre bajo; cinturón curvo que abraza la cintura con presillas, hebilla y fundas que siguen la curva; costuras del pantalón: bolsas delanteras en curva (inclinadas en el pantalón de vestir de Jesús, Samuel y Ricardo), bragueta en J, costados, canesú y bolsas de parche atrás (de ojal en los de vestir), con pespunte cobrizo en los jeans de Garnacho; bolsas de carga del muslo dobladas sobre la pierna con cartera, orilla de color y broche de metal; unión cadera-muslo más discreta. Gafetes siguen la superficie. Geometrías compartidas por complexión (~9% más vértices).
 // 2026-12-18 · MARCAS DE EXPRESIÓN Y EDAD EN LA CARA (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Garnacho, Luis, Samuel, Ricardo y la Sombra; Angelito se queda con la cara lisa de joven): la cabeza esculpida ya no es una superficie de muñeco: pliegue nasolabial de la aleta de la nariz a la comisura con la mejilla que lo monta, hoyuelo en la comisura, surco del filtrum bajo la nariz, pliegue bajo el labio que marca el mentón, bolsa bajo el ojo con ojera, patas de gallo en el rabillo, líneas de la frente y entrecejo fruncido; intensidad por persona (Emmanuel el más marcado por la edad, Murillo con el entrecejo de líder, Jesús y Benja medios, Ricardo, Luis y Garnacho con el surco de sonrisa, Fel apenas). Va esculpido en la misma malla de la cabeza (sin piezas nuevas; malla con más resolución para que los surcos se vean suaves) y la barba lo sigue.
@@ -2045,14 +2046,48 @@ function r3CollarGeo(r,sw,sd,W){const M=R3.HD||(R3.HD=new Map()),k='C'+[r,sw,sd,
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   const pip=new T.TubeGeometry(new T.CatmullRomCurve3(edge),40,.32,4,false);
   const res={g,ink:r3Inflate(g,.16),pip};M.set(k,res);return res;}
-function r3TorsoShape(spine,i0,look){const P=TPROF[look];if(!P)return;const T=R3.T,o=new T.Vector3(),HX=15,HZ=13;
+function r3TorsoShape(spine,i0,look){const P=TPROF[look];if(!P)return;const T=R3.T,o=new T.Vector3(),HX=15,HZ=13;let sh=null;
   for(let i=i0;i<spine.children.length;i++){const gp=spine.children[i],me=gp.children&&gp.children[0];
     const geo=me&&me.geometry,pa=geo&&geo.parameters;
     if(pa&&geo.type==='BoxGeometry'&&pa.width>=20&&pa.depth>=18&&gp.rotation.x===0&&gp.rotation.y===0&&gp.rotation.z===0&&me.scale.x===1){
       const w=pa.width,h=pa.height,d=pa.depth,m=Math.min(w,h,d),r=m>=12?Math.min(m*.4,10):Math.min(1,m*.32),rr=Math.min(r,m/2-.01);
+      if(sh&&w>sh.w&&d>sh.d){const S=r3ShellGeo(sh,Math.max(.6,Math.min(2.2,(w-sh.w)/2)),gp.position.y-h/2,gp.position.y+h/2,+gp.position.y.toFixed(2),P,look);   // capa encima de la playera
+        gp.children[0].geometry=S.g;if(gp.children[1]){gp.children[1].geometry=S.ink;gp.children[1].scale.set(1,1,1);gp.children[1].position.set(0,0,0);}continue;}
       const ng=r3TorsoGeo(w,h,d,Math.max(.3,rr),+gp.position.y.toFixed(2),+gp.position.x.toFixed(2),P,look);
+      if(!sh&&gp.position.x===0)sh={w,h,d,r:Math.max(.3,rr),y0:gp.position.y};
       for(const ch of gp.children)ch.geometry=ng;continue;}
     const p=gp.position;r3TorsoD(P,p.x,p.y,p.z,HX,HZ,o);p.set(o.x,p.y,o.z);}}           // piezas chicas: siguen la superficie
+// ---- orillas limpias del chaleco y la playera: el chaleco, las cintas y la bastilla ya no son cajas que se atraviesan con la playera
+// (eso hacía la orilla en sierra en hombros y pecho); son un CASCARÓN que sigue la superficie de la playera a una distancia fija
+// (grosor de tela) y en la orilla se dobla hacia adentro, así se ve la orilla limpia con su grosor. Geometría cacheada por personaje.
+function r3ShellGeo(sh,t,ya,yb,yc,P,key){const M=R3.HD||(R3.HD=new Map()),k='S'+[sh.w,sh.d,sh.r,sh.y0,t,ya.toFixed(2),yb.toFixed(2),key].join();if(M.has(k))return M.get(k);
+  const T=R3.T,r=sh.r,hw=sh.w/2-r,hd=sh.d/2-r,Yt=sh.y0+sh.h/2-r,Yb=sh.y0-sh.h/2+r,Rt=r+t,PM=1.0,q=new T.Vector3();
+  const ring=[],NS=3,NC=9,SD=[[1,0,0,1,hw,hd],[0,1,-1,0,hw,hd],[-1,0,0,-1,hw,hd],[0,-1,1,0,hw,hd]];   // contorno: lado plano + esquina redonda, x4
+  for(let qd=0;qd<4;qd++){const [nx,nz,tx,tz]=SD[qd],L=nx?hd:hw,O=nx?hw:hd;
+    for(let i=0;i<NS;i++){const u=-1+2*i/NS;ring.push([nx*O+tx*u*L,nz*O+tz*u*L,nx,nz]);}
+    const cx=nx+tx,cz=nz+tz,a0=qd*Math.PI/2;for(let i=0;i<NC;i++){const a=a0+Math.PI/2*i/NC;ring.push([Math.sign(cx)*hw,Math.sign(cz)*hd,Math.cos(a),Math.sin(a)]);}}
+  const map=y=>{if(y>Yt)return[Yt,Math.asin(Math.min(Math.sin(PM),(y-Yt)/Rt))];return[y,0];};   // abajo cae derecho (no se mete con la curva de la playera)
+  yb=Math.min(yb,Yt+Rt*Math.sin(PM));
+  const rows=[],n=Math.max(2,Math.ceil((yb-ya)/1.6)),ed=Math.min(.3,(yb-ya)/6);
+  rows.push([ya,-.5],[ya,t*.5],[ya+ed,t+.06]);for(let i=1;i<n;i++)rows.push([ya+ed+(yb-ya-2*ed)*i/n,t]);rows.push([yb-ed,t+.06],[yb,t*.5],[yb,-.5]);   // orilla doblada hacia adentro
+  const pos=[],NA=ring.length;
+  for(const [y,off] of rows){const [by,ph]=map(y),R=r+off,c=Math.cos(ph),Y=by+R*Math.sin(ph);
+    for(const [cx,cz,nx,nz] of ring){r3TorsoD(P,cx+nx*R*c,Y,cz+nz*R*c,sh.w/2,sh.d/2,q);pos.push(q.x,q.y-yc,q.z);}}
+  const idx=[];for(let i=0;i<rows.length-1;i++)for(let j=0;j<NA;j++){const a=i*NA+j,b=i*NA+(j+1)%NA,c2=a+NA,d=b+NA;idx.push(a,c2,b,b,c2,d);}
+  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const Pa=g.attributes.position,N=g.attributes.normal;let dot=0;for(let i=3*NA;i<(rows.length-3)*NA;i++)dot+=N.getX(i)*Pa.getX(i)+N.getZ(i)*Pa.getZ(i);   // normales hacia afuera
+  if(dot<0){for(let i=0;i<idx.length;i+=3){const a=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=a;}g.setIndex(idx);g.computeVertexNormals();}
+  g.computeBoundingBox();g.computeBoundingSphere();const res={g,ink:r3Inflate(g,.8)};M.set(k,res);return res;}
+// manga corta del polo: tubo abierto que sale de abajo del deltoide, siempre más ancho que el brazo (ya no se atraviesan), con bastilla
+// de tela doblada (cordón) y la orilla metida hacia el brazo. rA(y) = radio del brazo a esa altura del grupo del hombro.
+function r3SleeveGeo(rT,rs,yh,rA,key){const M=R3.HD||(R3.HD=new Map()),k='s'+[rT,rs,yh,key].join();if(M.has(k))return M.get(k);
+  const T=R3.T,pts=[[rT*.55,3.2],[rT*.9,1.6],[rT,-.6],[(rT+rs)/2+.15,-4.5]];
+  for(let i=1;i<=5;i++){const y=-4.5+(yh+1.3+4.5)*i/5;pts.push([rs-.25*(1-i/5),y]);}
+  pts.push([rs+.3,yh+.65],[rs+.32,yh+.15],[rs+.05,yh-.15],[rs-.35,yh-.1],[Math.min(rs-.6,rA(yh)-.45),yh+.35]);   // bastilla y orilla hacia adentro
+  const g=new T.LatheGeometry(pts.reverse().map(p=>new T.Vector2(p[0],p[1])),20);g.computeVertexNormals();
+  const P=g.attributes.position,N=g.attributes.normal;let dot=0;for(let i=0;i<P.count;i++)dot+=N.getX(i)*P.getX(i)+N.getZ(i)*P.getZ(i);
+  if(dot<0){const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,a);}g.computeVertexNormals();}
+  const res={g,ink:r3Inflate(g,.7)};M.set(k,res);return res;}
 // ---- cadera, cinturón y bolsillos reales: pelvis esculpida (crestas de la cadera que se abren hacia los trocánteres, glúteos con su
 // separación, vientre bajo), cinturón curvo que abraza la cintura con presillas, costuras del pantalón (bolsas delanteras, bragueta,
 // costados, canesú y bolsas de atrás) y bolsas de carga del muslo dobladas sobre la pierna (en vez de cajas) ----
@@ -2530,28 +2565,32 @@ function r3Build(def){
   const arm={},leg={};
   for(const side of['n','f']){const z=(side==='n'?1:-1)*DIM.shoulderZ;
     const up=new T.Group();up.position.set(0,DIM.torso-6,z);spine.add(up);
-    const sl=r3Cap(5.8+AR*.6,8,C.shirt,L);sl.position.y=-6;up.add(sl);const shJ=isHum?r3Part(r3DeltGeo(6.5+AR*.6,side==='n'?1:-1),C.shirt,L,.8):r3Sph(6.4+AR*.6,C.shirt,L,0);if(isHum)shJ.position.y=.6;up.add(shJ);   // deltoide esculpido (en vez de bola)
+    const slv=isHum&&(isFel||isMur||isEmm||isGar||isAng||isBen||isRic);   // manga corta con bastilla (orilla limpia contra el brazo)
+    if(slv){const r1=5.3+AR,r2=4.3+AR*.8,ln=DIM.upper-8,ba=.9+AR*.5,yc=-DIM.upper/2-1,rA=y=>{const u=Math.max(0,Math.min(1,(ln/2-(y-yc))/ln));return r1+(r2-r1)*u+ba*Math.exp(-((u-.42)*(u-.42))/.045);};
+      let mx=0;for(let y=-4;y>=-17;y-=.5)mx=Math.max(mx,rA(y));const yh=isRic?-16:-15.5,rs=mx+(isRic?1.4:.65),SG=r3SleeveGeo(5.8+AR*.6,+rs.toFixed(2),yh,rA,def.look);
+      const sg=new T.Group();sg.add(new T.Mesh(SG.g,r3Mat(C.shirt,L)),new T.Mesh(SG.ink,R3.inkMat));up.add(sg);up.userData.slv={rs,yh};}
+    else{const sl=r3Cap(5.8+AR*.6,8,C.shirt,L);sl.position.y=-6;up.add(sl);}const shJ=isHum?r3Part(r3DeltGeo(6.5+AR*.6,side==='n'?1:-1),C.shirt,L,.8):r3Sph(6.4+AR*.6,C.shirt,L,0);if(isHum)shJ.position.y=.6;up.add(shJ);   // deltoide esculpido (en vez de bola)
     const ua=isHum?r3Limb(5.3+AR,4.3+AR*.8,DIM.upper-8,.42,.9+AR*.5,C.sleeve,L):r3Cap(5+AR,DIM.upper-10,C.sleeve,L);ua.position.y=-DIM.upper/2-1;up.add(ua);
     const fo=new T.Group();fo.position.y=-DIM.upper;up.add(fo);
     const SD=side==='n'?1:-1,elJ=isHum?r3Part(r3ElbowGeo(4.85+AR,SD),isMur?C.skin:C.sleeve,L,.5):r3Sph(4.9+AR,isMur?C.skin:C.sleeve,L,0);fo.add(elJ);   // codo esculpido (sin bola de muñeco)
     const FR=[5.1+AR,3.5+AR*.5,DIM.fore-7],fa=isHum?r3Part(r3ForeGeo(FR[0],FR[1],FR[2],SD),isMur||isEmm?C.skin:C.sleeve,L):r3Cap(4.6+AR,DIM.fore-9,isMur||isEmm?C.skin:C.sleeve,L);fa.position.y=-DIM.fore/2;fo.add(fa);
     if(isHum&&(isFel||isBen||isInge||isSam||isLui))r3ElbowCloth(T,L,C.sleeve,up,fo,4.5+AR*.8,5+AR);   // arrugas de la manga larga en el pliegue del codo
-    if(isBen){const sl2=r3Cap(6.6,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);const cf=r3Cyl(5.7,3,C.sleeve,L,.8);cf.position.y=-DIM.fore+5;fo.add(cf);}
-    if(isEmm){const sl2=r3Cap(6.3,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);const rb=r3Cyl(6.4,1,0xf0f0f0,L,0);rb.position.y=-13.4;up.add(rb);
+    if(isBen){const cf=r3Cyl(5.7,3,C.sleeve,L,.8);cf.position.y=-DIM.fore+5;fo.add(cf);}
+    if(isEmm){const rb=r3Cyl(up.userData.slv.rs+.12,1,0xf0f0f0,L,0);rb.position.y=up.userData.slv.yh+1.6;up.add(rb);
       const tt=r3Part(r3ForeGeo(FR[0]+.2,FR[1]+.2,FR[2]-8,SD),C.tat,L,0);tt.position.y=-DIM.fore/2+.5;fo.add(tt);const tu=r3Cap(5.5,5,C.tat,L,0);tu.position.y=-DIM.upper+6;up.add(tu);
       const gs=r3Cyl(4.9,3.4,0x111111,L,.8);gs.position.y=-DIM.fore+1.5;fo.add(gs);}
-    if(isMur){const sl2=r3Cap(6.6,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);
+    if(isMur){
       if(side==='n'){const tt=r3Part(r3ForeGeo(FR[0]+.2,FR[1]+.2,FR[2]-8,SD),C.tat,L,0);tt.position.y=-DIM.fore/2+.5;fo.add(tt);
         const br=new T.Mesh(new T.TorusGeometry(5.4,.55,5,14),r3Mat(0xd9dde2,L));br.rotation.x=Math.PI/2;br.position.y=-DIM.fore+3;fo.add(br);}}
-    if(isGar){const sl2=r3Cap(6.2,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);
+    if(isGar){
       if(side==='n'){const tt=r3Box(4.4,5,5.2,0x2a2f3a,L,0,1.2);tt.position.set(.5,-DIM.fore+6,0);fo.add(tt);}}   // tatuaje en la mano
-    if(isAng){const sl2=r3Cap(6.1,4,C.shirt,L,1.2);sl2.position.y=-9;up.add(sl2);
+    if(isAng){
       if(side==='f'){const wt=r3Cyl(5.0,3.2,0x1a1b1e,L,.6);wt.position.y=-DIM.fore+3.4;fo.add(wt);const fc=r3Box(2.6,3.6,4.2,0xc9ccd2,L,0,.5);fc.position.set(4.6,-DIM.fore+3.4,0);fo.add(fc);}}
     if(isFel&&side==='f'){const w=r3Cyl(5.2,3.6,C.dark,L,1);w.position.y=-DIM.fore+5;fo.add(w);}
     const wr=r3Sph(3.9+AR*.6,C.skin,L,0);wr.position.y=-DIM.fore+2;fo.add(wr);
     if(isFel){const cf=r3Cyl(5.1,3,C.sleeve,L,.8);cf.position.y=-DIM.fore+6.5;fo.add(cf);}
     if(isSam){const cf=r3Cyl(5.6,3.4,0x16223f,L,.8);cf.position.y=-DIM.fore+5.5;fo.add(cf);}   // puño de la camisa
-    if(isRic){const sl2=r3Cap(7.4+AR*.4,6,C.shirt,L,1.2);sl2.position.y=-10;up.add(sl2);const hem=r3Cyl(7.3+AR*.4,1.4,0x141d36,L,.6);hem.position.y=-15;up.add(hem);}   // manga corta del polo
+    if(isRic){const hem=r3Cyl(up.userData.slv.rs+.1,1.3,0x141d36,L,0);hem.position.y=up.userData.slv.yh+1.1;up.add(hem);}   // manga corta del polo
     if(isLui){const cf=r3Cyl(5.7,3.4,0x16181f,L,.8);cf.position.y=-DIM.fore+5.5;fo.add(cf);if(side==='n'){const wt=r3Cyl(5.2,2.6,0xb8bcc4,L,.8);wt.position.y=-DIM.fore+1.4;fo.add(wt);const fc=r3Box(1.2,3.2,3.2,0x2a2e36,L,0,.6);fc.position.set(4.6,-DIM.fore+1.4,0);fo.add(fc);}}   // puño del suéter y reloj plateado
     if(isInge){const cf=r3Cyl(5.9,3.6,0xf2f5f8,L,.8);cf.position.y=-DIM.fore+5;fo.add(cf);if(side==='f'){const wt=r3Cyl(5.0,2.6,0x1d2a30,L,.6);wt.position.y=-DIM.fore+1.2;fo.add(wt);}}
     const hand=isEmm?r3Hand(C.glove,L,side,C.skin):r3Hand(C.skin,L,side,undefined,isLui);fo.add(hand);
@@ -5441,6 +5480,9 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
+</html>
+
+</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
