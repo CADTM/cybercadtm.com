@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-22 · RESPIRACIÓN EN GUARDIA Y PESO AL CAMINAR (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): el pecho se llena (se abre al frente y a los lados) y los hombros suben al inhalar y bajan al exhalar, con inhalación más rápida que la exhalación; ritmo propio por persona (Fel lento y controlado de Muay Thai, Murillo hondo y pesado, Jesús cortito y nervioso con suspiros, Benja flojo de fumador con un suspiro largo de vez en cuando, Angelito rápido de chavo, Garnacho y Emmanuel normal); se acelera y se hace más hondo con el aguante bajo y al ganar, casi se apaga al golpear o recibir golpe. Al caminar la cadera baja y se ladea sobre el pie de apoyo (la del pie que va en el aire cae), el peso se recarga de lado y los hombros se ladean al revés para compensar (más meneo en Benja y Jesús). Sin geometría nueva; hitboxes, tiempos y red sin cambios.
 // 2026-12-21 · ORILLAS LIMPIAS DEL CHALECO Y LA PLAYERA (Murillo, Garnacho, Emmanuel, Benja, Angelito, Fel y la Sombra; también la manga de Ricardo y el resorte de Luis): adiós a la orilla en sierra donde el chaleco neón se cruzaba con la playera y donde la manga se cruzaba con el brazo; el chaleco, la parte negra, las cintas reflejantes y la bastilla ahora son un cascarón que sigue la forma de la playera a distancia fija (grosor de tela) y en la orilla se dobla hacia adentro, con la orilla de arriba asentada en la curva del hombro; la manga corta del polo es un tubo abierto más ancho que el brazo (nunca se atraviesan) que sale de abajo del deltoide y termina en bastilla doblada con cordón y la orilla metida hacia el brazo (la franja blanca de Emmanuel y la bastilla de Ricardo sobre ella).
 // 2026-12-20 · PELO CON MECHONES Y VOLUMEN (Garnacho y Angelito primero; también Fel, Murillo, Jesús, Benja, Luis, Samuel, Ricardo y la Sombra; Emmanuel sigue rapado): adiós al pelo de «casco» (esferas, cajas y conos); casco delgado pegado al cráneo con nacimiento del pelo limpio (frente, patilla, vuelta de la oreja y nuca) y encima mechones curvos con grosor, raya y punta que siguen la forma de la cabeza, con raíz oscura, brillo y tono distinto en cada mechón. Garnacho copete cobre que se levanta y cae sobre la frente con raíz oscura a los lados; Angelito lacio de la coronilla a la nuca con fleco; Fel despeinado; Murillo corte de barbería con degradado y textura; Jesús rizos apretados; Benja lados rasurados y copete largo de lado; Luis y Ricardo copete con lados degradados; Samuel peinado hacia atrás. Con gorro navideño el volumen se aplasta. Todo fundido en 2 geometrías por peinado (menos piezas que antes, ~5% más vértices).
 // 2026-12-19 · CADERA, CINTURÓN Y BOLSAS REALES (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a la caja de la cadera, a la «bola» de la pelvis y al cinturón de tabla que se salía por atrás; pelvis esculpida que se abre de la cintura a los trocánteres, glúteos con su separación y vientre bajo; cinturón curvo que abraza la cintura con presillas, hebilla y fundas que siguen la curva; costuras del pantalón: bolsas delanteras en curva (inclinadas en el pantalón de vestir de Jesús, Samuel y Ricardo), bragueta en J, costados, canesú y bolsas de parche atrás (de ojal en los de vestir), con pespunte cobrizo en los jeans de Garnacho; bolsas de carga del muslo dobladas sobre la pierna con cartera, orilla de color y broche de metal; unión cadera-muslo más discreta. Gafetes siguen la superficie. Geometrías compartidas por complexión (~9% más vértices).
@@ -3019,6 +3020,7 @@ function walkPose(f){
   const ph=u*Math.PI*2;p.sp=G.sp+st.lean*(dir>0?1:.4)-drop*.012;p.hd=G.hd+st.hd;
   p.sy=G.sy+st.roll*Math.sin(ph)*sgn;p.hy=G.hy+st.roll*.3*Math.sin(ph)*sgn;p.sp+=st.weave*Math.sin(ph*2);p.hd-=st.weave*.8*Math.sin(ph*2);
   p.aFu=G.aFu+.05*Math.sin(ph+1);p.aNu=G.aNu-.05*Math.sin(ph+1);
+  {const kT=(st.casual?.085:st.sneak?.05:.065)*Math.min(1.25,Math.sqrt(BODY(f).w));p.hx=kT*(sN-sF);p.hz=1.3*(sF-sN);}   // peso: la cadera se ladea y cae del lado del pie que va en el aire, y se recarga sobre el pie de apoyo
   if(st.sneak){p.sp=-.48+.04*Math.sin(ph*2);p.hd=.5;p.aFu=.6+.14*Math.sin(ph);p.aFf=.4;p.aFx=1.15;p.aNu=.55-.14*Math.sin(ph);p.aNf=.4;p.aNx=1.15;p.sy=G.sy*.4+.1*Math.sin(ph)*sgn;}   // agachadito, manos abiertas, de puntitas
   if(st.casual){const sw=(xF-xN)/Math.max(10,S);if(st.pockets){p.aNu=G.aNu+.08*sw;p.aFu=G.aFu-.08*sw;p.aNf=G.aNf;p.aFf=G.aFf;}else{p.aNu=.2+.55*sw;p.aFu=.15-.55*sw;p.aNf=.6;p.aFf=.45;}p.ftN=sN*(dir>0?-1:.6);p.sp=G.sp+.02;}  // caminado normal: braceo opuesto a las piernas
   return p;
@@ -3152,7 +3154,9 @@ let WR_FIST=1.57,WR_OPEN=0;   // giro de muñeca: puño con los dedos hacia la c
 function guardK(u,f){return Math.max(0,Math.min(1,(f-1.3)/.6))*Math.max(0,Math.min(1,(u+.2)/.5))*Math.max(0,Math.min(1,(2.6-u)/.5));}   // los codos se abren un poco hacia afuera al levantar los brazos
 function r3Apply(M,p){p={...p};for(const k in JL)if(p[k]!=null)p[k]=Math.max(JL[k][0],Math.min(JL[k][1],p[k]));   // límites del cuerpo humano
   const H=M.hips,A=M.arm,Lg=M.leg;
-  H.rotation.set(0,p.hy,p.rz);M.spine.rotation.set(0,p.sy-p.hy,p.sp);M.neck.rotation.set(0,0,p.hd*.4);M.head.rotation.set(0,-p.sy*.35+(p.hw||0),p.hd*.6);
+  H.rotation.set(p.hx||0,p.hy,p.rz);H.position.z=p.hz||0;M.spine.rotation.set(-(p.hx||0)*1.15,p.sy-p.hy,p.sp);   // hombros que se ladean al revés de la cadera
+  {const b=p.br||0,sx=1+.034*b,sy=1+.012*b,sz=1+.02*b;M.spine.scale.set(sx,sy,sz);M.neck.scale.set(1/sx,1/sy,1/sz);   // respiración: el pecho se llena y los hombros suben
+    for(const s of['f','n']){const U=A[s].up;if(U.userData.y0==null)U.userData.y0=U.position.y;U.scale.set(1/sx,1/sy,1/sz);U.position.y=U.userData.y0+.75*b;}}M.neck.rotation.set(0,0,p.hd*.4);M.head.rotation.set(0,-p.sy*.35+(p.hw||0),p.hd*.6);
   // hombro: primero abre/cierra el brazo hacia el lado y luego lo sube; así el codo apunta abajo/afuera y no se tuerce hacia adentro
   A.f.up.rotation.order='ZYX';A.n.up.rotation.order='ZYX';const EO=ELBOW_OUT*Math.min(1,Math.max(0,p.aFu)/.6),EN=ELBOW_OUT*Math.min(1,Math.max(0,p.aNu)/.6);
   A.f.up.rotation.set(-(p.aFx-EO),0,p.aFu);A.f.fo.rotation.set(0,0,p.aFf);
@@ -3198,6 +3202,19 @@ function r3Face(f,M){
     mo.cav.scale.y=h;mo.cav.position.y=-h/2;mo.tongue.position.y=-h+.35;mo.tongue.visible=v>.4;mo.teeth.visible=v>.15;mo.lo.position.y=-h-.3;}
   for(const B of M.brows){const sg=B.z>0?1:-1,k=M.bC;B.m.rotation.x=B.rx-sg*.28*k;B.m.position.y=B.y+(k>0?-.55*k:-.7*k);}
 }
+// respiración por persona: rt = ritmo (rad/cuadro), am = hondura, sg = suspiro ocasional, nv = nervioso (irregular)
+const BREATH={fel:{rt:.05,am:1},murillo:{rt:.045,am:1.25},emmanuel:{rt:.058,am:.9},inge:{rt:.1,am:.75,nv:1,sg:1},benja:{rt:.038,am:.75,sg:1},angel:{rt:.072,am:.85},garnacho:{rt:.06,am:.9},luis:{rt:.048,am:1.1},samuel:{rt:.055,am:.95},ricardo:{rt:.052,am:.9},dummy:{rt:.055,am:.8}};
+function r3Breath(f){if(f.def.static)return 0;const B=BREATH[f.def.look]||BREATH.dummy;
+  const dt=f.brF==null?1:Math.max(0,Math.min(3,frame-f.brF));f.brF=frame;
+  const fat=Math.max(0,Math.min(1,(60-(f.st==null?100:f.st))/50)),win=f.victory>0?.6:0,ex=Math.max(fat,win);   // cansado o festejando: respira más rápido y más hondo
+  let am=B.am*(1+.9*ex),rt=B.rt*(1+.9*ex);
+  if(f.move||f.hitstun>0||f.crumple>0||f.thrown||f.dodge||f.throwing||!f.ground)am*=.25;else if(f.down>0)am*=f.koed?.7:.35;else if(f.walking||f.dash)am*=.55;else if(f.blocking||f.blockstun>0)am*=.6;
+  if(B.nv)rt*=1+.35*Math.sin(frame*.013+(f===P1?0:2));
+  f.brP=((f.brP||0)+rt*dt)%(Math.PI*2*20);const ph=f.brP;
+  let b=Math.sin(ph)+.28*Math.sin(2*ph-.5);                                          // inhala rápido, exhala más lento
+  if(B.sg){const c=Math.floor(ph/(Math.PI*2))%(B.nv?5:4);if(c===0)b*=1.7;}            // suspiro hondo cada tantas respiraciones
+  f.brA=(f.brA==null?am:f.brA+(am-f.brA)*.08);
+  return b*f.brA*.85;}
 function draw3D(f){
   const def=f.def;let M=R3.models.get(def);if(!M){M=r3Build(def);if(def.shadow){const tc=new R3.T.Color(def.tint);for(const m of M.mats){m.color.lerp(tc,def.tintK);if(m.emissive){m.emissive.set('#3a0a5a');m.emissiveIntensity=.35;}}}R3.models.set(def,M);}
   r3Size();
@@ -3215,9 +3232,10 @@ function draw3D(f){
     else{tgt.lFs-=.5*k;tgt.lNs-=.35*k;tgt.lFt+=.2*k;tgt.sp-=.22*k;}}
   if(f.koed&&f.juggle){tgt.rz=(tgt.rz||0)+Math.min(1.4,(f.flT||0)*.04);tgt.hd-=.4;tgt.aFu+=.6;tgt.aNu+=.4;tgt.lFt+=.3;}
   if(f.hitstun>0&&f.hitLv==='high'&&f.flA)tgt.hw=(tgt.hw||0)+.5*f.flA.s*Math.min(1,f.hitstun/8);   // se queda con la cara volteada mientras se recupera
-  tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;
+  tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;tgt.hx=tgt.hx||0;tgt.hz=tgt.hz||0;
   if(!M.cur||M.lastF!==f){M.cur={...tgt};M.lastF=f;}
   const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move?.46:f.hitstun>0||f.dodge?.5:.28)*Math.min(1,fightSpeed()+.12)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
+  M.cur.br=r3Breath(f);
   r3Apply(M,M.cur);
   if(f.ikT&&f.ikT.w>.02&&f.ikT.o&&f.ikT.o.headG){const P=r3IK(f,M,f.ikT);if(P){const w=Math.min(1,f.ikT.w),Q={...M.cur};for(const k of['aFu','aFf','aFx','aNu','aNf','aNx','sp'])if(P[k]!=null)Q[k]=(M.cur[k]||0)+(P[k]-(M.cur[k]||0))*w;r3Apply(M,Q);}}
   else{const S=strikeIK(f);if(S){const P=r3IKpt(f,M,S),Q={...M.cur};for(const k of P._keys)Q[k]=(M.cur[k]||0)+((P[k]||0)-(M.cur[k]||0))*S.k;r3Apply(M,Q);}}   // el golpe llega hasta donde pega
@@ -5482,6 +5500,7 @@ requestAnimationFrame(loop);
 </script>
 </html>
 
+</body></html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
