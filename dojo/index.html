@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-23 · CONTACTO Y OCLUSIÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): sombra suave de contacto SIN geometría nueva, calculada en el shader con oclusores analíticos que siguen al esqueleto en cada cuadro: bajo la orilla del chaleco (o de la playera) cae una franja de sombra sobre el cinturón y la cintura, y bajo el cinturón sobre el pantalón; la entrepierna y la cara interna de los muslos se oscurecen; axilas y costados del torso junto al brazo, el pliegue interno del codo, la parte de abajo de la quijada sobre el cuello y la mejilla donde se apoya el guante (Murillo) reciben su sombra; las piezas convexas no se sombrean a sí mismas. Mismo programa de shader para todos; apagado en calidad gráfica baja.
 // 2026-12-22 · RESPIRACIÓN EN GUARDIA Y PESO AL CAMINAR (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): el pecho se llena (se abre al frente y a los lados) y los hombros suben al inhalar y bajan al exhalar, con inhalación más rápida que la exhalación; ritmo propio por persona (Fel lento y controlado de Muay Thai, Murillo hondo y pesado, Jesús cortito y nervioso con suspiros, Benja flojo de fumador con un suspiro largo de vez en cuando, Angelito rápido de chavo, Garnacho y Emmanuel normal); se acelera y se hace más hondo con el aguante bajo y al ganar, casi se apaga al golpear o recibir golpe. Al caminar la cadera baja y se ladea sobre el pie de apoyo (la del pie que va en el aire cae), el peso se recarga de lado y los hombros se ladean al revés para compensar (más meneo en Benja y Jesús). Sin geometría nueva; hitboxes, tiempos y red sin cambios.
 // 2026-12-21 · ORILLAS LIMPIAS DEL CHALECO Y LA PLAYERA (Murillo, Garnacho, Emmanuel, Benja, Angelito, Fel y la Sombra; también la manga de Ricardo y el resorte de Luis): adiós a la orilla en sierra donde el chaleco neón se cruzaba con la playera y donde la manga se cruzaba con el brazo; el chaleco, la parte negra, las cintas reflejantes y la bastilla ahora son un cascarón que sigue la forma de la playera a distancia fija (grosor de tela) y en la orilla se dobla hacia adentro, con la orilla de arriba asentada en la curva del hombro; la manga corta del polo es un tubo abierto más ancho que el brazo (nunca se atraviesan) que sale de abajo del deltoide y termina en bastilla doblada con cordón y la orilla metida hacia el brazo (la franja blanca de Emmanuel y la bastilla de Ricardo sobre ella).
 // 2026-12-20 · PELO CON MECHONES Y VOLUMEN (Garnacho y Angelito primero; también Fel, Murillo, Jesús, Benja, Luis, Samuel, Ricardo y la Sombra; Emmanuel sigue rapado): adiós al pelo de «casco» (esferas, cajas y conos); casco delgado pegado al cráneo con nacimiento del pelo limpio (frente, patilla, vuelta de la oreja y nuca) y encima mechones curvos con grosor, raya y punta que siguen la forma de la cabeza, con raíz oscura, brillo y tono distinto en cada mechón. Garnacho copete cobre que se levanta y cae sobre la frente con raíz oscura a los lados; Angelito lacio de la coronilla a la nuca con fleco; Fel despeinado; Murillo corte de barbería con degradado y textura; Jesús rizos apretados; Benja lados rasurados y copete largo de lado; Luis y Ricardo copete con lados degradados; Samuel peinado hacia atrás. Con gorro navideño el volumen se aplasta. Todo fundido en 2 geometrías por peinado (menos piezas que antes, ~5% más vértices).
@@ -1656,6 +1657,21 @@ const R3={ok:false,models:new Map()};
   }catch(e){R3.ok=false;}
 })();
 function r3Size(){const res=Math.max(1.5,Math.min(3,(DPRK||1)*1.15));if(Math.abs(res-R3.res)>.05){R3.res=res;R3.gl.setSize(Math.round(R3.CW*res),Math.round(R3.CH*res),false);}}
+// ---- contacto y oclusión: oclusores analíticos (esferas y franjas bajo orillas) pegados al esqueleto; el shader oscurece lo que queda tapado, sin geometría nueva ----
+function r3OccInit(L,root,hips,spine,head,arm,leg,W,AR,isHum,vb){const T=R3.T,mk=(par,x,y,z)=>{const o=new T.Object3D();o.position.set(x,y,z);par.add(o);return o;};
+  const O={S:{value:new Float32Array(44)},B:{value:new Float32Array(16)},st:-1,v:new T.Vector3(),u:new T.Vector3(),pts:[],bands:[]};
+  for(const s of['n','f']){O.pts.push([mk(leg[s].th,0,-10,0),8+AR],[mk(arm[s].up,0,-DIM.upper/2,0),5.3+AR],[mk(arm[s].fo,0,-DIM.fore/2,0),4.6+AR],[mk(arm[s].fo,0,-DIM.fore-4,0),4.2+AR*.4]);}
+  O.pts.push([mk(hips,0,-13,0),4.6*W],[mk(spine,2,30,0),12.5*W],[mk(head,0,12,0),10.5]);
+  if(isHum)O.bands.push([mk(spine,0,vb,0),18*W,5.5],[mk(hips,0,3.2,0),15.5*W,4.2]);      // orilla del chaleco/playera y orilla de abajo del cinturón
+  for(const m of L){m.userData.occS=O.S;m.userData.occB=O.B;}
+  for(const s of['n','f'])arm[s].up.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData)o.material.userData.noBand=1;});   // los brazos no reciben la franja del chaleco
+  const upd=()=>r3OccUpd(O,root);root.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.occS)o.onBeforeRender=upd;});
+  return O;}
+function r3OccUpd(O,root){const st=R3.gl.info.render.frame;if(O.st===st)return;O.st=st;
+  const v=O.v,u=O.u,mi=R3.cam.matrixWorldInverse,S=O.S.value,B=O.B.value,k=root.scale.x,on=typeof Q!=='function'||Q()>0;
+  for(let i=0;i<O.pts.length;i++){const [o,r]=O.pts[i];v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(mi);S[i*4]=v.x;S[i*4+1]=v.y;S[i*4+2]=v.z;S[i*4+3]=on?r*k:0;}
+  for(let j=0;j<O.bands.length;j++){const [o,R,D]=O.bands[j];v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(mi);u.setFromMatrixColumn(o.matrixWorld,1).transformDirection(mi);
+    B.set([v.x,v.y,v.z,R*k,u.x,u.y,u.z,on?D*k:0],j*8);}}
 // ---- piezas con contorno de tinta (casco invertido) ----
 // material toon + luz de borde (rim light fría desde atrás), oclusión suave hacia abajo y subtono cálido de piel (luz que atraviesa la piel en las orillas)
 // un solo programa de shader para todos (customProgramCacheKey), la diferencia piel/tela es un uniform por material
@@ -1664,6 +1680,13 @@ const R3RIM=`
     float ndv=clamp(dot(normal,vd),0.,1.),fr=1.-ndv;
     float up=normal.y*.5+.5;                                   // arriba = más luz del cielo, abajo = oclusión
     outgoingLight*=mix(.82,1.04,smoothstep(.0,.9,up));
+    { vec3 vp=-vViewPosition;float ao=0.;                                                     // contacto y oclusión: esferas que siguen al esqueleto (muslos, entrepierna, brazos, manos, pecho, cabeza)
+      for(int i=0;i<11;i++){vec4 s=uOcc[i];vec3 d=s.xyz-vp;float l2=max(dot(d,d),.01);ao+=min(1.,s.w*s.w/l2)*clamp(dot(normal,d*inversesqrt(l2)),0.,1.);}
+      ao*=.8;
+      if(uNoBand<.5)for(int j=0;j<2;j++){vec4 c=uBand[j*2],u=uBand[j*2+1];if(u.w<=0.)continue;   // franja bajo la orilla del chaleco y bajo el cinturón
+        vec3 q=vp-c.xyz;float hb=-dot(q,u.xyz),rad=length(q+hb*u.xyz);
+        ao+=.55*smoothstep(-.4,.5,hb)*(1.-smoothstep(.5,u.w,hb))*(1.-smoothstep(c.w*.82,c.w*1.1,rad))*(.62+.38*max(0.,dot(normal,u.xyz)));}
+      outgoingLight*=1.-min(ao,.55)*mix(1.,.8,uSkin); }
     float side=clamp(dot(normal,normalize(vec3(-.75,.35,-.2)))*.5+.62,0.,1.);
     float rim=smoothstep(.48,.74,fr)*side;
     vec3 rimC=mix(vec3(.62,.78,1.),vec3(1.,.74,.56),uSkin);
@@ -1684,9 +1707,9 @@ const R3RIM=`
   }
   #include <output_fragment>`;
 function r3Mat(c,list){const m=new R3.T.MeshToonMaterial({color:c,gradientMap:R3.grad});
-  m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};sh.uniforms.uRefl={value:m.userData.refl||0};sh.uniforms.uMetal={value:m.userData.metal||0};sh.uniforms.uKey={value:R3.keyV||new R3.T.Vector3(0,.5,.8)};m.userData.sh=sh;
-    sh.fragmentShader='uniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);};
-  m.customProgramCacheKey=()=>'r3rim2';list.push(m);return m;}
+  m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};sh.uniforms.uRefl={value:m.userData.refl||0};sh.uniforms.uMetal={value:m.userData.metal||0};sh.uniforms.uKey={value:R3.keyV||new R3.T.Vector3(0,.5,.8)};sh.uniforms.uOcc=m.userData.occS||R3.occ0S||(R3.occ0S={value:new Float32Array(44)});sh.uniforms.uBand=m.userData.occB||R3.occ0B||(R3.occ0B={value:new Float32Array(16)});sh.uniforms.uNoBand={value:m.userData.noBand?1:0};m.userData.sh=sh;
+    sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);};
+  m.customProgramCacheKey=()=>'r3rim3';list.push(m);return m;}
 function r3Part(geo,c,list,ink=1.6,sz=null){const T=R3.T,gp=new T.Group(),m=new T.Mesh(geo,r3Mat(c,list));gp.add(m);
   if(ink){const o=new T.Mesh(geo,R3.inkMat);geo.computeBoundingBox();const b=geo.boundingBox,s=new T.Vector3();b.getSize(s);
     o.scale.set((s.x+ink*2)/s.x,(s.y+ink*2)/s.y,(s.z+ink*2)/s.z);o.position.copy(b.getCenter(new T.Vector3())).multiplyScalar(-(o.scale.x-1)*0);gp.add(o);}
@@ -2675,7 +2698,8 @@ function r3Build(def){
     for(let k=0;k<5;k++){const s=r3Box(2.4,46,9,k%2?0xc99a62:0xb98650,L,0,.4);s.position.set(0,0,-26+k*13);palG.add(s);}}
   if(def.shadow)for(const m of L)m.userData.rim=1.6;
   root.scale.setScalar((def.body&&def.body.h)||1);root.visible=false;R3.scene.add(root);
-  return{root,hips,spine,neck,head,arm,leg,probes,mats:L,cur:null,lastF:-1,lids,lidC:0,brows,mouth,mC:0,bC:0,saw:sawG,mouse:mouseG,pie:pieG,ham:hamG,cig:cigG,drill:drillG,pal:palG,clip:clipG,helm:(typeof helmG!=='undefined'?helmG:null),bruise:brG,skinHex:C.skin};
+  const OCC=r3OccInit(L,root,hips,spine,head,arm,leg,W,AR,isHum,isFel?1:isGar?.5:isAng||isMur?2:isBen||isEmm?1:.5);
+  return{occ:OCC,root,hips,spine,neck,head,arm,leg,probes,mats:L,cur:null,lastF:-1,lids,lidC:0,brows,mouth,mC:0,bC:0,saw:sawG,mouse:mouseG,pie:pieG,ham:hamG,cig:cigG,drill:drillG,pal:palG,clip:clipG,helm:(typeof helmG!=='undefined'?helmG:null),bruise:brG,skinHex:C.skin};
 }
 // ---- poses (radianes). sp/hd: inclinación columna/cabeza (- = adelante); sy/hy: giro de torso/cadera (- = hombro de adelante al frente)
 //      aFu/aFf: brazo/antebrazo de adelante (+ = al frente), aNu/aNf: de atrás; lFt/lFs, lNt/lNs: muslo/espinilla; rz: cuerpo completo
@@ -5498,10 +5522,6 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
-</html>
-
-</body></html>
-</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
