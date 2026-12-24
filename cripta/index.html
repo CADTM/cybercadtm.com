@@ -3592,17 +3592,27 @@ function netStatus(t){NET.status=t;const e=document.getElementById('netSt');if(e
 function loadPeer(cb){if(window.Peer)return cb();netStatus('Cargando el modo en línea…');const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
   s.onload=cb;s.onerror=()=>netStatus('No se pudo cargar el modo en línea. Revisa tu internet (en la vista previa de Claude puede estar bloqueado; en cybercadtm.com sí funciona).');document.head.appendChild(s)}
 function netReset(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{on:false,peer:null,conn:null,host:false,code:'',rchar:null,rname:''});game.online=false}
-function peerErr(e){const t=e&&e.type;netStatus(t==='peer-unavailable'?'No existe una sala con ese código (o ya se cerró).':t==='unavailable-id'?'Ese código ya está en uso, intenta de nuevo.':t==='network'||t==='server-error'?'No hay conexión con el servidor de salas. Revisa tu internet.':'Error de conexión: '+(t||e));renderOnline()}
+// servidores para atravesar redes de datos móviles y wifi cerrados (STUN + TURN por UDP, TCP y 443)
+const ICE_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.relay.metered.ca:80']},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+const peerOpts=relay=>{const o={...(window.PEER_OPTS||{})};if(!o.config)o.config={iceServers:ICE_SERVERS,...(relay?{iceTransportPolicy:'relay'}:{})};return o};
+function connFail(c,why){if(NET.conn===c&&!NET.on){NET.conn=null;try{c.close()}catch(e){}}
+  if(!NET.host&&!NET.retried&&NET.peer&&!NET.peer.destroyed){NET.retried=true;netStatus('No se pudo de forma directa; reintentando por servidor de respaldo…');setTimeout(()=>{if(!NET.on&&NET.peer)bindConn(NET.peer.connect(ROOM_PRE+NET.code,{reliable:true}))},1200);return}
+  netStatus(why||'No se pudo conectar con tu rival. Suele pasar con datos móviles o wifi de empresas: prueben los dos en el mismo wifi, o uno con wifi y el otro con datos, y vuelvan a crear la sala.');renderOnline()}
+function peerErr(e){const t=e&&e.type;if(t==='negotiation-failed'||t==='webrtc'){if(NET.conn&&!NET.on)connFail(NET.conn);else connFail(null);return}netStatus(t==='peer-unavailable'?'No existe una sala con ese código (o ya se cerró).':t==='unavailable-id'?'Ese código ya está en uso, intenta de nuevo.':t==='network'||t==='server-error'?'No hay conexión con el servidor de salas. Revisa tu internet.':'Error de conexión: '+(t||e));renderOnline()}
 function netHost(){netReset();loadPeer(()=>{let code='';for(let i=0;i<4;i++)code+=ROOM_AB[(Math.random()*ROOM_AB.length)|0];
-  const pr=NET.peer=new Peer(ROOM_PRE+code,window.PEER_OPTS||{});pr.on('open',()=>{NET.code=code;NET.host=true;NET.me=0;netStatus('Sala lista. Pásale el código a tu rival.');renderOnline()});
+  NET.retried=false;const pr=NET.peer=new Peer(ROOM_PRE+code,peerOpts());pr.on('open',()=>{NET.code=code;NET.host=true;NET.me=0;netStatus('Sala lista. Pásale el código a tu rival.');renderOnline()});
   pr.on('connection',c=>{if(NET.conn){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),300)});return}bindConn(c)});pr.on('error',peerErr)})}
 function netJoin(code){code=(code||'').trim().toUpperCase();if(code.length<4){netStatus('Escribe el código de 4 letras.');return}netReset();
-  loadPeer(()=>{const pr=NET.peer=new Peer(window.PEER_OPTS||{});pr.on('open',()=>{NET.host=false;NET.me=1;NET.code=code;netStatus('Conectando a la sala '+code+'…');bindConn(pr.connect(ROOM_PRE+code,{reliable:true}))});pr.on('error',peerErr)})}
-function bindConn(c){NET.conn=c;
-  c.on('open',()=>{NET.on=true;netSend({t:'hello',char:save.char});netStatus(NET.host?'¡Rival conectado!':'¡Conectado! Espera a que el anfitrión empiece la pelea.');renderOnline()});
+  loadPeer(()=>{NET.retried=false;const pr=NET.peer=new Peer(peerOpts());pr.on('open',()=>{NET.host=false;NET.me=1;NET.code=code;netStatus('Conectando a la sala '+code+'…');bindConn(pr.connect(ROOM_PRE+code,{reliable:true}))});pr.on('error',peerErr)})}
+function bindConn(c){NET.conn=c;const to=setTimeout(()=>{if(!NET.on&&NET.conn===c)connFail(c)},16000);
+  c.on('open',()=>{clearTimeout(to);NET.on=true;netSend({t:'hello',char:save.char});netStatus(NET.host?'¡Rival conectado!':'¡Conectado! Espera a que el anfitrión empiece la pelea.');renderOnline()});
   c.on('data',onNet);
   c.on('close',()=>{const was=NET.on;NET.on=false;NET.conn=null;NET.rchar=null;if(was){toast('Tu rival se desconectó');if(game.online&&game.state!=='menu'){game.online=false;openMenu('online')}netStatus(NET.host?'El rival salió. La sala sigue abierta.':'Se cerró la conexión.');renderOnline()}});
-  c.on('error',e=>netStatus('Error: '+e))}
+  c.on('error',e=>{clearTimeout(to);if(!NET.on)connFail(c);else netStatus('Error de conexión: '+((e&&e.type)||e))});
+  if(c.peerConnection===undefined){}
+}
 function netSend(o){if(NET.conn&&NET.on)try{NET.conn.send(o)}catch(e){}}
 const remoteP=()=>players.find(p=>p.remote),localP=()=>players.find(p=>!p.remote&&!p.cpu);
 function onNet(d){if(!d||!d.t)return;
