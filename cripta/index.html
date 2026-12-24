@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Arena Isométrica — La Cripta Flotante</title>
+<title>La Cripta Flotante · Duelos de Leyenda</title><meta name="description" content="Duelos 1 vs 1 en 3D: arma tu peleador, combina profesiones, armas, elementos e invocaciones, y pelea contra la CPU o en línea.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--gold:#e8b45a;--ink:#e9e4da;--panel:rgba(14,20,28,.72);--line:rgba(232,180,90,.28)}
@@ -131,9 +131,9 @@
 
 <div id="title" class="panel">
   <h1>LA CRIPTA FLOTANTE</h1>
-  <p>Arenas de fantasía · crea tu peleador · <span id="ptsBadge"></span></p>
+  <p>Duelos de leyenda 1 vs 1 · arma tu peleador · <span id="ptsBadge"></span></p>
 </div>
-<div id="view">VISTA ISOMÉTRICA</div>
+<div id="view" style="display:none"></div>
 
 <div id="tools" class="panel">
   <button id="bRotL">⟲ Girar<kbd>Q</kbd></button>
@@ -3687,7 +3687,7 @@ function rotate(d){if(mode!=='iso')return;yawT+=d*Math.PI/2}
 function toggleView(){mode=mode==='iso'?'side':'iso';
   if(mode==='side'){yawT=nearest(Math.PI/2,yaw);elT=.1}else{yawT=nearest(Math.PI/4,yaw);elT=.62}
   document.getElementById('bView').classList.toggle('on',mode==='side');
-  document.getElementById('bView').firstChild.textContent=mode==='side'?'Vista isométrica ':'Vista lateral 2D ';
+  document.getElementById('bView').firstChild.textContent=mode==='side'?'Vista 3D ':'Vista lateral 2D ';
   document.getElementById('bRotL').disabled=document.getElementById('bRotR').disabled=mode==='side'}
 function toggleCam(){dyn=!dyn;document.getElementById('bCam').classList.toggle('on',dyn)}
 addEventListener('wheel',e=>{userZoom=Math.min(2.4,Math.max(.55,userZoom*(e.deltaY>0?.9:1.1)))},{passive:true});
@@ -3705,7 +3705,7 @@ function updateCam(dt){
   const cx=Math.cos(yaw),cz=Math.sin(yaw);
   fadeSide('n',cz<-.15?.12:1,dt);fadeSide('w',cx<-.15?.12:1,dt);
   const deg=((Math.round(yaw*180/Math.PI)%360)+360)%360;
-  document.getElementById('view').textContent=mode==='side'?'VISTA LATERAL 2D':'VISTA ISOMÉTRICA · '+deg+'°';
+  document.getElementById('view').textContent=mode==='side'?'VISTA LATERAL 2D':'VISTA 3D · '+deg+'°';
 }
 function fadeSide(s,target,dt){const mats=[...new Set(wallSides[s])].concat(wallDecals[s]);
   mats.forEach(m=>{const o=m.opacity+(target-m.opacity)*Math.min(1,dt*6);m.opacity=o;const tr=o<.98;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.depthWrite=!tr})}
