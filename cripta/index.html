@@ -3589,14 +3589,18 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.datas
 const NET={on:false,peer:null,conn:null,host:false,me:0,code:'',rchar:null,rname:'',acc:0,lastBits:'',status:''};
 const ROOM_PRE='cybercadtm-cripta-',ROOM_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function netStatus(t){NET.status=t;const e=document.getElementById('netSt');if(e)e.textContent=t}
-function loadPeer(cb){if(window.Peer)return cb();netStatus('Cargando el modo en línea…');const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+function loadPeer(cb0){const cb=()=>loadTurn(cb0);if(window.Peer)return cb();netStatus('Cargando el modo en línea…');const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
   s.onload=cb;s.onerror=()=>netStatus('No se pudo cargar el modo en línea. Revisa tu internet (en la vista previa de Claude puede estar bloqueado; en cybercadtm.com sí funciona).');document.head.appendChild(s)}
 function netReset(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{on:false,peer:null,conn:null,host:false,code:'',rchar:null,rname:''});game.online=false}
 // servidores para atravesar redes de datos móviles y wifi cerrados (STUN + TURN por UDP, TCP y 443)
 const ICE_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.relay.metered.ca:80']},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
-const peerOpts=relay=>{const o={...(window.PEER_OPTS||{})};if(!o.config)o.config={iceServers:ICE_SERVERS,...(relay?{iceTransportPolicy:'relay'}:{})};return o};
+// servidor TURN propio de Metered (gratis 20 GB/mes): nombre de la app y clave de la credencial
+const METERED_APP='cybercadtm',METERED_KEY='7801fce51a295ead5b8a10ad541d8f09e8b';let ICE_EXTRA=null;
+function loadTurn(cb){if(ICE_EXTRA||!METERED_APP||!METERED_KEY||window.PEER_OPTS)return cb();let done=false;const fin=()=>{if(!done){done=true;cb()}};setTimeout(fin,4500);
+  fetch('https://'+METERED_APP+'.metered.live/api/v1/turn/credentials?apiKey='+METERED_KEY).then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length)ICE_EXTRA=j;fin()}).catch(fin)}
+const peerOpts=relay=>{const o={...(window.PEER_OPTS||{})};if(!o.config)o.config={iceServers:[...(ICE_EXTRA||[]),...ICE_SERVERS],...(relay?{iceTransportPolicy:'relay'}:{})};return o};
 function connFail(c,why){if(NET.conn===c&&!NET.on){NET.conn=null;try{c.close()}catch(e){}}
   if(!NET.host&&!NET.retried&&NET.peer&&!NET.peer.destroyed){NET.retried=true;netStatus('No se pudo de forma directa; reintentando por servidor de respaldo…');setTimeout(()=>{if(!NET.on&&NET.peer)bindConn(NET.peer.connect(ROOM_PRE+NET.code,{reliable:true}))},1200);return}
   netStatus(why||'No se pudo conectar con tu rival. Suele pasar con datos móviles o wifi de empresas: prueben los dos en el mismo wifi, o uno con wifi y el otro con datos, y vuelvan a crear la sala.');renderOnline()}
