@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-24 (2) · BASTILLA Y CAÍDA DEL PANTALÓN SOBRE EL CALZADO (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al cilindro de la bastilla que parecía rondana; ahora el pantalón cae sobre la bota como tela: tubo que se abre de la espinilla a la orilla, arrugas que se apilan (más al frente, sobre el empeine; 4 en los jeans de Garnacho, 3 en los de carga, un solo quiebre suave en el pantalón planchado de Jesús, Samuel y Ricardo), quiebre hundido al frente, orilla inclinada (más baja atrás en el talón y apoyada en el empeine adelante, sin meterse nunca en la bota) y dobladillo con grosor hacia adentro. Arriba sigue a la espinilla y abajo al pie (cada fila gira una parte del ángulo del tobillo, como tubo doblado, con tope para que no se haga globo), así la tela se dobla en el tobillo en vez de atravesarse. ~750 vértices por pierna (≈2% más), un material por peleador y la geometría base compartida.
 // 2026-12-24 · ARTICULACIONES CON LÓGICA DE HUESO (pedido de @cybercadtm; todos los humanos y la Sombra): RITMO ESCÁPULO-HUMERAL — el hombro ya no es un pivote fijo: al subir el brazo arriba de la horizontal la escápula rota y el hombro sube (y se acerca al cuello), al estirar el brazo al frente con el codo derecho el hombro se adelanta (protracción, el golpe recto «mete el hombro») y al llevar el brazo atrás se retrae; PRONACIÓN del antebrazo — en el golpe recto el puño gira y termina con la palma hacia abajo (sacacorchos), sin mover el punto de impacto; CUELLO QUE NIVELA LA MIRADA — cuando el tronco se inclina en guardia, caminando o golpeando, cuello y cabeza compensan parte de la inclinación para seguir viendo al rival (barbilla un poco abajo), y se apaga al recibir golpe, mareado, en el suelo o volando, para no quitar el latigazo; TOBILLO (subastragalina) — al abrir la pierna o ladear la cadera la planta se mantiene plana con inversión/eversión limitada como el tobillo real (no en patadas altas). Codo y rodilla siguen siendo bisagras de un solo eje con sus límites.
 // 2026-12-23 · CONTACTO Y OCLUSIÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): sombra suave de contacto SIN geometría nueva, calculada en el shader con oclusores analíticos que siguen al esqueleto en cada cuadro: bajo la orilla del chaleco (o de la playera) cae una franja de sombra sobre el cinturón y la cintura, y bajo el cinturón sobre el pantalón; la entrepierna y la cara interna de los muslos se oscurecen; axilas y costados del torso junto al brazo, el pliegue interno del codo, la parte de abajo de la quijada sobre el cuello y la mejilla donde se apoya el guante (Murillo) reciben su sombra; las piezas convexas no se sombrean a sí mismas. Mismo programa de shader para todos; apagado en calidad gráfica baja.
 // 2026-12-22 · RESPIRACIÓN EN GUARDIA Y PESO AL CAMINAR (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): el pecho se llena (se abre al frente y a los lados) y los hombros suben al inhalar y bajan al exhalar, con inhalación más rápida que la exhalación; ritmo propio por persona (Fel lento y controlado de Muay Thai, Murillo hondo y pesado, Jesús cortito y nervioso con suspiros, Benja flojo de fumador con un suspiro largo de vez en cuando, Angelito rápido de chavo, Garnacho y Emmanuel normal); se acelera y se hace más hondo con el aguante bajo y al ganar, casi se apaga al golpear o recibir golpe. Al caminar la cadera baja y se ladea sobre el pie de apoyo (la del pie que va en el aire cae), el peso se recarga de lado y los hombros se ladean al revés para compensar (más meneo en Benja y Jesús). Sin geometría nueva; hitboxes, tiempos y red sin cambios.
@@ -1986,6 +1987,58 @@ function r3ShoeGeo(kind){const M=R3.HD||(R3.HD=new Map()),k='S'+kind;if(M.has(k)
   const lace=r3Merge(parts);
   const tongue=upper(P.i0-.02,P.i1-.04,4,6,0);{const S=tongue.attributes.position;for(let i=0;i<S.count;i++){S.setZ(i,S.getZ(i)*.4);S.setY(i,S.getY(i)+.12);}tongue.computeVertexNormals();}   // lengüeta
   const r={up,cap,heel,sole,welt,lace,tongue};M.set(k,r);return r;}
+// ---- bastilla y caída del pantalón sobre el calzado: tubo que cae sobre la bota con arrugas que se apilan (más al frente, sobre el empeine),
+// orilla inclinada (más baja atrás, apoyada en el empeine adelante), dobladillo con grosor y quiebre al frente. Arriba sigue a la espinilla
+// y abajo al pie (mezcla por vértice, como piel con 2 huesos), así la tela se dobla en el tobillo en vez de atravesarse.
+// kind: 'boot' | 'dress' | 'sneaker'; st: estilo de tela ('jeans' apila más, 'work' carga, 'press' pantalón planchado con un solo quiebre)
+function r3HemGeo(kind,st,AR,seed){const M=R3.HD||(R3.HD=new Map()),k='H'+[kind,st,AR,seed].join();if(M.has(k))return M.get(k);
+  const T=R3.T,P=SHOEP[kind],ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s));
+  const L0=P.X1-P.X0,Yb=-DIM.foot+P.sd+2*P.bt-.35;
+  const hw=u=>{const e=u>.5?P.et:P.eh,r=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*u-1),e)));return (P.wh+(P.wb-P.wh)*ss(.15,.72,u)-P.ww*G(u,.44,.1))*r+.5;};
+  const shoeTop=(x,z)=>{const u=(x-P.X0-.3)/(L0-.6);if(u<0||u>1||Math.abs(z)>hw(u))return -99;return Yb+P.tH+(P.Hs-P.tH)*(1-ss(P.i0,P.i1,u));};
+  const dress=kind==='dress',cx=dress?-.4:-.6,rxF=(dress?6.7:7.1)+AR*.25,rxB=(dress?6.2:6.6)+AR*.2,rz=(dress?6.4:7)+AR*.25,rT=5.45+AR*.1;
+  const yBack=dress?.7:kind==='sneaker'?2.2:1.7,yFront=dress?2.6:kind==='sneaker'?4.9:4.9,HT=8;
+  let s=seed*9301+49297;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+  const NF=st==='jeans'?4:st==='press'?1:3,AMP=st==='jeans'?.78:st==='press'?.55:.64,folds=[];
+  for(let f=0;f<NF;f++)folds.push({d:(st==='press'?2.6:1.7+f*1.45)+rnd()*.3,a:AMP*(1-f*.16)*(.85+rnd()*.3),p1:rnd()*6.28,p2:rnd()*6.28,w:st==='press'?.95:.5+rnd()*.12});
+  const C=28,yb=[];
+  for(let i=0;i<C;i++){const th=2*Math.PI*i/C,c=(1+Math.cos(th))/2,x=cx+(Math.cos(th)>0?rxF:rxB)*Math.cos(th),z=rz*Math.sin(th);
+    yb.push(Math.max(yBack+(yFront-yBack)*Math.pow(c,1.2),shoeTop(x,z)+.45,shoeTop(x*.92+cx*.08,z*.92)+.45));}   // la orilla nunca se mete en el empeine
+  for(let it=0;it<3;it++){const q=yb.slice();for(let i=0;i<C;i++)yb[i]=Math.max(q[i],(q[(i+C-1)%C]+2*q[i]+q[(i+1)%C])/4);}
+  // perfil vertical: d = altura sobre la orilla (t de 0 arriba a 1 abajo) y luego el dobladillo hacia adentro
+  const D=[];const R=22;for(let j=0;j<=R;j++){const t=j/R;D.push({d:HT*(1-Math.pow(t,.8)),rim:0});}
+  D.push({d:-.05,rim:.45},{d:.25,rim:.95},{d:1.7,rim:.95});
+  const pos=[],uv=[],wt=[],idx=[],ek=[];
+  for(let j=0;j<D.length;j++){const {d,rim}=D[j];
+    for(let i=0;i<=C;i++){const th=2*Math.PI*i/C,ii=i%C,co=Math.cos(th),sn=Math.sin(th),front=(1+co)/2;
+      const rx=co>0?rxF:rxB,b=ss(.3,HT*.8,d),ecx=cx*(1-b),erx=rx+(rT-rx)*b,erz=rz+(rT-rz)*b;
+      let m=1;if(!rim){
+        for(const F of folds){const dd=F.d+.5*Math.sin(2*th+F.p1)+.3*Math.sin(3*th+F.p2),ang=st==='press'?Math.pow(Math.max(0,co),1.5):.4+.6*front;
+          m+=F.a/erx*ang*(G(d,dd,F.w)-.3*G(d,dd+F.w*1.6,F.w*.8));}
+        m-=(st==='press'?.06:.075)*G(d,HT*.72,.7)*Math.pow(Math.max(0,co),2);   // quiebre al frente: la tela se hunde arriba de donde se apoya
+        m+=.035*ss(1.1,.5,d);}                                                   // dobladillo cosido (un poco más grueso)
+      const rr=1-(rim?rim/erx:0),x=ecx+erx*co*m*rr,z=erz*sn*m*rr,y=yb[ii]+d;
+      pos.push(x,y,z);ek.push(rim?.3:.5*(1-ss(2.2,4.8,d)));uv.push(i/C*2,y/6);wt.push(rim?1:1-ss(.4,HT*.98,d));}}
+  const CC=C+1;for(let j=0;j<D.length-1;j++)for(let i=0;i<C;i++){const a=j*CC+i,bb=a+CC;idx.push(a,bb,a+1,bb,bb+1,a+1);}
+  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  {const N=g.attributes.normal,i=Math.floor(R/2)*CC;if(N.getX(i)*(pos[i*3]-cx)+N.getZ(i)*pos[i*3+2]<0){for(let q=0;q<idx.length;q+=3){const t=idx[q+1];idx[q+1]=idx[q+2];idx[q+2]=t;}g.setIndex(idx);g.computeVertexNormals();}}   // normales hacia afuera
+  const p0=Float32Array.from(g.attributes.position.array),n0=Float32Array.from(g.attributes.normal.array),pi=new Float32Array(p0.length);
+  for(let i=0;i<ek.length;i++)for(let a=0;a<3;a++)pi[i*3+a]=p0[i*3+a]+n0[i*3+a]*ek[i];   // contorno: tela inflada hacia afuera, que se pierde arriba dentro de la espinilla
+  g.userData={w:new Float32Array(wt),p0,n0,pi,idx};
+  M.set(k,g);return g;}
+function r3Hem(sh,ft,kind,st,AR,seed,c,L){const T=R3.T,G0=r3HemGeo(kind,st,AR,seed),U=G0.userData,g=G0.clone();g.userData=U;   // copia propia por pierna (se dobla cada cuadro)
+  const gi=new T.BufferGeometry();gi.setAttribute('position',new T.Float32BufferAttribute(Float32Array.from(U.pi),3));gi.setIndex(U.idx);
+  const m=L._hemM&&L._hemM.c===c?L._hemM.m:(L._hemM={c,m:r3Mat(c,L)}).m,gp=new T.Group(),me=new T.Mesh(g,m),o=new T.Mesh(gi,R3.inkMat);
+  me.frustumCulled=o.frustumCulled=false;gp.add(me);gp.add(o);gp.position.copy(ft.position);sh.add(gp);return{g,gi,ft,rx:1e9,rz:1e9};}
+// cada cuadro: los vértices de arriba se quedan con la espinilla y los de abajo siguen al pie (rotación relativa del tobillo)
+function r3HemUpd(H){const f=H.ft;if(Math.abs(f.rotation.x-H.rx)<1e-4&&Math.abs(f.rotation.z-H.rz)<1e-4)return;H.rx=f.rotation.x;H.rz=f.rotation.z;
+  const T=R3.T,q=H.q||(H.q=new T.Quaternion()),qw=H.qw||(H.qw=new T.Quaternion()),I=H.I||(H.I=new T.Quaternion()),v=H.v||(H.v=new T.Vector3());q.setFromEuler(f.rotation);{const an=2*Math.acos(Math.min(1,Math.abs(q.w))),mx=.75;if(an>mx)q.slerp(I.identity(),1-mx/an);}   // tobillo muy doblado: la tela no sigue todo el giro (no se hace globo)
+  const g=H.g,U=g.userData,W=U.w,P0=U.p0,N0=U.n0,PI=U.pi,P=g.attributes.position.array,N=g.attributes.normal.array,Q=H.gi.attributes.position.array;let lw=-1;
+  for(let i=0,k=0;i<W.length;i++,k+=3){const w=W[i];if(w!==lw){qw.copy(I).slerp(q,w);lw=w;}   // gira w·ángulo (se dobla como tubo, sin encogerse)
+    v.set(P0[k],P0[k+1],P0[k+2]).applyQuaternion(qw);P[k]=v.x;P[k+1]=v.y;P[k+2]=v.z;
+    v.set(N0[k],N0[k+1],N0[k+2]).applyQuaternion(qw);N[k]=v.x;N[k+1]=v.y;N[k+2]=v.z;
+    v.set(PI[k],PI[k+1],PI[k+2]).applyQuaternion(qw);Q[k]=v.x;Q[k+1]=v.y;Q[k+2]=v.z;}
+  g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;H.gi.attributes.position.needsUpdate=true;}
 function r3ShoeMesh(g,c,L,ink){const T=R3.T,C=L._shoeM||(L._shoeM={}),m=C[c]||(C[c]=r3Mat(c,L)),gp=new T.Group();gp.add(new T.Mesh(g,m));
   if(ink){const o=new T.Mesh(g,R3.inkMat);g.computeBoundingBox();const b=g.boundingBox,s=new T.Vector3();b.getSize(s);o.scale.set((s.x+ink*2)/s.x,(s.y+ink*2)/s.y,(s.z+ink*2)/s.z);const c=b.getCenter(new T.Vector3());o.position.set(c.x*(1-o.scale.x),c.y*(1-o.scale.y),c.z*(1-o.scale.z));gp.add(o);}   // contorno centrado en la pieza
   return gp;}
@@ -2664,12 +2717,13 @@ function r3Build(def){
     const sm=isHum?r3Limb(6.5+AR*.3,5.6,DIM.shin-10,.3,.7,C.pants,L):r3Cap(6.4,DIM.shin-12,C.pants,L);sm.position.y=-DIM.shin/2;sh.add(sm);
     if(isHum)r3KneeCloth(T,L,C.pants,th,sh,AR,isInge);   // rótula bajo la tela y pliegues del pantalón (sin bola de muñeco)
     const ft=new T.Group();ft.position.y=-DIM.shin;sh.add(ft);
-    const cuff=r3Cyl(7.4,3.6,C.pants,L,1);cuff.position.y=5;ft.add(cuff);                       // bastilla del pantalón
+    let hem=null;if(isHum)hem=r3Hem(sh,ft,isInge||isSam||isRic?'dress':isLui?'sneaker':'boot',isGar?'jeans':isInge||isSam||isRic?'press':'work',AR,(side==='n'?3:7)+def.look.length,C.pants,L);   // bastilla con caída: la tela se apila sobre la bota
+    else{const cuff=r3Cyl(7.4,3.6,C.pants,L,1);cuff.position.y=5;ft.add(cuff);}                       // bastilla del pantalón (muñecos)
     {const kind=isInge||isSam||isRic?'dress':isLui?'sneaker':'boot',sc=isLui?0xffffff:isInge?0x4a2a18:isBen?0xe8e6e0:isHum?0x3b3633:C.shade?new T.Color(def.shade).getHex():C.boot;   // calzado esculpido (suela, vira, puntera, talón y agujetas)
       r3Shoe(ft,kind,{boot:C.boot,toe:isLui?0xf4f4f0:isInge?0x5a3119:isBen?0x2b2c30:isHum?0x2a2b2e:C.boot,sole:sc,welt:isLui?0xd2d3d6:isInge?0x6b4128:new T.Color(sc).lerp(new T.Color(C.boot),.45).offsetHSL(0,0,.06).getHex(),
         lace:isHum?(isInge?0x2a1a10:isLui?0xe6e6e2:isGar?0xb08c58:0x9a958b):null},L);}
     const soleP=new T.Object3D();soleP.position.set(15,-DIM.foot,0);ft.add(soleP);const heel=new T.Object3D();heel.position.set(-5,-DIM.foot,0);ft.add(heel);
-    leg[side]={th,sh,ft,sole:soleP,heel};}
+    leg[side]={th,sh,ft,sole:soleP,heel,hem};}
   // puntos para apoyar en el piso
   const probes=[leg.n.sole,leg.n.heel,leg.f.sole,leg.f.heel];
   for(const p of[[0,26,0],[-10,14,0],[10,14,0]]){const q=new T.Object3D();q.position.set(...p);head.add(q);probes.push(q);}
@@ -3198,7 +3252,8 @@ function r3Apply(M,p){p={...p};for(const k in JL)if(p[k]!=null)p[k]=Math.max(JL[
   {const hx=p.hx||0,sub=(a,t)=>Math.max(-.38,Math.min(.38,-a))*(1-ss(.9,1.6,Math.abs(t)));   // tobillo (subastragalina): la planta queda plana al abrir la pierna o ladear la cadera, con el rango real de inversión/eversión
   Lg.f.ft.rotation.order='ZYX';Lg.n.ft.rotation.order='ZYX';
   Lg.f.th.rotation.set(p.lFx||0,0,p.lFt);Lg.f.sh.rotation.set(0,0,p.lFs);Lg.f.ft.rotation.set(sub(hx+(p.lFx||0),p.lFt),0,-(p.lFt+p.lFs)+(p.ftF||0)*.35);
-  Lg.n.th.rotation.set(-(p.lNx||0),0,p.lNt);Lg.n.sh.rotation.set(0,0,p.lNs);Lg.n.ft.rotation.set(sub(hx-(p.lNx||0),p.lNt),0,-(p.lNt+p.lNs)+(p.ftN||0)*.35);}
+  Lg.n.th.rotation.set(-(p.lNx||0),0,p.lNt);Lg.n.sh.rotation.set(0,0,p.lNs);Lg.n.ft.rotation.set(sub(hx-(p.lNx||0),p.lNt),0,-(p.lNt+p.lNs)+(p.ftN||0)*.35);
+  if(Lg.f.hem)r3HemUpd(Lg.f.hem);if(Lg.n.hem)r3HemUpd(Lg.n.hem);}
   // apoyar el punto más bajo en el piso
   M.root.position.set(0,0,0);M.root.updateMatrixWorld(true);let minY=1e9;const v=new R3.T.Vector3();
   for(const q of M.probes){q.getWorldPosition(v);if(v.y<minY)minY=v.y;}
@@ -5534,6 +5589,8 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
+</html>
+</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
