@@ -2630,7 +2630,7 @@ const save={pts:0,playSec:0,owned:{},chests:0,pending:0,rival:'murillo',map:'pla
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.char={...save.char,...(s.char||{})}}}catch(e){}
 // migración: piezas que ya no existen vuelven al kit de su clase
 (function(){const c=save.char;if(!CAT.cls[c.cls])c.cls='asesino';if(!BODIES[c.body])c.body='fel';const kit=CAT.cls[c.cls].kit;
-  for(const k of ['weapon',...SLOTS,'sp','pw','dp','cu'])if(!CAT[k][c[k]])c[k]=kit[k];if(!CAT.hair[c.hair])c.hair=c.body==='fem'?'largo':'corto';if(!c.hairColor)c.hairColor='#17120f';if(!DISC[c.disc])c.disc=CLS_DISC[c.cls];if(c.cls!=='novato')save.owned['cls:'+c.cls]=1;if(!DISC[c.disc].free)save.owned['disc:'+c.disc]=1;if(!Array.isArray(c.pas))c.pas=['regenHP','regenSP','defensa'];c.pas=c.pas.filter(id=>CAT.pas[id]).slice(0,3);if(!EMOTES[c.emote])c.emote='saludo';if(!c.stats)c.stats={vit:0,fue:0,def:0,agi:0,esp:0};if(!c.ench)c.ench='ninguno';for(const k of ['hgt','bld'])if(!(c[k]>0))c[k]=1;for(const k of ['gLean','gHand','gWide'])if(typeof c[k]!=='number')c[k]=0;
+  for(const k of ['weapon',...SLOTS,'sp','pw','dp','cu'])if(!CAT[k][c[k]])c[k]=kit[k];if(!CAT.hair[c.hair])c.hair=c.body==='fem'?'largo':'corto';if(!c.hairColor)c.hairColor='#17120f';if(!DISC[c.disc])c.disc=CLS_DISC[c.cls];if(c.cls==='asesino'&&c.disc==='libre'&&!save.migSombra){c.disc='sombra';save.migSombra=1}if(c.cls!=='novato')save.owned['cls:'+c.cls]=1;if(!DISC[c.disc].free)save.owned['disc:'+c.disc]=1;if(!Array.isArray(c.pas))c.pas=['regenHP','regenSP','defensa'];c.pas=c.pas.filter(id=>CAT.pas[id]).slice(0,3);if(!EMOTES[c.emote])c.emote='saludo';if(!c.stats)c.stats={vit:0,fue:0,def:0,agi:0,esp:0};if(!c.ench)c.ench='ninguno';for(const k of ['hgt','bld'])if(!(c[k]>0))c[k]=1;for(const k of ['gLean','gHand','gWide'])if(typeof c[k]!=='number')c[k]=0;
   delete c.outfit;delete c.acc;if(save.map==='laberinto')save.map='coliseo';if(!PRESETS[save.rival]&&save.rival!=='random')save.rival='murillo';})();
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 const ownsCls=c=>c==='novato'||!!save.owned['cls:'+c];
@@ -2878,9 +2878,38 @@ const GRIP_BLOCK={dagger:{aFu:1.45,aFf:1.95,aFx:.9,aNu:1.4,aNf:2.0,aNx:.9,wrF:-1
  DISC.libre.combo=[['jabW','jab',.8],['jabW','jab',.8],['crossW','cross'],['spinW','spin'],['hookW','hook'],['rhC','rh']];
  DISC.estilista.combo=[['jabW','jab',.75],['jabW','jab',.75],['crossW','cross',.9],['hookW','hook'],['upW','upper'],['crossW','cross']];}
 // golpes pesados vs ligeros: tiempo de preparación (carga de peso) y paso al frente (zancada)
-const BIO_HEAVY=/hook|upper|bolado|smash|hb$|Over|Desc|Horz|Diag|rh$|backK|axeK|sideK|spin|highkick|bodykick|Rise|ham|stOver/;
+const BIO_HEAVY=/hook|upper|bolado|smash|hb$|Over|Desc|Horz|Diag|rh$|backK|axeK|sideK|spin|Spin|highkick|bodykick|Rise|ham|stOver|dgLow/;
 const BIO_STEP={s1Lunge:2.2,s1Rip:1.6,s2Thr:2.2,swThr:1.4,swThr2:1.6,spThr:1.4,frontK:1.3,sideK:1.6,teep:1.3,cross:1.1,s1Desc:1.1,s2Over:1.2,backK:1.2};
 const LOWER=k=>k[0]==='l'||k==='hy'||k==='rz'||k==='by'||k==='ftF'||k==='ftN';
+// ---------- asesino de dagas dobles (lámina «Assassin — Dual Dagger Combat») ----------
+{const PZ=DOJO.PZ,b=o=>({...PZ.guard,wrF:0,wrN:0,...o}),both=(o)=>({aNu:o.aFu,aNf:o.aFf,aNx:o.aFx,wbN:o.wbF,...o}),
+  LOW={lFt:.8,lFs:-1.2,lNt:.05,lNs:-1.0},LUN={lFt:1.05,lFs:-1.2,lNt:-.8,lNs:-.05,ftN:.6};
+ Object.assign(PZ,{
+  dgStealth:b({...both({aFu:.55,aFf:.55,aFx:.3,wbF:-1.2}),aNu:-.2,aNf:.7,aNx:.35,wbN:-.4,sp:-.72,hd:.38,sy:-.35,lFt:1.25,lFs:-1.95,lNt:-.55,lNs:-1.25}),   // 1 sigilo agachado
+  dgGuard:b({...both({aFu:1.0,aFf:1.9,aFx:.25,wbF:-.9}),aNu:.8,aNf:2.05,aNx:.3,...LOW,sp:-.3,hd:.2,sy:-.3}),   // 2 guardia doble
+  dgXW:b({...both({aFu:1.75,aFf:1.25,aFx:1.05,wbF:-.7}),...LOW,sp:-.15,sy:-.2}),   // 3 tajo en X: brazos cruzados arriba…
+  dgX:b({...both({aFu:1.0,aFf:.12,aFx:-.85,wbF:-1.2}),...LOW,lFt:1.0,lFs:-1.35,sp:-.4,sy:.1,hd:.15}),   // …y se abren hacia afuera
+  dgThrW:b({...both({aFu:.7,aFf:1.75,aFx:.1,wbF:-1.5}),...LOW,sp:-.25,sy:-.4}),   // 4 estocada doble a fondo
+  dgThr:b({...both({aFu:1.52,aFf:.08,aFx:.18,wbF:-1.45}),...LUN,sp:-.42,sy:.1,hd:.12}),
+  dgOverW:b({...both({aFu:2.95,aFf:.85,aFx:.2,wbF:.35}),lFt:.4,lFs:-.5,lNt:-.35,lNs:-.3,sp:.15,hd:-.1}),   // 5 golpe descendente con las dos
+  dgOver:b({...both({aFu:.95,aFf:.25,aFx:.3,wbF:-.85}),...LOW,sp:-.5,hd:.15}),
+  dgRevW:b({aFu:1.35,aFf:1.85,aFx:1.0,wbF:-.6,aNu:.8,aNf:2.05,aNx:.3,wbN:-.9,sy:-.95,hy:-.5,...LOW,sp:-.2}),   // 6 revés: el brazo cruza el cuerpo…
+  dgRev:b({aFu:1.4,aFf:.12,aFx:-1.1,wbF:-1.1,aNu:.9,aNf:1.9,aNx:.3,wbN:-.9,sy:.75,hy:.45,...LUN,lFt:.85,lFs:-1.0,sp:-.3,ftF:.5}),   // …y sale de revés con giro de cadera
+  dgSpinW:b({...both({aFu:1.25,aFf:1.5,aFx:.2,wbF:-.9}),sy:-1.6,hy:-1.45,sp:-.25,hd:.3,...LOW}),   // 7 giro sobre el pie
+  dgSpin:b({...both({aFu:1.45,aFf:.1,aFx:-1.2,wbF:-1.2}),sy:-2.95,hy:-2.9,sp:-.3,hd:.25,lFt:.6,lFs:-.8,lNt:-.4,lNs:-.5,ftN:.8}),
+  dgLowW:b({...both({aFu:1.6,aFf:1.6,aFx:.3,wbF:-.2}),...LOW,sp:-.35,hd:.2}),   // 8 puñalada baja de remate
+  dgLow:b({...both({aFu:.25,aFf:.35,aFx:.35,wbF:-1.75}),sp:-.85,hd:.35,lFt:1.45,lFs:-1.95,lNt:-.3,lNs:-1.45}),
+  dgBlock:b({...both({aFu:1.5,aFf:1.8,aFx:.55,wbF:-.6}),...LOW,sp:-.32,hd:-.15})});   // parada en X con las dos dagas
+ const gk=P=>{const o={};for(const k of GRIP_KEYS)if(P[k]!=null)o[k]=P[k];return o};
+ GRIP_GUARD.dagger=gk(PZ.dgGuard);GRIP_BLOCK.dagger=gk(PZ.dgBlock);
+ GRIP_COMBO.dagger=[['dgXW','dgX',.8],['dgThrW','dgThr',.8],['dgRevW','dgRev',.85],['dgOverW','dgOver'],['dgSpinW','dgSpin'],['dgLowW','dgLow',1.1]];
+ // estilo de pelea del asesino: bajo, sigiloso, rodillas muy dobladas y mirada al frente
+ DOJO.STYLE.assa={guard:{sp:-.38,hd:.26,sy:-.32,hy:-.18,aFu:1.0,aFf:1.9,aFx:.25,aNu:.8,aNf:2.05,aNx:.3,lFt:.8,lFs:-1.2,lNt:.05,lNs:-1.0,wrF:0,wrN:0},
+   block:{sp:-.4,hd:.1,sy:-.2,aFu:1.3,aFf:2.3,aFx:.3,aNu:1.25,aNf:2.35,aNx:.32},weave:{sy:.1,sp:.08,spd:.09},amp:1.15,twist:1.3};
+ DISC.sombra={n:'Asesino de sombras',d:'Bajo y sigiloso: tajo en X, estocada doble, revés, giro y puñalada baja.',sty:'assa',
+   combo:[['jabW','jab',.75],['crossW','cross',.8],['spinW','spin'],['guard2','knee'],['chamber','lowkick'],['rhC','rh']],m:{speed:1.05,atkcd:.94},free:1,r:'comun',em:'🗡️'};
+ CLS_DISC.asesino='sombra';}
+const BIO_STEP2={dgThr:2.0,dgRev:1.3,dgLow:1.4,dgX:1.1};Object.assign(BIO_STEP,BIO_STEP2);
 // complexión: el robusto planta una base ancha, rodillas dobladas, codos abiertos y patea más bajo; el delgado patea más alto
 function bodyAdjust(p,P){const w=(p.ch&&p.ch.bld)||1;if(Math.abs(w-1)<.04)return P;const k=Math.max(-1,Math.min(1,(w-1)/.35));P={...P};
   if(k>0){P.lFt+=.1*k;P.lNt-=.08*k;P.lFs-=.12*k;P.lNs-=.08*k;P.aFx=(P.aFx||0)+.18*k;P.aNx=(P.aNx||0)+.18*k;P.sp-=.04*k;
@@ -2889,7 +2918,7 @@ function bodyAdjust(p,P){const w=(p.ch&&p.ch.bld)||1;if(Math.abs(w-1)<.04)return
   return P}
 
 const CLS_FX={novato:0xffd27a,asesino:0xb46bff,caballero:0xffc94a,mago:0x5aa8ff,monje:0xff9a3a,arquero:0x7dff9a,sabio:0xfff2a0};
-const HIT_LV=s=>['lowkick','sweep','cpoke','s1Low','s2Rise'].includes(s)?'low':['bodyjab','bodykick','teep','knee','bodycross','shovel','hb','spThr','swThr','swThr2','frontK','sideK','backK','s1Lunge','s1Rip','s2Thr','s1Diag','s2Horz'].includes(s)?'mid':'high';
+const HIT_LV=s=>['lowkick','sweep','cpoke','s1Low','s2Rise','dgLow'].includes(s)?'low':['bodyjab','bodykick','teep','knee','bodycross','shovel','hb','spThr','swThr','swThr2','frontK','sideK','backK','s1Lunge','s1Rip','s2Thr','s1Diag','s2Horz','dgThr','dgX','dgRev','dgSpin'].includes(s)?'mid':'high';
 Object.assign(WGRIP,{revolveres:'gun2',escopeta:'gunL',rifle:'gunL'});
 Object.assign(GRIP_GUARD,{gun2:{aFu:1.05,aFf:.55,aFx:.22,aNu:1.0,aNf:.6,aNx:.25,wrF:0,wrN:0},gunL:{aFu:1.3,aFf:.35,aFx:.4,aNu:.55,aNf:1.55,aNx:.65,wrF:0,wrN:0}});
 Object.assign(GRIP_BLOCK,{gun2:{aFu:1.45,aFf:1.9,aFx:.85,aNu:1.4,aNf:1.95,aNx:.85,wrF:0,wrN:0},gunL:{aFu:1.05,aFf:2.05,aFx:.55,wrF:0,aNu:.55,aNf:.9,aNx:.5,wrN:0}});
@@ -3040,9 +3069,11 @@ function newActive(p,S){
   if(S.act==='wind'){p.pct=Math.max(0,p.pct-18*p.C.mods.heal);p.spv=Math.min(SP_MAX,(p.spv||0)+60);aura(p,S.col,1.2);floatTxt(p,S.n,S.col);return true}
   return false}
 
-function bladeApply(M,P){if(M.wpn)for(const w of M.wpn)w.g.rotation.z=w.rz+((w.n?P.wbN:P.wbF)||0)}
+const gK=(u,f)=>Math.max(0,Math.min(1,(f-1.3)/.6))*Math.max(0,Math.min(1,(u+.2)/.5))*Math.max(0,Math.min(1,(2.6-u)/.5));
+// las dagas van en espejo: el filo y la punta hacia afuera de cada mano, los mangos hacia adentro
+function bladeApply(M,P){if(M.wpn)for(const w of M.wpn){w.g.rotation.z=w.rz+((w.n?P.wbN:P.wbF)||0);if(w.mir)w.g.rotation.y=-2*(((w.n?P.wrN:P.wrF)||0)+1.57*(w.n?gK(P.aNu,P.aNf):gK(P.aFu,P.aFf)))}}
 function weaponModel(M,w){const hf=M.arm.f.hand,hn=M.arm.n.hand;
-  const gr=WGRIP[w],rz=gr==='dagger'?Math.PI/2:gr==='spear'||gr==='staff2'||gr==='gun2'||gr==='gunL'?Math.PI:-Math.PI/2;
+  const gr=WGRIP[w],rz=gr==='spear'||gr==='staff2'||gr==='gun2'||gr==='gunL'?Math.PI:-Math.PI/2;
   M.wpn=[];const mk=(hand,build)=>{const g=new THREE.Group();hand.add(g);g.position.set(-1,0,0);build(g);g.rotation.set(0,0,rz);M.wpn.push({g,rz,n:hand===hn});return g};
   const dagger=g=>{piece(new THREE.CylinderGeometry(1.4,1.4,9,8),LEATHER,g,[0,0,0]);piece(DOJO.rbGeo(2,2,9,.5),0x9ea4ac,g,[0,5,0],null,null,.6,{metal:1});
     piece(DOJO.rbGeo(1,20,3.4,.4),BLADE,g,[0,15.5,0],null,null,.6,{metal:1});piece(new THREE.ConeGeometry(1.9,6,4),BLADE,g,[0,28,0],[0,Math.PI/4,0],[.45,1,1],.6,{metal:1})};
@@ -3057,7 +3088,7 @@ function weaponModel(M,w){const hf=M.arm.f.hand,hn=M.arm.n.hand;
   if(w==='revolveres'){mk(hf,pistol);mk(hn,pistol)}
   else if(w==='escopeta')mk(hf,g=>longGun(g,1));
   else if(w==='rifle')mk(hf,g=>longGun(g,0));
-  else if(w==='dagas'){mk(hf,dagger);mk(hn,dagger)}
+  else if(w==='dagas'){mk(hf,dagger);mk(hn,dagger);M.wpn[1].mir=1}
   else if(w==='espadaEscudo'){mk(hf,g=>sword(g,36));shield()}
   else if(w==='espadaLarga')mk(hf,g=>sword(g,46));
   else if(w==='baston')mk(hf,g=>{piece(new THREE.CylinderGeometry(1.5,1.5,86,8),WOOD,g,[0,8,0]);piece(new THREE.TorusGeometry(2.2,.8,6,12),GOLD,g,[0,48,0],[Math.PI/2,0,0],null,.4,{metal:1})});
@@ -3152,7 +3183,6 @@ function attackPose(p,G){const a=p.atk,t=ATK_T-p.poseT,PZ=DOJO.PZ,mixP=DOJO.mixP
   if(a.air)return mixP(G,PZ[a.air]||G,ease(Math.min(1,t/.08)));
   let W=DOJO.relP(p.f,PZ[a.w])||G,S=DOJO.relP(p.f,PZ[a.s])||G;const gr=WGRIP[p.ch.weapon];
   if(GRIP_COMBO[gr]&&!a.sp){W={...W};S={...S};for(const k of GRIP_KEYS){if(PZ[a.w]&&PZ[a.w][k]!=null)W[k]=PZ[a.w][k];if(PZ[a.s]&&PZ[a.s][k]!=null)S[k]=PZ[a.s][k]}}
-  if(gr==='dagger'){W={...W,wrF:-1.5,wrN:-1.5};S={...S,wrF:-1.5,wrN:-1.5}}
   // cadena cinética: carga el peso, la cadera y las piernas arrancan primero, el brazo llega después, sigue de largo y regresa a la guardia
   const hv=BIO_HEAVY.test(a.s),tw=hv?.085:.06,ts=.06;
   if(t<tw){const u=ease(Math.max(0,t)/tw);return mixP(G,W,u)}
