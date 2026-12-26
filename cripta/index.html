@@ -2823,8 +2823,73 @@ const GRIP_BLOCK={dagger:{aFu:1.45,aFf:1.95,aFx:.9,aNu:1.4,aNf:2.0,aNx:.9,wrF:-1
   spear:{aFu:1.05,aFf:2.05,aFx:.55,wrF:0,aNu:.55,aNf:.9,aNx:.5,wrN:0},
   staff2:{aFu:1.05,aFf:2.05,aFx:.55,wrF:0,aNu:.55,aNf:.9,aNx:.5,wrN:0},
   wand:{aFu:.95,aFf:.85,aFx:.75,wrF:0,aNu:1.2,aNf:.6,aNx:.3,wrN:0}};
+// ---------- biomecánica: poses de pelea basadas en las láminas (esqueleto y músculos) ----------
+{const PZ=DOJO.PZ,b=o=>({...PZ.guard,...o}),two=o=>({...o,aNu:o.aFu-.08,aNf:o.aFf+.12,aNx:.75,aFx:Math.max(.45,o.aFx||0),wbN:o.wbF||0}),
+  SH={aNu:.95,aNf:1.25,aNx:.55,wrN:0},ST={lFt:.45,lFs:-.55,lNt:-.4,lNs:-.35},LUNGE={lFt:1.0,lFs:-1.15,lNt:-.75,lNs:-.05,ftN:.6},
+  KG={aFu:1.0,aFf:2.3,aFx:.3,aNu:.55,aNf:2.2,aNx:.35};   // en las patadas: guardia arriba, mano de atrás baja para equilibrio
+ Object.assign(PZ,{
+  // espada a una mano (con escudo): en guardia, descendente, diagonal, estocada a fondo, parada alta, corte bajo y contraestocada
+  s1Guard:b({...SH,...ST,aFu:1.35,aFf:.5,aFx:.15,wrF:0,wbF:-.85,sy:-.4,sp:-.1}),
+  s1DescW:b({...SH,aFu:2.75,aFf:1.45,aFx:.1,wrF:0,wbF:.85,sy:-.5,hy:-.25,sp:.12,lFt:.35,lFs:-.45,lNt:-.35,lNs:-.3}),
+  s1Desc:b({...SH,aFu:1.0,aFf:.1,aFx:.2,wrF:0,wbF:-.6,sy:.22,hy:.12,sp:-.38,hd:.1,lFt:.65,lFs:-.8,lNt:-.5,lNs:-.1}),
+  s1DiagW:b({...SH,aFu:2.2,aFf:1.6,aFx:-.8,wrF:0,wbF:.4,sy:-.85,hy:-.42,sp:.05,lFt:.4,lFs:-.5,lNt:-.35,lNs:-.3}),
+  s1Diag:b({...SH,aFu:.85,aFf:.15,aFx:.9,wrF:0,wbF:-.9,sy:.5,hy:.25,sp:-.25,lFt:.6,lFs:-.75,lNt:-.45,lNs:-.12}),
+  s1LungeW:b({...SH,aFu:.6,aFf:1.65,aFx:-.2,wrF:0,wbF:-1.5,sy:-.62,hy:-.3,sp:0,lFt:.3,lFs:-.6,lNt:-.3,lNs:-.5}),
+  s1Lunge:b({...LUNGE,aFu:1.55,aFf:.05,aFx:.1,wrF:0,wbF:-1.4,aNu:.45,aNf:1.0,aNx:.4,sy:.3,hy:.15,sp:-.3,hd:.1}),
+  s1Parry:b({...SH,...ST,aFu:2.4,aFf:1.2,aFx:-.3,wrF:0,wbF:.6,sp:-.05,hd:-.1}),
+  s1Low:b({...SH,aFu:.25,aFf:.15,aFx:.4,wrF:0,wbF:-1.0,sp:-.58,hd:.25,sy:.3,lFt:.95,lFs:-1.25,lNt:-.45,lNs:-.4}),
+  s1Rip:b({...LUNGE,lFt:.72,lFs:-.85,lNt:-.6,aFu:1.45,aFf:.1,aFx:.12,wrF:0,wbF:-1.45,aNu:.7,aNf:1.2,aNx:.5,sy:.4,hy:.2,sp:-.22}),
+  // espada a dos manos: guardia al centro, golpe de arriba, tajo horizontal, estocada, parada, corte ascendente y guardia baja
+  s2Guard:b({...ST,...two({aFu:.82,aFf:.95,aFx:.45,wbF:-1.3}),wrF:0,wrN:0,sy:-.3,sp:-.08}),
+  s2OverW:b({...two({aFu:2.8,aFf:1.5,aFx:.45,wbF:.9}),wrF:0,wrN:0,sy:-.25,sp:.14,hd:-.05,lFt:.35,lFs:-.45,lNt:-.35,lNs:-.3}),
+  s2Over:b({...two({aFu:1.05,aFf:.2,aFx:.5,wbF:-.5}),wrF:0,wrN:0,sp:-.45,hd:.12,lFt:.78,lFs:-.95,lNt:-.55,lNs:-.08}),
+  s2HorzW:b({...two({aFu:1.6,aFf:1.3,aFx:-.4,wbF:-.2}),wrF:0,wrN:0,sy:-1.1,hy:-.6,sp:.02,lFt:.35,lFs:-.5,lNt:-.4,lNs:-.35}),
+  s2Horz:b({...two({aFu:1.45,aFf:.25,aFx:.9,wbF:-1.2}),wrF:0,wrN:0,sy:.8,hy:.45,sp:-.15,lFt:.7,lFs:-.8,lNt:-.5,lNs:-.1,ftN:.5}),
+  s2ThrW:b({...two({aFu:.55,aFf:1.7,aFx:.5,wbF:-1.5}),wrF:0,wrN:0,sy:-.4,sp:.02,lFt:.3,lFs:-.6,lNt:-.3,lNs:-.5}),
+  s2Thr:b({...LUNGE,...two({aFu:1.5,aFf:.25,aFx:.5,wbF:-1.45}),wrF:0,wrN:0,sp:-.3,sy:.1}),
+  s2Parry:b({...ST,...two({aFu:2.0,aFf:1.4,aFx:.6,wbF:-1.0}),wrF:0,wrN:0,sp:-.08}),
+  s2Low:b({...two({aFu:.3,aFf:.4,aFx:.5,wbF:-.9}),wrF:0,wrN:0,sp:-.42,hd:.2,lFt:.9,lFs:-1.3,lNt:-.2,lNs:-1.0}),
+  s2Rise:b({...two({aFu:2.3,aFf:.3,aFx:.5,wbF:-.3}),wrF:0,wrN:0,sp:.12,sy:.3,hy:.15,lFt:.5,lFs:-.55,lNt:-.45,lNs:-.12,ftN:.4}),
+  // taekwondo: ap chagi, dollyo chagi, yeop chagi, dwit chagi, naeryeo chagi
+  frontKC:b({...KG,lNt:1.6,lNs:-2.1,sp:.05,hy:.3,sy:.15,lFt:.08,lFs:-.15}),
+  frontK:b({...KG,lNt:1.72,lNs:-.05,sp:.28,hy:.35,sy:.2,ftN:.9,lFt:.05,lFs:-.12}),
+  rhC:b({...KG,hy:1.2,sy:.9,lNt:.9,lNs:-2.0,lNx:1.3,sp:.15,rz:.2,lFt:.05,lFs:-.12,ftF:.8}),
+  rh:b({...KG,hy:1.45,sy:1.1,lNt:.25,lNs:-.08,lNx:1.75,sp:.25,rz:.4,lFt:.05,lFs:-.1,ftF:1.0}),
+  sideKC:b({...KG,hy:-1.42,sy:-1.1,lNt:1.5,lNs:-2.3,lNx:.6,sp:.2,lFt:.05,lFs:-.15}),
+  sideK:b({...KG,hy:-1.45,sy:-1.2,lNt:1.45,lNs:-.08,lNx:1.2,sp:.45,lFt:.05,lFs:-.1,ftF:.6}),
+  backKW:b({...KG,hy:2.2,sy:2.4,hd:.5,lNt:.6,lNs:-1.6,sp:-.3,lFt:.2,lFs:-.35}),
+  backK:b({...KG,hy:3.0,sy:2.9,lNt:-1.2,lNs:-.05,sp:-.85,hd:.6,lFt:.3,lFs:-.4}),
+  axeKW:b({...KG,lNt:2.35,lNs:-.35,lNx:.5,sp:.3,hy:.25,sy:.2,lFt:.05,lFs:-.12}),
+  axeK:b({...KG,lNt:.85,lNs:-.05,sp:-.28,hd:.12,hy:.2,sy:.15,lFt:.25,lFs:-.35}),
+  // boxeo: esquiva (slip) agachándose a un lado con guantes en la cara
+  slip:b({aFu:1.05,aFf:2.6,aFx:.45,aNu:.95,aNf:2.65,aNx:.45,sp:-.55,sy:-.7,hd:.35,lFt:.8,lFs:-1.2,lNt:-.25,lNs:-.85})});
+ // la espada sigue la guardia y la parada de las láminas
+ GRIP_KEYS.push('wbF','wbN');
+ const gk=P=>{const o={};for(const k of GRIP_KEYS)if(P[k]!=null)o[k]=P[k];return o};
+ GRIP_GUARD.sword1=gk(PZ.s1Guard);GRIP_GUARD.sword2=gk(PZ.s2Guard);GRIP_BLOCK.sword2=gk(PZ.s2Parry);
+ GRIP_BLOCK.sword1={...GRIP_BLOCK.sword1,wbF:-1.0};
+ GRIP_COMBO.sword1=[['s1DescW','s1Desc'],['s1DiagW','s1Diag'],['shBashW','shBash'],['s1LungeW','s1Lunge',1.1],['s1DiagW','s1Low'],['s1LungeW','s1Rip'],['s1DescW','s1Desc',1.15]];
+ GRIP_COMBO.sword2=[['s2OverW','s2Over'],['s2HorzW','s2Horz'],['s2ThrW','s2Thr',1.05],['s2Low','s2Rise'],['s2OverW','s2Over',1.2]];
+ // combos de cada disciplina con las técnicas de las láminas
+ DISC.taekwondo.combo=[['frontKC','frontK',.9],['rhC','rh'],['sideKC','sideK'],['jabW','cross',.85],['backKW','backK'],['axeKW','axeK']];
+ DISC.kickboxing.combo=[['jabW','jab',.8],['crossW','cross'],['hookW','hook'],['chamber','lowkick'],['jabW','jab',.8],['crossW','cross'],['rhC','rh']];
+ DISC.karate.combo=[['jabW','jab',.85],['crossW','cross'],['frontKC','frontK'],['jabW','jab',.85],['crossW','cross'],['rhC','rh']];
+ DISC.muaythai.combo=[['jabW','jab',.85],['crossW','cross'],['chamber','lowkick'],['guard2','knee'],['crossW','bodycross'],['hookW','hook'],['rhC','rh']];
+ DISC.libre.combo=[['jabW','jab',.8],['jabW','jab',.8],['crossW','cross'],['spinW','spin'],['hookW','hook'],['rhC','rh']];
+ DISC.estilista.combo=[['jabW','jab',.75],['jabW','jab',.75],['crossW','cross',.9],['hookW','hook'],['upW','upper'],['crossW','cross']];}
+// golpes pesados vs ligeros: tiempo de preparación (carga de peso) y paso al frente (zancada)
+const BIO_HEAVY=/hook|upper|bolado|smash|hb$|Over|Desc|Horz|Diag|rh$|backK|axeK|sideK|spin|highkick|bodykick|Rise|ham|stOver/;
+const BIO_STEP={s1Lunge:2.2,s1Rip:1.6,s2Thr:2.2,swThr:1.4,swThr2:1.6,spThr:1.4,frontK:1.3,sideK:1.6,teep:1.3,cross:1.1,s1Desc:1.1,s2Over:1.2,backK:1.2};
+const LOWER=k=>k[0]==='l'||k==='hy'||k==='rz'||k==='by'||k==='ftF'||k==='ftN';
+// complexión: el robusto planta una base ancha, rodillas dobladas, codos abiertos y patea más bajo; el delgado patea más alto
+function bodyAdjust(p,P){const w=(p.ch&&p.ch.bld)||1;if(Math.abs(w-1)<.04)return P;const k=Math.max(-1,Math.min(1,(w-1)/.35));P={...P};
+  if(k>0){P.lFt+=.1*k;P.lNt-=.08*k;P.lFs-=.12*k;P.lNs-=.08*k;P.aFx=(P.aFx||0)+.18*k;P.aNx=(P.aNx||0)+.18*k;P.sp-=.04*k;
+    P.lNt=Math.min(P.lNt,2.5-.95*k);P.lFt=Math.min(P.lFt,2.5-.95*k);if(P.lNx)P.lNx=Math.min(P.lNx,1.75-.45*k)}
+  else{P.lNt+=P.lNt>1.2?-.15*k:0;P.lFt+=P.lFt>1.2?-.15*k:0}
+  return P}
+
 const CLS_FX={novato:0xffd27a,asesino:0xb46bff,caballero:0xffc94a,mago:0x5aa8ff,monje:0xff9a3a,arquero:0x7dff9a,sabio:0xfff2a0};
-const HIT_LV=s=>['lowkick','sweep','cpoke'].includes(s)?'low':['bodyjab','bodykick','teep','knee','bodycross','shovel','hb','spThr','swThr','swThr2'].includes(s)?'mid':'high';
+const HIT_LV=s=>['lowkick','sweep','cpoke','s1Low','s2Rise'].includes(s)?'low':['bodyjab','bodykick','teep','knee','bodycross','shovel','hb','spThr','swThr','swThr2','frontK','sideK','backK','s1Lunge','s1Rip','s2Thr','s1Diag','s2Horz'].includes(s)?'mid':'high';
 Object.assign(WGRIP,{revolveres:'gun2',escopeta:'gunL',rifle:'gunL'});
 Object.assign(GRIP_GUARD,{gun2:{aFu:1.05,aFf:.55,aFx:.22,aNu:1.0,aNf:.6,aNx:.25,wrF:0,wrN:0},gunL:{aFu:1.3,aFf:.35,aFx:.4,aNu:.55,aNf:1.55,aNx:.65,wrF:0,wrN:0}});
 Object.assign(GRIP_BLOCK,{gun2:{aFu:1.45,aFf:1.9,aFx:.85,aNu:1.4,aNf:1.95,aNx:.85,wrF:0,wrN:0},gunL:{aFu:1.05,aFf:2.05,aFx:.55,wrF:0,aNu:.55,aNf:.9,aNx:.5,wrN:0}});
@@ -2925,11 +2990,11 @@ function tryThrow(p){const o=players[1-p.i];if(!o||o.dead||o.inv>0||o.grabbed||(
   const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>.82||Math.abs(o.y-p.y)>.6)return false;
   if(o.def&&canGuard(o)&&R()<.35){floatTxt(o,'se suelta',0xffffff,.6);p.throwCd=1.2;return false}
   p.throwT=0;p.throwO=o;p.throwCd=2.6;p.dir={x:dx/(d||1),z:dz/(d||1)};o.grabbed=p;o.def=false;o.poseT=0;o.stun=Math.max(o.stun,.6);
-  p.atk={w:'guard2',s:'hbW',n:0};p.poseT=.5;p.cd=.6;floatTxt(p,'¡agarre!',0xffd27a,.6);return true}
+  p.atk={w:'grab',s:'grab',n:0};p.poseT=.5;p.cd=.6;floatTxt(p,'¡agarre!',0xffd27a,.6);return true}
 function throwTick(p,dt){const o=p.throwO;if(!o||p.throwT==null)return;p.throwT+=dt;const T=.42,k=Math.min(1,p.throwT/T),ang=Math.PI*k;
   const fx=p.dir.x,fz=p.dir.z,sx=-fz,sz=fx;const r=.75;
   o.x=p.x+fx*Math.cos(ang)*r+sx*Math.sin(ang)*.45;o.z=p.z+fz*Math.cos(ang)*r+sz*Math.sin(ang)*.45;o.y=p.y+Math.sin(ang)*1.05;o.vx=o.vz=o.vy=0;o.dir={x:-Math.cos(ang)*fx,z:-Math.cos(ang)*fz};
-  if(k>=1){o.grabbed=null;p.throwT=null;p.throwO=null;p.dir={x:-fx,z:-fz};p.atk={w:'hbW',s:'smash',n:2,fin:1};p.poseT=.3;
+  if(k>=1){o.grabbed=null;p.throwT=null;p.throwO=null;p.dir={x:-fx,z:-fz};p.atk={w:'grab',s:'throw',n:2,fin:1};p.poseT=.3;
     hit(p,o,-fx,-fz,{dmg:7*p.C.atk.dmg/8.5,kb:0,normal:1,blunt:1,stun:.75});
     o.vx=-fx*8.5/Math.max(.7,o.C.weight);o.vz=-fz*8.5/Math.max(.7,o.C.weight);o.vy=3.4;o.ground=false;o.jumpFree=false;
     shockwave(o.x,(groundAt(o.x,o.z)??o.y)+.05,o.z,0xffd27a,2.4);shake(.18);hitStop=.1}}
@@ -2975,9 +3040,10 @@ function newActive(p,S){
   if(S.act==='wind'){p.pct=Math.max(0,p.pct-18*p.C.mods.heal);p.spv=Math.min(SP_MAX,(p.spv||0)+60);aura(p,S.col,1.2);floatTxt(p,S.n,S.col);return true}
   return false}
 
+function bladeApply(M,P){if(M.wpn)for(const w of M.wpn)w.g.rotation.z=w.rz+((w.n?P.wbN:P.wbF)||0)}
 function weaponModel(M,w){const hf=M.arm.f.hand,hn=M.arm.n.hand;
   const gr=WGRIP[w],rz=gr==='dagger'?Math.PI/2:gr==='spear'||gr==='staff2'||gr==='gun2'||gr==='gunL'?Math.PI:-Math.PI/2;
-  const mk=(hand,build)=>{const g=new THREE.Group();hand.add(g);g.position.set(-1,0,0);build(g);g.rotation.set(0,0,rz);return g};
+  M.wpn=[];const mk=(hand,build)=>{const g=new THREE.Group();hand.add(g);g.position.set(-1,0,0);build(g);g.rotation.set(0,0,rz);M.wpn.push({g,rz,n:hand===hn});return g};
   const dagger=g=>{piece(new THREE.CylinderGeometry(1.4,1.4,9,8),LEATHER,g,[0,0,0]);piece(DOJO.rbGeo(2,2,9,.5),0x9ea4ac,g,[0,5,0],null,null,.6,{metal:1});
     piece(DOJO.rbGeo(1,20,3.4,.4),BLADE,g,[0,15.5,0],null,null,.6,{metal:1});piece(new THREE.ConeGeometry(1.9,6,4),BLADE,g,[0,28,0],[0,Math.PI/4,0],[.45,1,1],.6,{metal:1})};
   const sword=(g,len)=>{piece(new THREE.CylinderGeometry(1.5,1.5,11,8),LEATHER,g,[0,0,0]);piece(DOJO.rbGeo(2.4,2.4,13,.6),GOLD,g,[0,6.5,0],null,null,.6,{metal:1});
@@ -3082,13 +3148,17 @@ function cpuInput(p){
   return inp;
 }
 function attackPose(p,G){const a=p.atk,t=ATK_T-p.poseT,PZ=DOJO.PZ,mixP=DOJO.mixP,ease=DOJO.ease;
+  {const GG=GRIP_GUARD[WGRIP[p.ch.weapon]];G={wbF:0,wbN:0,...G,...(GG||{})}}
   if(a.air)return mixP(G,PZ[a.air]||G,ease(Math.min(1,t/.08)));
   let W=DOJO.relP(p.f,PZ[a.w])||G,S=DOJO.relP(p.f,PZ[a.s])||G;const gr=WGRIP[p.ch.weapon];
   if(GRIP_COMBO[gr]&&!a.sp){W={...W};S={...S};for(const k of GRIP_KEYS){if(PZ[a.w]&&PZ[a.w][k]!=null)W[k]=PZ[a.w][k];if(PZ[a.s]&&PZ[a.s][k]!=null)S[k]=PZ[a.s][k]}}
   if(gr==='dagger'){W={...W,wrF:-1.5,wrN:-1.5};S={...S,wrF:-1.5,wrN:-1.5}}
-  if(t<.08)return mixP(G,W,ease(Math.max(0,t)/.08));
-  if(t<.2)return mixP(W,S,ease(Math.min(1,(t-.08)/.05)));
-  return mixP(S,G,ease(Math.min(1,(t-.2)/(ATK_T-.2))));}
+  // cadena cinética: carga el peso, la cadera y las piernas arrancan primero, el brazo llega después, sigue de largo y regresa a la guardia
+  const hv=BIO_HEAVY.test(a.s),tw=hv?.085:.06,ts=.06;
+  if(t<tw){const u=ease(Math.max(0,t)/tw);return mixP(G,W,u)}
+  if(t<tw+ts+.02){const u=Math.min(1,(t-tw)/ts),uL=1-Math.pow(1-Math.min(1,u*1.35),2),uA=Math.pow(u,1.5),os=Math.sin(Math.min(1,u)*Math.PI)*.0+(u>=1?Math.max(0,1-(t-tw-ts)/.02)*.1:0);const P={};
+    for(const k in S){const s0=W[k]??S[k],s1=S[k];if(typeof s1!=='number'){P[k]=s1;continue}const q=LOWER(k)?uL:uA;P[k]=s0+(s1-s0)*(q+os)}return P}
+  const r=(t-tw-ts-.02)/(ATK_T-tw-ts-.02),hold=hv?.18:.08;return mixP(S,G,ease(Math.max(0,Math.min(1,(r-hold)/(1-hold)))));}
 const buffOf=p=>p.buffT>0&&p.buff?CAT.dp[p.buff]:null;
 
 function stepPlayer(p,dt,t){
@@ -3164,11 +3234,11 @@ function drawPlayer(p,dt,t){
   if(p.recoil){const rc=p.recoil;rc.t+=dt;const k=Math.max(0,1-rc.t/.42),e=Math.sin(Math.min(1,rc.t/.1)*Math.PI/2)*k*rc.k;
     if(k<=0)p.recoil=null;else{tgt={...tgt};const fr=(p.dir.x*rc.dx+p.dir.z*rc.dz);tgt.sp=(tgt.sp||0)+e*(fr>-.2?.55:-.4)*(rc.lv==='mid'?-1.1:1);tgt.hd=(tgt.hd||0)+e*(rc.lv==='high'?.6:.2);tgt.sy=(tgt.sy||0)+e*.35*rc.tw;tgt.by=(tgt.by||0)-e*(rc.lv==='low'?6:2)}}
   if(!(p.poseT>0)&&!p.dead&&(p.emoteT>0||p.taunt>0||(game.state==='over'&&game.winner===p))){const E=EMOTES[p.ch.emote]||EMOTES.saludo;tgt={...G,...E.p}}
-  tgt={...tgt};tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;
+  tgt=bodyAdjust(p,{...tgt});tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;tgt.wbF=tgt.wbF||0;tgt.wbN=tgt.wbN||0;tgt.rz=tgt.rz||0;tgt.lNx=tgt.lNx||0;tgt.lFx=tgt.lFx||0;
   if(!M.cur)M.cur={...tgt};
   const a=p.poseT>0?.6:f.walking?.9:p.stun>0?.5:.3,k=1-Math.pow(1-a,dt*60);
   for(const key in tgt){const v=tgt[key];if(typeof v!=='number'||!isFinite(v))continue;if(M.cur[key]==null||!isFinite(M.cur[key]))M.cur[key]=v;else M.cur[key]+=(v-M.cur[key])*k}
-  DOJO.r3Apply(M,M.cur);
+  DOJO.r3Apply(M,M.cur);bladeApply(M,M.cur);
   try{if(M.lids)DOJO.r3Eyes(f,M);if(M.brows)DOJO.r3Face(f,M)}catch(e){}
   const ty=-Math.atan2(p.dir.z,p.dir.x);let d=ty-p.yaw;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;p.yaw+=d*Math.min(1,dt*14);
   p.wrap.rotation.y=p.yaw;p.wrap.position.set(p.x,p.y,p.z);
@@ -3183,7 +3253,7 @@ function startAttack(p){const A=p.C.atk,B=buffOf(p);p.cd=A.cd*(B&&B.cdm||1)*pbv(
   const CL=p.C.combo.length;if(p.comboT>0)p.combo=(p.combo+1)%CL;else p.combo=0;p.comboT=.55;
   const c=p.C.combo[p.combo],fin=p.combo===CL-1;if(c[2])p.cd*=c[2];p.atk=(p.ground||A.ranged)?{w:c[0],s:c[1],n:fin?2:(p.combo%2),fin}:{air:'airK',n:1};
   const o=players[1-p.i];if(o&&!o.dead){const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>0&&d<(A.ranged?10:A.range*1.6)&&(dx*p.dir.x+dz*p.dir.z)/d>(A.ranged?.2:.35))p.dir={x:dx/d,z:dz/d}}
-  if(!A.ranged){p.vx+=p.dir.x*.8;p.vz+=p.dir.z*.8}}
+  if(!A.ranged){const st=.8*(p.atk.s&&BIO_STEP[p.atk.s]||1);p.vx+=p.dir.x*st;p.vz+=p.dir.z*st}}
 const T_arrow=(()=>{const c=makeCanvas(48,12),g=c.getContext('2d');const gr=g.createLinearGradient(0,0,48,0);gr.addColorStop(0,'rgba(160,255,120,0)');gr.addColorStop(1,'rgba(200,255,170,.8)');
   g.fillStyle=gr;g.fillRect(0,3,40,6);g.fillStyle='#6b4a22';g.fillRect(8,5,30,2);g.fillStyle='#eef8e8';g.beginPath();g.moveTo(47,6);g.lineTo(38,1);g.lineTo(38,11);g.fill();g.fillStyle='#e8e0c8';g.fillRect(6,2,4,8);return new THREE.CanvasTexture(c)})();
 const T_orb=(()=>{const c=makeCanvas(48,48),g=c.getContext('2d');const gr=g.createRadialGradient(24,24,0,24,24,24);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,'#bfe8ff');gr.addColorStop(.6,'rgba(90,150,255,.8)');gr.addColorStop(1,'rgba(40,60,220,0)');g.fillStyle=gr;g.fillRect(0,0,48,48);return new THREE.CanvasTexture(c)})();
@@ -3457,7 +3527,7 @@ function thumbRender(cat,id){thumbInit();const ch=thumbChar(cat,id),def=defFrom(
   TH.cam.left=-hh;TH.cam.right=hh;TH.cam.top=hh;TH.cam.bottom=-hh;TH.cam.updateProjectionMatrix();TH.cam.position.set(c.x+5,c.y+1.6,c.z+3.5);TH.cam.lookAt(c);
   TH.r.render(TH.scene,TH.cam);const url=TH.r.domElement.toDataURL('image/png');TH.scene.remove(w);return url}
 function poseShot(ch,pose,yaw){thumbInit();TH.r.setSize(220,260);const def=defFrom(ch);const M=DOJO.r3Build(def);dressModel(M,def);for(const m of M.mats)m.toneMapped=false;
-  const w=new THREE.Group();w.add(M.root);M.root.visible=true;w.scale.setScalar(MSCALE);TH.scene.add(w);const G={...DOJO.guardOf({def}),...(pose||{})};G.hw=0;G.by=G.by||0;DOJO.r3Apply(M,G);
+  const w=new THREE.Group();w.add(M.root);M.root.visible=true;w.scale.setScalar(MSCALE);TH.scene.add(w);const G={...DOJO.guardOf({def}),...(pose||{})};G.hw=0;G.by=G.by||0;DOJO.r3Apply(M,G);bladeApply(M,G);
   w.rotation.y=yaw??-.55;w.updateMatrixWorld(true);const box=new THREE.Box3().expandByObject(w);const c=box.getCenter(new THREE.Vector3()),hh=1.45;
   TH.cam.left=-hh*220/260;TH.cam.right=hh*220/260;TH.cam.top=hh;TH.cam.bottom=-hh;TH.cam.updateProjectionMatrix();TH.cam.position.set(c.x+5,c.y+1.6,c.z+3.5);TH.cam.lookAt(c);
   TH.r.render(TH.scene,TH.cam);const url=TH.r.domElement.toDataURL('image/png');TH.scene.remove(w);TH.r.setSize(104,104);return url}
