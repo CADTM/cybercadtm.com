@@ -3345,9 +3345,12 @@ const guardRed=(o,facing)=>{const tf=Math.max(0,(o.gST||0)/(o.gSTmax||1));let r=
 // las defensas del que recibe se multiplican entre sí (habilidades, dopas, equipo, guardia) y así se acerca a la defensa perfecta
 const defOf=o=>{let f=o.C.mods.take*pbv(o,'take')*(lowOn(o)?.8:1)*(o.armorT>0?.8:1);const Bo=buffOf(o);if(Bo&&Bo.take)f*=Bo.take;return f};
 // separación: los cuerpos no se encimam
-function bodySep(p){const o=oppOf(p);if(!o||o.dead||p.dead||o.grabbed||p.grabbed||p.burT>0||o.burT>0)return;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz),mn=.74;
-  if(d<mn&&Math.abs(o.y-p.y)<1.4){const nx=d>1e-4?dx/d:p.dir.x,nz=d>1e-4?dz/d:p.dir.z,push=(mn-d)*.5;
-    if(!edgeBlocked(p,p.x-nx*push,p.z-nz*push)){p.x-=nx*push;p.z-=nz*push}if(!o.remote&&!edgeBlocked(o,o.x+nx*push,o.z+nz*push)){o.x+=nx*push;o.z+=nz*push}}}
+// los cuerpos chocan: no se pueden encimar y, de cerca, se quedan uno frente al otro
+function bodySep(p){const o=oppOf(p);if(!o||o.dead||p.dead||o.grabbed||p.grabbed||p.burT>0||o.burT>0)return;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz),mn=.8;
+  if(Math.abs(o.y-p.y)>1.4)return;const nx=d>1e-4?dx/d:p.dir.x,nz=d>1e-4?dz/d:p.dir.z;
+  // sin empujones: el que se mete al espacio del otro se detiene ahí; el otro se queda en su lugar
+  if(d<mn){const push=mn-d;if(!edgeBlocked(p,p.x-nx*push,p.z-nz*push)){p.x-=nx*push;p.z-=nz*push}const vn=(p.vx||0)*nx+(p.vz||0)*nz;if(vn>0){p.vx-=nx*vn;p.vz-=nz*vn}}
+  if(d<1.6&&!(p.spinT>0)&&!(p.atk&&p.atk.s==='backK'||p.atk&&p.atk.s==='dgSpin')){p.dir={x:nx,z:nz};if(!o.remote&&!(o.atk&&(o.atk.s==='backK'||o.atk.s==='dgSpin')))o.dir={x:-nx,z:-nz}}}
 // agarre: si están muy pegados, el que pega agarra al rival, lo pasa por detrás y lo avienta
 function tryThrow(p){const o=oppOf(p);if(!o||o.dead||o.inv>0||o.grabbed||(p.throwCd||0)>0||!p.ground||!o.ground||p.C.atk.ranged)return false;
   const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>.82||Math.abs(o.y-p.y)>.6)return false;
@@ -3549,7 +3552,7 @@ function stepPlayer(p,dt,t){
    else if((mx||mz)&&p.poseT<=0)p.dir={x:mx,z:mz};}
   {const dn=!!inp.def&&ctrl&&!p.grabbed;if(dn&&!p.defH){if(p.gST>0){if(!p.cpu)p.gST=0}else if(canGuard(p))guardOn(p)}p.defH=dn}
   if(p.grabbed||p.dead||p.grdBroken>0)p.gST=0;p.def=p.gST>0;
-  if(ctrl&&inp.atk&&(!p.ah||p.comboT>0)&&p.cd<=0&&!(p.burT>0)){p.emoteT=0;if(p.vanT>0)p.vanT=.01;if(!(p.throwT!=null)&&!tryThrow(p))startAttack(p)}
+  if(ctrl&&inp.atk&&(!p.ah||p.comboT>0)&&p.cd<=0&&!(p.burT>0)){p.emoteT=0;if(p.vanT>0)p.vanT=.01;startAttack(p)}
   p.ah=inp.atk;
   // barra de acciones rápidas
   {const B0=buffOf(p),cdt=dt*(B0&&B0.cdBoost||1);p.spCd-=cdt;p.pwCd-=cdt;p.dpCd-=dt;p.cuCd-=cdt;}p.buffT-=dt;
