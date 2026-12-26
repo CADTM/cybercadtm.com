@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-25 (2) · GIRO DE CADERA Y HOMBRO EN GOLPES FUERTES Y REACCIÓN DE CARNE Y ROPA AL RECIBIR GOLPE (todos los humanos y la Sombra): CADENA CINÉTICA — en puños y patadas la cadera arranca primero (llega antes del impacto) y los hombros la siguen con retraso, la alcanzan justo al pegar con un poco de sobre-giro en los fuertes, y en los fuertes el hombro carga tantito hacia atrás antes de soltar (la cadera se recupera más lento que los hombros). CARNE Y ROPA — al recibir un golpe la zona que recibe se hunde en la dirección del golpe y de ahí se abren ondas amortiguadas que se apagan en ~½ s: en la cara la mejilla (vibra rápido), en el cuerpo pecho y panza con la playera y el chaleco (onda más amplia y lenta), en el bajo arriba de la rodilla; según la fuerza del golpe y más floja en la panza de Jesús y Benja, más firme en Fel, Angelito y Samuel. Todo en el vertex shader (mismo campo para la pieza y su contorno de tinta), sin geometría nueva; apagado en calidad gráfica baja. Sin cambiar tiempos, daño ni zonas de golpe.
 // 2026-12-25 · ARREGLO DEL ATURDIDO: el contador anti-trabe (¡SE ZAFA!) ya no corre mientras alguien está aturdido y se reinicia al marearse; antes, tras un combo largo más el mareo, el aturdido se volvía intocable y los golpes lo atravesaban sin daño. La CPU contra un rival aturdido ya no se queda pidiendo el súper cuando no puede usarlo (en VS sólo con vida en rojo): se acerca y le mete combo, y usa el súper sólo si de verdad puede.
 // 2026-12-25 · POSES CON ARTICULACIONES REALES (pedido de @cybercadtm con sus láminas de boxeo, taekwondo y combate; todos los humanos y la Sombra): PIES QUE GIRAN SOBRE LA PLANTA — en guardia el pie de atrás apunta ~35° hacia afuera y el de adelante casi al frente (antes los dos iban paralelos), en el recto el pie de atrás pivotea sobre la bola (talón afuera y arriba, punta al frente) en lugar de apoyar el talón, en el gancho el pie de adelante gira con el talón hacia afuera, en el uppercut el talón de atrás empuja desde la bola; la rodilla sigue la dirección del pie (no se tuerce). HOMBRO QUE CUBRE LA BARBILLA — en el jab sube el hombro de adelante y en el recto el de atrás (trapecio), con la barbilla abajo. PATADAS — la pierna de apoyo sube a la bola del pie y pivotea con el talón hacia el rival (circular baja/media/alta, rodilla y cámara), el pie que patea apunta con el empeine, y en el teep el pie de apoyo se queda abierto. Sin cambiar tiempos, daño ni zonas de golpe.
 // 2026-12-24 (2) · BASTILLA Y CAÍDA DEL PANTALÓN SOBRE EL CALZADO (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al cilindro de la bastilla que parecía rondana; ahora el pantalón cae sobre la bota como tela: tubo que se abre de la espinilla a la orilla, arrugas que se apilan (más al frente, sobre el empeine; 4 en los jeans de Garnacho, 3 en los de carga, un solo quiebre suave en el pantalón planchado de Jesús, Samuel y Ricardo), quiebre hundido al frente, orilla inclinada (más baja atrás en el talón y apoyada en el empeine adelante, sin meterse nunca en la bota) y dobladillo con grosor hacia adentro. Arriba sigue a la espinilla y abajo al pie (cada fila gira una parte del ángulo del tobillo, como tubo doblado, con tope para que no se haga globo), así la tela se dobla en el tobillo en vez de atravesarse. ~750 vértices por pierna (≈2% más), un material por peleador y la geometría base compartida.
@@ -1656,7 +1657,7 @@ const R3={ok:false,models:new Map()};
     Object.assign(R3,{T,gl,scene:scene3,cam:cam3,CW,CH,ax:(o.x+1)/2*CW,ay:(1-o.y)/2*CH,res:0,ok:true});
     const g=new Uint8Array([78,78,78,255,112,112,112,255,152,152,152,255,192,192,192,255,226,226,226,255,255,255,255,255]);   // 6 tonos: transición más suave entre luz y sombra
     R3.grad=new T.DataTexture(g,6,1,T.RGBAFormat);R3.grad.minFilter=R3.grad.magFilter=T.NearestFilter;R3.grad.needsUpdate=true;
-    R3.inkMat=new T.MeshBasicMaterial({color:0x120e18,side:T.BackSide});
+    R3.inkMat=r3ImpM(new T.MeshBasicMaterial({color:0x120e18,side:T.BackSide}));
     R3.keyV=new T.Vector3(260,420,380).normalize().transformDirection(cam3.matrixWorldInverse);   // luz principal vista desde la cámara (brillo del metal)
   }catch(e){R3.ok=false;}
 })();
@@ -1710,10 +1711,21 @@ const R3RIM=`
     }
   }
   #include <output_fragment>`;
+// reacción de carne y ropa al recibir golpe: onda amortiguada en el vertex shader (sin geometría nueva) — hundimiento en el punto del golpe y ondas que se abren desde ahí; mismo campo para la pieza y su contorno de tinta
+const R3IMP={P:{value:null},D:{value:null},W:{value:null}};
+const R3IMPV=`
+  { vec3 iq=mvPosition.xyz-uImpP.xyz;float id2=dot(iq,iq),ir2=uImpP.w*uImpP.w;
+    if(uImpD.w+uImpW.x>.0001&&id2<ir2*6.){float idd=sqrt(id2);vec3 inn=normalize(normalMatrix*normal);
+      mvPosition.xyz+=uImpD.xyz*(uImpD.w*exp(-id2/(ir2*.55)))+inn*(uImpW.x*exp(-id2/ir2)*sin(uImpW.y-idd*uImpW.z));
+      gl_Position=projectionMatrix*mvPosition;} }`;
+function r3ImpVS(sh){if(!R3IMP.P.value){const T=R3.T;R3IMP.P.value=new T.Vector4(0,0,0,1);R3IMP.D.value=new T.Vector4(0,0,0,0);R3IMP.W.value=new T.Vector4(0,0,0,0);}
+  sh.uniforms.uImpP=R3IMP.P;sh.uniforms.uImpD=R3IMP.D;sh.uniforms.uImpW=R3IMP.W;
+  sh.vertexShader='uniform vec4 uImpP;\nuniform vec4 uImpD;\nuniform vec4 uImpW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+R3IMPV);}
+function r3ImpM(m){m.onBeforeCompile=r3ImpVS;m.customProgramCacheKey=()=>'r3imp';return m;}
 function r3Mat(c,list){const m=new R3.T.MeshToonMaterial({color:c,gradientMap:R3.grad});
   m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};sh.uniforms.uRefl={value:m.userData.refl||0};sh.uniforms.uMetal={value:m.userData.metal||0};sh.uniforms.uKey={value:R3.keyV||new R3.T.Vector3(0,.5,.8)};sh.uniforms.uOcc=m.userData.occS||R3.occ0S||(R3.occ0S={value:new Float32Array(44)});sh.uniforms.uBand=m.userData.occB||R3.occ0B||(R3.occ0B={value:new Float32Array(16)});sh.uniforms.uNoBand={value:m.userData.noBand?1:0};m.userData.sh=sh;
-    sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);};
-  m.customProgramCacheKey=()=>'r3rim3';list.push(m);return m;}
+    sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);r3ImpVS(sh);};
+  m.customProgramCacheKey=()=>'r3rim4';list.push(m);return m;}
 function r3Part(geo,c,list,ink=1.6,sz=null){const T=R3.T,gp=new T.Group(),m=new T.Mesh(geo,r3Mat(c,list));gp.add(m);
   if(ink){const o=new T.Mesh(geo,R3.inkMat);geo.computeBoundingBox();const b=geo.boundingBox,s=new T.Vector3();b.getSize(s);
     o.scale.set((s.x+ink*2)/s.x,(s.y+ink*2)/s.y,(s.z+ink*2)/s.z);o.position.copy(b.getCenter(new T.Vector3())).multiplyScalar(-(o.scale.x-1)*0);gp.add(o);}
@@ -2555,7 +2567,7 @@ function r3Build(def){
       const fx=12.9,fm=0x2a2d33;   // lentes oscuros de armazón delgado
       for(const dy of[2.2,-2.3]){const b=r3Box(.6,.6,5.6,fm,L,0,.2);b.position.set(fx,13.2+dy,z);head.add(b);}
       for(const s of[-1,1]){const b=r3Box(.6,5,.6,fm,L,0,.2);b.position.set(fx,13.2,z+s*2.7);head.add(b);}
-      const lens=new T.Mesh(new T.BoxGeometry(.25,4.2,5),new T.MeshBasicMaterial({color:0x2f3d44,transparent:true,opacity:.78}));lens.position.set(fx+.1,13.1,z);head.add(lens);
+      const lens=new T.Mesh(new T.BoxGeometry(.25,4.2,5),r3ImpM(new T.MeshBasicMaterial({color:0x2f3d44,transparent:true,opacity:.78})));lens.position.set(fx+.1,13.1,z);head.add(lens);
       const tmp=r3Box(11.5,.6,.6,fm,L,0,.2);tmp.position.set(6.8,14.6,z>0?7.9:-7.9);tmp.rotation.y=z>0?-.36:.36;head.add(tmp);}
     const bridge=r3Box(.6,.6,2.6,0x2a2d33,L,0,.2);bridge.position.set(12.9,14.2,0);head.add(bridge);
     const nose=r3Part(r3NoseGeo(4,4.6,4.4),C.skin,L,.4);nose.position.set(12.1,10.4,0);nose.rotation.z=.08;head.add(nose);
@@ -2573,7 +2585,7 @@ function r3Build(def){
       const fz=z,fx=12.9,fm=0x111114;
       for(const [w,h,dy,dz] of [[.7,.8,2.1,0],[.7,.8,-2.1,0]]){const b=r3Box(w,h,5.4,fm,L,0,.2);b.position.set(fx,13.2+dy,fz);head.add(b);}
       for(const s of[-1,1]){const b=r3Box(.7,4.9,.8,fm,L,0,.2);b.position.set(fx,13.2,fz+s*2.6);head.add(b);}
-      const lens=new T.Mesh(new T.BoxGeometry(.2,3.6,4.6),new T.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.22}));lens.position.set(fx+.1,13.2,fz);head.add(lens);
+      const lens=new T.Mesh(new T.BoxGeometry(.2,3.6,4.6),r3ImpM(new T.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.22})));lens.position.set(fx+.1,13.2,fz);head.add(lens);
       const tmp=r3Box(11.5,.7,.7,fm,L,0,.2);tmp.position.set(6.8,14.3,z>0?7.9:-7.9);tmp.rotation.y=z>0?-.36:.36;head.add(tmp);}           // patitas
     const bridge=r3Box(.7,.7,2.6,0x111114,L,0,.2);bridge.position.set(12.9,14,0);head.add(bridge);
     const nose=r3Part(r3NoseGeo(4.4,4.8,4.6),C.skin,L,.4);nose.position.set(12.1,10.4,0);nose.rotation.z=.08;head.add(nose);
@@ -2742,7 +2754,7 @@ function r3Build(def){
       g.fillStyle='rgba(150,156,168,.55)';g.fillRect(0,30,64,3);g.fillRect(30,0,3,64);g.fillStyle='rgba(120,126,140,.35)';g.fillRect(0,8,64,1);g.fillRect(8,0,1,64);g.fillRect(0,52,64,1);g.fillRect(52,0,1,64);
       const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(3,3);R3.plaid=tx;}
     const pc=new T.Color(C.pants);for(const m of L){const c=m.color;if(Math.abs(c.r-pc.r)+Math.abs(c.g-pc.g)+Math.abs(c.b-pc.b)<.01){m.map=R3.plaid;m.color.setHex(0xffffff);m.needsUpdate=true;}}}
-  let brG=null;if(isHum&&!def.shadow){brG=new T.Group();head.add(brG);const mk=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});   // moretones y raspones que salen conforme pierde vida
+  let brG=null;if(isHum&&!def.shadow){brG=new T.Group();head.add(brG);const mk=(c,o)=>r3ImpM(new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));   // moretones y raspones que salen conforme pierde vida
     const cheek=new T.Mesh(new T.SphereGeometry(3.4,10,8),mk(0x6a2a5a,.55));cheek.scale.set(.25,1,1.25);cheek.position.set(11.6,9.4,6.8);brG.add(cheek);
     const eye=new T.Mesh(new T.SphereGeometry(2.9,10,8),mk(0x3a1238,.6));eye.scale.set(.22,.75,1.05);eye.position.set(12.6,12.6,4.9);brG.add(eye);
     const lip=new T.Mesh(new T.BoxGeometry(.6,1.1,2.2),mk(0xb8141e,.9));lip.position.set(12.6,6.2,2.2);brG.add(lip);
@@ -2981,8 +2993,12 @@ function aimPose(f,m,P){if(!f.aimD||f.aimY==null)return;const ws=windows(m),w0=w
 function movePose(f,m){const P=movePose0(f,m);if(!P||m.emb||m.drunk||m.monkey||m.daimonSeq||m.angelSeq||m.angelRun||m.sillaSeq||m.pelosSeq||m.ricSeq||m.ricRun)return P;aimPose(f,m,P);
   if(!m.special&&!m.super&&!m.grab&&!m.prov&&!m.taunt&&!m.airMove&&f.ground){const ws=windows(m);if(ws.length&&ws[0].box){const a=ws[0],z=ws[ws.length-1],t=f.mf,E=m.str==='H'?1:m.str==='M'?.75:.5,   // giro de cadera y hombros: el golpe sale del cuerpo
       k=(t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/10))*E;
-      if(k>0){if(f.aimK==='K'||/kick|teep|knee|spin|sweep/.test((MOVE3[m.id]||[])[1]||m.pose||'')){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P.hy=(P.hy||0)+(s==='N'?.2:.1)*k;P.sy=(P.sy||0)+(s==='N'?.14:.06)*k;P.sp=(P.sp||0)-.06*k;}
-        else{const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,rear=eN>eF;P.sy=(P.sy||0)+(rear?.22:-.12)*k;P.hy=(P.hy||0)+(rear?.14:-.06)*k;P.sp=(P.sp||0)-.12*k;}}}}
+      // cadena cinética: la cadera arranca primero (llega al 60% del arranque), los hombros van detrás y la alcanzan justo al impacto con un poco de sobre-giro en los fuertes; en los fuertes el hombro carga hacia atrás antes de soltar
+      const S0=Math.max(1,a.s),hv=m.str==='H',kH=(t<a.s?ease(t/(S0*.6)):t<=z.e?1:Math.max(0,1-(t-z.e)/13))*E,
+        kS=(t<a.s?ease((t-S0*.3)/(S0*.7)):t<=z.e?1+(hv?.16:.07)*Math.sin(Math.PI*Math.min(1,(t-a.s+1)/Math.max(2,z.e-a.s+2))):Math.max(0,1-(t-z.e)/9))*E,
+        wd=hv&&t<a.s?Math.sin(Math.PI*Math.min(1,t/(S0*.55)))*E:0;
+      if(k>0){if(f.aimK==='K'||/kick|teep|knee|spin|sweep/.test((MOVE3[m.id]||[])[1]||m.pose||'')){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P.hy=(P.hy||0)+(s==='N'?.24:.12)*kH;P.sy=(P.sy||0)+(s==='N'?.14:.06)*kS-(s==='N'?.06:.03)*wd;P.sp=(P.sp||0)-.06*kS;}
+        else{const eF=(P.aFu||0)-(P.aFf||0)*.5,eN=(P.aNu||0)-(P.aNf||0)*.5,rear=eN>eF;P.sy=(P.sy||0)+(rear?.24:-.13)*kS-(rear?.1:-.05)*wd;P.hy=(P.hy||0)+(rear?.17:-.07)*kH;P.sp=(P.sp||0)-.12*kS+(hv?.03:0)*wd;}}}}
   if(m.bigKick){const ws=windows(m),a=ws[0],z=ws[ws.length-1],t=f.mf,k=t<a.s?ease(t/Math.max(1,a.s)):t<=z.e?1:Math.max(0,1-(t-z.e)/8);if(k>0){const s=(P.lFt||0)>=(P.lNt||0)?'F':'N';P['l'+s+'s']=(P['l'+s+'s']||0)*(1-.6*k);P['l'+s+'t']=(P['l'+s+'t']||0)+.15*k;P.sy=(P.sy||0)+.25*k;}}   // patada fuerte: pierna bien estirada y cadera metida
   const c=(k,a,b)=>{if(typeof P[k]==='number')P[k]=Math.max(a,Math.min(b,P[k]));};
   c('sy',-1.15,1.15);c('hy',-.75,.75);c('sp',-.95,.5);c('hd',-.5,.6);for(const s of['F','N']){c('a'+s+'u',-.9,2.7);c('a'+s+'f',0,2.8);c('a'+s+'x',-1.1,1.6);}return P;}
@@ -3344,7 +3360,8 @@ function draw3D(f){
   if(M.brows)r3Face(f,M);
   const fl=f.flash>0?.38:0;for(const m of M.mats){if(f.redT>0)m.emissive.setRGB(.55+.2*f.redT/10,.03,.05);else m.emissive.setScalar(fl);}
   for(const mm of R3.models.values())mm.root.visible=(mm===M);
-  R3.gl.render(R3.scene,R3.cam);
+  r3Impact(f,M);
+  R3.gl.render(R3.scene,R3.cam);if(R3IMP.D.value){R3IMP.D.value.w=0;R3IMP.W.value.x=0;}   // la onda sólo para este peleador
   r3Shadow(f,M);
   strikeTrail(f,M);
   ctx.save();ctx.translate(f.x,f.y);if(f.facing<0)ctx.scale(-1,1);
@@ -3352,6 +3369,20 @@ function draw3D(f){
   r3Rim(f,R3.gl.domElement);ctx.drawImage(R3.gl.domElement,-R3.ax,-R3.ay,R3.CW,R3.CH);ctx.restore();r3FloorRefl(f,R3.gl.domElement);
   r3TrailCap(f);
 }
+// onda de impacto: dónde pegó (cara/mejilla, pecho-panza o muslo), hacia dónde empuja (de frente hacia la espalda) y cuánto; la carne tiembla rápido y se apaga, la panza de Jesús y Benja más floja
+const IMPK={inge:1.35,benja:1.2,murillo:1.05,luis:1.1,angel:.8,fel:.75,samuel:.8};
+function r3Impact(f,M){const U=R3IMP;if(!U.P.value)return;const t=f.flT==null?99:f.flT;
+  if(!f.flA||t>=30||f.def.static||Q()<1){U.D.value.w=0;U.W.value.x=0;return;}
+  const T=R3.T,v=R3.iv||(R3.iv=new T.Vector3()),d=R3.id||(R3.id=new T.Vector3()),mi=R3.cam.matrixWorldInverse,lv=f.hitLv||'mid',sc=M.root.scale.x||1,
+    fk=Math.min(1.7,Math.max(.4,Math.min(1.5,f.flA.k||1))*(IMPK[f.def.look]||1)),sd=f.flA.s||1;
+  let R,dent,wav,om,kw;
+  if(lv==='high'){v.set(7.5,9.5,3.5*sd);M.head.localToWorld(v);R=8.5;dent=2.4;wav=.8;om=1.05;kw=.7;}             // mejilla: hunde y vibra rápido
+  else if(lv==='low'){v.set(6,-4,0);M.leg.f.sh.localToWorld(v);R=10;dent=2.8;wav=.9;om=.85;kw=.5;}                    // arriba de la rodilla
+  else{v.set(14,15,2*sd);M.spine.localToWorld(v);R=16;dent=4.6;wav=1.5;om=.72;kw=.36;}                                // pecho/panza: la ropa y la carne ondulan
+  v.applyMatrix4(mi);d.setFromMatrixColumn(M.root.matrixWorld,0).normalize().negate().transformDirection(mi);
+  const e=Math.exp(-t/6.5),grow=1-Math.exp(-(t+1)/1.3);
+  U.P.value.set(v.x,v.y,v.z,R*sc);U.D.value.set(d.x,d.y,d.z,dent*fk*sc*e*grow*Math.max(0,Math.cos(t*.22)));
+  U.W.value.set(wav*fk*sc*Math.exp(-t/8),t*om,kw/sc,0);}
 // sombra en el piso que sigue al cuerpo: mancha suave entre los pies y la cadera (se estira al caer o patear) + contacto oscuro bajo cada pie apoyado
 function r3Shadow(f,M){const v=new R3.T.Vector3(),c=R3.cam,P=M.probes,pt=[];
   const wy0=M.root.position.y;for(const i of[0,1,2,3,8,10,11,12]){const q=P[i];if(!q)continue;q.getWorldPosition(v);const wy=v.y;const g=v.clone();g.y=0;g.project(c);v.project(c);const sy=f.y+(1-v.y)/2*R3.CH-R3.ay,gsy=GY+(1-g.y)/2*R3.CH-R3.ay;   // gsy: el punto del PISO bajo esa parte del cuerpo (aunque vaya en el aire)
@@ -5598,6 +5629,7 @@ try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
 </html>
+</body></html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
