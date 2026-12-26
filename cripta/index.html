@@ -51,6 +51,16 @@
   body.touch #scr-main p{font-size:11px;margin:4px 0}body.touch .col{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}body.touch .col .big{padding:9px 6px;font-size:12px}body.touch .col .big:first-child{grid-column:span 2}
   @media (orientation:portrait){body.touch #tbtns{transform:scale(.86);transform-origin:right bottom}body.touch #joy{width:120px;height:120px}body.touch #joy i{left:33px;top:33px}
     body.touch .scr.side{top:auto;height:62vh}body.touch #scr-create.side{left:8px;width:auto;height:54vh}body.touch #scr-main{top:auto;bottom:12px;transform:translateX(50%)}}
+  /* --- teléfono: menús y tarjetas compactas, sin encimarse --- */
+  body.touch #hud{flex-direction:row;flex-wrap:nowrap;gap:6px;left:calc(8px + env(safe-area-inset-left));right:auto;top:calc(44px + env(safe-area-inset-top));max-width:calc(100vw - 16px)}
+  body.touch #hud .card{width:min(210px,44vw);padding:3px 6px 3px 3px;gap:5px;border-radius:10px}body.touch #hud .card>div:nth-child(2){min-width:0;flex:1}
+  body.touch #hud .stk{transform:scale(.7);transform-origin:left center;margin:0}body.touch #hud .hpb{height:6px}body.touch #hud .stb,body.touch #hud .gdb{height:3px;width:100%}body.touch #hud .stb span,body.touch #hud .gdb span{display:none}
+  body.touch #hud .spb{height:4px}body.touch #hud .pct{font-size:15px;min-width:40px}body.touch #hud .face{width:24px;height:24px;font-size:9px}body.touch #hud .sts .fx{font-size:10px;padding:0 2px}body.touch #hud .sts .fx small{font-size:7px}body.touch #hud .pasv{display:none}
+  body.touch .wvline{font-size:9px;gap:4px}
+  @media (orientation:portrait){body.touch:not(.inmenu) #title{display:none}body.touch #hud{top:calc(48px + env(safe-area-inset-top))}body.touch #hud .card{width:calc(50vw - 12px)}
+    body.touch #scr-main{left:8px;right:8px;width:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;max-height:60vh}}
+  @media (orientation:landscape) and (max-height:500px){body.touch #hud{left:calc(170px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top))}body.touch #tools{top:auto;bottom:auto}body.touch #title{max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}body.touch #title h1{font-size:11px}
+    body.touch #tools{top:calc(52px + env(safe-area-inset-top))}body.touch .scr.side{top:6px;bottom:6px}body.touch #scr-main{max-height:calc(100vh - 12px)}}
   #rotHint{display:none}
   #menu{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}#menu.show{display:block}
   .scr{display:none;pointer-events:auto}.scr.show{display:block}
@@ -2642,7 +2652,7 @@ const BODY_BASE={ricardo:{look:'ricardo',body:{h:1.01,w:1.06},jump:-16,health:16
 const preset=(name,body,cls,over)=>({name,body,cls,stats:{vit:0,fue:0,def:0,agi:0,esp:0},ench:'ninguno',pas:['regenHP','regenSP','defensa'],emote:'saludo',disc:({novato:'estilista',asesino:'libre',caballero:'peekaboo',mago:'estilista',monje:'taekwondo',arquero:'callejero',sabio:'karate'})[cls],hgt:1,bld:1,gLean:0,gHand:0,gWide:0,color:CAT.cls[cls].color,hairColor:'#17120f',hair:body==='fem'?'largo':'corto',...CAT.cls[cls].kit,...over});
 const PRESETS={
   murillo:preset('Gladiador','murillo','caballero',{color:'#a8302a',torso:'gladiador',head:'diadema',back:'ninguno',arm:'guanteletes',weapon:'martillo',sp:'punoTrueno',pw:'rugidoBronce',cu:'pocion'}),
-  fel:preset('Fel','fel','asesino',{}),
+  fel:preset('Sombra','fel','asesino',{}),
   mago:preset('Hechicera azul','fem','mago',{torso:'vestidoHechicera',legs:'falda',hair:'trenza',hairColor:'#d8b060'}),
   monje:preset('Monje errante','angel','monje',{}),
   explorador:preset('Explorador','garnacho','asesino',{color:'#d8892a',torso:'explorador',head:'ninguno',face:'parche',back:'morral',neck:'bufanda',weapon:'lanza',hairColor:'#a8401e'}),
@@ -2809,7 +2819,7 @@ function setCount(ch,S){let n=0;for(const k in S.pieces)if(ch[k]===S.pieces[k])n
 function activeSets(ch){const out=[];for(const id in SETS){const S=SETS[id],n=setCount(ch,S);if(n>=2)out.push({id,S,n,b:S.b.filter(b=>n>=b[0])})}return out}
 function itemSets(cat,id){const r=[];for(const k in SETS)if(SETS[k].pieces[cat]===id)r.push(k);return r}
 // stats que se mejoran con puntos
-const STATS={vit:{n:'Vitalidad',em:'❤',d:'+8 de vida, +5 de resistencia y más regeneración natural por punto'},fue:{n:'Fuerza',em:'💪',d:'+3% de daño por punto'},def:{n:'Defensa',em:'🛡',d:'-2.5% de daño recibido y +6 de guardia por punto'},
+const STATS={vit:{n:'Vitalidad',em:'❤',d:'+8 de vida, +7 de resistencia, más regeneración natural y recuperas resistencia más rápido'},fue:{n:'Fuerza',em:'💪',d:'+3% de daño por punto'},def:{n:'Defensa',em:'🛡',d:'-2.5% de daño recibido, +6 de guardia y +3 de resistencia por punto'},
   agi:{n:'Agilidad',em:'💨',d:'+2% de velocidad y +1% de esquivar por punto'},esp:{n:'Espíritu',em:'✨',d:'+4% de poder de habilidades, +2.5% de ataque mágico con báculo o cetro y +0.4 SP/s por punto'}};
 const STAT_MAX=20;
 const statSpent=c=>Object.values(c.stats||{}).reduce((a,b)=>a+b,0);
@@ -2846,7 +2856,7 @@ function rpgSpec(ch,C){const SP=statParts(ch),st=SP.tot,sets=activeSets(ch);let 
   for(const e in res)res[e]=Math.min(.8,res[e]);
   const en=CAT.ench[ch.ench||'ninguno'];C.elem=(en&&en.el)||extra.elem||WEAPON_ELEM[ch.weapon]||'aturdir';
   const shieldG=(ch.weapon==='espadaEscudo'?40:0)+(ch.arm==='escudoBrazo'?25:0)+(ch.weapon==='lanza'||ch.weapon==='baston'?10:0);
-  Object.assign(C,{critC:Math.min(.3,.05+(st.agi||0)*.004+(st.fue||0)*.002),vitT:st.vit||0,staMax:Math.round(100+(st.vit||0)*5+(st.esp||0)*2),grdMax:Math.round(100+(st.def||0)*6+shieldG+sets.reduce((s,A)=>s+(A.id==='caballero'||A.id==='paladin'?A.n*6:0),0)),maxHP:Math.round(hp),res,dodge:Math.min(.35,dodge),sets:sets.map(a=>a.id+':'+a.n),rx:extra});return C}
+  Object.assign(C,{critC:Math.min(.3,.05+(st.agi||0)*.004+(st.fue||0)*.002),vitT:st.vit||0,staMax:Math.round((140+(st.vit||0)*7+(st.def||0)*3+(st.esp||0)*2+({caballero:40,monje:30,novato:10,pistolero:10,arquero:10}[ch.cls]||0)+({lucha:20,peekaboo:15,muaythai:15,callejero:10}[ch.disc]||0))*({murillo:1.1,samuel:1.1,benja:1.1,emmanuel:1.08,inge:1.05}[ch.body]||1)),grdMax:Math.round(100+(st.def||0)*6+shieldG+sets.reduce((s,A)=>s+(A.id==='caballero'||A.id==='paladin'?A.n*6:0),0)),maxHP:Math.round(hp),res,dodge:Math.min(.35,dodge),sets:sets.map(a=>a.id+':'+a.n),rx:extra});return C}
 const maxHP=p=>(p.C&&p.C.maxHP)||100;
 // ---------- estados alterados ----------
 function stApply(a,o,A){if(!a||!o||o.dead)return;const el=A.elem||(a.C&&a.C.elem);if(!el||A.thorn)return;const r=(o.C.res||{})[el]||0,k=1-r,S=o.st||(o.st={});
@@ -3341,16 +3351,16 @@ const BLUNT_W={punos:1,martillo:1,baston:1,escopeta:1};
 const staMax=p=>(p.C&&p.C.staMax)||100,grdMax=p=>(p.C&&p.C.grdMax)||100;
 // daño: los golpes contundentes gastan resistencia; los cortes, la sangre y la magia gastan vida
 function applyDmg(a,o,A){pracDmg(a,o,A.dmg);const el=A.elem||(a&&a.C&&a.C.elem);const blunt=A.blunt||(!A.elem&&a&&a.ch&&BLUNT_W[a.ch.weapon])||el==='aturdir';
-  if(blunt){o.sta=(o.sta??staMax(o))-A.dmg*1.15;o.pct+=A.dmg*.35}else{o.pct+=A.dmg;o.sta=(o.sta??staMax(o))-A.dmg*.3}
+  if(blunt){o.sta=(o.sta??staMax(o))-A.dmg*.75;o.pct+=A.dmg*.4}else{o.pct+=A.dmg;o.sta=(o.sta??staMax(o))-A.dmg*.2}
   o.hpFlash=.25}
 // la guardia absorbe daño hasta su barra; si el golpe la sobrepasa, se rompe y entra el resto
 function guardBreak(o,A){const blk=o.C.mods.block||0,gd=A.dmg*(1.1-blk*.6);o.grdCd=1.1;
   if((o.grd??grdMax(o))>=gd){o.grd=(o.grd??grdMax(o))-gd;return false}
   const rest=(gd-(o.grd||0))/(gd||1);o.grd=0;o.grdBroken=2.6;o.def=false;A.dmg*=Math.max(.25,rest);o.stun=Math.max(o.stun,.65);
   floatTxt(o,'¡GUARDIA ROTA!',0x9fd8ff,.8);shockwave(o.x,o.y+.05,o.z,0x9fd8ff,2.2);for(let i=0;i<10;i++)spark(o.x+(R()-.5)*.7,o.y+1+R()*.8,o.z+(R()-.5)*.7,0xcfe8ff,.6);shake(.15);hitStop=.12;return true}
-function duelTick(p,dt){const sm=staMax(p),gm=grdMax(p),hf=Math.max(0,1-p.pct/maxHP(p)),cap=sm*(.35+.65*hf);
+function duelTick(p,dt){const sm=staMax(p),gm=grdMax(p),hf=Math.max(0,1-p.pct/maxHP(p)),cap=sm*(.5+.5*hf);
   if(p.sta==null)p.sta=sm;if(p.grd==null)p.grd=gm;
-  if(p.sta>cap)p.sta=Math.max(cap,p.sta-6*dt);else if((p.noHit||0)>1.4&&!(p.gST>0)&&!(p.poseT>0))p.sta=Math.min(cap,p.sta+(5+(p.C.rx&&p.C.rx.spr||0)*.3)*dt);
+  if(p.sta>cap)p.sta=Math.max(cap,p.sta-6*dt);else if((p.noHit||0)>1.2&&!(p.gST>0))p.sta=Math.min(cap,p.sta+(8+(p.C.vitT||0)*.4+(p.C.rx&&p.C.rx.spr||0)*.3)*(p.poseT>0?.5:1)*dt);
   if(p.gST>0){p.gST-=dt;p.grd=Math.max(0,p.grd-(p.gDrain||30)*dt);p.grdCd=1.0;if(p.grd<=0||p.gST<=0){p.gST=0;p.grdCd=1.1}}
   else{p.grdCd=(p.grdCd||0)-dt;if(p.grdCd<=0&&!(p.grdBroken>0))p.grd=Math.min(gm,p.grd+32*dt)}
   if(p.grdBroken>0)p.grdBroken-=dt;if(p.hpFlash>0)p.hpFlash-=dt;if(p.throwCd>0)p.throwCd-=dt}
@@ -4170,10 +4180,10 @@ function equipped(cat,id,c=save.char){if(cat==='pas')return c.pas.includes(id);i
 // tabla de status: actual → con la pieza
 function statsRows(a,b){const A=specFrom(a),B=specFrom(b),pct=v=>Math.round(v*100);
   const spR=c=>5+(c.pas||[]).reduce((s,id)=>s+((CAT.pas[id]||{}).k==='regenSP'?CAT.pas[id].v:0),0),hpR=c=>(c.pas||[]).reduce((s,id)=>s+((CAT.pas[id]||{}).k==='regen'?CAT.pas[id].v:0),0)+B.mods.regen*0;
-  const rows=[['Vida máx',A.maxHP,B.maxHP,0],['Esquivar',A.dodge,B.dodge,'%b'],['Velocidad',A.speed,B.speed,1],['Daño',A.atk.dmg,B.atk.dmg,1],['Empuje',A.atk.kb,B.atk.kb,2],['Alcance',A.atk.range,B.atk.range,2],['Defensa',2-A.mods.take,2-B.mods.take,'%'],
+  const rows=[['Vida máx',A.maxHP,B.maxHP,0],['Resistencia',A.staMax||100,B.staMax||100,0],['Esquivar',A.dodge,B.dodge,'%b'],['Velocidad',A.speed,B.speed,1],['Daño',A.atk.dmg,B.atk.dmg,1],['Empuje',A.atk.kb,B.atk.kb,2],['Alcance',A.atk.range,B.atk.range,2],['Defensa',2-A.mods.take,2-B.mods.take,'%'],
     ['Peso',A.weight,B.weight,2],['Poder',A.mods.pwr,B.mods.pwr,'%'],['Recarga',2-A.mods.cdr,2-B.mods.cdr,'%'],['Bloqueo',A.mods.block,B.mods.block,'%b'],['SP por s',spR(a),spR(b),1],['Regenera %/s',hpR(a)+A.mods.regen,hpR(b)+B.mods.regen,1]];
   return rows.map(([n,x,y,f])=>{const fm=v=>f==='%'?pct(v)+'%':f==='%b'?pct(v)+'%':v.toFixed(f);const d=y-x,cl=Math.abs(d)<1e-6?'':d>0?' up':' dn';
-    const w=n==='Peso'?'':Math.max(4,Math.min(100,n==='Vida máx'?y/3:n==='Esquivar'?y*200:(f==='%'||f==='%b'?y*60:n==='Velocidad'?y*14:n==='Daño'?y*7:n==='SP por s'?y*5:n==='Regenera %/s'?y*25:y*45)));
+    const w=n==='Peso'?'':Math.max(4,Math.min(100,n==='Vida máx'||n==='Resistencia'?y/3:n==='Esquivar'?y*200:(f==='%'||f==='%b'?y*60:n==='Velocidad'?y*14:n==='Daño'?y*7:n==='SP por s'?y*5:n==='Regenera %/s'?y*25:y*45)));
     return '<div class="srow'+cl+'"><small>'+n+'</small><span class="sbar"><i style="width:'+w+'%"></i></span><b>'+fm(y)+(cl?'<em>'+(d>0?'▲':'▼')+'</em>':'')+'</b></div>'}).join('')}
 function infoHTML(compact){const sel=CREATE.sel,c=save.char;let h='';if(compact&&!sel)return '';
   if(!sel){h='<div class="ihd"><b>'+(c.name||'Peleador')+'</b><span>'+CAT.cls[c.cls].n+' · '+(DISC[c.disc]||{}).n+'</span></div><p class="mut">Toca una pieza, habilidad o dopa para probarla y ver cómo cambian tus status.</p>'}
@@ -4257,7 +4267,7 @@ function renderCreate(){const c=save.char,el_=document.getElementById('createBod
     h+='<h4>Mejora tus stats</h4><p class="mut tip">Cada punto cuesta más que el anterior. Siguiente punto: <b>'+cost+' pts</b> · tienes '+save.pts+' pts.</p>';
     const SPp=statParts(c);h+='<p class="mut tip">Tu profesión y disciplina te dan un bonus base; el equipo de la tienda compensa lo que te falte.</p>';h+=Object.keys(STATS).map(k=>'<div class="strow"><span class="se">'+STATS[k].em+'</span><div><b>'+STATS[k].n+' <em>'+SPp.tot[k]+'</em></b><small class="stsrc">comprados '+st[k]+'/'+STAT_MAX+(SPp.base[k]?' · base +'+SPp.base[k]:'')+(SPp.it[k]?' · equipo '+(SPp.it[k]>0?'+':'')+SPp.it[k]:'')+'</small><small>'+STATS[k].d+'</small><span class="sbar"><i style="width:'+(st[k]/STAT_MAX*100)+'%"></i></span></div><button class="stp" data-k="'+k+'"'+(st[k]>=STAT_MAX||save.pts<cost?' disabled':'')+'>+</button></div>').join('');
     h+='<div class="row2"><button id="stReset" class="pt">Reiniciar stats (te regresa los puntos)</button></div>';
-    h+='<h4>Tu personaje</h4><p class="mut">❤ Vida máxima <b>'+C0.maxHP+'</b> · esquivar '+Math.round(C0.dodge*100)+'% · daño '+ELEM[C0.elem].em+' '+ELEM[C0.elem].n+'</p>';
+    h+='<h4>Tu personaje</h4><p class="mut">❤ Vida máxima <b>'+C0.maxHP+'</b> · 💛 resistencia <b>'+C0.staMax+'</b> · 🛡 guardia <b>'+C0.grdMax+'</b> · esquivar '+Math.round(C0.dodge*100)+'% · daño '+ELEM[C0.elem].em+' '+ELEM[C0.elem].n+'</p>';
     const rs=Object.keys(C0.res).filter(e=>C0.res[e]>0);h+='<p class="mut">Resistencias: '+(rs.length?rs.map(e=>ELEM[e].em+' '+Math.round(C0.res[e]*100)+'%').join(' · '):'ninguna (consíguelas con armaduras y accesorios)')+'</p>';
     const AS=activeSets(c);h+='<h4>Conjuntos de equipo</h4>'+Object.keys(SETS).map(id=>{const S=SETS[id],n=setCount(c,S),tot=Object.keys(S.pieces).length;return '<div class="setrow'+(n>=2?' on':'')+'"><b>'+S.em+' '+S.n+' <em>'+n+'/'+tot+'</em></b>'+S.b.map(b=>'<small class="'+(n>=b[0]?'ok':'')+'">'+b[0]+' piezas: '+b[1]+'</small>').join('')+'</div>'}).join('');
     el_.innerHTML=h;wireCreate(el_);const ci=document.getElementById('cInfo');if(ci){ci.innerHTML=infoHTML();wireInfo(ci)}
