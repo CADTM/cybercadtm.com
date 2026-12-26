@@ -53,6 +53,17 @@
     body.touch .scr.side{top:auto;height:62vh}body.touch #scr-create.side{left:8px;width:auto;height:54vh}body.touch #scr-main{top:auto;bottom:12px;transform:translateX(50%)}}
   /* --- teléfono: menús y tarjetas compactas, sin encimarse --- */
   #hud .tn{display:none}
+  #pracSk{position:fixed;left:10px;top:84px;z-index:8;width:290px;font:600 12px Inter;color:#e8eef6}
+  #pracSk .ps-tg{background:rgba(20,24,34,.85);border:1px solid rgba(255,210,122,.6);color:#ffd27a;border-radius:10px;padding:6px 10px;font:800 12px Inter;cursor:pointer}
+  #pracSk .ps-in{margin-top:6px;background:rgba(14,18,28,.88);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;backdrop-filter:blur(6px)}
+  #pracSk .ps-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px}#pracSk .ps-row span{opacity:.7;margin-right:2px}
+  #pracSk button.ps-tab,#pracSk button.ps-s{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#e8eef6;border-radius:8px;padding:4px 7px;font:700 11px Inter;cursor:pointer}
+  #pracSk button.ps-s{min-width:24px;padding:3px 4px}#pracSk button.on{border-color:#ffd27a;background:rgba(255,210,122,.2)}
+  #pracSk .ps-cls{width:100%;margin-bottom:6px;background:#1a2030;color:#e8eef6;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:4px}
+  #pracSk .ps-list{max-height:max(150px,calc(100vh - 470px));overflow:auto;display:grid;gap:4px}
+  #pracSk .ps-it{display:flex;gap:8px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#e8eef6;border-radius:9px;padding:5px 7px;cursor:pointer}
+  #pracSk .ps-it b{font-size:18px;width:24px;text-align:center}#pracSk .ps-it span{display:flex;flex-direction:column;font:700 12px Inter}#pracSk .ps-it i{font-style:normal;color:#9fd0ff;font-size:10px}#pracSk .ps-it small{opacity:.6;font-weight:600;font-size:10px}
+  body.touch #pracSk{top:48px;width:230px}body.touch #pracSk .ps-list{max-height:34vh}body.touch #pracSk .ps-in{padding:6px}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}
   #castUI .cbar i{display:block;height:6px;margin-top:2px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(160,200,255,.6);overflow:hidden}
@@ -4217,13 +4228,13 @@ function fxIconTick(dt){cageTick(dt);for(const p of players){const F=p.fxOn;if(F
     if(p.icoS&&p.icoS.visible){const top=(p.wrap?p.wrap.scale.y/MSCALE:1);p.icoS.position.set(p.x,p.y+3.0*top,p.z)}}}
 
 // ===================== SALA DE PRUEBAS: prueba cualquier peleador contra un muñeco =====================
-const PRAC={on:false,who:'mine',dummy:'quieto',sp:true,cd:true,total:0,last:0,hits:0,log:[],max:0};
+const PRAC={on:false,who:'mine',dummy:'quieto',sp:true,cd:true,all:true,slot:0,tab:'sp',cls:'*',open:true,total:0,last:0,hits:0,log:[],max:0};
 function renderPractice(){const el_=document.getElementById('pracBody');const opts=[['mine','⭐ Tu peleador · '+save.char.name]].concat(Object.keys(PRESETS).map(k=>[k,PRESETS[k].name+' · '+(CAT.cls[PRESETS[k].cls]||{n:''}).n+' · '+(CAT.weapon[PRESETS[k].weapon]||{n:''}).n]));
   const tog=(k,on,lbl)=>'<button class="pt pr-t'+(on?' on':'')+'" data-k="'+k+'">'+lbl+'</button>';
   el_.innerHTML='<p class="mut tip">Entra a una arena tranquila con un muñeco de práctica que no se muere. Prueba combos, habilidades, armas y estilos sin perder nada.</p>'+
     '<h4>¿Con quién quieres probar?</h4><div class="prlist">'+opts.map(([k,n])=>'<button class="pt pr-who'+(PRAC.who===k?' on':'')+'" data-k="'+k+'">'+n+'</button>').join('')+'</div>'+
     '<h4>El muñeco</h4><div class="lkrow">'+[['quieto','🧍 Quieto'],['guardia','🛡 Se cubre'],['esquiva','💨 Se mueve'],['pelea','🥊 Pelea']].map(([k,n])=>'<button class="pt pr-d'+(PRAC.dummy===k?' on':'')+'" data-k="'+k+'">'+n+'</button>').join('')+'</div>'+
-    '<h4>Ayudas</h4><div class="lkrow">'+tog('sp',PRAC.sp,'🔷 SP infinito')+tog('cd',PRAC.cd,'⏱ Sin recarga')+'</div>'+
+    '<h4>Ayudas</h4><div class="lkrow">'+tog('sp',PRAC.sp,'🔷 SP infinito')+tog('cd',PRAC.cd,'⏱ Sin recarga')+tog('all',PRAC.all,'📚 Todas las habilidades')+'</div>'+
     '<div class="row"><button class="big" id="prGo">▶ Entrar a la sala</button><button data-go="main">Volver</button></div>';
   el_.querySelectorAll('.pr-who').forEach(b=>b.onclick=()=>{PRAC.who=b.dataset.k;renderPractice()});el_.querySelectorAll('.pr-d').forEach(b=>b.onclick=()=>{PRAC.dummy=b.dataset.k;renderPractice()});
   el_.querySelectorAll('.pr-t').forEach(b=>b.onclick=()=>{PRAC[b.dataset.k]=!PRAC[b.dataset.k];renderPractice()});el_.querySelector('#prGo').onclick=startPractice;
@@ -4232,13 +4243,30 @@ function startPractice(){game.online=false;game.waves=false;clearMatch();selectM
   const ch=PRAC.who==='mine'?save.char:{...PRESETS[PRAC.who]};
   const dum={...PRESETS[Object.keys(PRESETS)[1]],name:'Muñeco',cls:'novato',weapon:'punos',color:'#8a8a8a'};
   players=[makePlayer(0,ch,false),makePlayer(1,dum,PRAC.dummy!=='quieto')];const d=players[1];d.dummy=true;d.C={...d.C,maxHP:9999,name:'Muñeco de práctica'};d.lb.material.map=labelTex('🎯 Muñeco de práctica','#c8c8c8');d.lb.material.needsUpdate=true;
-  for(const p of players)p.stocks=3;game.winner=null;game.state='play';game.matchSec=0;showScreen(null);document.getElementById('over').classList.remove('show');document.body.classList.remove('inmenu');buildHud();flash('SALA DE PRUEBAS');pracHud()}
+  for(const p of players)p.stocks=3;game.winner=null;game.state='play';game.matchSec=0;showScreen(null);document.getElementById('over').classList.remove('show');document.body.classList.remove('inmenu');buildHud();flash('SALA DE PRUEBAS');pracHud();pracSkills()}
+// en la sala de pruebas: todas las habilidades del juego, sin comprarlas; tocas una y queda en la casilla elegida de tu barra
+const pracBox=(()=>{const d=document.createElement('div');d.id='pracSk';d.style.display='none';document.body.appendChild(d);return d})();
+let pracFirst=true;function pracSkills(){const me=players[0];if(pracFirst){pracFirst=false;if(document.body.classList.contains('touch'))PRAC.open=false}if(!game.practice||!PRAC.all||!me){pracBox.style.display='none';return}pracBox.style.display='block';
+  if(!Array.isArray(me.C.kit))me.C.kit=[];while(me.C.kit.length<KIT_MAX)me.C.kit.push(null);
+  const tabs=[['sp','⚡ Especiales'],['pw','💥 Poderes'],['dp','✨ Dopas']],cls=[['*','Todas']].concat(Object.keys(CAT.cls).map(k=>[k,CAT.cls[k].n])).concat([['-','Sin profesión']]);
+  const L=Object.keys(CAT[PRAC.tab]).filter(id=>{const it=CAT[PRAC.tab][id];if(!it||it.hidden||typeof it!=='object'||!it.n)return false;return PRAC.cls==='*'||(PRAC.cls==='-'?!it.cls:it.cls===PRAC.cls)});
+  const inK=e=>me.C.kit.indexOf(e);
+  pracBox.innerHTML='<button class="ps-tg">📚 Habilidades '+(PRAC.open?'▾':'▸')+'</button>'+(PRAC.open?'<div class="ps-in"><div class="ps-row">'+tabs.map(([k,n])=>'<button class="ps-tab'+(PRAC.tab===k?' on':'')+'" data-k="'+k+'">'+n+'</button>').join('')+'</div>'+
+    '<select class="ps-cls">'+cls.map(([k,n])=>'<option value="'+k+'"'+(PRAC.cls===k?' selected':'')+'>'+n+'</option>').join('')+'</select>'+
+    '<div class="ps-row ps-sl"><span>Poner en:</span>'+me.C.kit.map((e,i)=>'<button class="ps-s'+(PRAC.slot===i?' on':'')+'" data-i="'+i+'" title="'+(e?CAT[kitCat(e)][kitId(e)].n:'vacía')+'">'+(e?(CAT[kitCat(e)][kitId(e)].em||CAT[kitCat(e)][kitId(e)].ico):i+1)+'</button>').join('')+'</div>'+
+    '<div class="ps-list">'+L.map(id=>{const it=CAT[PRAC.tab][id],e=PRAC.tab+':'+id,k=inK(e);return '<button class="ps-it'+(k>=0?' on':'')+'" data-e="'+e+'" title="'+(it.d||'').replace(/"/g,'')+'"><b>'+(it.em||it.ico||'✦')+'</b><span>'+it.n+(it.cast?' <i>'+(it.cast.int?'✦':'🔒')+it.cast.t+'s</i>':'')+(k>=0?' <i>['+(k+1)+']</i>':'')+'<small>'+(it.cls&&CAT.cls[it.cls]?CAT.cls[it.cls].n:'Todos')+'</small></span></button>'}).join('')+'</div></div>':'');
+  pracBox.querySelector('.ps-tg').onclick=()=>{PRAC.open=!PRAC.open;pracSkills()};if(!PRAC.open)return;
+  pracBox.querySelectorAll('.ps-tab').forEach(b=>b.onclick=()=>{PRAC.tab=b.dataset.k;pracSkills()});pracBox.querySelector('.ps-cls').onchange=e=>{PRAC.cls=e.target.value;pracSkills()};
+  pracBox.querySelectorAll('.ps-s').forEach(b=>b.onclick=()=>{PRAC.slot=+b.dataset.i;pracSkills()});
+  pracBox.querySelectorAll('.ps-it').forEach(b=>b.onclick=()=>{const e=b.dataset.e,old=inK(e);if(old>=0)me.C.kit[old]=null;me.C.kit[PRAC.slot]=e;(me.kcd||(me.kcd=[]))[PRAC.slot]=0;
+    me.kpage=Math.floor(PRAC.slot/KIT_VIS);const it=CAT[kitCat(e)][kitId(e)];floatTxt(me,(it.em||it.ico||'')+' '+it.n+' → '+(PRAC.slot+1),0xffd27a,.8);PRAC.slot=(PRAC.slot+1)%KIT_MAX;buildBar(me);pracSkills()});
+  pracBox.querySelectorAll('button,select').forEach(x=>x.addEventListener('pointerdown',ev=>ev.stopPropagation()))}
 // el muñeco: quieto, se cubre, se mueve o pelea en serio
 function dummyInput(p,base){const m=PRAC.dummy;if(m==='quieto')return NOIN;p.dT=(p.dT||0)-1/60;
   if(m==='guardia'){if(p.dT<=0){p.dT=1.6;p.dTog=!p.dTog}return {...NOIN,def:!!p.dTog&&!(p.gST>0)}}
   if(m==='esquiva'){if(p.dT<=0){p.dT=.9+R()*.8;p.dSx=(R()-.5)*2;p.dSy=(R()-.5)*2}return {...NOIN,sx:p.dSx||0,sy:p.dSy||0,jump:R()<.01}}
   return base}
-function pracTick(dt){if(!game.practice||game.state!=='play')return;const me=players[0],d=players[1];if(!me||!d)return;
+function pracTick(dt){if(!game.practice||game.state!=='play'){if(pracBox.style.display!=='none')pracBox.style.display='none';return}const me=players[0],d=players[1];if(!me||!d)return;
   if(PRAC.sp)me.spv=SP_MAX;if(PRAC.cd){me.spCd=me.pwCd=me.dpCd=me.cuCd=0;if(me.kcd)me.kcd.fill(0)}
   // el muñeco no muere: se recupera solo si no le pegas 2.5 s
   if((d.noHit||0)>2.5){d.pct=Math.max(0,d.pct-maxHP(d)*.5*dt);d.sta=staMax(d)}if(d.pct>maxHP(d)*.9)d.pct=maxHP(d)*.5;d.sta=Math.max(d.sta??0,staMax(d)*.3);
