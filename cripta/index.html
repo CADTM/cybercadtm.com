@@ -2464,6 +2464,9 @@ Object.assign(CAT.weapon,{
 Object.assign(CAT.torso,{gabardina:{n:'Gabardina de pistolero',cls:'pistolero',d:'Abrigo largo de cuero: recibes 5% menos daño.',r:'comun',free:1,mods:{take:.95}}});
 Object.assign(CAT.head,{sombreroVaquero:{n:'Sombrero vaquero',cls:'pistolero',d:'Ala ancha y copa abollada.',r:'comun',free:1,mods:{}}});
 CLS_DISC.pistolero='callejero';
+DISC.sombra={n:'Asesino de sombras',d:'Bajo y sigiloso: tajo en X, estocada doble, revés, giro y puñalada baja.',sty:'assa',
+   combo:[['jabW','jab',.75],['crossW','cross',.8],['spinW','spin'],['guard2','knee'],['chamber','lowkick'],['rhC','rh']],m:{speed:1.05,atkcd:.94},free:1,r:'comun',em:'🗡️'};
+ CLS_DISC.asesino='sombra';
 PRESETS.pistolero=preset('Pistolera','fem','pistolero',{hair:'cola',hairColor:'#a8401e',color:'#9a6a32'});
 // especiales nuevos
 Object.assign(CAT.sp,{
@@ -2630,7 +2633,7 @@ const save={pts:0,playSec:0,owned:{},chests:0,pending:0,rival:'murillo',map:'pla
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.char={...save.char,...(s.char||{})}}}catch(e){}
 // migración: piezas que ya no existen vuelven al kit de su clase
 (function(){const c=save.char;if(!CAT.cls[c.cls])c.cls='asesino';if(!BODIES[c.body])c.body='fel';const kit=CAT.cls[c.cls].kit;
-  for(const k of ['weapon',...SLOTS,'sp','pw','dp','cu'])if(!CAT[k][c[k]])c[k]=kit[k];if(!CAT.hair[c.hair])c.hair=c.body==='fem'?'largo':'corto';if(!c.hairColor)c.hairColor='#17120f';if(!DISC[c.disc])c.disc=CLS_DISC[c.cls];if(c.cls==='asesino'&&c.disc==='libre'&&!save.migSombra){c.disc='sombra';save.migSombra=1}if(c.cls!=='novato')save.owned['cls:'+c.cls]=1;if(!DISC[c.disc].free)save.owned['disc:'+c.disc]=1;if(!Array.isArray(c.pas))c.pas=['regenHP','regenSP','defensa'];c.pas=c.pas.filter(id=>CAT.pas[id]).slice(0,3);if(!EMOTES[c.emote])c.emote='saludo';if(!c.stats)c.stats={vit:0,fue:0,def:0,agi:0,esp:0};if(!c.ench)c.ench='ninguno';for(const k of ['hgt','bld'])if(!(c[k]>0))c[k]=1;for(const k of ['gLean','gHand','gWide'])if(typeof c[k]!=='number')c[k]=0;
+  for(const k of ['weapon',...SLOTS,'sp','pw','dp','cu'])if(!CAT[k][c[k]])c[k]=kit[k];if(!CAT.hair[c.hair])c.hair=c.body==='fem'?'largo':'corto';if(!c.hairColor)c.hairColor='#17120f';if(!DISC[c.disc])c.disc=CLS_DISC[c.cls];if(c.cls==='asesino'&&c.disc==='libre'&&!save.migSombra&&DISC.sombra){c.disc='sombra';save.migSombra=1}if(c.cls!=='novato')save.owned['cls:'+c.cls]=1;if(!DISC[c.disc].free)save.owned['disc:'+c.disc]=1;if(!Array.isArray(c.pas))c.pas=['regenHP','regenSP','defensa'];c.pas=c.pas.filter(id=>CAT.pas[id]).slice(0,3);if(!EMOTES[c.emote])c.emote='saludo';if(!c.stats)c.stats={vit:0,fue:0,def:0,agi:0,esp:0};if(!c.ench)c.ench='ninguno';for(const k of ['hgt','bld'])if(!(c[k]>0))c[k]=1;for(const k of ['gLean','gHand','gWide'])if(typeof c[k]!=='number')c[k]=0;
   delete c.outfit;delete c.acc;if(save.map==='laberinto')save.map='coliseo';if(!PRESETS[save.rival]&&save.rival!=='random')save.rival='murillo';})();
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 const ownsCls=c=>c==='novato'||!!save.owned['cls:'+c];
@@ -2906,9 +2909,7 @@ const LOWER=k=>k[0]==='l'||k==='hy'||k==='rz'||k==='by'||k==='ftF'||k==='ftN';
  // estilo de pelea del asesino: bajo, sigiloso, rodillas muy dobladas y mirada al frente
  DOJO.STYLE.assa={guard:{sp:-.38,hd:.26,sy:-.32,hy:-.18,aFu:1.0,aFf:1.9,aFx:.25,aNu:.8,aNf:2.05,aNx:.3,lFt:.8,lFs:-1.2,lNt:.05,lNs:-1.0,wrF:0,wrN:0},
    block:{sp:-.4,hd:.1,sy:-.2,aFu:1.3,aFf:2.3,aFx:.3,aNu:1.25,aNf:2.35,aNx:.32},weave:{sy:.1,sp:.08,spd:.09},amp:1.15,twist:1.3};
- DISC.sombra={n:'Asesino de sombras',d:'Bajo y sigiloso: tajo en X, estocada doble, revés, giro y puñalada baja.',sty:'assa',
-   combo:[['jabW','jab',.75],['crossW','cross',.8],['spinW','spin'],['guard2','knee'],['chamber','lowkick'],['rhC','rh']],m:{speed:1.05,atkcd:.94},free:1,r:'comun',em:'🗡️'};
- CLS_DISC.asesino='sombra';}
+}
 const BIO_STEP2={dgThr:2.0,dgRev:1.3,dgLow:1.4,dgX:1.1};Object.assign(BIO_STEP,BIO_STEP2);
 // complexión: el robusto planta una base ancha, rodillas dobladas, codos abiertos y patea más bajo; el delgado patea más alto
 function bodyAdjust(p,P){const w=(p.ch&&p.ch.bld)||1;if(Math.abs(w-1)<.04)return P;const k=Math.max(-1,Math.min(1,(w-1)/.35));P={...P};
