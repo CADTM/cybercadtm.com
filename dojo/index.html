@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-25 · POSES CON ARTICULACIONES REALES (pedido de @cybercadtm con sus láminas de boxeo, taekwondo y combate; todos los humanos y la Sombra): PIES QUE GIRAN SOBRE LA PLANTA — en guardia el pie de atrás apunta ~35° hacia afuera y el de adelante casi al frente (antes los dos iban paralelos), en el recto el pie de atrás pivotea sobre la bola (talón afuera y arriba, punta al frente) en lugar de apoyar el talón, en el gancho el pie de adelante gira con el talón hacia afuera, en el uppercut el talón de atrás empuja desde la bola; la rodilla sigue la dirección del pie (no se tuerce). HOMBRO QUE CUBRE LA BARBILLA — en el jab sube el hombro de adelante y en el recto el de atrás (trapecio), con la barbilla abajo. PATADAS — la pierna de apoyo sube a la bola del pie y pivotea con el talón hacia el rival (circular baja/media/alta, rodilla y cámara), el pie que patea apunta con el empeine, y en el teep el pie de apoyo se queda abierto. Sin cambiar tiempos, daño ni zonas de golpe.
 // 2026-12-24 (2) · BASTILLA Y CAÍDA DEL PANTALÓN SOBRE EL CALZADO (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al cilindro de la bastilla que parecía rondana; ahora el pantalón cae sobre la bota como tela: tubo que se abre de la espinilla a la orilla, arrugas que se apilan (más al frente, sobre el empeine; 4 en los jeans de Garnacho, 3 en los de carga, un solo quiebre suave en el pantalón planchado de Jesús, Samuel y Ricardo), quiebre hundido al frente, orilla inclinada (más baja atrás en el talón y apoyada en el empeine adelante, sin meterse nunca en la bota) y dobladillo con grosor hacia adentro. Arriba sigue a la espinilla y abajo al pie (cada fila gira una parte del ángulo del tobillo, como tubo doblado, con tope para que no se haga globo), así la tela se dobla en el tobillo en vez de atravesarse. ~750 vértices por pierna (≈2% más), un material por peleador y la geometría base compartida.
 // 2026-12-24 · ARTICULACIONES CON LÓGICA DE HUESO (pedido de @cybercadtm; todos los humanos y la Sombra): RITMO ESCÁPULO-HUMERAL — el hombro ya no es un pivote fijo: al subir el brazo arriba de la horizontal la escápula rota y el hombro sube (y se acerca al cuello), al estirar el brazo al frente con el codo derecho el hombro se adelanta (protracción, el golpe recto «mete el hombro») y al llevar el brazo atrás se retrae; PRONACIÓN del antebrazo — en el golpe recto el puño gira y termina con la palma hacia abajo (sacacorchos), sin mover el punto de impacto; CUELLO QUE NIVELA LA MIRADA — cuando el tronco se inclina en guardia, caminando o golpeando, cuello y cabeza compensan parte de la inclinación para seguir viendo al rival (barbilla un poco abajo), y se apaga al recibir golpe, mareado, en el suelo o volando, para no quitar el latigazo; TOBILLO (subastragalina) — al abrir la pierna o ladear la cadera la planta se mantiene plana con inversión/eversión limitada como el tobillo real (no en patadas altas). Codo y rodilla siguen siendo bisagras de un solo eje con sus límites.
 // 2026-12-23 · CONTACTO Y OCLUSIÓN (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): sombra suave de contacto SIN geometría nueva, calculada en el shader con oclusores analíticos que siguen al esqueleto en cada cuadro: bajo la orilla del chaleco (o de la playera) cae una franja de sombra sobre el cinturón y la cintura, y bajo el cinturón sobre el pantalón; la entrepierna y la cara interna de los muslos se oscurecen; axilas y costados del torso junto al brazo, el pliegue interno del codo, la parte de abajo de la quijada sobre el cuello y la mejilla donde se apoya el guante (Murillo) reciben su sombra; las piezas convexas no se sombrean a sí mismas. Mismo programa de shader para todos; apagado en calidad gráfica baja.
@@ -2031,7 +2032,7 @@ function r3Hem(sh,ft,kind,st,AR,seed,c,L){const T=R3.T,G0=r3HemGeo(kind,st,AR,se
   const m=L._hemM&&L._hemM.c===c?L._hemM.m:(L._hemM={c,m:r3Mat(c,L)}).m,gp=new T.Group(),me=new T.Mesh(g,m),o=new T.Mesh(gi,R3.inkMat);
   me.frustumCulled=o.frustumCulled=false;gp.add(me);gp.add(o);gp.position.copy(ft.position);sh.add(gp);return{g,gi,ft,rx:1e9,rz:1e9};}
 // cada cuadro: los vértices de arriba se quedan con la espinilla y los de abajo siguen al pie (rotación relativa del tobillo)
-function r3HemUpd(H){const f=H.ft;if(Math.abs(f.rotation.x-H.rx)<1e-4&&Math.abs(f.rotation.z-H.rz)<1e-4)return;H.rx=f.rotation.x;H.rz=f.rotation.z;
+function r3HemUpd(H){const f=H.ft;if(Math.abs(f.rotation.x-H.rx)<1e-4&&Math.abs(f.rotation.z-H.rz)<1e-4&&Math.abs(f.rotation.y-(H.ry||0))<1e-4)return;H.rx=f.rotation.x;H.rz=f.rotation.z;H.ry=f.rotation.y;
   const T=R3.T,q=H.q||(H.q=new T.Quaternion()),qw=H.qw||(H.qw=new T.Quaternion()),I=H.I||(H.I=new T.Quaternion()),v=H.v||(H.v=new T.Vector3());q.setFromEuler(f.rotation);{const an=2*Math.acos(Math.min(1,Math.abs(q.w))),mx=.75;if(an>mx)q.slerp(I.identity(),1-mx/an);}   // tobillo muy doblado: la tela no sigue todo el giro (no se hace globo)
   const g=H.g,U=g.userData,W=U.w,P0=U.p0,N0=U.n0,PI=U.pi,P=g.attributes.position.array,N=g.attributes.normal.array,Q=H.gi.attributes.position.array;let lw=-1;
   for(let i=0,k=0;i<W.length;i++,k+=3){const w=W[i];if(w!==lw){qw.copy(I).slerp(q,w);lw=w;}   // gira w·ángulo (se dobla como tubo, sin encogerse)
@@ -2759,19 +2760,20 @@ function r3Build(def){
 // ---- poses (radianes). sp/hd: inclinación columna/cabeza (- = adelante); sy/hy: giro de torso/cadera (- = hombro de adelante al frente)
 //      aFu/aFf: brazo/antebrazo de adelante (+ = al frente), aNu/aNf: de atrás; lFt/lFs, lNt/lNs: muslo/espinilla; rz: cuerpo completo
 const PZ={};
-PZ.guard={sp:-.12,sy:-.35,hd:.04,hy:-.18,rz:0,aFu:.78,aFf:2.32,aFx:.28,aNu:.58,aNf:2.48,aNx:.34,lFt:.34,lFs:-.36,lNt:-.3,lNs:-.24,lFx:.07,lNx:.07,ftF:0,ftN:-.6,wrF:0,wrN:0};
+PZ.guard={sp:-.12,sy:-.35,hd:.04,hy:-.18,rz:0,aFu:.78,aFf:2.32,aFx:.28,aNu:.58,aNf:2.48,aNx:.34,lFt:.34,lFs:-.36,lNt:-.3,lNs:-.24,lFx:.07,lNx:.07,ftF:0,ftN:-.6,wrF:0,wrN:0,pvF:-.12,pvN:-.62,shF:0,shN:0};
+// pvF/pvN: giro del pie sobre la planta (+ = el talón sale hacia atrás/afuera como al soltar el recto; en guardia el pie de atrás apunta ~35° hacia afuera) y la rodilla lo acompaña; shF/shN: el hombro sube para cubrir la barbilla
 const pz=o=>({...PZ.guard,...o});
 Object.assign(PZ,{
   guard2:pz({sp:-.16,aFu:.82,aFf:2.28,aNu:.62,aNf:2.42,lFs:-.42,lNs:-.3}),
-  jabW:pz({aFu:.95,aFf:1.9,sy:-.45}),jab:pz({aFu:1.52,aFf:.06,aFx:.12,sy:-.68,sp:-.2,hd:.08}),
-  crossW:pz({sy:-.55,aNu:.5,aNf:2.4}),cross:pz({aNu:1.52,aNf:.05,aNx:.3,sy:.55,sp:-.22,lNt:-.38,lNs:-.06,hy:.2,ftN:.3,hd:.08}),
-  hookW:pz({sy:-.62,hy:-.32,aFu:1.1,aFf:1.55,aFx:.75,sp:-.2}),hook:pz({aFu:1.5,aFf:1.18,aFx:.95,sy:.85,sp:-.36,hy:.22,lFt:.5,lFs:-.7,hd:.1}),
+  jabW:pz({aFu:.95,aFf:1.9,sy:-.45}),jab:pz({aFu:1.52,aFf:.06,aFx:.12,sy:-.68,sp:-.2,hd:.04,shF:1,ftN:-.75}),
+  crossW:pz({sy:-.55,aNu:.5,aNf:2.4}),cross:pz({aNu:1.52,aNf:.05,aNx:.3,sy:.55,sp:-.22,lNt:-.38,lNs:-.06,hy:.2,ftN:-.45,pvN:.08,shN:.9,hd:.04}),
+  hookW:pz({sy:-.62,hy:-.32,aFu:1.1,aFf:1.55,aFx:.75,sp:-.2}),hook:pz({aFu:1.5,aFf:1.18,aFx:.95,sy:.85,sp:-.36,hy:.22,lFt:.5,lFs:-.7,hd:.06,ftF:-.45,pvF:-.75,shF:.55}),
   upW:pz({sp:-.38,sy:-.1,aNu:.15,aNf:1.95,lFt:.62,lFs:-.85,lNt:-.05,lNs:-.75}),
-  upper:pz({aNu:2.42,aNf:.85,aNx:.22,sy:.5,sp:.08,hd:.18,lFt:.2,lFs:-.12,lNt:-.22,lNs:-.08,hy:.25,ftN:.4}),
-  chamber:pz({lNt:1.32,lNs:-1.95,sp:.12,hy:.4,sy:.15,lFt:.08,lFs:-.12}),
-  lowkick:pz({lNt:.95,lNs:-.14,lNx:-.15,sp:.18,sy:.62,hy:.62,aNu:-.35,aNf:.85,lFt:.02,lFs:-.12}),
-  bodykick:pz({lNt:1.62,lNs:-.06,lNx:-.32,sp:.32,sy:.92,hy:.85,aNu:-.75,aNf:.45,aFu:.95,aFf:2.35,lFt:-.04,lFs:-.05}),
-  highkick:pz({lNt:2.38,lNs:-.04,lNx:-.38,sp:.56,sy:1.0,hy:1.0,aNu:-1.0,aNf:.35,aFu:1.0,aFf:2.4,lFt:-.08,lFs:-.03,hd:-.1}),
+  upper:pz({aNu:2.42,aNf:.85,aNx:.22,sy:.5,sp:.08,hd:.18,lFt:.2,lFs:-.12,lNt:-.22,lNs:-.08,hy:.25,ftN:-.5,pvN:-.05}),
+  chamber:pz({lNt:1.32,lNs:-1.95,sp:.12,hy:.4,sy:.15,lFt:.08,lFs:-.12,ftF:-.2,pvF:.45,ftN:-1}),
+  lowkick:pz({lNt:.95,lNs:-.14,lNx:-.15,sp:.18,sy:.62,hy:.62,aNu:-.35,aNf:.85,lFt:.02,lFs:-.12,ftF:-.25,pvF:.7,ftN:-1.1}),
+  bodykick:pz({lNt:1.62,lNs:-.06,lNx:-.32,sp:.32,sy:.92,hy:.85,aNu:-.75,aNf:.45,aFu:.95,aFf:2.35,lFt:-.04,lFs:-.05,ftF:-.35,pvF:1,ftN:-1.2}),
+  highkick:pz({lNt:2.38,lNs:-.04,lNx:-.38,sp:.56,sy:1.0,hy:1.0,aNu:-1.0,aNf:.35,aFu:1.0,aFf:2.4,lFt:-.08,lFs:-.03,hd:-.1,ftF:-.45,pvF:1.2,ftN:-1.25}),
   crouch:pz({lFt:1.28,lFs:-2.05,lNt:.92,lNs:-1.95,sp:-.42,hd:.25,hy:-.1}),
   cjab:pz({lFt:1.28,lFs:-2.05,lNt:.92,lNs:-1.95,sp:-.3,hd:.2,aFu:1.42,aFf:.06,sy:-.6}),
   ccross:pz({lFt:1.28,lFs:-2.05,lNt:.92,lNs:-1.95,sp:-.3,hd:.2,aNu:1.38,aNf:.08,aNx:.3,sy:.5}),
@@ -2802,14 +2804,14 @@ Object.assign(PZ,{
   ram:pz({sp:-.58,sy:-.9,aFu:.5,aFf:2.6,aNu:.62,aNf:2.4,lFt:.62,lFs:-.42,lNt:-.62,lNs:-.2}),
   dizzy:pz({aFu:.32,aFf:1.2,aNu:.22,aNf:1.1,sp:.05,hd:.3}),
   bodyjab:pz({aFu:1.38,aFf:.08,aFx:.12,sy:-.7,sp:-.5,hd:.18,lFt:.62,lFs:-.9,lNt:-.25,lNs:-.5}),
-  headhook:pz({aFu:1.58,aFf:1.12,aFx:1.15,sy:.78,sp:-.18,hy:.2,lFt:.4,lFs:-.5,hd:.08,ftF:.4}),
+  headhook:pz({aFu:1.58,aFf:1.12,aFx:1.15,sy:.78,sp:-.18,hy:.2,lFt:.4,lFs:-.5,hd:.06,ftF:-.4,pvF:-.75,shF:.55}),
   bolW:pz({sy:-.75,hy:-.35,sp:.06,aNu:1.55,aNf:2.3,aNx:-.35,lNt:-.42,lNs:-.32,hd:.05}),
   bolado:pz({aNu:2.1,aNf:.5,aNx:.55,sy:.9,hy:.42,sp:-.58,hd:.22,lFt:.62,lFs:-.85,lNt:-.38,lNs:-.05,ftN:-1.6,aFu:.7,aFf:2.4}),
-  knee:pz({lNt:1.75,lNs:-2.35,sp:-.22,hy:.35,sy:.3,aFu:1.25,aFf:.9,aFx:.4,aNu:1.25,aNf:.9,aNx:.4,lFt:.05,lFs:-.1,ftF:-.8,hd:.1}),
-  teepW:pz({lFt:1.45,lFs:-2.1,sp:.08,aFu:.9,aFf:2.3}),teep:pz({lFt:1.52,lFs:-.05,sp:.32,hd:-.08,lNt:-.12,lNs:-.12,aFu:.9,aFf:2.3,ftF:.6}),
+  knee:pz({lNt:1.75,lNs:-2.35,sp:-.22,hy:.35,sy:.3,aFu:1.25,aFf:.9,aFx:.4,aNu:1.25,aNf:.9,aNx:.4,lFt:.05,lFs:-.1,ftF:-.8,pvF:.35,ftN:-1.1,hd:.1}),
+  teepW:pz({lFt:1.45,lFs:-2.1,sp:.08,aFu:.9,aFf:2.3}),teep:pz({lFt:1.52,lFs:-.05,sp:.32,hd:-.08,lNt:-.12,lNs:-.12,aFu:.9,aFf:2.3,ftF:.6,pvN:-.75}),
   spinW:pz({sy:-1.7,hy:-1.45,sp:-.18,hd:.3,lFt:.25,lFs:-.4}),
   spin:pz({sy:-2.95,hy:-2.9,lNt:-1.6,lNs:-.04,lFt:.12,lFs:-.18,sp:-.4,hd:.25,aFu:.4,aFf:1.8,aNu:.5,aNf:1.9}),
-  bodycross:pz({aNu:1.32,aNf:.06,aNx:.3,sy:.6,sp:-.52,hd:.15,lFt:.62,lFs:-.88,lNt:-.38,lNs:-.3,hy:.22,ftN:-1}),
+  bodycross:pz({aNu:1.32,aNf:.06,aNx:.3,sy:.6,sp:-.52,hd:.15,lFt:.62,lFs:-.88,lNt:-.38,lNs:-.3,hy:.22,ftN:-1,pvN:.08,shN:.6}),
   shovel:pz({aFu:.95,aFf:1.25,aFx:-.55,sy:.55,sp:-.5,hy:.15,lFt:.62,lFs:-.9,hd:.12}),
   smash:pz({aNu:1.95,aNf:1.05,aNx:-.25,sy:.62,sp:-.08,hd:.15,hy:.32,lFt:.3,lFs:-.3,lNt:-.2,lNs:-.1,ftN:-1.3}),
   hbW:pz({sp:.25,hd:.38,sy:-.4,aFu:.4,aFf:1.8,aNu:.3,aNf:1.8,lFt:.3,lFs:-.4,lNt:-.35,lNs:-.3}),
@@ -3227,7 +3229,7 @@ function pose3raw(f){
     p.aFu+=.04*Math.sin(t);p.aNu-=.04*Math.sin(t);if(S.nervous){p.hd+=.06*Math.sin(frame*.7)+.15*Math.sin(frame*.023);p.aNf+=.06*Math.sin(frame*1.3);p.sy+=.1*Math.sin(frame*.031);return p;}p.lFs-=.06*(1-Math.cos(2*t));p.lNs-=.06*(1-Math.cos(2*t));return p;}
   const b=(Math.sin(frame*.09)+1)/2;return mixP(G,PZ.guard2,b);
 }
-const JL={aFu:[-1.1,3.15],aNu:[-1.1,3.15],aFf:[.02,2.95],aNf:[.02,2.95],aFx:[-1.6,1.6],aNx:[-1.6,1.6],lFt:[-1.2,2.5],lNt:[-1.2,2.5],lFs:[-2.65,-.02],lNs:[-2.65,-.02],sp:[-1.15,.75],hd:[-.75,.75],ftF:[-1.8,1.2],ftN:[-1.8,1.2]};
+const JL={aFu:[-1.1,3.15],aNu:[-1.1,3.15],aFf:[.02,2.95],aNf:[.02,2.95],aFx:[-1.6,1.6],aNx:[-1.6,1.6],lFt:[-1.2,2.5],lNt:[-1.2,2.5],lFs:[-2.65,-.02],lNs:[-2.65,-.02],sp:[-1.15,.75],hd:[-.75,.75],ftF:[-1.8,1.2],ftN:[-1.8,1.2],pvF:[-1.3,1.4],pvN:[-1.3,1.4],shF:[0,1],shN:[0,1]};
 const ELBOW_OUT=.45;
 let WR_FIST=1.57,WR_OPEN=0,PRON=1.3;   // giro de muñeca: puño con los dedos hacia la cara · mano abierta con la palma hacia el rival
 function guardK(u,f){return Math.max(0,Math.min(1,(f-1.3)/.6))*Math.max(0,Math.min(1,(u+.2)/.5))*Math.max(0,Math.min(1,(2.6-u)/.5));}   // los codos se abren un poco hacia afuera al levantar los brazos
@@ -3246,13 +3248,14 @@ function r3Apply(M,p){p={...p};for(const k in JL)if(p[k]!=null)p[k]=Math.max(JL[
   for(const [S,u,fl] of [[A.f,p.aFu,p.aFf],[A.n,p.aNu,p.aNf]]){const U=S.up,d=R3.sv||(R3.sv=new R3.T.Vector3());d.set(0,-1,0).applyEuler(U.rotation);
     const el=Math.acos(Math.max(-1,Math.min(1,-d.y))),ext=1-ss(.45,1.5,fl),ud=U.userData;
     U.position.y+=2.3*ss(1.25,2.9,el);U.position.x=(ud.x0||0)+1.1*Math.max(0,d.x)*ext*ss(.7,1.4,el)-.9*Math.max(0,-d.x);U.position.z=(ud.z0||0)*(1-.05*ss(1.6,2.9,el));
-    PR[S===A.f?'f':'n']=ext*ss(1.05,1.5,el)*(1-ss(2.2,2.7,el));}   // cuánto prona el antebrazo (golpe recto)
+    PR[S===A.f?'f':'n']=ext*ss(1.05,1.5,el)*(1-ss(2.2,2.7,el));
+    U.position.y+=1.9*((S===A.f?p.shF:p.shN)||0);}   // hombro arriba (trapecio) para cubrir la barbilla en el jab y el recto   // cuánto prona el antebrazo (golpe recto)
   {const gF=(p.wrF||0)+WR_FIST*guardK(p.aFu,p.aFf)+PRON*PR.f,gN=(p.wrN||0)+WR_FIST*guardK(p.aNu,p.aNf)+PRON*PR.n,op=!!p.opn;   // en guardia los nudillos miran al frente y los dedos hacia la cara
     for(const [S,g] of [[A.f,gF],[A.n,gN]]){S.hand.rotation.y=op&&S.handO?0:g;if(S.handO){S.handO.visible=op;S.hand.visible=!op;S.handO.rotation.set(0,WR_OPEN,0);}else S.hand.visible=true;}}
   {const hx=p.hx||0,sub=(a,t)=>Math.max(-.38,Math.min(.38,-a))*(1-ss(.9,1.6,Math.abs(t)));   // tobillo (subastragalina): la planta queda plana al abrir la pierna o ladear la cadera, con el rango real de inversión/eversión
   Lg.f.ft.rotation.order='ZYX';Lg.n.ft.rotation.order='ZYX';
-  Lg.f.th.rotation.set(p.lFx||0,0,p.lFt);Lg.f.sh.rotation.set(0,0,p.lFs);Lg.f.ft.rotation.set(sub(hx+(p.lFx||0),p.lFt),0,-(p.lFt+p.lFs)+(p.ftF||0)*.35);
-  Lg.n.th.rotation.set(-(p.lNx||0),0,p.lNt);Lg.n.sh.rotation.set(0,0,p.lNs);Lg.n.ft.rotation.set(sub(hx-(p.lNx||0),p.lNt),0,-(p.lNt+p.lNs)+(p.ftN||0)*.35);
+  Lg.f.th.rotation.set(p.lFx||0,.42*(p.pvF||0),p.lFt);Lg.f.sh.rotation.set(0,0,p.lFs);Lg.f.ft.rotation.set(sub(hx+(p.lFx||0),p.lFt),.58*(p.pvF||0),-(p.lFt+p.lFs)+(p.ftF||0)*.35);
+  Lg.n.th.rotation.set(-(p.lNx||0),.42*(p.pvN||0),p.lNt);Lg.n.sh.rotation.set(0,0,p.lNs);Lg.n.ft.rotation.set(sub(hx-(p.lNx||0),p.lNt),.58*(p.pvN||0),-(p.lNt+p.lNs)+(p.ftN||0)*.35);
   if(Lg.f.hem)r3HemUpd(Lg.f.hem);if(Lg.n.hem)r3HemUpd(Lg.n.hem);}
   // apoyar el punto más bajo en el piso
   M.root.position.set(0,0,0);M.root.updateMatrixWorld(true);let minY=1e9;const v=new R3.T.Vector3();
@@ -3322,7 +3325,7 @@ function draw3D(f){
     else{tgt.lFs-=.5*k;tgt.lNs-=.35*k;tgt.lFt+=.2*k;tgt.sp-=.22*k;}}
   if(f.koed&&f.juggle){tgt.rz=(tgt.rz||0)+Math.min(1.4,(f.flT||0)*.04);tgt.hd-=.4;tgt.aFu+=.6;tgt.aNu+=.4;tgt.lFt+=.3;}
   if(f.hitstun>0&&f.hitLv==='high'&&f.flA)tgt.hw=(tgt.hw||0)+.5*f.flA.s*Math.min(1,f.hitstun/8);   // se queda con la cara volteada mientras se recupera
-  tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;tgt.hx=tgt.hx||0;tgt.hz=tgt.hz||0;
+  tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;for(const k of['pvF','pvN','shF','shN'])tgt[k]=tgt[k]||0;tgt.hx=tgt.hx||0;tgt.hz=tgt.hz||0;
   tgt.stab=f.def.static||f.hitstun>0||f.down>0||f.koed||f.juggle||f.crumple>0||f.thrown||f.dizzy>0||f.flA&&f.flT<34||f.victory>0?0:1;   // nivelar la mirada sólo cuando está en control
   if(!M.cur||M.lastF!==f){M.cur={...tgt};M.lastF=f;}
   const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move?.46:f.hitstun>0||f.dodge?.5:.28)*Math.min(1,fightSpeed()+.12)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
