@@ -64,6 +64,18 @@
   #pracSk .ps-it{display:flex;gap:8px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#e8eef6;border-radius:9px;padding:5px 7px;cursor:pointer}
   #pracSk .ps-it b{font-size:18px;width:24px;text-align:center}#pracSk .ps-it span{display:flex;flex-direction:column;font:700 12px Inter}#pracSk .ps-it i{font-style:normal;color:#9fd0ff;font-size:10px}#pracSk .ps-it small{opacity:.6;font-weight:600;font-size:10px}
   body.touch #pracSk{top:48px;width:230px}body.touch #pracSk .ps-list{max-height:34vh}body.touch #pracSk .ps-in{padding:6px}
+  /* --- computadora: tarjetas discretas, transparentes, solo nombre, barras finas y la barra de habilidades chica --- */
+  body:not(.touch) #hud{bottom:10px;gap:40px}
+  body:not(.touch) #hud .card{background:transparent!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;padding:0;gap:6px;min-width:0;width:230px;align-items:flex-end}
+  body:not(.touch) #hud .card>div:nth-child(2){min-width:0;flex:1}
+  body:not(.touch) #hud .face,body:not(.touch) #hud .who,body:not(.touch) #hud .nm{display:none}
+  body:not(.touch) #hud .tn{display:block;font:800 12px Inter;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body:not(.touch) #hud .stk{transform:scale(.75);transform-origin:left center;margin:0}
+  body:not(.touch) #hud .hpb{height:6px}body:not(.touch) #hud .stb,body:not(.touch) #hud .gdb{height:3px;width:100%;margin:1px 0}body:not(.touch) #hud .stb span,body:not(.touch) #hud .gdb span{display:none}body:not(.touch) #hud .spb{height:4px}
+  body:not(.touch) #hud .hpb,body:not(.touch) #hud .stb,body:not(.touch) #hud .gdb,body:not(.touch) #hud .spb{opacity:.85}
+  body:not(.touch) #hud .pct{font-size:18px;min-width:44px;text-shadow:0 1px 3px #000,0 0 6px #000}
+  body:not(.touch) #hud .bar{gap:3px;margin-top:3px}body:not(.touch) #hud .sl{width:26px;height:26px;font-size:12px;border-radius:6px;background:rgba(10,14,22,.55)}body:not(.touch) #hud .sl kbd{font-size:7px}
+  body:not(.touch) #hud .sts .fx{font-size:10px;padding:0 2px}body:not(.touch) #hud .wvline{font-size:10px;text-shadow:0 1px 3px #000}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}
   #castUI .cbar i{display:block;height:6px;margin-top:2px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(160,200,255,.6);overflow:hidden}
