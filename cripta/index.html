@@ -89,6 +89,7 @@
   .misBox{margin-top:8px;text-align:left}.misBox h4{margin:4px 0}.mis{display:flex;gap:6px;align-items:center;font:600 12px Inter;margin:3px 0}.mis span{flex:1}.mis i{width:70px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.mis i u{display:block;height:100%;background:linear-gradient(90deg,#3ad07a,#b8ffcf)}.mis.ok span{color:#7dffb0}.mis .pt{padding:3px 7px;font-size:11px}
   #vozLog{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:9;pointer-events:none;font:700 13px Inter;color:#eaf4ff;background:rgba(14,18,28,.78);border:1px solid rgba(160,200,255,.4);border-radius:10px;padding:6px 12px;opacity:0;transition:opacity .3s;max-width:80vw;text-align:center}
   #vozLog.ok{border-color:#7dffb0}#vozLog.no{border-color:#ff8a7a}#vozB.on{border-color:#7dffb0;color:#7dffb0}body.touch #vozLog{bottom:auto;top:96px}
+  body.pad #touch{display:none!important}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}
   #castUI .cbar i{display:block;height:6px;margin-top:2px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(160,200,255,.6);overflow:hidden}
@@ -202,6 +203,7 @@
 
 <div id="help" class="panel">
   <div><b class="p1">P1</b> mover <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · saltar <kbd>Espacio</kbd> · golpe <kbd>F</kbd> · guardia <kbd>G</kbd> (un toque) · habilidades <kbd>1</kbd>–<kbd>5</kbd> · girar barra <kbd>X</kbd></div>
+  <div>🎮 control (Steam Deck / Xbox): stick o cruceta moverse · <kbd>A</kbd> golpe · <kbd>B</kbd> saltar · <kbd>X</kbd> guardia · <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd> <kbd>LT</kbd> <kbd>RT</kbd> habilidades 1–5 · <kbd>View</kbd> girar barra · <kbd>L3</kbd> gesto · <kbd>R3</kbd> bala · stick derecho: ↔ girar cámara, ↑ siguiente objetivo · <kbd>Menú</kbd> rendirse / menú</div>
   <div>🎤 órdenes por voz: <kbd>M</kbd> o el botón «Voz» · di el nombre de una habilidad, «bala de fuego», «arma lanza», «siguiente objetivo», «saludo»</div>
   <div>🎯 elegir objetivo: toca o haz clic sobre el enemigo, o <kbd>Tab</kbd> · durante un casteo, la guardia lo cancela (recuperas la mitad del SP)</div>
   <div><b class="p2">P2</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · saltar <kbd>Enter</kbd> · golpe <kbd>K</kbd> · guardia <kbd>L</kbd> (un toque) · habilidades <kbd>6</kbd>–<kbd>0</kbd> · girar barra <kbd>U</kbd></div>
@@ -4586,6 +4588,29 @@ function vozButton(){const T=document.getElementById('tools');if(!T||document.ge
 setInterval(vozButton,1000);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))VOZ.on?vozStop():vozStart()});
 
+// ===================== CONTROL (GAMEPAD): Steam Deck, Xbox, PlayStation =====================
+// Mando 1 → jugador 1 (o tú en línea), mando 2 → jugador 2. Se lee con la Gamepad API del navegador.
+const PAD={prev:[{},{}],list:[],seen:false};
+const padDz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78;
+function padRead(){const L=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected):[];PAD.list=L;
+  if(L.length&&!PAD.seen){PAD.seen=true;document.body.classList.add('pad');toast('🎮 Control conectado: '+(L[0].id.split('(')[0].trim()||'mando'))}
+  if(!L.length&&PAD.seen){PAD.seen=false;document.body.classList.remove('pad')}
+  for(let i=0;i<2;i++){const g=L[i],pv=PAD.prev[i];if(!g)continue;const b=j=>!!(g.buttons[j]&&(g.buttons[j].pressed||g.buttons[j].value>.5)),ed=j=>b(j)&&!pv[j];
+    // fuera de la pelea: A = revancha al terminar, Menú = menú; en la pelea: Menú = rendirse, stick derecho = girar cámara / cambiar objetivo
+    if(ed(9)){if(game.state==='play')askSurrender();else if(game.state==='over')openMenu('main')}
+    if(ed(0)&&game.state==='over')rematch();
+    const rx=padDz(g.axes[2]||0),ry=padDz(g.axes[3]||0);
+    if(Math.abs(rx)>.75&&!pv.rx)rotate(rx>0?1:-1);
+    if(ry<-.75&&!pv.ry&&game.state==='play'){const me=players.find(q=>q&&!q.cpu&&!q.remote&&(game.online||q.i===i));if(me){const E=enemiesOf(me).filter(x=>x&&!x.dead);if(E.length){const k=E.indexOf(me.tgt);me.tgt=E[(k+1)%E.length];floatTxt(me.tgt,'🎯',0xff6a6a,.5)}}}
+    for(let j=0;j<17;j++)pv[j]=b(j);pv.rx=Math.abs(rx)>.75;pv.ry=ry<-.75}}
+function padInput(i){const g=PAD.list[i];if(!g)return null;const b=j=>!!(g.buttons[j]&&(g.buttons[j].pressed||g.buttons[j].value>.5));
+  let sx=padDz(g.axes[0]||0),sy=-padDz(g.axes[1]||0);if(b(15))sx=1;if(b(14))sx=-1;if(b(12))sy=1;if(b(13))sy=-1;
+  return {sx,sy,atk:b(0),jump:b(1),def:b(2),k1:b(3),k2:b(4),k3:b(5),k4:b(6),k5:b(7),rot:b(8),em:b(10),blt:b(11)}}
+{const ri0=readInput;readInput=function(p){const I=ri0(p);if(!I||I===NOIN||p.remote||p.cpu||p.dummy)return I;const G=padInput(game.online?0:p.i);if(!G)return I;
+  const o={...I};if(G.sx||G.sy){o.sx=G.sx;o.sy=G.sy}for(const k of ['atk','jump','def','k1','k2','k3','k4','k5','rot','em','blt'])o[k]=o[k]||G[k];
+  if(!p.C.kit){o.sp=o.sp||G.k1;o.pw=o.pw||G.k2;o.dp=o.dp||G.k3;o.cu=o.cu||G.k4}return o}}
+addEventListener('gamepadconnected',()=>padRead());
+
 // ===================== SALA DE PRUEBAS: prueba cualquier peleador contra un muñeco =====================
 const PRAC={on:false,who:'mine',dummy:'quieto',sp:true,cd:true,all:true,slot:0,tab:'sp',cls:'*',open:true,total:0,last:0,hits:0,log:[],max:0};
 function renderPractice(){const el_=document.getElementById('pracBody');const opts=[['mine','⭐ Tu peleador · '+save.char.name]].concat(Object.keys(PRESETS).map(k=>[k,PRESETS[k].name+' · '+(CAT.cls[PRESETS[k].cls]||{n:''}).n+' · '+(CAT.weapon[PRESETS[k].weapon]||{n:''}).n]));
@@ -5172,7 +5197,7 @@ openMenu('main');
 // ---------- bucle ----------
 let last=performance.now(),ft=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-  DOJO.tick();{const gd=gameDt(dt);players.forEach(p=>stepPlayer(p,gd,t));stepProjs(gd)}stepFx(dt);propsTick(dt);minionTick(dt);waveTick(dt);fxIconTick(dt);pracTick(dt);castTick(dt);fieldTick(dt);uiTick(dt);smokeTick(dt);fxTick(dt);netTick(dt);tickProgress(dt);if(MAP.update)MAP.update(dt,t);hudAcc+=dt;if(hudAcc>.1){hudAcc=0;hudTick()}
+  DOJO.tick();{const gd=gameDt(dt);players.forEach(p=>stepPlayer(p,gd,t));stepProjs(gd)}stepFx(dt);propsTick(dt);minionTick(dt);waveTick(dt);fxIconTick(dt);pracTick(dt);castTick(dt);fieldTick(dt);uiTick(dt);padRead();smokeTick(dt);fxTick(dt);netTick(dt);tickProgress(dt);if(MAP.update)MAP.update(dt,t);hudAcc+=dt;if(hudAcc>.1){hudAcc=0;hudTick()}
   floats.forEach(f=>{const under=players.some(p=>p.x>f.x0-.3&&p.x<f.x1+.3&&p.z>f.z0-.3&&p.z<f.z1+.3&&p.y<f.top-.3);const tg=under?.08:1;
     f.mats.forEach(m=>{m.opacity+=(tg-m.opacity)*Math.min(1,dt*8);const tr=m.opacity<.98;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.depthWrite=!tr});
     const op=f.mats[0].opacity;f.mesh[2].material.opacity=.7*op;f.mesh[3].material.opacity=.75*op;f.mesh[0].castShadow=f.mesh[1].castShadow=op>.5});
