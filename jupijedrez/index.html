@@ -417,7 +417,7 @@ body.cqmode #rxTray,body.cqmode #flagTray{bottom:auto;top:148px}
 <div class="modal" id="askModal"><div class="mbox"><h2 id="askTitle"></h2><div id="askText" style="margin-bottom:14px"></div><div class="row" style="justify-content:center"><button class="btn" id="askNo">No</button><button class="btn pri" id="askYes">Sí</button></div></div></div>
 <div class="modal" id="endModal"><div class="mbox"><h2 id="endTitle"></h2><div id="endText" style="margin-bottom:8px"></div><div id="endRate" style="margin-bottom:6px;font-size:14px;color:#ffcc4d;font-weight:700"></div><div id="endH2H" style="margin-bottom:12px;font-size:14px;font-weight:700"></div><div id="endSur"></div><div class="row" id="endExtra" style="justify-content:center;margin-bottom:10px"><button class="btn" id="endReplay">▶ Repetición</button><button class="btn" id="endCopy">📋 Copiar</button><button class="btn" id="endSnap">📸 Recuerdo</button></div><div class="row" style="justify-content:center"><button class="btn" id="endClose">Ver tablero</button><button class="btn pri" id="endNew">Revancha</button></div></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script src="vendor/three-0.128.0.min.js"></script>
 <script>
 (()=>{
 /* =================== MOTOR DE AJEDREZ =================== */
@@ -2912,7 +2912,7 @@ function pairRender(){const box=$('pairBox');if(!box)return;const st=pairState()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg.pair&&cfg.pairOn!==false&&NET.ns){if(!NET.active)pairConnect(true);else if(NET.code===cfg.pair&&NET.room){try{netPublish();}catch(_){}}}});
 setInterval(()=>{try{if(cfg.pair&&cfg.pairOn!==false&&NET.ns&&!NET.active&&!DIST.on&&!document.hidden)pairConnect(true);}catch(_){}},15000);
 /* ---- transporte fuera de claude.ai: MQTT público (misma interfaz que la sala) ---- */
-const MQTT_LIB='https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js';
+const MQTT_LIB='vendor/mqtt-5.16.1.min.js';
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const MQTT_SRI='sha384-ilRYg/zm2XqUafLvBoGVk40UfNRnvUkYMy+e/JPo4YgsFR6X9Q3jYEkqFQXquX4r';
 function loadScript(src,sri){return new Promise((ok,ko)=>{const sc=document.createElement('script');if(sri){sc.integrity=sri;sc.crossOrigin='anonymous';}sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});}

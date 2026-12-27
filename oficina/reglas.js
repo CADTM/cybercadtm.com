@@ -18,7 +18,7 @@
       { n: 'Bases de datos', r: f => [
         ...todas(/https:\/\/(?!x{3,})[a-z0-9-]+\.(?:firebaseio\.com|firebasedatabase\.app)/g, f.texto, m => ({ g: 2, t: 'La dirección de una base de datos está publicada', i: m.index, f: 'Revisa en Firebase que las reglas pidan sesión o clave, o escribe la dirección solo en cada equipo.' })),
         ...todas(/\bAIza[0-9A-Za-z_-]{35}\b/g, f.texto, m => ({ g: 1, t: 'Clave web de Google o Firebase', i: m.index, f: 'Es normal en apps web, pero límitala a tu dominio y revisa las reglas de la base.' }))] },
-      { n: 'Contraseñas escritas', r: f => todas(/\b(?:password|passwd|contrase(?:n|ñ)a|clave|secret|key)["']?\s*[:=]\s*["']([A-Za-z0-9@#$%!_.-]{10,60})["']/gi, f.texto, m => /[0-9]/.test(m[1]) && /[a-z]/i.test(m[1]) && !/v\d+$|^[a-z]+([-_.][a-z0-9]+)+$/i.test(m[1]) ? { g: 3, t: 'Parece una contraseña escrita en el código', i: m.index, f: 'Cámbiala y pídela en pantalla en lugar de dejarla en el archivo.' } : null) }
+      { n: 'Contraseñas escritas', r: f => todas(/\b(?:password|passwd|contrase(?:n|ñ)a|clave|secret|key)["']?\s*[:=]\s*["']([A-Za-z0-9@#$%!_.-]{10,60})["']/gi, f.texto, m => !/\.xml$|^\.idea\//.test(f.ruta) && /[0-9]/.test(m[1]) && /[a-z]/i.test(m[1]) && !/v\d+$|^[a-z]+([-_.][a-z0-9]+)+$/i.test(m[1]) ? { g: 3, t: 'Parece una contraseña escrita en el código', i: m.index, f: 'Cámbiala y pídela en pantalla en lugar de dejarla en el archivo.' } : null) }
     ] },
     { id: 'inspector', n: 'Inspector', de: 'Código que se puede atacar', c: '#00f0ff', subs: [
       { n: 'Datos de otros equipos', r: f => RED.test(f.texto) && PINTA.test(f.texto) && !LIMPIA.test(f.texto) ? [{ g: 3, t: 'Muestra datos de otras personas sin limpiarlos', i: f.texto.search(PINTA), f: 'Pasa lo que llega de la red por limpiaRed() antes de usarlo.' }] : [] },
@@ -33,7 +33,7 @@
     { id: 'archivista', n: 'Archivista', de: 'Datos personales publicados', c: '#ff2bd6', subs: [
       { n: 'Correos', r: f => todas(/[A-Za-z0-9._%+-]+@(?:gmail|hotmail|outlook|yahoo|icloud|live)\.[a-z.]{2,6}/g, f.texto, m => /ejemplo|example|correo|nombre|usuario|tu@/i.test(m[0]) ? null : { g: 2, t: 'Hay un correo personal publicado', i: m.index, f: 'Quítalo o usa un formulario.' }) },
       { n: 'Teléfonos', r: f => todas(/(?:wa\.me\/|tel:|phone=)\+?(\d{10,13})\b/g, f.texto, m => /(\d)\1{5}|1234567/.test(m[1]) ? null : { g: 1, t: 'Hay un teléfono publicado', i: m.index, f: 'Déjalo solo si es el del negocio.' }) },
-      { n: 'Archivos delicados', arbol: true, r: a => a.filter(x => /(^|\/)\.env|\.(pem|key|p12|jks|keystore|sql|sqlite|db|bak)$|google-services\.json$|adminsdk|respaldo.*\.(json|zip)$/i.test(x)).map(x => ({ g: 3, t: 'Archivo que no debería estar publicado', ruta: x, f: 'Bórralo del repositorio y cambia las claves que tenga.' })) }
+      { n: 'Archivos delicados', arbol: true, r: a => a.filter(x => /(^|\/)\.env(?!.*(example|ejemplo|sample))|\.(pem|key|p12|jks|keystore|sql|sqlite|db|bak)$|google-services\.json$|adminsdk|respaldo.*\.(json|zip)$/i.test(x)).map(x => ({ g: 3, t: 'Archivo que no debería estar publicado', ruta: x, f: 'Bórralo del repositorio y cambia las claves que tenga.' })) }
     ] },
     { id: 'cadenero', n: 'Cadenero', de: 'Paneles, PIN y accesos', c: '#a66bff', subs: [
       { n: 'Token cifrado', r: f => GITHUB.test(f.texto) && /Authorization/.test(f.texto) && /localStorage/.test(f.texto) && !/AES-GCM/.test(f.texto) && !ESTA.test(f.ruta) ? [{ g: 3, t: 'Guarda un token de GitHub sin cifrar', i: f.texto.search(GITHUB), f: 'Cífralo con PIN, como en el panel.' }] : [] },
@@ -59,6 +59,6 @@
     for (const a of AGENTES) { if (a.red) continue; a.subs.forEach((s, k) => { if (s.arbol) for (const h of s.r(rutas)) out.push({ a: a.id, s: k, g: h.g, t: h.t, f: h.f, repo, ruta: h.ruta, l: 0, x: '' }); }); }
     return out;
   }
-  const api = { VERSION: 1, AGENTES, revisable, revisarArchivo, revisarArbol };
+  const api = { VERSION: 2, AGENTES, revisable, revisarArchivo, revisarArbol };
   if (typeof module !== 'undefined') module.exports = api; else raiz.REGLAS = api;
 })(this);

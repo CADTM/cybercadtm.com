@@ -1670,7 +1670,7 @@ function beepInit(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioCon
 function beep(ok=true){ if(!AC) return; try{ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.value=ok?1320:330; g.gain.value=.08; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(ok?.09:.2)); }catch(e){} }
 let zxP=null;
 function loadZXing(){ if(window.ZXing) return Promise.resolve(); if(zxP) return zxP;
-  zxP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.integrity='sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; sc.crossOrigin='anonymous'; sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; sc.onload=res; sc.onerror=()=>{ zxP=null; rej(new Error('zxing')); }; document.head.appendChild(sc); }); return zxP; }
+  zxP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.integrity='sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; sc.crossOrigin='anonymous'; sc.src='vendor/zxing-0.21.3.min.js'; sc.onload=res; sc.onerror=()=>{ zxP=null; rej(new Error('zxing')); }; document.head.appendChild(sc); }); return zxP; }
 async function startCamera(video,onCode){
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
   video.srcObject=stream; try{ await video.play(); }catch(e){}

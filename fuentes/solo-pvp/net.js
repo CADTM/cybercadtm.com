@@ -7,7 +7,7 @@ const codigoSala=(ab,n)=>Array.from(crypto.getRandomValues(new Uint32Array(n)),x
 const NET={on:false,peer:null,conn:null,host:false,me:0,code:'',rchar:null,rname:'',acc:0,lastBits:'',status:''};
 const ROOM_PRE='cybercadtm-cripta-',ROOM_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function netStatus(t){NET.status=t;const e=document.getElementById('netSt');if(e)e.textContent=t}
-function loadPeer(cb0){const cb=()=>loadTurn(cb0);if(window.Peer)return cb();netStatus('Cargando el modo en línea…');const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+function loadPeer(cb0){const cb=()=>loadTurn(cb0);if(window.Peer)return cb();netStatus('Cargando el modo en línea…');const s=document.createElement('script');s.src='vendor/peerjs-1.5.4.min.js';
   s.integrity='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';s.crossOrigin='anonymous';s.onload=cb;s.onerror=()=>netStatus('No se pudo cargar el modo en línea. Revisa tu internet (en la vista previa de Claude puede estar bloqueado; en cybercadtm.com sí funciona).');document.head.appendChild(s)}
 function netReset(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{on:false,peer:null,conn:null,host:false,code:'',rchar:null,rname:''});game.online=false}
 // servidores para atravesar redes de datos móviles y wifi cerrados (STUN + TURN por UDP, TCP y 443)
