@@ -87,6 +87,8 @@
   .rf{font-weight:900}.rf1{color:#7fc4ff}.rf2{color:#c06bff}.rf3{color:#ffd23a}
   .mkIt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding:6px;border:1px solid rgba(255,255,255,.1);border-radius:9px}.mkIt span{flex:1;min-width:140px}
   .misBox{margin-top:8px;text-align:left}.misBox h4{margin:4px 0}.mis{display:flex;gap:6px;align-items:center;font:600 12px Inter;margin:3px 0}.mis span{flex:1}.mis i{width:70px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.mis i u{display:block;height:100%;background:linear-gradient(90deg,#3ad07a,#b8ffcf)}.mis.ok span{color:#7dffb0}.mis .pt{padding:3px 7px;font-size:11px}
+  #vozLog{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:9;pointer-events:none;font:700 13px Inter;color:#eaf4ff;background:rgba(14,18,28,.78);border:1px solid rgba(160,200,255,.4);border-radius:10px;padding:6px 12px;opacity:0;transition:opacity .3s;max-width:80vw;text-align:center}
+  #vozLog.ok{border-color:#7dffb0}#vozLog.no{border-color:#ff8a7a}#vozB.on{border-color:#7dffb0;color:#7dffb0}body.touch #vozLog{bottom:auto;top:96px}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}
   #castUI .cbar i{display:block;height:6px;margin-top:2px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(160,200,255,.6);overflow:hidden}
@@ -200,6 +202,7 @@
 
 <div id="help" class="panel">
   <div><b class="p1">P1</b> mover <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · saltar <kbd>Espacio</kbd> · golpe <kbd>F</kbd> · guardia <kbd>G</kbd> (un toque) · habilidades <kbd>1</kbd>–<kbd>5</kbd> · girar barra <kbd>X</kbd></div>
+  <div>🎤 órdenes por voz: <kbd>M</kbd> o el botón «Voz» · di el nombre de una habilidad, «bala de fuego», «arma lanza», «siguiente objetivo», «saludo»</div>
   <div>🎯 elegir objetivo: toca o haz clic sobre el enemigo, o <kbd>Tab</kbd> · durante un casteo, la guardia lo cancela (recuperas la mitad del SP)</div>
   <div><b class="p2">P2</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · saltar <kbd>Enter</kbd> · golpe <kbd>K</kbd> · guardia <kbd>L</kbd> (un toque) · habilidades <kbd>6</kbd>–<kbd>0</kbd> · girar barra <kbd>U</kbd></div>
   <div><b>Cámara</b> rueda = zoom · <kbd>Q</kbd>/<kbd>E</kbd> girar · <kbd>V</kbd> 2D/ISO</div>
@@ -3970,7 +3973,7 @@ function weaponModel(M,w){const hf=M.arm.f.hand,hn=M.arm.n.hand;
     piece(DOJO.rbGeo(1,20,3.4,.4),BLADE,g,[0,15.5,0],null,null,.6,{metal:1});piece(new THREE.ConeGeometry(1.9,6,4),BLADE,g,[0,28,0],[0,Math.PI/4,0],[.45,1,1],.6,{metal:1})};
   const sword=(g,len)=>{piece(new THREE.CylinderGeometry(1.5,1.5,11,8),LEATHER,g,[0,0,0]);piece(DOJO.rbGeo(2.4,2.4,13,.6),GOLD,g,[0,6.5,0],null,null,.6,{metal:1});
     piece(DOJO.rbGeo(1.2,len,4.2,.5),BLADE,g,[0,7+len/2,0],null,null,.6,{metal:1});piece(new THREE.ConeGeometry(2.4,7,4),BLADE,g,[0,10.5+len,0],[0,Math.PI/4,0],[.4,1,1],.6,{metal:1})};
-  const shield=()=>{const fo=M.arm.n.fo,g=new THREE.Group();fo.add(g);g.position.set(0,-18,6);piece(new THREE.CylinderGeometry(15,15,2.5,22),0x3a5a9a,g,[0,0,0],[Math.PI/2,0,0],null,1.2,{metal:1});
+  const shield=()=>{const fo=M.arm.n.fo,g=new THREE.Group();fo.add(g);(M.wx||(M.wx=[])).push(g);g.position.set(0,-18,6);piece(new THREE.CylinderGeometry(15,15,2.5,22),0x3a5a9a,g,[0,0,0],[Math.PI/2,0,0],null,1.2,{metal:1});
     piece(new THREE.TorusGeometry(15,1.4,6,24),GOLD,g,[0,0,1.3],null,null,.6,{metal:1});piece(new THREE.SphereGeometry(3.5,10,8),GOLD,g,[0,0,1.6],null,[1,1,.6],.6,{metal:1})};
   const pistol=g=>{piece(new THREE.CylinderGeometry(1.3,1.3,15,8),0x2a2a30,g,[0,9,0],null,null,.6,{metal:1});piece(new THREE.CylinderGeometry(2.6,2.6,4.5,8),0x4a4a54,g,[0,3,0],null,null,.6,{metal:1});
     piece(DOJO.rbGeo(4,9,3,1),0x6a4426,g,[3.5,-1,0],[0,0,-.4]);piece(DOJO.rbGeo(1.2,2.6,1.2,.3),0xc9a23a,g,[0,16,0],null,null,0,{metal:1})};
@@ -4513,6 +4516,76 @@ function fxIconTick(dt){cageTick(dt);for(const p of players){const F=p.fxOn;if(F
       if(p.icoS.material.map)p.icoS.material.map.dispose();if(s){const t=iconTex(s);p.icoS.material.map=t;p.icoS.material.needsUpdate=true;p.icoS.scale.set(t.userData.w/46*.5,.5,1)}p.icoS.visible=!!s}
     if(p.icoS&&p.icoS.visible){const top=(p.wrap?p.wrap.scale.y/MSCALE:1);p.icoS.position.set(p.x,p.y+3.0*top,p.z)}}}
 
+// ===================== ÓRDENES POR VOZ: habilidades, balas, armas, objetivo, cámara y gestos =====================
+// Usa el reconocimiento de voz del navegador (Chrome/Edge en computadora y Android; Safari en iPhone con fallas). Se prende y apaga con el botón 🎤.
+const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
+const VOZ={on:false,rec:null,busy:false,last:'',lastT:0,swapT:0};
+const vnorm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
+const vcomp=s=>vnorm(s).replace(/ /g,'');
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
+// ¿la frase dice este nombre? junto, separado o con un error chico
+function saysName(u,name){const c=vcomp(name),uc=u.replace(/ /g,'');if(c.length<3)return false;if(uc.includes(c))return true;const tol=c.length>=9?2:c.length>=5?1:0;if(!tol)return false;
+  const w=u.split(' '),k=vnorm(name).split(' ').length;for(let i=0;i<w.length;i++)for(let L=Math.max(1,k-1);L<=k+1&&i+L<=w.length;L++)if(lev(w.slice(i,i+L).join(''),c)<=tol)return true;return false}
+const vMe=()=>players.find(q=>q&&!q.cpu&&!q.remote&&(game.online||q.i===0));
+const vLog=(()=>{const d=document.createElement('div');d.id='vozLog';document.body.appendChild(d);return d})();
+function vSay(txt,ok){vLog.innerHTML='🎤 '+txt;vLog.className=ok===true?'ok':ok===false?'no':'';vLog.style.opacity=1;clearTimeout(vLog._t);vLog._t=setTimeout(()=>vLog.style.opacity=0,2200)}
+function pressKey(code,ms=140){keys[code]=true;setTimeout(()=>{keys[code]=false},ms)}
+// cambiar de arma en plena pelea: cambia el modelo, el estilo de ataque y las estadísticas
+function swapWeapon(p,id,fromNet){if(!p||!CAT.weapon[id]||p.ch.weapon===id)return false;const M=p.M;
+  if(M.wpn)for(const w of M.wpn)w.g.parent&&w.g.parent.remove(w.g);if(M.wx)for(const g of M.wx)g.parent&&g.parent.remove(g);M.wpn=[];M.wx=[];
+  p.ch.weapon=id;weaponModel(M,id);M.root.traverse(o=>{if(o.isMesh&&o.material!==DOJO.R3.inkMat)o.castShadow=true});
+  const kit=p.C.kit,dm=p.dummy?p.C.maxHP:null;p.C=specFrom(p.ch);if(kit)p.C.kit=kit;if(dm)p.C.maxHP=dm;p.combo=0;p.cd=.3;p.poseT=0;p.fireT=0;
+  for(let i=0;i<14;i++)spark(p.x+(R()-.5)*.8,p.y+.8+R()*1.2,p.z+(R()-.5)*.8,0xffd27a,.4);floatTxt(p,'⚔ '+CAT.weapon[id].n,0xffd27a,.9);sfx('anvil');
+  if(game.online&&!fromNet&&!p.remote)netSend({t:'wpn',id});buildHud();return true}
+// las órdenes
+function vSkill(me,u){let hit=null;if(me&&me.C.kit)me.C.kit.forEach((e,i)=>{if(!e)return;const it=CAT[kitCat(e)][kitId(e)];if(it&&saysName(u,it.n)&&(!hit||it.n.length>hit[1].n.length))hit=[i,it]});return hit}
+function vozCmd(raw,interim){const u=vnorm(raw);if(!u)return false;const me=vMe();
+  // mientras hablas sólo se atienden habilidades de tu barra (lo más rápido); lo demás espera la frase completa
+  if(interim){if(!me||game.state!=='play'||/\b(arma|cambia|cambiar|usa|usar|saca|sacar|equipa|equipar|bala|balas|objetivo|barra|camara)\b/.test(u))return false;const h=vSkill(me,u);if(!h||(me.kcd&&me.kcd[h[0]]>0))return false;useKit(me,h[0],true);VOZ.last=u;VOZ.lastT=performance.now();vSay(raw+' → '+h[1].n,true);return true}const now=performance.now();if(u===VOZ.last&&now-VOZ.lastT<1500)return;
+  const done=t=>{VOZ.last=u;VOZ.lastT=now;vSay(raw+' → '+t,true)};
+  // partida y cámara (sirven también fuera de la pelea)
+  if(/\b(revancha|otra vez|de nuevo)\b/.test(u)&&game.state==='over'){rematch();return done('revancha')}
+  if(/\b(rendirme|me rindo|rendirse)\b/.test(u)&&game.state==='play'){askSurrender();return done('¿rendirte?')}
+  if(/\bcamara (dinamica|fija)\b|\bcambiar camara\b/.test(u)){toggleCam();return done('cámara')}
+  if(/\bgirar camara\b|\bgira la camara\b/.test(u)){rotate(/izquierda/.test(u)?-1:1);return done('girar cámara')}
+  if(/\bvista (lateral|isometrica)\b/.test(u)){toggleView();return done('vista')}
+  // armas: «arma katares», «cambiar a minigun», «usa la lanza» o sólo el nombre del arma
+  {const wantW=/\b(arma|cambia|cambiar|usa|usar|saca|sacar|equipa|equipar)\b/.test(u);let best=null;
+    for(const id in CAT.weapon){const w=CAT.weapon[id];if(!w||w.hidden||!w.n)continue;const nm=[w.n,id,w.n.split(' ')[0]];if(nm.some(n=>n.length>=4&&saysName(u,n))){if(!best||w.n.length>best[1].n.length)best=[id,w]}}
+    if(best&&(wantW||!/\b(bala|balas)\b/.test(u)&&!vSkill(me,u))){const [id,w]=best;if(!owns('weapon',id))return vSay(raw+' → no tienes '+w.n,false);
+      if(me&&game.state==='play'){if(now-VOZ.swapT<1500)return vSay(raw+' → espera para cambiar otra vez',false);VOZ.swapT=now;swapWeapon(me,id)}
+      save.char.weapon=id;persist();if(game.state==='menu'&&typeof refreshPreview==='function')refreshPreview();return done('arma '+w.n)}}
+  if(!me||game.state!=='play')return vSay(raw+' → (fuera de la pelea)',false);
+  // balas del pistolero
+  if(/\bbala|balas|municion\b/.test(u)){if(!isGun(me))return vSay(raw+' → no traes arma de fuego',false);
+    const map=[[/fuego|ignea|incendiaria/,1],[/hielo|gelida|congelante/,2],[/electric|rayo|trueno/,3],[/agua/,4],[/veneno/,5],[/perforante|perfora/,6],[/explosiva|explota|bomba/,7],[/normal|comun/,0]];
+    for(const [re,i] of map)if(re.test(u)){me.bullet=i;const b=BULLETS[i];floatTxt(me,b.em+' Balas: '+b.n,parseInt(b.col.slice(1),16),.8);return done('balas '+b.n)}
+    cycleBullet(me);return done('siguiente bala')}
+  // barra y objetivo
+  if(/\b(girar barra|gira la barra|siguiente barra|cambiar barra)\b/.test(u)){const n=kitPages(me);me.kpage=((me.kpage||0)+1)%n;buildBar(me);return done('barra '+(me.kpage+1)+'/'+n)}
+  if(/\bobjetivo\b/.test(u)){const E=enemiesOf(me).filter(x=>x&&!x.dead);if(!E.length)return vSay(raw+' → no hay enemigos',false);
+    if(/jefe/.test(u)){const b=E.find(x=>x.boss||x.isBoss);if(b){me.tgt=b;floatTxt(b,'🎯',0xff6a6a,.5);return done('objetivo: jefe')}}
+    if(/cercano/.test(u)){me.tgt=null;me.tgt=pickTarget(me);}else{const i=E.indexOf(me.tgt);me.tgt=E[(i+1)%E.length]}floatTxt(me.tgt,'🎯',0xff6a6a,.5);return done('siguiente objetivo')}
+  // gestos
+  for(const k in EMOTES){const E=EMOTES[k];if(saysName(u,E.n)||saysName(u,k)){me.ch.emote=k;pressKey(CTRL[game.online?0:me.i].em[0]);return done('gesto '+E.n)}}
+  // habilidades de tu barra, por su nombre
+  {const hit=vSkill(me,u);
+    if(hit){const [i,it]=hit;if((me.kcd&&me.kcd[i]>0)){return vSay(raw+' → '+it.n+' en recarga ('+Math.ceil(me.kcd[i])+' s)',false)}useKit(me,i,true);return done(it.n)}}
+  vSay(raw+' → ¿?',false)}
+function vozStart(){if(!SRc){showModal('Órdenes por voz','<p>Este navegador no tiene reconocimiento de voz. Funciona en <b>Chrome</b> o <b>Edge</b> (computadora y Android) y en <b>Safari</b> de iPhone.</p>');return}
+  if(!VOZ.rec){const r=new SRc();r.lang='es-MX';r.continuous=true;r.interimResults=true;r.maxAlternatives=2;VOZ.rec=r;
+    VOZ.done=new Set();r.onstart=()=>VOZ.done.clear();
+    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const R_=e.results[i],t=R_[0].transcript;if(VOZ.done.has(i))continue;
+        if(R_.isFinal){VOZ.done.add(i);vozCmd(t)}else if(vozCmd(t,true))VOZ.done.add(i)}};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){VOZ.on=false;vozLbl();vSay('no hay permiso para el micrófono',false)}};
+    r.onend=()=>{VOZ.busy=false;if(VOZ.on)setTimeout(()=>{if(VOZ.on&&!VOZ.busy)try{VOZ.rec.start();VOZ.busy=true}catch(_){}},250)}}
+  try{VOZ.rec.start();VOZ.busy=true}catch(_){}VOZ.on=true;vozLbl();vSay('escuchando… di el nombre de una habilidad, «bala de fuego», «arma lanza»…')}
+function vozStop(){VOZ.on=false;try{VOZ.rec&&VOZ.rec.stop()}catch(_){}vozLbl();vSay('micrófono apagado')}
+function vozLbl(){const b=document.getElementById('vozB');if(b){b.textContent=VOZ.on?'🎤 Voz: sí':'🎙 Voz';b.classList.toggle('on',VOZ.on)}}
+function vozButton(){const T=document.getElementById('tools');if(!T||document.getElementById('vozB'))return;const b=document.createElement('button');b.id='vozB';b.onclick=()=>VOZ.on?vozStop():vozStart();T.appendChild(b);vozLbl()}
+setInterval(vozButton,1000);
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))VOZ.on?vozStop():vozStart()});
+
 // ===================== SALA DE PRUEBAS: prueba cualquier peleador contra un muñeco =====================
 const PRAC={on:false,who:'mine',dummy:'quieto',sp:true,cd:true,all:true,slot:0,tab:'sp',cls:'*',open:true,total:0,last:0,hits:0,log:[],max:0};
 function renderPractice(){const el_=document.getElementById('pracBody');const opts=[['mine','⭐ Tu peleador · '+save.char.name]].concat(Object.keys(PRESETS).map(k=>[k,PRESETS[k].name+' · '+(CAT.cls[PRESETS[k].cls]||{n:''}).n+' · '+(CAT.weapon[PRESETS[k].weapon]||{n:''}).n]));
@@ -4655,7 +4728,7 @@ function rematch(){if(game.state==='play'){askSurrender();return}if(game.waves){
 function endGame(w){game.state='over';game.winner=w;const o=document.getElementById('over');
   o.querySelector('h2').innerHTML=game.online?(w.remote?'Gana '+w.C.name:'¡GANASTE!'):'¡GANA '+(w.cpu?'CPU':'P'+(w.i+1))+'!';o.querySelector('h2').style.color=PCOL[w.i];
   o.querySelector('p').textContent=w.C.name+' se queda con '+MAP.name+'. Tiempo de la pelea: '+fmtTime(game.matchSec)+' · llevas '+save.pts+' puntos.';o.classList.add('show')}
-window.__dbg={keys,scene,PRAC,get cam(){return cam},CENTER,cpuInput:p=>cpuInput(p),FIELDS,addField:(p,t,x,z,C)=>addField(p,t,x,z,C),fieldTick:d=>fieldTick(d),stApply:(a,o,A)=>stApply(a,o,A),weaponShot:(p,f)=>weaponShot(p,f),cycleBullet:p=>cycleBullet(p),makeCode:(c,id)=>makeCode(c,id),readCode:s=>readCode(s),missions:()=>missions(),renderHerrero:()=>renderHerrero(),HER,endGame:w=>endGame(w),castTick:d=>castTick(d),pickTarget:p=>pickTarget(p),resolveAttack:p=>resolveAttack(p),useKit:(p,i,nb)=>useKit(p,i,nb),skUp:(c,id)=>skUp(c,id),skLv:(c,id)=>skLv(c,id),pracHud:()=>pracHud(),pracTick:d=>pracTick(d),MAPS,get MAP(){return MAP},ORBS,pickLoot:(p,o)=>pickLoot(p,o),damageProps:(...a)=>damageProps(...a),get T(){return typeof TOUCH!=='undefined'?TOUCH:null},startWaves:(f)=>startWaves(f),WAVE,oppOf:p=>oppOf(p),setPart:p=>setPart(p),specFrom:c=>specFrom(c),CAT,tryThrow:(p)=>tryThrow(p),poseShot:(a,b,c)=>poseShot(a,b,(typeof c==='string'?undefined:c)),PZ:DOJO.PZ,get FLOATS(){return FLOATS},get CHARGES(){return CHARGES},thumbRender:(a,b)=>thumbRender(a,b),get TH(){return TH},hit:(...a)=>hit(...a),weaponShot:(...a)=>weaponShot(...a),get projs(){return projs},get touch(){return typeof TOUCH!=='undefined'?TOUCH:null},get players(){return players},game,save,get nfx(){return fx.length},selectMap,startGame,openMenu:(s)=>openMenu(s),get CREATE(){return CREATE},refreshPreview:()=>refreshPreview(),demoCombo:()=>demoCombo(),apAt:(n,t)=>{const p=previewP;const c=p.C.combo[n];p.atk={w:c[0],s:c[1],n};p.poseT=ATK_T-t;const G=DOJO.guardOf(p.f);const r=attackPose(p,G);p.poseT=0;return r},guardP:()=>{const p=previewP;return DOJO.guardOf(p.f)},get previewP(){return previewP},get MAP(){return MAP},spawnChest,openChest};
+window.__dbg={keys,scene,PRAC,vozCmd:(t,i)=>vozCmd(t,i),swapWeapon:(p,id)=>swapWeapon(p,id),get cam(){return cam},CENTER,cpuInput:p=>cpuInput(p),FIELDS,addField:(p,t,x,z,C)=>addField(p,t,x,z,C),fieldTick:d=>fieldTick(d),stApply:(a,o,A)=>stApply(a,o,A),weaponShot:(p,f)=>weaponShot(p,f),cycleBullet:p=>cycleBullet(p),makeCode:(c,id)=>makeCode(c,id),readCode:s=>readCode(s),missions:()=>missions(),renderHerrero:()=>renderHerrero(),HER,endGame:w=>endGame(w),castTick:d=>castTick(d),pickTarget:p=>pickTarget(p),resolveAttack:p=>resolveAttack(p),useKit:(p,i,nb)=>useKit(p,i,nb),skUp:(c,id)=>skUp(c,id),skLv:(c,id)=>skLv(c,id),pracHud:()=>pracHud(),pracTick:d=>pracTick(d),MAPS,get MAP(){return MAP},ORBS,pickLoot:(p,o)=>pickLoot(p,o),damageProps:(...a)=>damageProps(...a),get T(){return typeof TOUCH!=='undefined'?TOUCH:null},startWaves:(f)=>startWaves(f),WAVE,oppOf:p=>oppOf(p),setPart:p=>setPart(p),specFrom:c=>specFrom(c),CAT,tryThrow:(p)=>tryThrow(p),poseShot:(a,b,c)=>poseShot(a,b,(typeof c==='string'?undefined:c)),PZ:DOJO.PZ,get FLOATS(){return FLOATS},get CHARGES(){return CHARGES},thumbRender:(a,b)=>thumbRender(a,b),get TH(){return TH},hit:(...a)=>hit(...a),weaponShot:(...a)=>weaponShot(...a),get projs(){return projs},get touch(){return typeof TOUCH!=='undefined'?TOUCH:null},get players(){return players},game,save,get nfx(){return fx.length},selectMap,startGame,openMenu:(s)=>openMenu(s),get CREATE(){return CREATE},refreshPreview:()=>refreshPreview(),demoCombo:()=>demoCombo(),apAt:(n,t)=>{const p=previewP;const c=p.C.combo[n];p.atk={w:c[0],s:c[1],n};p.poseT=ATK_T-t;const G=DOJO.guardOf(p.f);const r=attackPose(p,G);p.poseT=0;return r},guardP:()=>{const p=previewP;return DOJO.guardOf(p.f)},get previewP(){return previewP},get MAP(){return MAP},spawnChest,openChest};
 
 // ===================== MENÚ DE INICIO, CREADOR, TIENDA, COFRES Y APOYO =====================
 let previewP=null;
@@ -4975,6 +5048,7 @@ function onNet(d){if(!d||!d.t)return;
   if(d.t==='left'){if(game.online&&game.state!=='menu'){toast(NET.rname+' volvió al menú');game.online=false;openMenu('online')}return}
   if(!game.online)return;const r=remoteP(),me=localP();if(!r||!me)return;
   if(d.t==='cage'){makeCage(d.x,d.z,d.r,d.d,me);return}
+  if(d.t==='wpn'){swapWeapon(r,d.id,true);return}
   if(d.t==='surrender'){if(game.state==='play'){toast(NET.rname+' se rindió');endGame(me)}return}
   if(d.t==='s'){r.snap=d;r.rin=d.in;r.pct=d.pct;r.stocks=d.st;r.inv=d.inv;if(d.dead&&!r.dead){r.dead=true}else if(!d.dead&&r.dead)r.dead=false;r.buff=d.bf;r.buffT=d.bt;if(d.sa!=null)r.sta=d.sa;if(d.gd!=null)r.grd=d.gd;return}
   if(d.t==='hit'){hit(r,me,d.dx,d.dz,d.A,true);return}
