@@ -4158,6 +4158,10 @@ const fKey=new THREE.DirectionalLight(0xfff0dc,.55);fKey.position.set(CENTER.x+1
 // remaster: luz de contorno desde atrás para separar a los peleadores del fondo
 const rimL=new THREE.DirectionalLight(0x9fc4ff,.4);rimL.position.set(CENTER.x-12,10,CENTER.z-16);rimL.target.position.copy(CENTER);scene.add(rimL,rimL.target);
 
+// remaster: textura de sombra de contacto (centro denso, orilla difusa)
+const T_csh=(()=>{const c=makeCanvas(64,64),g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.35,'rgba(0,0,0,.78)');gr.addColorStop(.7,'rgba(0,0,0,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const G_csh=new THREE.PlaneGeometry(1,1);G_csh.userData.shared=true;
+const _fa=new THREE.Vector3(),_fb=new THREE.Vector3();
 // ---------- jugadores ----------
 let players=[],hudAcc=0;
 const game={state:'menu',winner:null,matchSec:0,online:false};
@@ -4165,15 +4169,17 @@ function makePlayer(i,ch,cpu){
   const def=defFrom(ch),C=specFrom(ch);
   const M=DOJO.r3Build(def);dressModel(M,def);const wrap=new THREE.Group();wrap.add(M.root);M.root.visible=true;wrap.scale.setScalar(MSCALE);scene.add(wrap);
   M.root.traverse(o=>{if(o.isMesh&&o.material!==DOJO.R3.inkMat)o.castShadow=true});for(const m of M.mats)m.toneMapped=false;
-  const sh=new THREE.Mesh(new THREE.CircleGeometry(.42,18),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.42,depthWrite:false}));sh.rotation.x=-Math.PI/2;scene.add(sh);
+  const sh=new THREE.Mesh(G_csh,new THREE.MeshBasicMaterial({color:0,map:T_csh,transparent:true,opacity:.5,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.renderOrder=1;scene.add(sh);
+  // remaster: sombras de contacto suaves bajo cada pie
+  const fsh=[0,1].map(()=>{const m=new THREE.Mesh(G_csh,new THREE.MeshBasicMaterial({color:0,map:T_csh,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;m.visible=false;scene.add(m);return m});
   const ring=new THREE.Mesh(new THREE.RingGeometry(LOCK_R-.06,LOCK_R,72),new THREE.MeshBasicMaterial({color:PCOL[i],transparent:true,opacity:.14,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
   const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex((cpu?'CPU · ':'P'+(i+1)+' · ')+C.name,PCOL[i]),transparent:true,depthTest:false}));lb.scale.set(1.9,.34,1);lb.renderOrder=10;scene.add(lb);
-  const p={i,ch,cpu,C,def,M,wrap,sh,lb,ring,x:0,y:0,z:0,vx:0,vy:0,vz:0,ground:false,dir:{x:i?-1:1,z:0},yaw:i?Math.PI:0,
+  const p={i,ch,cpu,C,def,M,wrap,sh,fsh,lb,ring,x:0,y:0,z:0,vx:0,vy:0,vz:0,ground:false,dir:{x:i?-1:1,z:0},yaw:i?Math.PI:0,
     poseT:0,cd:0,hitT:-1,spv:SP_MAX,pb:{},spCd:1,pwCd:2,dpCd:4,cuCd:6,buffT:0,buff:null,hotT:0,spDash:0,engaged:false,clk:0,held:{},mvx:0,mvz:0,
     stun:0,pct:0,stocks:3,def:false,inv:0,dead:false,jh:false,ah:false,tint:0,walk:0,cpuDef:0,combo:0,comboT:0,atk:null,taunt:0,navT:0,navP:null,
     f:{def,ground:true,x:0,y:0,facing:1,vx:0,vy:0,hp:def.health,st:100,stepT:0,downT:0}};
   respawn(p);return p}
-function removePlayer(p){scene.remove(p.wrap,p.sh,p.lb,p.ring);if(p.bar)scene.remove(p.bar.bg,p.bar.fg);if(p.icoS)scene.remove(p.icoS);if(p.eliteRing)scene.remove(p.eliteRing);p.M.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData.shared){}})}
+function removePlayer(p){scene.remove(p.wrap,p.sh,p.lb,p.ring);if(p.fsh)scene.remove(...p.fsh);if(p.bar)scene.remove(p.bar.bg,p.bar.fg);if(p.icoS)scene.remove(p.icoS);if(p.eliteRing)scene.remove(p.eliteRing);p.M.root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData.shared){}})}
 function respawn(p){const s=SPAWN[p.i];p.x=s.x;p.z=s.z;p.y=(groundAt(s.x,s.z)??0)+3;p.vx=p.vz=p.vy=0;p.pct=0;p.inv=1.6;p.stun=0;p.poseT=0;p.hitT=-1;p.lowShieldUsed=false;p.shieldHP=0;p.jumpFree=false;p.sta=staMax(p);p.grd=grdMax(p);p.grdBroken=0;p.grabbed=null;p.throwT=null;p.gST=0}
 function camAxes(){const fx_=-Math.cos(yaw),fz_=-Math.sin(yaw);return {fx:fx_,fz:fz_,rx:-fz_,rz:fx_}}
 
@@ -4334,7 +4340,15 @@ function drawPlayer(p,dt,t){
   const red=p.tint>0;for(const m of M.mats){if(m.emissive&&!m.userData.emisFix){if(red)m.emissive.setRGB(.55,.04,.05);else m.emissive.setScalar(0)}}
   p.lb.position.set(p.x,p.y+(p.dead?1.1:2.75*(p.wrap.scale.y/MSCALE)),p.z);
   let shy=-Infinity;const gg=groundAt(p.x,p.z);if(gg!==null)shy=gg;for(const fl of floats)if(p.x>fl.x0&&p.x<fl.x1&&p.z>fl.z0&&p.z<fl.z1&&fl.top<=p.y+.01)shy=Math.max(shy,fl.top);
-  if(shy>-Infinity&&!(p.vanT>0)){p.sh.visible=true;if(shy<-.2)shy=-.13;p.sh.position.set(p.x,shy+.02,p.z);const s=Math.max(.3,1-(p.y-shy)*.25)*(p.dead?1.6:1);p.sh.scale.set(s,s,s)}else p.sh.visible=false;
+  if(shy>-Infinity&&!(p.vanT>0)){p.sh.visible=true;if(shy<-.2)shy=-.13;p.sh.position.set(p.x,shy+.02,p.z);
+    // remaster: la sombra se abre y se aclara al subir (penumbra), y se alarga según la postura
+    const h=Math.max(0,p.y-shy),sk=p.wrap.scale.x/MSCALE,s=(p.dead?1.9:.95+Math.min(.5,h*.12))*sk;p.sh.scale.set(s*(p.dead?1.5:1.18),s*.92,1);p.sh.rotation.z=p.yaw;p.sh.material.opacity=.5*Math.max(.12,1-h*.3)*(p.wrap.visible?1:.6)}else p.sh.visible=false;
+  if(p.fsh){const L=M.leg,on=p.sh.visible&&p.wrap.visible&&L&&L.f&&L.n&&!p.dead;
+    for(let j=0;j<2;j++){const m=p.fsh[j];if(!on){m.visible=false;continue}const lg=j?L.n:L.f;if(!lg.sole||!lg.heel){m.visible=false;continue}
+      lg.sole.updateWorldMatrix(true,false);lg.heel.updateWorldMatrix(true,false);_fa.setFromMatrixPosition(lg.sole.matrixWorld);_fb.setFromMatrixPosition(lg.heel.matrixWorld);
+      const fh=Math.max(0,Math.min(_fa.y,_fb.y)-shy),op=.62*Math.max(0,1-fh/.22);if(op<.02){m.visible=false;continue}
+      const dx=_fa.x-_fb.x,dz=_fa.z-_fb.z,len=Math.hypot(dx,dz);m.visible=true;m.position.set((_fa.x+_fb.x)/2,shy+.025,(_fa.z+_fb.z)/2);
+      m.rotation.z=-Math.atan2(dz,dx);const sp=1+fh*2.5;m.scale.set((len+.12)*sp,.13*sp*(p.wrap.scale.x/MSCALE),1);m.material.opacity=op}}
 }
 function aimAt(p,maxD){const o=oppOf(p);if(o&&!o.dead){const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>0&&d<maxD)p.dir={x:dx/d,z:dz/d}}}
 function startAttack(p){const A=p.C.atk,B=buffOf(p);p.cd=A.cd*(B&&B.cdm||1)*pbv(p,'cdm');p.poseT=ATK_T;p.hitT=A.ranged?.13:.1;
