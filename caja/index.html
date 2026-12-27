@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f2545b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Caja">
+<script>if(location.protocol==="https:"&&/cybercadtm\.com$/.test(location.hostname)&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <title>Caja Jugos y Pays</title>
 <meta name="claude:search" content="Punto de venta para un negocio de jugos, pays y galletas. Se cobra con cálculo de cambio, se lleva inventario con foto y código de barras, clientes, tickets y corte de caja. Incluye un sorteo tipo máquina tragamonedas con tres niveles de precio, modos Servidor y Cliente con PIN, y un escáner de códigos con la cámara o con un celular remoto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -424,6 +426,7 @@ img{max-width:100%}
     <div class="top-acts">
       <span class="pillbtn" id="mode"><i></i><span>Conectando…</span></span>
       <button class="pillbtn off" id="top-caja" type="button" data-goto="caja"><i></i><span>Caja</span></button>
+      <button class="pillbtn" id="install-btn" type="button" hidden>Instalar app</button>
       <button class="pillbtn role" id="role-btn" type="button"></button>
     </div>
   </header>
@@ -1859,6 +1862,18 @@ $('#restore-file').onchange=async e=>{ const f=e.target.files[0]; e.target.value
       for(const [id,body] of Object.entries(docs)){ if(!body||typeof body!=='object'||Array.isArray(body)||!/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(id)) continue;
         try{ await put(c,id,body); }catch(x){} n++; if(n%10===0) $('#rs-prog').textContent=`Restaurando… ${n} de ${tot}`; } }
     bita('Respaldo restaurado',`${n} registros`); closeSheet(); toast(`Respaldo restaurado: ${n} registros`); };
+};
+
+/* instalar como app */
+let instEv=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instEv=e; $('#install-btn').hidden=false; });
+addEventListener('appinstalled',()=>{ instEv=null; $('#install-btn').hidden=true; toast('App instalada'); });
+if(!standalone()&&isIOS&&!window.claude) $('#install-btn').hidden=false;
+$('#install-btn').onclick=async()=>{
+  if(instEv){ instEv.prompt(); try{ await instEv.userChoice; }catch(e){} instEv=null; $('#install-btn').hidden=true; return; }
+  toast('En iPhone: toca Compartir y luego “Agregar a inicio”.');
 };
 
 boot();

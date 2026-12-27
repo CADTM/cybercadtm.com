@@ -247,6 +247,23 @@ input[type=range]::-moz-range-thumb{width:14px;height:22px;background:#e8f1ff;bo
 .pay{display:flex;gap:4px}
 .pay .btn{flex:1;padding:6px 0}
 .msg{font-size:10px;color:var(--mu);min-height:14px}
+.p2l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.p2l .prods{flex:1}
+.p2meta{display:flex;justify-content:space-between;font-size:10px;color:var(--mu)}
+.p2meta b{color:var(--ac)}
+.p2bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.p2bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ff9f5a,var(--ac));transition:width .6s}
+.p2who{font-size:10px;color:var(--mu)}
+.p2who b{color:#e8edf7;font-weight:600}
+.etq{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+.etq .etq-l{display:flex;gap:12px;align-items:center;background:#f4f6f8;color:#0b0f14;border-radius:10px;padding:10px 14px 10px 10px;box-shadow:0 8px 28px rgba(0,0,0,.45);max-width:100%}
+.etq canvas{width:84px;height:84px;flex:none}
+.etq .lt{display:grid;gap:2px;min-width:0}
+.etq .lt small{font-size:9px;letter-spacing:.18em;color:#5b6472}
+.etq .loc{font-size:20px;letter-spacing:.04em}
+.etq .sub{font-size:11px;color:#3a4350}
+.etqrow{font-size:10px;color:var(--mu)}
+.etqrow .cnt{color:var(--ac)}
 .msg b{color:var(--lm)}
 
 /* Tarjetas */
@@ -1025,19 +1042,41 @@ function demoMonta(st,card){
 
 // 09 PUNTO DE VENTA — jugos, pays y galletas
 function demoPOS(st,card){
-  const P=[{n:'Jugo de naranja',e:'🍊',p:35,s:12},{n:'Jugo verde',e:'🥬',p:40,s:9},{n:'Pay de queso',e:'🥧',p:45,s:7},{n:'Galletas x3',e:'🍪',p:20,s:18}];
-  st.innerHTML=`<div class="pos"><div class="prods">${P.map((p,i)=>`<div class="pr" data-i="${i}"><span class="s">${p.s}</span><span class="e">${p.e}</span><span class="n">${p.n}</span><span class="p">${money(p.p)}</span></div>`).join('')}</div>
-  <div class="tk"><div class="tkl mono"></div><div class="tot"><small>TOTAL</small><b>$0</b></div><div class="pay"><button class="btn sm" data-v="50">$50</button><button class="btn sm" data-v="100">$100</button><button class="btn sm" data-v="200">$200</button></div><div class="msg mono">Ventas hoy: <b>$1,245</b></div></div></div>`;
-  let T=[],today=1245,idle=5,script=[];
-  const tkl=$('.tkl',st),tot=$('.tot b',st),msg=$('.msg',st),prs=$$('.pr',st);
+  const P=[{n:'Jugo de naranja',e:'🍊',p:35,s:12},{n:'Pay de queso',e:'🥧',p:45,s:7},{n:'Galleta de avena',e:'🍪',p:15,s:18},{n:'Sérum vit. C',e:'🧴',p:169,s:4}];
+  const W=['Ana','Luis'],M=['Efectivo','Tarjeta','Fiado'],META=2000;
+  st.innerHTML=`<div class="pos"><div class="p2l"><div class="p2meta mono"><span>Meta del día</span><b>0%</b></div><div class="p2bar"><i></i></div>
+    <div class="prods">${P.map((p,i)=>`<div class="pr" data-i="${i}"><span class="s">${p.s}</span><span class="e">${p.e}</span><span class="n">${p.n}</span><span class="p">${money(p.p)}</span></div>`).join('')}</div></div>
+  <div class="tk"><div class="p2who mono">Atiende <b>Ana</b> · folio <b>#0148</b></div><div class="tkl mono"></div><div class="tot"><small>TOTAL</small><b>$0</b></div>
+    <div class="pay">${M.map(m=>`<button class="btn sm" data-m="${m}">${m}</button>`).join('')}</div><div class="msg mono">Ventas hoy: <b>$1,245</b></div></div></div>`;
+  let T=[],today=1245,folio=148,idle=5,script=[];
+  const tkl=$('.tkl',st),tot=$('.tot b',st),msg=$('.msg',st),prs=$$('.pr',st),pct=$('.p2meta b',st),bar=$('.p2bar i',st),who=$('.p2who',st);
   const sum=()=>T.reduce((a,i)=>a+P[i].p,0);
-  function render(){const g={};T.forEach(i=>g[i]=(g[i]||0)+1);tkl.innerHTML=Object.entries(g).map(([i,q])=>`<div><span>${q}× ${P[i].n}</span><span>${money(q*P[i].p)}</span></div>`).join('')||'<div style="color:#56607a">Toca un producto…</div>';tot.textContent=money(sum());prs.forEach((e,i)=>e.querySelector('.s').textContent=P[i].s)}
+  function render(){const g={};T.forEach(i=>g[i]=(g[i]||0)+1);
+    tkl.innerHTML=Object.entries(g).map(([i,q])=>`<div><span>${q}× ${P[i].n}</span><span>${money(q*P[i].p)}</span></div>`).join('')||'<div style="color:#56607a">Toca un producto…</div>';
+    tot.textContent=money(sum());prs.forEach((e,i)=>e.querySelector('.s').textContent=P[i].s);
+    const k=Math.min(100,Math.round(today/META*100));pct.textContent=k+'%';bar.style.width=k+'%'}
   function add(i,user){if(P[i].s<=0)return;P[i].s--;T.push(i);if(user)idle=0;prs[i].classList.add('tap');setTimeout(()=>prs[i].classList.remove('tap'),150);render()}
-  function pay(v,user){if(user)idle=0;const s=sum();if(!s)return;if(v<s){msg.innerHTML=`Faltan <b>${money(s-v)}</b>`;return}today+=s;msg.innerHTML=`Cambio: <b>${money(v-s)}</b> · Ventas hoy: <b>${money(today)}</b>`;T=[];P.forEach(p=>{if(p.s<3)p.s+=10});render()}
-  prs.forEach((e,i)=>e.onclick=()=>add(i,true));$$('.pay .btn',st).forEach(b=>b.onclick=()=>pay(+b.dataset.v,true));
+  function pay(m,user){if(user)idle=0;const s=sum();if(!s)return;today+=s;folio++;
+    const bill=[50,100,200,500].find(b=>b>=s)||500;
+    msg.innerHTML=m==='Efectivo'?`Cambio <b>${money(bill-s)}</b> · ticket por WhatsApp ✓`:m==='Tarjeta'?`Pagado con tarjeta <b>${money(s)}</b> ✓`:`Fiado a Lupita · debe <b>${money(s)}</b>`;
+    who.innerHTML=`Atiende <b>${W[folio%2]}</b> · folio <b>#0${folio}</b>`;T=[];P.forEach(p=>{if(p.s<3)p.s+=10});if(today>=META)today=900;render()}
+  prs.forEach((e,i)=>e.onclick=()=>add(i,true));$$('.pay .btn',st).forEach(b=>b.onclick=()=>pay(b.dataset.m,true));
   render();
-  every(card,700,()=>{idle+=.7;if(idle<5)return;if(!script.length){const n=1+Math.random()*3|0;for(let k=0;k<n;k++)script.push(['a',Math.random()*4|0]);script.push(['w']);script.push(['p'])}
-    const [a,v]=script.shift();if(a=='a')add(v);if(a=='p'){const s=sum();pay([50,100,200].find(b=>b>=s)||200)}});
+  every(card,700,()=>{idle+=.7;if(idle<5)return;if(!script.length){const n=1+Math.random()*3|0;for(let k=0;k<n;k++)script.push(['a',Math.random()*4|0]);script.push(['w']);script.push(['p',M[Math.random()*3|0]])}
+    const [a,v]=script.shift();if(a=='a')add(v);if(a=='p')pay(v)});
+}
+
+// ETIQUETAS DE RACKS — etiqueta con QR que se genera en serie
+function demoEtiq(st,card){
+  st.innerHTML=`<div class="etq"><div class="etq-l"><canvas width="96" height="96"></canvas><div class="lt"><small class="mono">UBICACIÓN</small><b class="mono loc"></b><span class="sub"></span></div></div><div class="etqrow mono"><span class="cnt"></span> etiquetas · listas para imprimir</div></div>`;
+  const cv=$('canvas',st),x=cv.getContext('2d'),T=['SR','DR','CL'],TN={SR:'Selectivo',DR:'Drive-in',CL:'Cantilever'};let n=0;
+  function qr(seed){x.fillStyle='#fff';x.fillRect(0,0,96,96);x.fillStyle='#0b0f14';const c=21,s=96/(c+2);let h=seed;
+    const rnd=()=>{h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff};
+    for(let i=0;i<c;i++)for(let j=0;j<c;j++){const f=(i<7&&j<7)||(i<7&&j>=c-7)||(i>=c-7&&j<7);if(f)continue;if(rnd()>.52)x.fillRect((i+1)*s,(j+1)*s,s+.3,s+.3)}
+    for(const [a,b] of [[0,0],[c-7,0],[0,c-7]]){x.fillRect((a+1)*s,(b+1)*s,7*s,7*s);x.fillStyle='#fff';x.fillRect((a+2)*s,(b+2)*s,5*s,5*s);x.fillStyle='#0b0f14';x.fillRect((a+3)*s,(b+3)*s,3*s,3*s)}}
+  function step(){const t=T[(n/16|0)%3],p=String.fromCharCode(65+(n/8|0)%4),bah=String(1+n%8).padStart(2,'0'),niv=1+(n%4);
+    $('.loc',st).textContent=`${t}-${p}${bah}-N${niv}`;$('.sub',st).textContent=`${TN[t]} · Pasillo ${p} · Bahía ${bah} · Nivel ${niv}`;$('.cnt',st).textContent=`${n%48+1} / 48`;qr(n*7919+13);n++}
+  step();every(card,1500,step);
 }
 
 // 10 CONTROL DE TARJETAS
@@ -1334,13 +1373,14 @@ const APPS=[
   {id:'monitor',n:'Monitor de Contenedores',s:'Patio de andenes',cat:'almacen',ac:'#00f0ff',wide:1,url:'https://cybercadtm.com/monitor/',d:'Procesos e inventario de contenedores en tiempo real: andenes D1–D14, patio, racks y zona de surtido.',t:['Tiempo real','Logística'],f:demoMonitor},
   {id:'calctarimas',n:'Calculadora de Tarimas',s:'Control de paletizado',cat:'almacen',ac:'#ffb020',url:'https://tarimas.cybercadtm.com',d:'Escanea número de parte y batch, cuenta cajas y piezas por tarima y agrupa por destino y delivery. Genera PDF y tickets térmicos, y funciona sin internet.',t:['Escáner','PDF','Instalable'],f:demoCalcTarimas},
   {id:'empacado',n:'Control de Empacado',s:'Exportación por delivery',cat:'almacen',ac:'#ff6a13',url:'https://cybercadtm.com/empacado/',d:'Destino con bandera, pallets armados en 3D sobre base 48×40 con el acomodo real de cada modelo de caja, peso por caja y por pallet, andenes y reporte en hoja carta. Instalable y sin internet.',t:['3D','Pesos','Instalable'],f:demoEmpacado},
+  {id:'etiquetas',n:'Etiquetas de Racks',s:'Ubicaciones con QR',cat:'almacen',ac:'#00f0ff',url:'https://cybercadtm.com/etiquetas-racks/',d:'Genera en serie etiquetas de ubicación para racks (tipo, pasillo, bahía y nivel) con código QR, listas para imprimir o descargar en CSV.',t:['QR','En serie','Imprimir'],f:demoEtiq},
   {id:'tarima',n:'Tarima Perfecta',s:'Arcade 3D de paletizado',cat:'juegos',ac:'#ffb020',url:'https://tarima-perfecta.cybercadtm.com',d:'Acomoda cajas en una tarima de 48×40 con gravedad real, patrones de estiba y etiquetas hacia afuera. Haz clic para soltar más rápido.',t:['3D','Gravedad real'],f:demoTarima},
   {id:'dojo',n:'Dojo de Entrenamiento',s:'Pelea 1 vs 1 en 3D',cat:'juegos',ac:'#00f0ff',url:'https://cybercadtm.com/dojo/',d:'Fel, R. Murillo, Emmanuel, Jesús ICT, Benja, Angelito y Garnacho en 3D: arcade, VS CPU y en línea desde tu teléfono: combos encadenados, aguante, aturdimiento y súper de remate en el almacén y el patio de contenedores. Instálalo como app.',t:['3D','Combos','Instalable'],f:demoDojo},
   {id:'aversisabes',n:'¿A ver si sabes…?',s:'Dados y preguntas en 3D',cat:'juegos',ac:'#e0397a',wide:1,url:'https://cybercadtm.com/aversisabes/',d:'Tira el dado sobre el tablero 3D y contesta más de 6,900 preguntas de cultura general, música, películas, idiomas, mitología, libros (con citas y frases célebres) y matemáticas, con imagen, explicación y voz. Elige tablero (clásico, montaña, pirámide, zodiaco, nave o castillo) y ficha (robot, dino, gato, ajolote, pirata o mago); juega por equipos o en línea con QR, y rétate en la ronda relámpago y el reto del día. Toca una respuesta.',t:['3D','6,900+ preguntas','Voz','En línea'],f:demoTrivia},
   {id:'cripta',n:'Solo PVP',s:'Duelos 1 vs 1 en 3D',cat:'juegos',ac:'#a66bff',url:'https://cybercadtm.com/cripta/',d:'Solo PVP: arma tu peleador en 3D desde plebeyo hasta leyenda con profesiones, artes marciales, armas elementales, invocaciones y una barra de 10 habilidades. Duelos contra la CPU o en línea, y el Foso de las Oleadas: 100 niveles con jefes cada 10. Cofres y ollas con vida, SP, comida y veneno. Instálalo como app.',t:['3D','En línea','RPG'],f:demoCripta},
-  {id:'montacargas',n:'Panel de Montacargas',s:'Control y checklist',cat:'almacen',ac:'#ffb020',url:'',d:'Status de montacargas y cargadores, baterías, insumos y el checklist diario de seguridad.',t:['Baterías','Checklist'],f:demoMonta},
-  {id:'taller',n:'Taller Virtual',s:'Mi Razzer 300RR en 3D',cat:'vida',ac:'#ff3c4e',wide:1,url:'',d:'Mi moto en 3D ajustada a mis fotos: toca una pieza y ves dónde está, qué revisar y el paso a paso. Lleva el kilometraje, las piezas dañadas y la bitácora de servicios, que actualizo desde mi panel.',t:['3D','Mantenimiento','Bitácora'],f:demoTaller},
-  {id:'pos',n:'Punto de Venta',s:'Jugos, pays y galletas',cat:'vida',ac:'#c6ff3d',url:'',d:'Caja rápida con ticket, cálculo de cambio e inventario que se descuenta solo. Pruébalo: toca productos y cobra.',t:['Ventas','Inventario'],f:demoPOS},
+  {id:'montacargas',n:'Panel de Montacargas',s:'Control y checklist',cat:'almacen',ac:'#ffb020',url:'https://cybercadtm.com/montacargas/',d:'Status de montacargas y cargadores, baterías, insumos y el checklist diario de seguridad.',t:['Baterías','Checklist'],f:demoMonta},
+  {id:'taller',n:'Taller Virtual',s:'Mi Razzer 300RR en 3D',cat:'vida',ac:'#ff3c4e',wide:1,url:'https://cybercadtm.com/taller/',d:'Mi moto en 3D ajustada a mis fotos: toca una pieza y ves dónde está, qué revisar y el paso a paso. Lleva el kilometraje, las piezas dañadas y la bitácora de servicios, que actualizo desde mi panel.',t:['3D','Mantenimiento','Bitácora'],f:demoTaller},
+  {id:'pos',n:'Caja Jugos y Pays',s:'Punto de venta instalable',cat:'vida',ac:'#ff6b5e',wide:1,url:'https://cybercadtm.com/caja/',d:'Punto de venta completo: cobro con descuentos, pago mixto y fiado, cajeros con PIN y corte a ciegas, inventario con fotos y código de barras, reportes, sorteo tipo tragamonedas, ticket por WhatsApp y respaldo. Se instala en el celular o la computadora. Pruébalo: toca productos y cobra.',t:['Instalable','Cajeros con PIN','Sorteo','Fiado'],f:demoPOS},
   {id:'idiomas',n:'Cuaderno de Idiomas',s:'Inglés + Italiano',cat:'vida',ac:'#c6ff3d',url:'',d:'Tarjetas de vocabulario en español, inglés e italiano con pronunciación en voz alta.',t:['Flashcards','Voz'],f:demoIdiomas},
   {id:'tarjetas',n:'Control de Tarjetas',s:'Pagos y fechas',cat:'vida',ac:'#ff2bd6',url:'',d:'Todas mis tarjetas en un solo lugar: fechas de pago, mínimos y uso de línea. Toca la pila para cambiar.',t:['Finanzas','Recordatorios'],f:demoTarjetas},
   {id:'inmobiliaria',n:'Inmobiliaria',s:'Venta y renta de propiedades',cat:'vida',ac:'#2dd4bf',wide:1,url:'https://cybercadtm.com/inmobiliaria/',d:'Portal público con buscador, galería de fotos, créditos (Infonavit, Fovissste) y botón de WhatsApp, más un administrador instalable de propiedades, clientes, ventas, contratos de renta y cobranza que publica a la web con un toque. Toca Comprar o Rentar.',t:['Portal','Admin instalable','WhatsApp'],f:demoInmo},
