@@ -3145,7 +3145,7 @@ function hairPieces(M,ch){const H=M.head,c=hx(ch.hairColor||'#17120f'),h=ch.hair
 function bowGeo(g,col,glow){const R_=24,a=2.2;piece(new THREE.TorusGeometry(R_,1.4,6,24,a),col,g,[0,-R_,0],[0,0,Math.PI/2-a/2],null,.8,glow?{emis:0x2a8a3a}:{});
   const len=2*R_*Math.sin(a/2),y=R_*Math.cos(a/2)-R_;piece(new THREE.CylinderGeometry(.35,.35,len,4),0xeeeadc,g,[0,y,0],[0,0,Math.PI/2],null,0);piece(new THREE.CylinderGeometry(1.8,1.8,7,8),LEATHER,g,[0,0,0])}
 function backPieces(M,ch,cl){const S=M.spine,b=ch.back;
-  const cape=(col,len=92)=>piece(new THREE.CylinderGeometry(19,31,len,22,6,true,Math.PI/2+1.25,Math.PI*2-2.5),col,S,[-3,2-(len-92)/2,0],null,null,1.4);
+  const cape=(col,len=92)=>{const pv=new THREE.Group();pv.position.set(-3,2-(len-92)/2+len/2,0);S.add(pv);(M.capes||(M.capes=[])).push(pv);return piece(new THREE.CylinderGeometry(19,31,len,22,6,true,Math.PI/2+1.25,Math.PI*2-2.5),col,pv,[0,-len/2,0],null,null,1.4)};
   if(b==='capa')cape(dk(cl,.4));else if(b==='capaLarga')cape(dk(cl,.45),112);else if(b==='capaSombras')cape(0x141218);
   else if(b==='carcaj'){const g=new THREE.Group();S.add(g);g.position.set(-17,30,6);g.rotation.set(.35,0,.3);piece(new THREE.CylinderGeometry(5,4,34,12),0x6a4426,g,[0,0,0]);for(let i=0;i<5;i++)piece(new THREE.CylinderGeometry(.5,.5,14,4),0xd8d0b8,g,[Math.cos(i*1.3)*2.5,20,Math.sin(i*1.3)*2.5],null,null,0)}
   else if(b==='baculoEspalda'){const g=new THREE.Group();S.add(g);g.position.set(-16,26,0);g.rotation.set(0,0,.5);piece(new THREE.CylinderGeometry(1.2,1.2,70,8),WOOD,g,[0,0,0]);piece(new THREE.SphereGeometry(2.6,10,8),0x9fe8ff,g,[0,36,0],null,null,.6,{emis:0x3a8aff})}
@@ -4057,6 +4057,8 @@ function labelTex(txt,col){const c=makeCanvas(160,28),g=c.getContext('2d');g.fon
   g.lineWidth=4;g.strokeStyle='#0a0d12';g.strokeText(txt,80,14);g.fillStyle=col;g.fillText(txt,80,14);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 const PCOL=['#ff7a6b','#6bb6ff'];
 const fKey=new THREE.DirectionalLight(0xfff0dc,.55);fKey.position.set(CENTER.x+10,18,CENTER.z+14);fKey.target.position.copy(CENTER);scene.add(fKey,fKey.target);
+// remaster: luz de contorno desde atrás para separar a los peleadores del fondo
+const rimL=new THREE.DirectionalLight(0x9fc4ff,.4);rimL.position.set(CENTER.x-12,10,CENTER.z-16);rimL.target.position.copy(CENTER);scene.add(rimL,rimL.target);
 
 // ---------- jugadores ----------
 let players=[],hudAcc=0;
@@ -4215,6 +4217,13 @@ function drawPlayer(p,dt,t){
   if(p.recoil){const rc=p.recoil;rc.t+=dt;const k=Math.max(0,1-rc.t/.42),e=Math.sin(Math.min(1,rc.t/.1)*Math.PI/2)*k*rc.k;
     if(k<=0)p.recoil=null;else{tgt={...tgt};const fr=(p.dir.x*rc.dx+p.dir.z*rc.dz);tgt.sp=(tgt.sp||0)+e*(fr>-.2?.55:-.4)*(rc.lv==='mid'?-1.1:1);tgt.hd=(tgt.hd||0)+e*(rc.lv==='high'?.6:.2);tgt.sy=(tgt.sy||0)+e*.35*rc.tw;tgt.by=(tgt.by||0)-e*(rc.lv==='low'?6:2)}}
   if(!(p.poseT>0)&&!p.dead&&(p.emoteT>0||p.taunt>0||(game.state==='over'&&game.winner===p))){const E=EMOTES[p.ch.emote]||EMOTES.saludo;tgt={...G,...E.p}}
+  // remaster: respiración, peso al correr, inclinación y aterrizaje con rebote
+  {tgt={...tgt};const atk=p.poseT>0&&p.atk,br=Math.sin(t*2.1+p.i*1.7);if(!atk&&!p.dead){tgt.sp=(tgt.sp||0)+br*.022;tgt.hd=(tgt.hd||0)-br*.012;tgt.aFu=(tgt.aFu||0)+br*.025;tgt.aNu=(tgt.aNu||0)+br*.025}
+   const run=Math.min(1,(p.spdNow||0)/9);if(f.walking&&!atk)tgt.sp=(tgt.sp||0)-run*.14;
+   if(p.ground&&!p._wasG&&(p._airV||0)<-6)p.landT=.28;p._wasG=p.ground;if(!p.ground)p._airV=p.vy;
+   if(p.landT>0){p.landT-=dt;const e=Math.max(0,p.landT/.28);tgt.by=(tgt.by||0)-e*9;tgt.sp=(tgt.sp||0)-e*.12;tgt.lFs=(tgt.lFs||0)-e*.5;tgt.lNs=(tgt.lNs||0)-e*.5;tgt.lFt=(tgt.lFt||0)+e*.25;tgt.lNt=(tgt.lNt||0)+e*.25}}
+  // capa: ondea con la velocidad, el salto y un poco de viento
+  if(M.capes){const sw=Math.min(.75,(p.spdNow||0)*.07)+(p.ground?0:.3)+Math.sin(t*3.1+p.i)*.04+(p.poseT>0?.12:0);for(const pv of M.capes){pv.rotation.z+=(-sw-pv.rotation.z)*Math.min(1,dt*6);pv.rotation.x+=(Math.sin(t*2.3+p.i)*.05-pv.rotation.x)*Math.min(1,dt*4)}}
   tgt=bodyAdjust(p,{...tgt});tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;tgt.wbF=tgt.wbF||0;tgt.wbN=tgt.wbN||0;tgt.rz=tgt.rz||0;tgt.lNx=tgt.lNx||0;tgt.lFx=tgt.lFx||0;
   if(!M.cur)M.cur={...tgt};
   const a=p.poseT>0?.6:f.walking?.9:p.stun>0?.5:.3,k=1-Math.pow(1-a,dt*60);
