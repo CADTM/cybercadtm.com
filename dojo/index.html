@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-26 · RENDIMIENTO Y NIVEL DE DETALLE (LOD) EN CALIDAD GRÁFICA BAJA (todos los humanos, la Sombra y los dummies): en BAJA cada peleador se arma con menos segmentos en la cabeza esculpida, la barba, el pelo (casco), la pelvis, los ojos y párpados, orejas, cejas y labios, brazos, antebrazos, piernas, mangas y piezas redondas (esferas, cápsulas y cilindros), y sin contorno de tinta en piezas diminutas (botones, pasadores, remaches); el lienzo 3D también se pinta a menor resolución. Cachés de geometría aparte para BAJA, y al cambiar la calidad en Opciones el modelo se rearma solo. MEDIA y ALTA quedan exactamente igual. Sin cambiar tiempos, daño ni zonas de golpe.
 // 2026-12-25 (2) · GIRO DE CADERA Y HOMBRO EN GOLPES FUERTES Y REACCIÓN DE CARNE Y ROPA AL RECIBIR GOLPE (todos los humanos y la Sombra): CADENA CINÉTICA — en puños y patadas la cadera arranca primero (llega antes del impacto) y los hombros la siguen con retraso, la alcanzan justo al pegar con un poco de sobre-giro en los fuertes, y en los fuertes el hombro carga tantito hacia atrás antes de soltar (la cadera se recupera más lento que los hombros). CARNE Y ROPA — al recibir un golpe la zona que recibe se hunde en la dirección del golpe y de ahí se abren ondas amortiguadas que se apagan en ~½ s: en la cara la mejilla (vibra rápido), en el cuerpo pecho y panza con la playera y el chaleco (onda más amplia y lenta), en el bajo arriba de la rodilla; según la fuerza del golpe y más floja en la panza de Jesús y Benja, más firme en Fel, Angelito y Samuel. Todo en el vertex shader (mismo campo para la pieza y su contorno de tinta), sin geometría nueva; apagado en calidad gráfica baja. Sin cambiar tiempos, daño ni zonas de golpe.
 // 2026-12-25 · ARREGLO DEL ATURDIDO: el contador anti-trabe (¡SE ZAFA!) ya no corre mientras alguien está aturdido y se reinicia al marearse; antes, tras un combo largo más el mareo, el aturdido se volvía intocable y los golpes lo atravesaban sin daño. La CPU contra un rival aturdido ya no se queda pidiendo el súper cuando no puede usarlo (en VS sólo con vida en rojo): se acerca y le mete combo, y usa el súper sólo si de verdad puede.
 // 2026-12-25 · POSES CON ARTICULACIONES REALES (pedido de @cybercadtm con sus láminas de boxeo, taekwondo y combate; todos los humanos y la Sombra): PIES QUE GIRAN SOBRE LA PLANTA — en guardia el pie de atrás apunta ~35° hacia afuera y el de adelante casi al frente (antes los dos iban paralelos), en el recto el pie de atrás pivotea sobre la bola (talón afuera y arriba, punta al frente) en lugar de apoyar el talón, en el gancho el pie de adelante gira con el talón hacia afuera, en el uppercut el talón de atrás empuja desde la bola; la rodilla sigue la dirección del pie (no se tuerce). HOMBRO QUE CUBRE LA BARBILLA — en el jab sube el hombro de adelante y en el recto el de atrás (trapecio), con la barbilla abajo. PATADAS — la pierna de apoyo sube a la bola del pie y pivotea con el talón hacia el rival (circular baja/media/alta, rodilla y cámara), el pie que patea apunta con el empeine, y en el teep el pie de apoyo se queda abierto. Sin cambiar tiempos, daño ni zonas de golpe.
@@ -1638,7 +1639,9 @@ function poseOf(f){
   p.fh=[p.fh[0],p.fh[1]+br*1.5];p.bh=[p.bh[0],p.bh[1]+br*1.5];return p;
 }
 // ===== Personajes 3D (Three.js): modelos armados por código, poses por articulación, render a una capa que se pega al escenario =====
-const R3={ok:false,models:new Map()};
+const R3={ok:false,models:new Map(),lod:1};
+// LOD: en calidad gráfica BAJA los modelos se arman con menos segmentos (R3.lod<1) y sin contorno de tinta en piezas diminutas; media/alta quedan igual
+const r3S=(n,mn=3,k)=>R3.lod<1?Math.max(mn,Math.round(n*(k??R3.lod))):n;
 (function initR3(){
   if(!window.THREE)return;
   try{
@@ -1661,7 +1664,8 @@ const R3={ok:false,models:new Map()};
     R3.keyV=new T.Vector3(260,420,380).normalize().transformDirection(cam3.matrixWorldInverse);   // luz principal vista desde la cámara (brillo del metal)
   }catch(e){R3.ok=false;}
 })();
-function r3Size(){const res=Math.max(1.5,Math.min(3,(DPRK||1)*1.15));if(Math.abs(res-R3.res)>.05){R3.res=res;R3.gl.setSize(Math.round(R3.CW*res),Math.round(R3.CH*res),false);}}
+function r3Size(){const res=Q()===0?Math.max(1.25,Math.min(2,(DPRK||1)*1.05)):Math.max(1.5,Math.min(3,(DPRK||1)*1.15));   // en BAJA el lienzo 3D es más chico (menos pixeles que pintar en celular)
+ if(Math.abs(res-R3.res)>.05){R3.res=res;R3.gl.setSize(Math.round(R3.CW*res),Math.round(R3.CH*res),false);}}
 // ---- contacto y oclusión: oclusores analíticos (esferas y franjas bajo orillas) pegados al esqueleto; el shader oscurece lo que queda tapado, sin geometría nueva ----
 function r3OccInit(L,root,hips,spine,head,arm,leg,W,AR,isHum,vb){const T=R3.T,mk=(par,x,y,z)=>{const o=new T.Object3D();o.position.set(x,y,z);par.add(o);return o;};
   const O={S:{value:new Float32Array(44)},B:{value:new Float32Array(16)},st:-1,v:new T.Vector3(),u:new T.Vector3(),pts:[],bands:[]};
@@ -1727,10 +1731,11 @@ function r3Mat(c,list){const m=new R3.T.MeshToonMaterial({color:c,gradientMap:R3
     sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);r3ImpVS(sh);};
   m.customProgramCacheKey=()=>'r3rim4';list.push(m);return m;}
 function r3Part(geo,c,list,ink=1.6,sz=null){const T=R3.T,gp=new T.Group(),m=new T.Mesh(geo,r3Mat(c,list));gp.add(m);
+  if(ink&&R3.lod<1){if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox;if(Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)<4.5)ink=0;}   // LOD bajo: sin contorno en piezas diminutas (botones, pasadores, remaches)
   if(ink){const o=new T.Mesh(geo,R3.inkMat);geo.computeBoundingBox();const b=geo.boundingBox,s=new T.Vector3();b.getSize(s);
     o.scale.set((s.x+ink*2)/s.x,(s.y+ink*2)/s.y,(s.z+ink*2)/s.z);o.position.copy(b.getCenter(new T.Vector3())).multiplyScalar(-(o.scale.x-1)*0);gp.add(o);}
   return gp;}
-const r3Cap=(r,len,c,L,ink=1.2)=>r3Part(new R3.T.CapsuleGeometry(r,Math.max(.1,len),5,12),c,L,ink);
+const r3Cap=(r,len,c,L,ink=1.2)=>r3Part(new R3.T.CapsuleGeometry(r,Math.max(.1,len),r3S(5,2),r3S(12,6)),c,L,ink);
 // caja redondeada: esquinas suaves y normales continuas (sin aristas duras de polígono)
 function rbGeo(w,h,d,r){const k=w+','+h+','+d+','+r,M=R3.RB||(R3.RB=new Map());let g=M.get(k);if(g)return g;
   const T=R3.T,sg=3;g=new T.BoxGeometry(w,h,d,sg,sg,sg);const P=g.attributes.position,N=g.attributes.normal,v=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3();
@@ -1744,9 +1749,9 @@ const r3Metal=g=>{(g.material||g.children[0].material).userData.metal=1;return g
 function r3Buckle(L,x,y,z,par){const fr=r3Metal(r3Box(1.4,3.6,5.6,0x9ea4ac,L,.5,.5));fr.position.set(x,y,z);par.add(fr);
   const bar=r3Metal(r3Box(1.6,.9,4.2,0x5d636b,L,0,.3));bar.position.set(x+.25,y,z);par.add(bar);return fr;}
 const r3Box=(w,h,d,c,L,ink,rad)=>{const m=Math.min(w,h,d),r=rad!=null?rad:m>=12?Math.min(m*.4,10):Math.min(3.6,m*.32);return r3Part(r>.25?rbGeo(w,h,d,Math.min(r,m/2-.01)):new R3.T.BoxGeometry(w,h,d),c,L,ink);};
-const r3Sph=(r,c,L,ink)=>r3Part(new R3.T.SphereGeometry(r,16,11),c,L,ink);
+const r3Sph=(r,c,L,ink)=>r3Part(new R3.T.SphereGeometry(r,r3S(16,7),r3S(11,5)),c,L,ink);
 const r3Cone=(r,h,c,L,ink=.9)=>r3Part(new R3.T.ConeGeometry(r,h,8),c,L,ink);
-const r3Cyl=(r,h,c,L,ink)=>r3Part(new R3.T.CylinderGeometry(r,r,h,14),c,L,ink);
+const r3Cyl=(r,h,c,L,ink)=>r3Part(new R3.T.CylinderGeometry(r,r,h,r3S(14,7)),c,L,ink);
 // ---- cabeza esculpida: cráneo, mandíbula, mentón, pómulos y ceja según cada persona (en vez de una esfera) ----
 const HEADP={ricardo:{age:.45,smile:1,r:1.04,jaw:1.06,chin:.7,cheek:1.02,brow:.55,len:1,ht:1,wid:1.06},samuel:{age:.45,frown:.3,r:1,jaw:.95,chin:.85,cheek:.8,brow:.5,len:1.02,ht:1,wid:.97},luis:{age:.5,smile:.8,r:1.06,jaw:1.04,chin:.55,cheek:1,brow:.55,len:1,ht:.98,wid:1.07},garnacho:{age:.4,smile:.6,r:1,jaw:.86,chin:.85,cheek:.6,brow:.5,len:1,ht:1.02,wid:.95},fel:{age:.2,frown:.5,r:1,jaw:.84,chin:.9,cheek:.55,brow:.45,len:1,ht:1.03,wid:.95},murillo:{age:.75,frown:1,r:1.05,jaw:1,chin:.6,cheek:.8,brow:.9,len:1.02,ht:1,wid:1.03},
   emmanuel:{age:1,frown:.8,r:1.025,jaw:.95,chin:.7,cheek:.7,brow:.8,len:1.03,ht:1,wid:1.02},inge:{age:.7,frown:.4,r:1.04,jaw:1.06,chin:.3,cheek:1.05,brow:.5,len:1,ht:.98,wid:1.06},
@@ -1774,13 +1779,13 @@ function r3SculptPt(p,v){const G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s)),R=12*
   R3.cr=cr;
   return v.set(x,y,z);}
 function r3HeadGeo(p){const M=R3.HD||(R3.HD=new Map()),k='h'+JSON.stringify(p);if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(12*p.r,60,46),P=g.attributes.position,v=new T.Vector3();
+  const T=R3.T,g=new T.SphereGeometry(12*p.r,r3S(60),r3S(46)),P=g.attributes.position,v=new T.Vector3();
   const cl=new Float32Array(P.count*3);
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);r3SculptPt(p,v);P.setXYZ(i,v.x,v.y,v.z);const c=1-Math.min(.3,R3.cr*.42);cl[i*3]=c;cl[i*3+1]=c*.97;cl[i*3+2]=c*.96;}   // fondo de los surcos un poco más oscuro (oclusión horneada)
   g.setAttribute('color',new T.BufferAttribute(cl,3));g.computeVertexNormals();M.set(k,g);return g;}
 // barba que sigue la quijada: una capa sobre la cabeza esculpida; lo que no es barba se mete dentro del cráneo
 function r3BeardGeo(p,kind,th){const M=R3.HD||(R3.HD=new Map()),k='b'+kind+th+JSON.stringify(p);if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(12*p.r,56,42),P=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(0,10,0),d=new T.Vector3();
+  const T=R3.T,g=new T.SphereGeometry(12*p.r,r3S(56),r3S(42)),P=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(0,10,0),d=new T.Vector3();
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);r3SculptPt(p,v);const x=v.x,y=v.y,az=Math.abs(v.z);
     const hole=y>5.1&&y<7.3&&az<3.4&&x>7;
     const keep=kind==='scalp'?(x<7.5&&y>14.2-Math.max(0,-x)*.5)||(x<-3&&y>6):!hole&&(kind==='full'?x>-3&&(y<9.4||(az>9&&y<14&&x<5)):kind==='candado'?x>4&&((y<9.2&&az<4.6)||(y<4.8&&az<6.2)):x>5&&y<4.8&&az<4.2);
@@ -1797,7 +1802,7 @@ function r3NoseGeo(w,h,d){const M=R3.HD||(R3.HD=new Map()),k='n'+w+h+d;if(M.has(
     P.setXYZ(i,x,y,z);}g.computeVertexNormals();M.set(k,g);return g;}
 // oreja esculpida: hélix (orilla enrollada), antihélix, concha hundida, trago y lóbulo; inclinada hacia atrás. 2 geometrías compartidas por tamaño (izq./der.)
 function r3EarGeo(R,sd){const M=R3.HD||(R3.HD=new Map()),k='e'+R+sd;if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,18,14),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(18,4,.72),r3S(14,4,.72)),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
   for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const r=Math.min(1,Math.hypot(x,y));
     const w=.78+.24*y-(y<-.55?.25*(-.55-y):0);                                            // más ancha arriba, lóbulo angosto
     let nx=x*w+(y<-.4?.12*(-.4-y):0),ny=y;
@@ -1811,7 +1816,7 @@ function r3EarGeo(R,sd){const M=R3.HD||(R3.HD=new Map()),k='e'+R+sd;if(M.has(k))
 // deltoide esculpido: capa redondeada sobre la articulación (acromion) que baja en gota hasta la inserción a media altura del brazo,
 // cabeza anterior más llena, lado de afuera abombado y lado del torso aplanado. 2 geometrías compartidas por tamaño (cercano/lejano)
 function r3DeltGeo(r,sd){const M=R3.HD||(R3.HD=new Map()),k='d'+r.toFixed(2)+sd;if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,20,16),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w)),ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(20,4,.72),r3S(16,4,.72)),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w)),ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);
     const dn=Math.max(0,-y),tap=1-.58*Math.pow(ss(0,1,dn),1.25);                         // se afila hacia la inserción (forma de gota)
     let X=x*tap*(x>0?1.1+.08*G(y,-.15,.45):.94),Z=z*tap*(z>0?1.14:.8),Y=y>0?y*.86:y*2.05;   // cabeza anterior, lado de afuera y lado del torso
@@ -1823,7 +1828,7 @@ function r3DeltGeo(r,sd){const M=R3.HD||(R3.HD=new Map()),k='d'+r.toFixed(2)+sd;
   g.computeVertexNormals();M.set(k,g);return g;}
 // trapecio esculpido: pendiente continua del cuello al hombro (alto junto al cuello, baja hacia el acromion), más volumen por la espalda que por el frente
 function r3TrapGeo(W){const M=R3.HD||(R3.HD=new Map()),k='t'+W.toFixed(3);if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,24,12),P=g.attributes.position,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(24,4,.72),r3S(12,4,.72)),P=g.attributes.position,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),Z=z*15*W,az=Math.abs(Z);
     const h=1.1+4.6*(1-ss(3.5,15*W,az));                                                    // altura: sube hacia el cuello
     const X=x>0?x*(5.6+.8*ss(6,14,az)):x*(8+.6*(1-ss(4,14,az)));                            // frente (clavícula) más delgado, espalda más llena
@@ -1845,7 +1850,7 @@ function r3BrowGeo(d,h,w,sd,p){const M=R3.HD||(R3.HD=new Map()),k='w'+[d,h,w,sd,
 const r3Brow=(d,h,w,c,L,sd,look)=>r3Part(r3BrowGeo(d,h,w,sd>0?1:-1,BROWP[look]||[.45,.5,1]),c,L,0);
 // ---- labios esculpidos: el de arriba con arco de cupido y tubérculo, el de abajo más lleno y más claro, comisuras metidas, curvos con la cara y línea de la boca ----
 function r3LipGeo(d,h,w,up,sm){const M=R3.HD||(R3.HD=new Map()),k='q'+[d,h,w,up,sm].join();if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,12,18),P=g.attributes.position,G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s));
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(12,4,.72),r3S(18,4,.72)),P=g.attributes.position,G=(a,b,s)=>Math.exp(-((a-b)*(a-b))/(2*s*s));
   for(let i=0;i<P.count;i++){const zn=P.getY(i),sn=Math.sqrt(Math.max(1e-6,1-zn*zn)),cx=P.getX(i)/sn,cy=P.getZ(i)/sn,a=Math.abs(zn);
     const t=.22+.78*Math.pow(1-zn*zn,.55);let top,bot;
     if(up){top=h*(.42*t+.13*G(a,.24,.11)-.1*G(zn,0,.08));bot=h*(.04-.08*G(zn,0,.16)*t);}            // arco de cupido y tubérculo
@@ -1866,7 +1871,7 @@ function r3Lips(d,h,w,c,L,look,mode){const T=R3.T,gp=new T.Group(),H=h*1.35,W=w*
   return gp;}
 // cuello con anatomía: esternocleidomastoideos en V (de detrás de la oreja al esternón), hueco de la garganta, nuca recta y base que se abre hacia los trapecios
 function r3NeckGeo(r,h){const M=R3.HD||(R3.HD=new Map()),k='k'+r+'/'+h;if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.CylinderGeometry(r,r,h,22,8),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
+  const T=R3.T,g=new T.CylinderGeometry(r,r,h,r3S(22,8),r3S(8,3)),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),rr=Math.hypot(x,z);if(rr<1e-4)continue;
     const t=(y+h/2)/h,th=Math.atan2(z,x),a=Math.abs(th),sn=Math.abs(Math.sin(th));
     let m=1+.3*Math.pow(1-t,2)*sn                                                           // base hacia los trapecios
@@ -1880,14 +1885,14 @@ function r3LimbGeo(r1,r2,len,bp,ba){const M=R3.HD||(R3.HD=new Map()),k='l'+[r1,r
   const T=R3.T,pts=[];const N=12;pts.push(new T.Vector2(0.01,len/2+r1*.9));
   for(let i=0;i<=N;i++){const u=i/N,y=len/2-u*len,base=r1+(r2-r1)*u,b=ba*Math.exp(-((u-bp)*(u-bp))/.045);pts.push(new T.Vector2(base+b,y));}
   pts.push(new T.Vector2(0.01,-len/2-r2*.9));pts.reverse();
-  const g=new T.LatheGeometry(pts,14);g.computeVertexNormals();M.set(k,g);return g;}
+  const g=new T.LatheGeometry(pts,r3S(14,7));g.computeVertexNormals();M.set(k,g);return g;}
 const r3Limb=(r1,r2,len,bp,ba,c,L,ink)=>r3Part(r3LimbGeo(r1,r2,len,bp,ba),c,L,ink);
 // antebrazo con anatomía: braquiorradial (lado del pulgar, arriba), flexores (lado de adentro), cresta del cúbito atrás y muñeca ovalada; sd = lado de afuera (+z o -z)
 function r3ForeGeo(r1,r2,len,sd){const M=R3.HD||(R3.HD=new Map()),k='F'+[r1,r2,len,sd].join();if(M.has(k))return M.get(k);
   const T=R3.T,pts=[],N=14,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));pts.push(new T.Vector2(0.01,len/2+r1*.9));
   for(let i=0;i<=N;i++){const u=i/N;pts.push(new T.Vector2(r1+(r2-r1)*Math.pow(u,.85),len/2-u*len));}
   pts.push(new T.Vector2(0.01,-len/2-r2*.9));pts.reverse();
-  const g=new T.LatheGeometry(pts,18),P=g.attributes.position;
+  const g=new T.LatheGeometry(pts,r3S(18,8)),P=g.attributes.position;
   for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const rr=Math.hypot(x,z);if(rr<.05)continue;
     const u=Math.max(0,Math.min(1,(len/2-y)/len)),cx=x/rr,cz=z/rr*sd;                  // cz>0: lado de afuera
     const br=Math.max(0,cx*.72+cz*.7)**1.6*G(u,.2,.17),fl=Math.max(0,cx*.55-cz*.84)**1.6*G(u,.3,.2),ul=Math.max(0,-cx)**2*G(u,.55,.3);
@@ -1897,7 +1902,7 @@ function r3ForeGeo(r1,r2,len,sd){const M=R3.HD||(R3.HD=new Map()),k='F'+[r1,r2,l
   g.computeVertexNormals();M.set(k,g);return g;}
 // codo esculpido: punta del olécranon atrás, epicóndilo de adentro y pliegue plano al frente (en lugar de una bola)
 function r3ElbowGeo(r,sd){const M=R3.HD||(R3.HD=new Map()),k='E'+r.toFixed(2)+sd;if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,16,12),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(16,4,.72),r3S(12,4,.72)),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
   for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const cz=z*sd;
     let X=x*(x>0?.78:1),Y=y*1.32,Z=z*.98;
     const ol=G(Math.hypot(x+1,y*.8,z*1.3),0,.55);X-=.42*ol;Y-=.12*ol;                  // olécranon (punta del codo)
@@ -1921,8 +1926,8 @@ function r3Merge(parts){const T=R3.T,pos=[],nor=[],idx=[];let o=0;const v=new T.
 function r3Inflate(g,w){const T=R3.T,c=g.clone(),P=c.attributes.position,N=c.attributes.normal;
   for(let i=0;i<P.count;i++)P.setXYZ(i,P.getX(i)+N.getX(i)*w,P.getY(i)+N.getY(i)*w,P.getZ(i)+N.getZ(i)*w);P.needsUpdate=true;return c;}
 function r3HandGeo(side,open){const K=R3.HG||(R3.HG=new Map()),key=side+(open?'o':'c');if(K.has(key))return K.get(key);
-  const T=R3.T,zi=side==='n'?-1:1,cap=new Map(),sph=new T.SphereGeometry(1,10,8);
-  const C=(r,len)=>{const k=r+'/'+len;if(!cap.has(k))cap.set(k,new T.CapsuleGeometry(r,len,3,8));return cap.get(k);};
+  const T=R3.T,zi=side==='n'?-1:1,cap=new Map(),sph=new T.SphereGeometry(1,r3S(10,6),r3S(8,5));
+  const C=(r,len)=>{const k=r+'/'+len;if(!cap.has(k))cap.set(k,new T.CapsuleGeometry(r,len,r3S(3,2),r3S(8,6)));return cap.get(k);};
   const up=new T.Vector3(0,1,0),M=(p,s,dir,sx,sy,sz)=>{const m=new T.Matrix4(),q=new T.Quaternion();if(dir)q.setFromUnitVectors(up,dir.clone().normalize());
     return m.compose(new T.Vector3(...p),q,new T.Vector3(sx??1,sy??1,sz??1));};
   // segmento entre dos puntos (falange)
@@ -1982,9 +1987,9 @@ function r3ShoeGeo(kind){const M=R3.HD||(R3.HD=new Map()),k='S'+kind;if(M.has(k)
     for(let j=0;j<R;j++)for(let i=0;i<C;i++){const a=j*(C+1)+i,b=a+C+1;idx.push(a,b,a+1,b,b+1,a+1);}
     let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
     if(grow)g=r3Inflate(g,grow);return g;};
-  const up=upper(0,1,16,16,0),cap=upper(.8,1,4,16,.22),heel=upper(0,.2,3,16,.18);   // corte, puntera y contrafuerte del talón
+  const BC=r3S(16,10),up=upper(0,1,r3S(16,10),BC,0),cap=upper(.8,1,4,BC,.22),heel=upper(0,.2,3,BC,.18);   // corte, puntera y contrafuerte del talón
   // suela: contorno de huella extruido, con arco que separa el tacón
-  const foot=(pad,ext)=>{const s=new T.Shape(),N=22;
+  const foot=(pad,ext)=>{const s=new T.Shape(),N=r3S(22,12);
     for(let i=0;i<=N;i++){const u=i/N,X=P.X0-ext+u*(L0+2*ext);i?s.lineTo(X,hw(u,pad)):s.moveTo(X,hw(u,pad));}
     for(let i=N-1;i>0;i--){const u=i/N,X=P.X0-ext+u*(L0+2*ext);s.lineTo(X,-hw(u,pad));}return s;};
   const sole=new T.ExtrudeGeometry(foot(.55,.45),{depth:P.sd,bevelEnabled:true,bevelThickness:P.bt,bevelSize:.3,bevelSegments:1,curveSegments:2});
@@ -2015,7 +2020,7 @@ function r3HemGeo(kind,st,AR,seed){const M=R3.HD||(R3.HD=new Map()),k='H'+[kind,
   let s=seed*9301+49297;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
   const NF=st==='jeans'?4:st==='press'?1:3,AMP=st==='jeans'?.78:st==='press'?.55:.64,folds=[];
   for(let f=0;f<NF;f++)folds.push({d:(st==='press'?2.6:1.7+f*1.45)+rnd()*.3,a:AMP*(1-f*.16)*(.85+rnd()*.3),p1:rnd()*6.28,p2:rnd()*6.28,w:st==='press'?.95:.5+rnd()*.12});
-  const C=28,yb=[];
+  const C=r3S(28,16),yb=[];
   for(let i=0;i<C;i++){const th=2*Math.PI*i/C,c=(1+Math.cos(th))/2,x=cx+(Math.cos(th)>0?rxF:rxB)*Math.cos(th),z=rz*Math.sin(th);
     yb.push(Math.max(yBack+(yFront-yBack)*Math.pow(c,1.2),shoeTop(x,z)+.45,shoeTop(x*.92+cx*.08,z*.92)+.45));}   // la orilla nunca se mete en el empeine
   for(let it=0;it<3;it++){const q=yb.slice();for(let i=0;i<C;i++)yb[i]=Math.max(q[i],(q[(i+C-1)%C]+2*q[i]+q[(i+1)%C])/4);}
@@ -2067,7 +2072,7 @@ const DIM={thigh:42,shin:38,foot:7,torso:50,neck:8,upper:26,fore:24,shoulderZ:17
 // párpado de arriba que abraza el globo y tapa la parte alta del iris, con su línea de pestañas, y párpado de abajo ----
 // una sola esfera por tipo de pieza: lo que no es de esa pieza se mete dentro del globo (geometrías compartidas)
 function r3EyeGeo(kind,a=0,b=0,c=0,e=0){const M=R3.HD||(R3.HD=new Map()),k='y'+[kind,a,b,c,e].join();if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,30,22),P=g.attributes.position,v=new T.Vector3();
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(30,3,.72),r3S(22,3,.72)),P=g.attributes.position,v=new T.Vector3();
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const s=Math.sqrt(Math.max(1e-4,1-v.z*v.z)),yn=v.y/s,pin=1-.3*v.z*v.z,y=v.y*pin;let keep=true;
     if(kind==='lid')keep=yn>a+.06*v.z*v.z;                                   // párpado de arriba (borde en arco)
     else if(kind==='lash')keep=yn>a+.06*v.z*v.z-.1&&yn<a+.06*v.z*v.z+b&&v.x>-.1;   // línea de pestañas en el borde del párpado
@@ -2114,7 +2119,7 @@ function r3TorsoGeo(w,h,d,r,y0,x0,P,key){const M=R3.HD||(R3.HD=new Map()),k='T'+
 // ---- cuello de polo real: pie de cuello que abraza el cuello (más alto atrás), hoja doblada que cae sobre los hombros siguiendo la
 // playera y los trapecios, puntas que se abren en V al frente, grosor de tela y costura en la orilla (en vez de la caja alrededor del cuello) ----
 function r3CollarGeo(r,sw,sd,W){const M=R3.HD||(R3.HD=new Map()),k='C'+[r,sw,sd,W].join();if(M.has(k))return M.get(k);
-  const T=R3.T,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},NT=34,th0=.42,
+  const T=R3.T,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},NT=r3S(34,18),th0=.42,
     C0=[[.1,0],[-.12,1.25],[0,2.45],[.55,3.05],[1.3,2.75],[2.05,1.75],[2.75,.55],[3.35,-.55]],NC=C0.length,TK=.5,
     rad=Math.min(10,Math.min(sw,sd)*.4),top=DIM.torso;
   const surf=(x,z)=>{const dx=Math.max(0,Math.abs(x)-(sw/2-rad)),dz=Math.max(0,Math.abs(z)-(sd/2-rad)),q=rad*rad-dx*dx-dz*dz;let y=q>0?top-rad+Math.sqrt(q):-99;   // hombro redondeado de la playera
@@ -2176,7 +2181,7 @@ function r3SleeveGeo(rT,rs,yh,rA,key){const M=R3.HD||(R3.HD=new Map()),k='s'+[rT
   const T=R3.T,pts=[[rT*.55,3.2],[rT*.9,1.6],[rT,-.6],[(rT+rs)/2+.15,-4.5]];
   for(let i=1;i<=5;i++){const y=-4.5+(yh+1.3+4.5)*i/5;pts.push([rs-.25*(1-i/5),y]);}
   pts.push([rs+.3,yh+.65],[rs+.32,yh+.15],[rs+.05,yh-.15],[rs-.35,yh-.1],[Math.min(rs-.6,rA(yh)-.45),yh+.35]);   // bastilla y orilla hacia adentro
-  const g=new T.LatheGeometry(pts.reverse().map(p=>new T.Vector2(p[0],p[1])),20);g.computeVertexNormals();
+  const g=new T.LatheGeometry(pts.reverse().map(p=>new T.Vector2(p[0],p[1])),r3S(20,8));g.computeVertexNormals();
   const P=g.attributes.position,N=g.attributes.normal;let dot=0;for(let i=0;i<P.count;i++)dot+=N.getX(i)*P.getX(i)+N.getZ(i)*P.getZ(i);
   if(dot<0){const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,a);}g.computeVertexNormals();}
   const res={g,ink:r3Inflate(g,.7)};M.set(k,res);return res;}
@@ -2199,14 +2204,14 @@ function r3WeldN(g){const P=g.attributes.position,N=g.attributes.normal,m=new Ma
   for(const a of m.values())if(a.length>1){let x=0,y=0,z=0;for(const i of a){x+=N.getX(i);y+=N.getY(i);z+=N.getZ(i);}const l=Math.hypot(x,y,z)||1;for(const i of a)N.setXYZ(i,x/l,y/l,z/l);}
   N.needsUpdate=true;return g;}
 function r3PelvGeo(p){const M=R3.HD||(R3.HD=new Map()),k='P'+p.W+'/'+p.hzM;if(M.has(k))return M.get(k);
-  const T=R3.T,g=new T.SphereGeometry(1,30,20),P=g.attributes.position,o=new T.Vector3(),mid=(PELV.Y0+PELV.Y1)/2,hh=(PELV.Y1-PELV.Y0)/2;
+  const T=R3.T,g=new T.SphereGeometry(1,r3S(30),r3S(20)),P=g.attributes.position,o=new T.Vector3(),mid=(PELV.Y0+PELV.Y1)/2,hh=(PELV.Y1-PELV.Y0)/2;
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),h=Math.hypot(x,z),cx=h>1e-6?x/h:1,cz=h>1e-6?z/h:0,m=y>0?4:2.3;
     const rho=Math.pow(Math.max(0,1-Math.pow(Math.abs(y),m)),1/m);r3PelvS(p,mid+y*hh,cx,cz,rho,o);P.setXYZ(i,o.x,o.y,o.z);}
   g.computeVertexNormals();r3WeldN(g);g.computeBoundingBox();g.computeBoundingSphere();const res={g,ink:r3Inflate(g,.34)};M.set(k,res);return res;}
 // punto de la superficie de la pelvis (ángulo a: 0 = frente, +π/2 = lado +z) a la altura Y, separado 'off'
 function r3PelvPt(p,Y,a,off,o){const cx=Math.cos(a),cz=Math.sin(a);r3PelvS(p,Y,cx,cz,1,o);const l=Math.hypot(o.x,o.z)||1;o.x+=o.x/l*off;o.z+=o.z/l*off;return o;}
 function r3BeltGeo(p,off){const M=R3.HD||(R3.HD=new Map()),k='B'+p.W+'/'+p.hzM+'/'+off;if(M.has(k))return M.get(k);
-  const T=R3.T,NA=44,y0=3.2,y1=8.6,o=new T.Vector3(),pos=[],idx=[];
+  const T=R3.T,NA=r3S(44,22),y0=3.2,y1=8.6,o=new T.Vector3(),pos=[],idx=[];
   const row=(Y,d)=>{const b=pos.length/3;for(let i=0;i<=NA;i++){r3PelvPt(p,Y,i/NA*Math.PI*2,d,o);pos.push(o.x,o.y,o.z);}return b;};
   const strip=(a,b)=>{for(let i=0;i<NA;i++)idx.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1);};
   strip(row(y0,off),row(y1,off));strip(row(y1,off),row(y1,-.6));strip(row(y0,-.6),row(y0,off));       // frente, canto de arriba y de abajo
@@ -2267,7 +2272,7 @@ function r3HairGeo(look,p,flat){const M=R3.HD||(R3.HD=new Map()),k='H'+look+(fla
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
   // casco pegado al cráneo
   const hl=HAIRL[HAIRC[look].line||'full'],line=az=>{for(let i=1;i<hl.length;i++)if(az<=hl[i][0]){const t=(az-hl[i-1][0])/(hl[i][0]-hl[i-1][0]),s=t*t*(3-2*t);return hl[i-1][1]+(hl[i][1]-hl[i-1][1])*s;}return hl[hl.length-1][1];};
-  {const NA=48,NE=12,th=HAIRC[look].th||1.1,fd=HAIRC[look].fadeTo||0;   // los anillos siguen la línea del pelo: orilla limpia, sin escalones
+  {const NA=r3S(48,16),NE=r3S(12,6),th=HAIRC[look].th||1.1,fd=HAIRC[look].fadeTo||0;   // los anillos siguen la línea del pelo: orilla limpia, sin escalones
     for(let i=0;i<=NE;i++)for(let a=0;a<=NA;a++){const az=-180+a/NA*360,aa=Math.abs(az),ln=line(aa),s=Math.max(0,(i-1)/(NE-1)),el=i?ln+(90-ln)*s:ln-3,e=(el-ln),q=surf(dir(az,Math.min(89.9,el)),i?.05+(th-.05)*sm(0,.16,s):-1.2);
       const st=.86+.22*Math.abs(Math.sin(aa*1.9+Math.sin(el*.2)*1.5)),cl=mix(fade,root,fd?sm(4,fd,e):1);pos.push(q.x,q.y,q.z);col.push(cl[0]*st,cl[1]*st,cl[2]*st);}
     for(let i=0;i<NE;i++)for(let a=0;a<NA;a++){const o=i*(NA+1)+a,b=o+NA+1;idx.push(o,b,o+1,o+1,b,b+1);}}
@@ -3325,8 +3330,13 @@ function r3Breath(f){if(f.def.static)return 0;const B=BREATH[f.def.look]||BREATH
   if(B.sg){const c=Math.floor(ph/(Math.PI*2))%(B.nv?5:4);if(c===0)b*=1.7;}            // suspiro hondo cada tantas respiraciones
   f.brA=(f.brA==null?am:f.brA+(am-f.brA)*.08);
   return b*f.brA*.85;}
+// arma el modelo con el nivel de detalle de la calidad gráfica: en BAJA usa cachés de geometría aparte (no se mezclan con las de media/alta)
+function r3BuildLOD(def,lo){const K=['HD','RB','KG','HG'],sv={};
+  if(lo){for(const k of K){sv[k]=R3[k];R3[k]=R3['lo'+k]||(R3['lo'+k]=new Map());}R3.lod=.55;}
+  try{const M=r3Build(def);M.lo=lo;return M;}finally{if(lo){for(const k of K){R3['lo'+k]=R3[k];R3[k]=sv[k];}R3.lod=1;}}}
 function draw3D(f){
-  const def=f.def;let M=R3.models.get(def);if(!M){M=r3Build(def);if(def.shadow){const tc=new R3.T.Color(def.tint);for(const m of M.mats){m.color.lerp(tc,def.tintK);if(m.emissive){m.emissive.set('#3a0a5a');m.emissiveIntensity=.35;}}}R3.models.set(def,M);}
+  const def=f.def,lo=Q()===0;let M=R3.models.get(def);if(M&&!!M.lo!==lo){R3.scene.remove(M.root);for(const m of M.mats)m.dispose();R3.models.delete(def);M=null;}   // cambió la calidad gráfica: se rearma con su nivel de detalle
+  if(!M){M=r3BuildLOD(def,lo);if(def.shadow){const tc=new R3.T.Color(def.tint);for(const m of M.mats){m.color.lerp(tc,def.tintK);if(m.emissive){m.emissive.set('#3a0a5a');m.emissiveIntensity=.35;}}}R3.models.set(def,M);}
   r3Size();
   {const h=f.def.static||f.def.shadow?1:Math.max(0,f.hp)/f.def.health;   // daño que se ve: moretones en la cara y la ropa se ensucia
     if(M.bruise)for(const [m,th] of M.bruise.userData.parts)m.visible=h<th&&!(mode==='train'&&infLife&&h>.99);
@@ -5629,6 +5639,7 @@ try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
 </html>
+</body></html>
 </body></html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
