@@ -2219,9 +2219,9 @@ function instG(geo,mat,list,group,rotX=0){
   m.castShadow=true;m.receiveShadow=true;group.add(m);return m;}
 function buildColumns(m,group,{mats,kind,bottom}){const lists={};for(const k in mats)lists[k]=[];
   for(let x=0;x<m.W;x++)for(let z=0;z<m.D;z++){const h=m.H[x][z];if(h==null)continue;const b=bottom?bottom(x,z):-1.5;
-    for(let yb=b;yb<h-1e-3;yb+=.5){const k=kind(x,z,yb,h);if(!k||!lists[k])continue;const v=.84+R()*.18;lists[k].push([x+.5,yb+.25,z+.5,[v,v*.99,v*.97]])}
+    for(let yb=b;yb<h-1e-3;yb+=.5){const k=kind(x,z,yb,h);if(!k||!lists[k])continue;const v=.84+R()*.18,e=[x+.5,yb+.25,z+.5,[v,v*.99,v*.97]];e.cell=x*1000+z;e.yb=yb;lists[k].push(e)}
     if(bottom&&R()<.45){const len=.8+R()*2;(lists.cone=lists.cone||[]).push([x+.5,b-len/2,z+.5,[.8,.85,.95],1,len,1])}}
-  for(const k in mats)if(lists[k].length)instG(BOX,mats[k],lists[k],group);
+  m._cellE=m._cellE||{};for(const k in mats)if(lists[k].length){const im=instG(BOX,mats[k],lists[k],group);lists[k].forEach((e,i)=>{if(e.cell==null)return;(m._cellE[e.cell]||(m._cellE[e.cell]=[])).push({im,i,e})})}
   if(lists.cone&&lists.cone.length)instG(new THREE.ConeGeometry(.42,1,5),mRock,lists.cone,group,Math.PI);}
 function islandBottom(m){return (x,z)=>{const ed=Math.min(x,z,m.W-1-x,m.D-1-z);return -Math.round((1.5+ed*.35+R()*1.4)*2)/2}}
 function canvasT(w,h,draw,rep){const c=makeCanvas(w,h);draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
@@ -2602,6 +2602,8 @@ function floorDecor(g,ground,cx,cz,rad,n,cols){const mats=[new THREE.MeshBasicMa
  const C=MAPS.coliseo;addProps(C,[...wallRun('muroPiedra',7,13,9,15,[]),...wallRun('muroPiedra',14,7,16,9,[1])]);floorDecor(C.group,C.ground,11,11,7,12);
  if(MAPS.foso)floorDecor(MAPS.foso.group,MAPS.foso.ground,13,13,10,14)}
 
+// lo de adentro del escenario aguanta menos que antes (los muros de alrededor aguantan muchísimo)
+for(const k in PROP_KIND)if(k!=='cofre')PROP_KIND[k].hp=Math.max(4,Math.round(PROP_KIND[k].hp*.6));for(const id in MAPS)for(const q of (MAPS[id].props||[]))if(q.kind!=='cofre'){q.max=PROP_KIND[q.kind].hp;q.hp=q.max}
 // cofres y ollas con premios en todos los escenarios
 for(const id in MAPS){const mp=MAPS[id];if(!mp.ground||!mp.center||id==='tren')continue;const c=mp.center,g0=mp.ground(c.x,c.z);if(g0==null)continue;const out=[];
   for(let a=0,tries=0;out.length<3&&tries<60;tries++){a+=2.39;const r=3.2+(tries%5)*.9,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,g=mp.ground(x,z);if(g==null||Math.abs(g-g0)>.3)continue;
@@ -3138,9 +3140,9 @@ function specFrom(ch){const cl=CAT.cls[ch.cls]||CAT.cls.asesino,wp=CAT.weapon[ch
   const hg=ch.hgt||1,bl=ch.bld||1;M.speed*=Math.pow(bl,-.35)*Math.pow(hg,-.2);M.weight+=(bl-1)*.6+(hg-1)*.3;M.dmg*=1+(bl-1)*.18;
     if(cl.pwr)M.pwr*=cl.pwr;if(cl.heal)M.heal*=cl.heal;if(cl.cdr)M.cdr*=cl.cdr;M.block+=(cl.block||0)+(wp.block||0);M.block=Math.min(.85,M.block);
   const ranged=!!wp.ranged,combo=ranged?(GRIP_COMBO[WGRIP[ch.weapon]]||[['jabW','jab'],['crossW','cross'],wp.ranged==='orb'?['hadoW','hado']:['upW','jab']]):(GRIP_COMBO[WGRIP[ch.weapon]]||DS.combo);
-  return refineApply(ch,masteryApply(ch,rpgSpec(ch,{kit:kitOf(ch),name:ch.name||'Peleador',role:cl.n+' · '+DS.n+' · '+wp.n,speed:cl.speed*M.speed*({fem:1.03,garnacho:1.04,angel:1.08,luis:1.04,ricardo:1.02,inge:.97,benja:.96,samuel:.97}[ch.body]||1),weight:cl.weight*({murillo:1.12,fem:.92,garnacho:.95,angel:.84,emmanuel:1.06,samuel:1.1,inge:1.08,benja:1.12,luis:.95}[ch.body]||1)+M.weight,
+  return monkApply(ch,refineApply(ch,masteryApply(ch,rpgSpec(ch,{kit:kitOf(ch),name:ch.name||'Peleador',role:cl.n+' · '+DS.n+' · '+wp.n,speed:cl.speed*M.speed*({fem:1.03,garnacho:1.04,angel:1.08,luis:1.04,ricardo:1.02,inge:.97,benja:.96,samuel:.97}[ch.body]||1),weight:cl.weight*({murillo:1.12,fem:.92,garnacho:.95,angel:.84,emmanuel:1.06,samuel:1.1,inge:1.08,benja:1.12,luis:.95}[ch.body]||1)+M.weight,
     atk:{range:wp.range*(DS.m.range||1)*(.9+.1*hg),dmg:8.5*cl.dmg*wp.dmg*M.dmg,kb:cl.kb*wp.kb*M.kb,cd:.36*cl.cd*wp.cd*M.atkcd,ranged:wp.ranged,multi:wp.multi,boom:wp.boom,lifesteal:wp.lifesteal||0},
-    combo,mods:M,cls:ch.cls,pas:ch.pas||[],sp:ch.sp,pw:ch.pw,dp:ch.dp,cu:ch.cu,weapon:ch.weapon})));}
+    combo,mods:M,cls:ch.cls,pas:ch.pas||[],sp:ch.sp,pw:ch.pw,dp:ch.dp,cu:ch.cu,weapon:ch.weapon}))));}
 
 // ---------- piezas sobre el modelo del Dojo ----------
 let OUTMATS=[],PART=null;   // PART: a qué parte del cuerpo pertenece la pieza (para resaltarla en el creador)
@@ -4429,7 +4431,7 @@ function stateTick(p,dt){
     if(P.k==='regen'&&p.noHit>(P.wait||2.5)&&p.pct>0)p.pct=Math.max(0,p.pct-P.v*p.C.mods.heal*(p.regK??1)*dt);
     else if(P.k==='regenSP')spr+=P.v;
     else if(P.k==='onEngage'&&p.engaged&&!p.wasEng&&pasReady(p,P)){setPB(p,'spd',P.spd,P.dur);if(P.jump)setPB(p,'jmp',P.jump,P.dur);pasFire(p,P)}}
-  p.wasEng=p.engaged;spr+=pbAdd(p,'spr')+((p.C.rx&&p.C.rx.spr)||0);if(p.st&&p.st.curse>0)spr*=.5;stTick(p,dt);if(p.trailT>0){p.trailT-=dt;if(R()<.8)spark(p.x-p.dir.x*.4,p.y+.5+R()*1.4,p.z-p.dir.z*.4,0xffee5a,.4)}p.spv=Math.min(SP_MAX,(p.spv??SP_MAX)+spr*dt);supportPassiveTick(p,dt)}
+  p.wasEng=p.engaged;spr+=pbAdd(p,'spr')+((p.C.rx&&p.C.rx.spr)||0);if(p.st&&p.st.curse>0)spr*=.5;if(p.spBlockT>0)spr=0;stTick(p,dt);if(p.trailT>0){p.trailT-=dt;if(R()<.8)spark(p.x-p.dir.x*.4,p.y+.5+R()*1.4,p.z-p.dir.z*.4,0xffee5a,.4)}p.spv=Math.min(SP_MAX,(p.spv??SP_MAX)+spr*dt);supportPassiveTick(p,dt)}
 function pay(p,slot){const c=costOf(slot,p.C[slot])*((p.C.rx&&p.C.rx.costM)||1);if((p.spv??SP_MAX)<c){if((p.noSpT||0)<performance.now()){p.noSpT=performance.now()+900;floatTxt(p,'Falta SP',0x5ab0ff,.8)}return false}p.spv-=c;return true}
 // al cubrirse: parry y reflejo
 function blockPassives(a,o,dx,dz,A){const Pp=pasK(o,'parry');
@@ -4446,7 +4448,7 @@ function onHitPassives(a,o,A){
   const Ph=pasK(o,'onHit');if(Ph&&pasReady(o,Ph)){setPB(o,'take',Ph.take,Ph.dur);if(Ph.armor)o.armorT=Math.max(o.armorT||0,Ph.dur);pasFire(o,Ph)}}
 // dopas activas (teclas 3 y 4)
 function useActive(p,slot){const id=p.C[slot],S=CAT.dp[id];if(!S)return;p[slot+'Cd']=S.cd*CDR(p);if(S.dur&&(S.em||S.ico))(p.fxOn||(p.fxOn={}))['dp_'+id]={em:S.em||S.ico,t:S.dur};
-  if(castActive(p,S)||buffActive(p,S)||supportActive(p,S)||rpgActive(p,S)||newActive(p,S)){updateHud();return}
+  if(castActive(p,S)||furiaUse(p,S)||buffActive(p,S)||supportActive(p,S)||rpgActive(p,S)||newActive(p,S)){updateHud();return}
   if(S.act==='armor'){p.armorT=S.dur;aura(p,S.col,1.1);floatTxt(p,S.n,S.col)}
   else if(S.act==='berserk'){p.armorT=S.dur;setPB(p,'dmg',1.35,S.dur);setPB(p,'spd',1.15,S.dur);p.lsT=S.dur;p.buff=null;aura(p,S.col,1.6);shake(.15);floatTxt(p,S.n,S.col)}
   else if(S.act==='burrow'){floatTxt(p,S.n,S.col,.8);p.burT=S.dur;p.inv=Math.max(p.inv,S.dur+.15);shockwave(p.x,p.y+.05,p.z,S.col,2.6);for(let i=0;i<16;i++)spark(p.x+(R()-.5),p.y+R()*1.2,p.z+(R()-.5),0xd8b47a,.6)}
@@ -4503,6 +4505,8 @@ const kitSlotOf=c=>c==='sp'?'sp':c==='pw'?'pw':'dp';
 function useKit(p,i,nb){const e=(p.C.kit||[])[i];if(!e)return;p.kcd=p.kcd||[];if((p.kcd[i]||0)>0)return;const c=kitCat(e),id=kitId(e),sl=kitSlotOf(c);
   if(sl==='sp'&&(p.poseT>0||!nb))return;if(sl==='pw'&&!nb)return;
   if(CAT[c][id].cast&&p.silT>0){floatTxt(p,'🤐 silenciado',0xc8b8ff,.6);return}
+  if(id==='asura'&&!(p.furyT>0)){floatTxt(p,'Golpe Asura: sólo en Furia',0xff9a3a,.7);return}
+  if(id==='furia'&&(p.spheres||0)<4){floatTxt(p,'Furia: necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.7);return}
   const prev=p.C[sl];p.C[sl]=id;if(!pay(p,sl)){p.C[sl]=prev;return}
   const lv=p.remote||p.cpu?1:skLv(c,id),S0=CAT[c][id],dur0=S0.dur,pw0=p.C.mods.pwr;p.C.mods.pwr=pw0*(1+.15*(lv-1));if(dur0)S0.dur=dur0*(1+.12*(lv-1));
   try{p._lv=lv;if(sl==='sp')useSpecial(p);else if(sl==='pw')usePower(p);else useActive(p,'dp')}finally{p._lv=1;p.C.mods.pwr=pw0;if(dur0)S0.dur=dur0}
@@ -4761,6 +4765,59 @@ function floorCrack(x,z,size){if(!MAP||game.state==='menu')return;const y=ground
 function crackTick(dt){for(let i=CRACKS.length-1;i>=0;i--){const c=CRACKS[i];c.t+=dt;c.m.scale.setScalar(c.s*Math.min(1,.2+c.t*9));const k=c.t>7?Math.max(0,1-(c.t-7)/2):1;c.m.material.opacity=k;if(c.t>9||game.state==='menu'){scene.remove(c.m);CRACKS.splice(i,1)}}}
 {const sw0=shockwave;shockwave=function(x,y,z,col,size=4){sw0(x,y,z,col,size);if(size>=2.4&&game.state==='play')floorCrack(x,z,Math.min(4.2,size*.62))}}
 {const ad1=applyDmg;applyDmg=function(a,o,A){ad1(a,o,A);if(game.state==='play'&&o.ground&&(A.crit&&A.kb>=1.1||A.kb>=1.6||A.dmg>=16))floorCrack(o.x+(R()-.5)*.4,o.z+(R()-.5)*.4,A.dmg>=16||A.crit?1.6:1.2)}}
+// ===================== MONJE: mano limpia, esferas de energía, Furia y Golpe Asura =====================
+// Pelea con los puños (daño neutro), combos agresivos y rápido; poca vida, pero el equipo de defensa le rinde 50% más
+// y le da resistencia contra golpes y magia. Al pegar junta esferas de energía (hasta 4) que giran a su alrededor.
+Object.assign(CAT.cls.monje,{d:'Artes marciales a mano limpia: combos agresivos y rápido. Poca vida, pero su equipo de defensa le rinde 50% más y lo hace resistente a golpes y magia. Al pegar junta esferas de energía; con 4 entra en Furia y desata el Golpe Asura.',
+  speed:5.4,dmg:1.12,cd:.82,combo:[['jabW','jab'],['crossW','cross'],['hookW','hook'],['chamber','highkick']]});
+Object.assign(CAT.cls.monje.kit,{weapon:'punos',sp:'cienPunos',pw:'asura',dp:'furia'});
+CLS_BASE.monje={agi:5,fue:5,vit:0};
+CAT.dp.furia={n:'Furia',cls:'monje',d:'Necesita 4 esferas de energía. Por 12 s: +30% de ataque, −25% de daño recibido y +10% de velocidad. Sólo en Furia puedes lanzar el Golpe Asura.',r:'comun',free:1,cd:20,ico:'🔥',em:'🔥',dur:12,col:0xff5a2a,act:'furia'};
+CAT.cu&&CAT.cu!==CAT.dp&&(CAT.cu.furia=CAT.dp.furia);
+Object.assign(CAT.pw.asura,{free:1,d:'Sólo en Furia. Gastas todo tu SP y tus 4 esferas: el daño es tu SP × la vida que le queda al rival × la vida que te queda a ti. Se corta si te pegan. · Casteo 0.7 s (individual) · se interrumpe'});
+CAT.pw.asura.cast.t=.7;
+function monkApply(ch,C){if(ch.cls!=='monje')return C;C.maxHP=Math.round((C.maxHP||100)*.85);
+  // la defensa del equipo vale 50% más y se vuelve resistencia física y mágica
+  let d=0;for(const s of SLOTS){const x=CAT[s]&&CAT[s][ch[s]];if(x&&x.st&&x.st.def>0)d+=x.st.def}C.mods.take*=Math.max(.65,1-d*1.5*.03);
+  C.res=C.res||{};for(const k of ['quemar','congelar','electro','embrujar','aturdir'])C.res[k]=Math.min(.6,(C.res[k]||0)+d*.03);
+  if(ch.weapon==='punos'&&!(ch.ench&&ch.ench!=='ninguno'))C.elem=null;return C}
+// esferas de energía girando
+const T_sphere=(()=>{const c=makeCanvas(32,32),g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,230,1)');gr.addColorStop(.35,'rgba(255,190,80,.95)');gr.addColorStop(1,'rgba(255,120,20,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
+function monkGain(p){if(p.ch.cls!=='monje'||p.dead)return;p.sphHits=(p.sphHits||0)+1;if(p.sphHits<3)return;p.sphHits=0;if((p.spheres||0)>=4)return;p.spheres=(p.spheres||0)+1;sfx('magic');
+  if(p.spheres===4)floatTxt(p,'🔥 ¡4 esferas! Furia lista',0xff9a3a,.9);else floatTxt(p,'● esfera '+p.spheres+'/4',0xffc06a,.5)}
+function monkTick(dt){for(const p of players){if(!p)continue;const n=p.ch&&p.ch.cls==='monje'&&!p.dead&&game.state!=='menu'?(p.spheres||0):0;
+    if(!p.sphS){if(!n)continue;p.sphS=[0,1,2,3].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T_sphere,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(.34,.34,1);scene.add(s);return s})}
+    const t=performance.now()/1000;p.sphS.forEach((s,i)=>{s.visible=i<n;if(!s.visible)return;const a=t*2.6+i*Math.PI/2;s.position.set(p.x+Math.cos(a)*.75,p.y+1.25+Math.sin(t*3+i)*.12,p.z+Math.sin(a)*.75);const k=p.furyT>0?1.3:1;s.scale.set(.34*k,.34*k,1)});
+    if(p.furyT>0){p.furyT-=dt;if(R()<.5)spark(p.x+(R()-.5)*.8,p.y+.2+R()*1.8,p.z+(R()-.5)*.8,R()<.5?0xff5a2a:0xffb04a,.4);if(p.furyT<=0)floatTxt(p,'Furia terminó',0xcfd6e0,.6)}
+    if(p.spBlockT>0)p.spBlockT-=dt}}
+function _fu(){}
+
+{const sc1=startCast;startCast=function(p,S,k){if(S!==CAT.pw.asura)return sc1(p,S,k);if(!(p.furyT>0)){floatTxt(p,'Golpe Asura: sólo en Furia',0xff9a3a,.7);return true}
+  const spAll=(p.spv??0)+(S.cost||0),r=sc1(p,S,k);if(p.cast&&p.cast.S===S){const o=p.cast.tgt||pickTarget(p),rem=q=>q?Math.max(0,maxHP(q)-q.pct)/maxHP(q):0;
+    const dmg=30+spAll*(1+rem(o))*(1+rem(p))*.35;p.cast.C={...p.cast.C,dmg:dmg/Math.max(.5,k||1)};p.spv=0;p.spheres=0;p.spBlockT=6;p.furyT=.01;floatTxt(p,'💥 ASURA · '+Math.round(dmg),0xff7a2a,1)}return r}}
+{const ad2=applyDmg;applyDmg=function(a,o,A){ad2(a,o,A);if(a&&a!==o&&a.ch&&a.ch.cls==='monje'&&!A.thorn&&game.state==='play')monkGain(a)}}
+function furiaUse(p,S){if(S.act!=='furia')return false;if((p.spheres||0)<4){floatTxt(p,'Necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.8);p.dpCd=.5;return true}
+  p.furyT=S.dur;setPB(p,'dmg',1.3,S.dur);setPB(p,'take',.75,S.dur);setPB(p,'spd',1.1,S.dur);aura(p,S.col,1.5);floatTxt(p,'🔥 ¡FURIA!',S.col,1);shake(.15);sfx('boom');return true}
+
+// ---------- los muros de alrededor del escenario también se destruyen, poco a poco (aguantan muchísimo) ----------
+const WALL_HP=260,_wm=new THREE.Matrix4().makeScale(0,0,0),_wc=new THREE.Color(),_wo=new THREE.Object3D();
+function isRimWall(m,x,z){const H=m.H;if(!H||!H[x]||H[x][z]==null||H[x][z]<.9)return false;if(x===0||z===0||x===m.W-1||z===m.D-1)return true;
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const r=H[x+dx];if(!r||r[z+dz]==null)return true}return false}
+function wallDamage(px,pz,r,dmg){const m=MAP;if(!m||!m._cellE||!m.H||game.state==='menu')return;m.wallHP=m.wallHP||{};const R2=r+.8;
+  for(let x=Math.floor(px-R2);x<=Math.floor(px+R2);x++)for(let z=Math.floor(pz-R2);z<=Math.floor(pz+R2);z++){const key=x*1000+z,L=m._cellE[key];if(!L||!isRimWall(m,x,z))continue;
+    if(Math.hypot(x+.5-px,z+.5-pz)>R2)continue;if(!m.H0)m.H0=m.H.map(c=>c.slice());const hp0=m.wallHP[key]??WALL_HP,hp=hp0-dmg;m.wallHP[key]=hp;
+    const top=m.H[x][z];spark(x+.5,top*.6,z+.5,0xb8b0a0,.4);
+    // se va cuarteando: cada tercio de daño se oscurece y suelta polvo
+    if(Math.floor(hp0/(WALL_HP/3))!==Math.floor(hp/(WALL_HP/3))&&hp>0){for(const c of L){c.im.getColorAt(c.i,_wc);_wc.multiplyScalar(.8);c.im.setColorAt(c.i,_wc);c.im.instanceColor.needsUpdate=true}
+      for(let i=0;i<10;i++)spark(x+R(),R()*top,z+R(),0x9a9080,.5);floorCrack(x+.5,z+.5,1.2)}
+    if(hp<=0){for(const c of L)if(c.e.yb>=0){c.im.setMatrixAt(c.i,_wm);c.im.instanceMatrix.needsUpdate=true}m.H[x][z]=0;shake(.2);sfx('boom');
+      for(let i=0;i<14;i++){const s=.12+R()*.2,mm=new THREE.Mesh(new THREE.BoxGeometry(s,s*.7,s),new THREE.MeshStandardMaterial({color:0x8a8478,roughness:.9}));mm.position.set(x+R(),R()*top+.2,z+R());mm.castShadow=true;scene.add(mm);
+        DEBRIS.push({m:mm,v:new THREE.Vector3((R()-.5)*5,3+R()*3,(R()-.5)*5),w:(R()-.5)*14,t:0})}
+      for(let i=0;i<20;i++)spark(x+R(),R()*top,z+R(),0xc8c0b0,.6)}}}
+function wallsReset(m){if(!m||!m.H0)return;for(const key in (m.wallHP||{})){const L=m._cellE[key];if(!L)continue;for(const c of L){const e=c.e;_wo.position.set(e[0],e[1],e[2]);_wo.rotation.set(0,e[7]||0,0);_wo.scale.set(e[4]||1,e[5]||1,e[6]||1);_wo.updateMatrix();c.im.setMatrixAt(c.i,_wo.matrix);_wc.setRGB(...e[3]);c.im.setColorAt(c.i,_wc);c.im.instanceMatrix.needsUpdate=true;c.im.instanceColor.needsUpdate=true}}
+  m.H=m.H0.map(c=>c.slice());m.H0=null;m.wallHP={}}
+{const dp0=damageProps;damageProps=function(x,z,r,dmg,dx,dz,front){const a=dp0(x,z,r,dmg,dx,dz,front);wallDamage(x,z,r,dmg);return a}}
+{const pr0=propsReset;propsReset=function(){pr0();for(const id in MAPS)wallsReset(MAPS[id])}}
 // ===================== SALA DE PRUEBAS: prueba cualquier peleador contra un muñeco =====================
 const PRAC={on:false,who:'mine',dummy:'quieto',sp:true,cd:true,all:true,slot:0,tab:'sp',cls:'*',open:true,total:0,last:0,hits:0,log:[],max:0};
 function renderPractice(){const el_=document.getElementById('pracBody');const opts=[['mine','⭐ Tu peleador · '+save.char.name]].concat(Object.keys(PRESETS).map(k=>[k,PRESETS[k].name+' · '+(CAT.cls[PRESETS[k].cls]||{n:''}).n+' · '+(CAT.weapon[PRESETS[k].weapon]||{n:''}).n]));
@@ -4903,7 +4960,7 @@ function rematch(){if(game.state==='play'){askSurrender();return}if(game.waves){
 function endGame(w){game.state='over';game.winner=w;const o=document.getElementById('over');
   o.querySelector('h2').innerHTML=game.online?(w.remote?'Gana '+w.C.name:'¡GANASTE!'):'¡GANA '+(w.cpu?'CPU':'P'+(w.i+1))+'!';o.querySelector('h2').style.color=PCOL[w.i];
   o.querySelector('p').textContent=w.C.name+' se queda con '+MAP.name+'. Tiempo de la pelea: '+fmtTime(game.matchSec)+' · llevas '+save.pts+' puntos.';o.classList.add('show')}
-window.__dbg={keys,scene,PRAC,vozCmd:(t,i)=>vozCmd(t,i),swapWeapon:(p,id)=>swapWeapon(p,id),get cam(){return cam},CENTER,cpuInput:p=>cpuInput(p),FIELDS,addField:(p,t,x,z,C)=>addField(p,t,x,z,C),fieldTick:d=>fieldTick(d),stApply:(a,o,A)=>stApply(a,o,A),weaponShot:(p,f)=>weaponShot(p,f),cycleBullet:p=>cycleBullet(p),makeCode:(c,id)=>makeCode(c,id),readCode:s=>readCode(s),missions:()=>missions(),renderHerrero:()=>renderHerrero(),HER,endGame:w=>endGame(w),castTick:d=>castTick(d),pickTarget:p=>pickTarget(p),resolveAttack:p=>resolveAttack(p),useKit:(p,i,nb)=>useKit(p,i,nb),skUp:(c,id)=>skUp(c,id),skLv:(c,id)=>skLv(c,id),pracHud:()=>pracHud(),pracTick:d=>pracTick(d),MAPS,get MAP(){return MAP},ORBS,pickLoot:(p,o)=>pickLoot(p,o),damageProps:(...a)=>damageProps(...a),get T(){return typeof TOUCH!=='undefined'?TOUCH:null},startWaves:(f)=>startWaves(f),WAVE,oppOf:p=>oppOf(p),setPart:p=>setPart(p),specFrom:c=>specFrom(c),CAT,tryThrow:(p)=>tryThrow(p),poseShot:(a,b,c)=>poseShot(a,b,(typeof c==='string'?undefined:c)),PZ:DOJO.PZ,get FLOATS(){return FLOATS},get CHARGES(){return CHARGES},thumbRender:(a,b)=>thumbRender(a,b),get TH(){return TH},hit:(...a)=>hit(...a),weaponShot:(...a)=>weaponShot(...a),get projs(){return projs},get touch(){return typeof TOUCH!=='undefined'?TOUCH:null},get players(){return players},game,save,get nfx(){return fx.length},selectMap,startGame,openMenu:(s)=>openMenu(s),get CREATE(){return CREATE},refreshPreview:()=>refreshPreview(),demoCombo:()=>demoCombo(),apAt:(n,t)=>{const p=previewP;const c=p.C.combo[n];p.atk={w:c[0],s:c[1],n};p.poseT=ATK_T-t;const G=DOJO.guardOf(p.f);const r=attackPose(p,G);p.poseT=0;return r},guardP:()=>{const p=previewP;return DOJO.guardOf(p.f)},get previewP(){return previewP},get MAP(){return MAP},spawnChest,openChest};
+window.__dbg={keys,scene,PRAC,wallDamage:(x,z,r,d)=>wallDamage(x,z,r,d),propsReset:()=>propsReset(),vozCmd:(t,i)=>vozCmd(t,i),swapWeapon:(p,id)=>swapWeapon(p,id),get cam(){return cam},CENTER,cpuInput:p=>cpuInput(p),FIELDS,addField:(p,t,x,z,C)=>addField(p,t,x,z,C),fieldTick:d=>fieldTick(d),stApply:(a,o,A)=>stApply(a,o,A),weaponShot:(p,f)=>weaponShot(p,f),cycleBullet:p=>cycleBullet(p),makeCode:(c,id)=>makeCode(c,id),readCode:s=>readCode(s),missions:()=>missions(),renderHerrero:()=>renderHerrero(),HER,endGame:w=>endGame(w),castTick:d=>castTick(d),pickTarget:p=>pickTarget(p),resolveAttack:p=>resolveAttack(p),useKit:(p,i,nb)=>useKit(p,i,nb),skUp:(c,id)=>skUp(c,id),skLv:(c,id)=>skLv(c,id),pracHud:()=>pracHud(),pracTick:d=>pracTick(d),MAPS,get MAP(){return MAP},ORBS,pickLoot:(p,o)=>pickLoot(p,o),damageProps:(...a)=>damageProps(...a),get T(){return typeof TOUCH!=='undefined'?TOUCH:null},startWaves:(f)=>startWaves(f),WAVE,oppOf:p=>oppOf(p),setPart:p=>setPart(p),specFrom:c=>specFrom(c),CAT,tryThrow:(p)=>tryThrow(p),poseShot:(a,b,c)=>poseShot(a,b,(typeof c==='string'?undefined:c)),PZ:DOJO.PZ,get FLOATS(){return FLOATS},get CHARGES(){return CHARGES},thumbRender:(a,b)=>thumbRender(a,b),get TH(){return TH},hit:(...a)=>hit(...a),weaponShot:(...a)=>weaponShot(...a),get projs(){return projs},get touch(){return typeof TOUCH!=='undefined'?TOUCH:null},get players(){return players},game,save,get nfx(){return fx.length},selectMap,startGame,openMenu:(s)=>openMenu(s),get CREATE(){return CREATE},refreshPreview:()=>refreshPreview(),demoCombo:()=>demoCombo(),apAt:(n,t)=>{const p=previewP;const c=p.C.combo[n];p.atk={w:c[0],s:c[1],n};p.poseT=ATK_T-t;const G=DOJO.guardOf(p.f);const r=attackPose(p,G);p.poseT=0;return r},guardP:()=>{const p=previewP;return DOJO.guardOf(p.f)},get previewP(){return previewP},get MAP(){return MAP},spawnChest,openChest};
 
 // ===================== MENÚ DE INICIO, CREADOR, TIENDA, COFRES Y APOYO =====================
 let previewP=null;
@@ -5347,7 +5404,7 @@ openMenu('main');
 // ---------- bucle ----------
 let last=performance.now(),ft=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-  DOJO.tick();{const gd=gameDt(dt);players.forEach(p=>stepPlayer(p,gd,t));stepProjs(gd)}stepFx(dt);propsTick(dt);minionTick(dt);waveTick(dt);fxIconTick(dt);pracTick(dt);castTick(dt);fieldTick(dt);uiTick(dt);padRead();crackTick(dt);smokeTick(dt);fxTick(dt);netTick(dt);tickProgress(dt);if(MAP.update)MAP.update(dt,t);hudAcc+=dt;if(hudAcc>.1){hudAcc=0;hudTick()}
+  DOJO.tick();{const gd=gameDt(dt);players.forEach(p=>stepPlayer(p,gd,t));stepProjs(gd)}stepFx(dt);propsTick(dt);minionTick(dt);waveTick(dt);fxIconTick(dt);pracTick(dt);castTick(dt);fieldTick(dt);uiTick(dt);padRead();crackTick(dt);monkTick(dt);smokeTick(dt);fxTick(dt);netTick(dt);tickProgress(dt);if(MAP.update)MAP.update(dt,t);hudAcc+=dt;if(hudAcc>.1){hudAcc=0;hudTick()}
   floats.forEach(f=>{const under=players.some(p=>p.x>f.x0-.3&&p.x<f.x1+.3&&p.z>f.z0-.3&&p.z<f.z1+.3&&p.y<f.top-.3);const tg=under?.08:1;
     f.mats.forEach(m=>{m.opacity+=(tg-m.opacity)*Math.min(1,dt*8);const tr=m.opacity<.98;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.depthWrite=!tr});
     const op=f.mats[0].opacity;f.mesh[2].material.opacity=.7*op;f.mesh[3].material.opacity=.75*op;f.mesh[0].castShadow=f.mesh[1].castShadow=op>.5});

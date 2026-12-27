@@ -9,9 +9,9 @@ function instG(geo,mat,list,group,rotX=0){
   m.castShadow=true;m.receiveShadow=true;group.add(m);return m;}
 function buildColumns(m,group,{mats,kind,bottom}){const lists={};for(const k in mats)lists[k]=[];
   for(let x=0;x<m.W;x++)for(let z=0;z<m.D;z++){const h=m.H[x][z];if(h==null)continue;const b=bottom?bottom(x,z):-1.5;
-    for(let yb=b;yb<h-1e-3;yb+=.5){const k=kind(x,z,yb,h);if(!k||!lists[k])continue;const v=.84+R()*.18;lists[k].push([x+.5,yb+.25,z+.5,[v,v*.99,v*.97]])}
+    for(let yb=b;yb<h-1e-3;yb+=.5){const k=kind(x,z,yb,h);if(!k||!lists[k])continue;const v=.84+R()*.18,e=[x+.5,yb+.25,z+.5,[v,v*.99,v*.97]];e.cell=x*1000+z;e.yb=yb;lists[k].push(e)}
     if(bottom&&R()<.45){const len=.8+R()*2;(lists.cone=lists.cone||[]).push([x+.5,b-len/2,z+.5,[.8,.85,.95],1,len,1])}}
-  for(const k in mats)if(lists[k].length)instG(BOX,mats[k],lists[k],group);
+  m._cellE=m._cellE||{};for(const k in mats)if(lists[k].length){const im=instG(BOX,mats[k],lists[k],group);lists[k].forEach((e,i)=>{if(e.cell==null)return;(m._cellE[e.cell]||(m._cellE[e.cell]=[])).push({im,i,e})})}
   if(lists.cone&&lists.cone.length)instG(new THREE.ConeGeometry(.42,1,5),mRock,lists.cone,group,Math.PI);}
 function islandBottom(m){return (x,z)=>{const ed=Math.min(x,z,m.W-1-x,m.D-1-z);return -Math.round((1.5+ed*.35+R()*1.4)*2)/2}}
 function canvasT(w,h,draw,rep){const c=makeCanvas(w,h);draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
@@ -392,6 +392,8 @@ function floorDecor(g,ground,cx,cz,rad,n,cols){const mats=[new THREE.MeshBasicMa
  const C=MAPS.coliseo;addProps(C,[...wallRun('muroPiedra',7,13,9,15,[]),...wallRun('muroPiedra',14,7,16,9,[1])]);floorDecor(C.group,C.ground,11,11,7,12);
  if(MAPS.foso)floorDecor(MAPS.foso.group,MAPS.foso.ground,13,13,10,14)}
 
+// lo de adentro del escenario aguanta menos que antes (los muros de alrededor aguantan muchísimo)
+for(const k in PROP_KIND)if(k!=='cofre')PROP_KIND[k].hp=Math.max(4,Math.round(PROP_KIND[k].hp*.6));for(const id in MAPS)for(const q of (MAPS[id].props||[]))if(q.kind!=='cofre'){q.max=PROP_KIND[q.kind].hp;q.hp=q.max}
 // cofres y ollas con premios en todos los escenarios
 for(const id in MAPS){const mp=MAPS[id];if(!mp.ground||!mp.center||id==='tren')continue;const c=mp.center,g0=mp.ground(c.x,c.z);if(g0==null)continue;const out=[];
   for(let a=0,tries=0;out.length<3&&tries<60;tries++){a+=2.39;const r=3.2+(tries%5)*.9,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,g=mp.ground(x,z);if(g==null||Math.abs(g-g0)>.3)continue;
