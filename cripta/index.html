@@ -90,6 +90,7 @@
   #vozLog{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:9;pointer-events:none;font:700 13px Inter;color:#eaf4ff;background:rgba(14,18,28,.78);border:1px solid rgba(160,200,255,.4);border-radius:10px;padding:6px 12px;opacity:0;transition:opacity .3s;max-width:80vw;text-align:center}
   #vozLog.ok{border-color:#7dffb0}#vozLog.no{border-color:#ff8a7a}#vozB.on{border-color:#7dffb0;color:#7dffb0}body.touch #vozLog{bottom:auto;top:96px}
   body.pad #touch{display:none!important}
+  .kit-it .kpk{display:block;font:600 10.5px Inter;color:#9fe0b8;margin-top:2px}.kit-it .kpk.nx{color:#ffd27a}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}
   #castUI .cbar i{display:block;height:6px;margin-top:2px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(160,200,255,.6);overflow:hidden}
@@ -3390,7 +3391,7 @@ const DP_NEW={gritoGuerra:{n:'Grito de guerra',cls:'caballero',d:'+25% de daño 
 Object.assign(CAT.sp,SK_NEW.sp);Object.assign(CAT.pw,SK_NEW.pw);Object.assign(CAT.dp,DP_NEW);
 const TEXS={orb:()=>T_orb,arrow:()=>T_arrow,bullet:()=>T_bullet,dag:()=>T_dag};
 // ejecuta una habilidad descrita con datos
-function genSpecial(p,S,k){skTrack(p,S);if(S.copy)return plagio(p,S,k);if(S.cast)return startCast(p,S,k);const G=S.g;if(!G)return false;const o=oppOf(p),alive=()=>game.state==='play'||game.state==='menu';
+function genSpecial(p,S,k){skTrack(p,S);if(S.copy)return plagio(p,S,k);if(S.cast)return startCast(p,S,k);const G=perkG(S.g,p._lv||1);if(!G)return false;const o=oppOf(p),alive=()=>game.state==='play'||game.state==='menu';
   const atk=(mul)=>({w:G.w||'crossW',s:G.s||'cross',n:2,sp:1,mul:mul*k,kbm:G.kbm||1,range:G.range||1.8,stun:G.stun,gbreak:G.gbreak});
   if(G.t==='dash'){p.atk=atk(G.mul);p.vx=p.dir.x*G.v;p.vz=p.dir.z*G.v;p.spDash=.25;p.dashCol=G.col;return true}
   if(G.t==='strike'){p.atk=atk(G.mul);p.poseT=ATK_T+.12;p.hitT=.2;shockwave(p.x+p.dir.x,p.y+.05,p.z+p.dir.z,G.col,1.4);return true}
@@ -3416,6 +3417,33 @@ PRESETS.paladin=preset('Paladín de la aurora','garnacho','paladin',{color:'#e8d
 const SK_MAX=5;const skLv=(c,id)=>Math.max(1,Math.min(SK_MAX,(save.skLv||{})[c+':'+id]||1));const skUpCost=(c,id)=>{const it=CAT[c][id];return Math.round(Math.max(50,(it.price||60))*.6*skLv(c,id))};
 function skUp(c,id){if(skLv(c,id)>=SK_MAX){toast('Ya está al nivel máximo');return false}const cost=skUpCost(c,id);if(save.pts<cost){toast('Te faltan '+(cost-save.pts)+' pts');return false}
   save.pts-=cost;(save.skLv||(save.skLv={}))[c+':'+id]=skLv(c,id)+1;persist();toast(CAT[c][id].n+' → nivel '+skLv(c,id));return true}
+// ===================== BONUS POR NIVEL DE CADA HABILIDAD =====================
+// Todas: +15% de poder, +12% de duración y −6% de recarga por nivel (las de casteo, además −8% de casteo).
+// Y cada habilidad gana un bonus propio en Nv 3 y en Nv 5, según cómo funciona.
+function skKind(c,S){if(!S)return 'basic';if(S.cast)return S.cast.field?'field':'cast-'+S.cast.tg;if(S.g)return 'g-'+S.g.t;if(c==='dp')return 'buff';return 'basic'}
+const PERK_TXT={'cast-zone':['radio +20%','+1 golpe'],'field':['zona +20% más grande','dura +3 s'],'cast-one':['daño +20%','se vuelve inquebrantable'],'cast-one-lock':['daño +20%','casteo 25% más rápido'],
+  'cast-self':['curación +25%','además te quita veneno, quemadura, sangrado, lentitud y silencio'],
+  'g-multi':['+1 golpe','+1 golpe más'],'g-ring':['+1 golpe','radio +25%'],'g-proj':['+1 proyectil','+1 proyectil más'],'g-rain':['radio +25%','daño +25%'],
+  'g-dash':['llegas 25% más lejos','aturde 0.5 s'],'g-strike':['alcance +25%','aturde 0.5 s'],'g-leap':['radio +25%','daño +25%'],'g-pull':['alcance +30%','daño +50%'],
+  'buff':['al usarla te quita estados negativos','además te devuelve 15 SP'],'basic':['después de usarla, +30% de daño por 3 s','te devuelve 25% del SP que gastó']};
+function perkKey(c,S){let k=skKind(c,S);if(k==='cast-one'&&!S.cast.int)k='cast-one-lock';return PERK_TXT[k]?k:'basic'}
+// lo que da un nivel en concreto (acumulado hasta ese nivel)
+function perkLine(c,id,lv){const S=CAT[c][id],P=PERK_TXT[perkKey(c,S)],L=lv-1,bits=[];if(L>0){bits.push('+'+(15*L)+'% poder');if(S.dur||S.cast&&S.cast.dur)bits.push('+'+(12*L)+'% duración');bits.push('−'+(6*L)+'% recarga');if(S.cast)bits.push('−'+(8*L)+'% casteo')}
+  if(lv>=3)bits.push('★ '+P[0]);if(lv>=5)bits.push('★★ '+P[1]);return bits.length?bits.join(' · '):'sin bonus todavía'}
+function perkNext(c,id,lv){if(lv>=SK_MAX)return null;const S=CAT[c][id],P=PERK_TXT[perkKey(c,S)],n=lv+1,b=['+15% poder'];if(S.dur||S.cast&&S.cast.dur)b.push('+12% duración');b.push('−6% recarga');if(S.cast)b.push('−8% casteo');
+  if(n===3)b.push('★ '+P[0]);if(n===5)b.push('★★ '+P[1]);return b.join(' · ')}
+// aplicar a las especiales armadas (S.g)
+function perkG(G,lv){if(!G||lv<3)return G;const g={...G},t=G.t,five=lv>=5;
+  if(t==='multi')g.n=(G.n||3)+(five?2:1);else if(t==='ring'){g.hits=(G.hits||1)+1;if(five)g.r=G.r*1.25}else if(t==='proj')g.n=(G.n||1)+(five?2:1);
+  else if(t==='rain'){g.r=G.r*1.25;if(five)g.dmg=G.dmg*1.25}else if(t==='dash'){g.v=G.v*1.25;if(five)g.stun=Math.max(G.stun||0,.5)}else if(t==='strike'){g.range=(G.range||1.8)*1.25;if(five)g.stun=Math.max(G.stun||0,.5)}
+  else if(t==='leap'){g.r=G.r*1.25;if(five)g.dmg=G.dmg*1.25}else if(t==='pull'){g.range=(G.range||6)*1.3;if(five)g.dmg=G.dmg*1.5}return g}
+// aplicar a los casteos
+function perkC(C,lv){if(!C||lv<3)return C;const c={...C},five=lv>=5;
+  if(C.field){c.r=C.r*1.2;if(C.len)c.len=C.len*1.2;if(five)c.dur=(C.dur||6)+3}
+  else if(C.tg==='zone'){c.r=C.r*1.2;if(five)c.hits=(C.hits||1)+1}
+  else if(C.tg==='one'){c.dmg=(C.dmg||0)*1.2;if(five&&C.int)c.int=0}
+  else if(C.tg==='self'){c.heal=(C.heal||0)*1.25;if(five)c.cleanse=1}return c}
+function cleanse(p){const S=p.st;if(S){for(const k of ['poison','burn','bleed','bleedN','slow','freeze','fz','curse','sand','shock'])S[k]=0}p.silT=0;floatTxt(p,'✨ limpio',0xbfffe0,.6)}
 // ===================== CASTEO: habilidades que tardan en lanzarse =====================
 // zona (círculo en el suelo donde estaba el rival al empezar) o individual (al personaje elegido); unas se interrumpen con golpes y otras no.
 // El casteo baja 8% por nivel de la habilidad, 2.5% por punto de Espíritu y 1% por punto de Agilidad (máx. 60%).
@@ -3448,7 +3476,7 @@ for(const c of ['sp','pw','dp'])for(const id in SK_CAST[c]){const S=SK_CAST[c][i
 const T_pierce=(()=>{const c=makeCanvas(64,12),g=c.getContext('2d');const gr=g.createLinearGradient(0,0,64,0);gr.addColorStop(0,'rgba(200,230,255,0)');gr.addColorStop(.7,'rgba(220,240,255,.75)');gr.addColorStop(1,'rgba(255,255,255,1)');
   g.fillStyle=gr;g.beginPath();g.moveTo(0,5);g.lineTo(52,2);g.lineTo(64,6);g.lineTo(52,10);g.lineTo(0,7);g.fill();return new THREE.CanvasTexture(c)})();
 const castTex={orb:()=>T_orb,arrow:()=>T_arrow,bullet:()=>T_bullet};
-function castTimeOf(p,S,lv){return Math.max(.15,S.cast.t*(1-.08*((lv||1)-1))*(1-(p.C.castR||0))*pbv(p,'castF'))}
+function castTimeOf(p,S,lv){return Math.max(.15,((lv||1)>=5&&S.cast.tg==='one'&&!S.cast.int?.75:1)*S.cast.t*(1-.08*((lv||1)-1))*(1-(p.C.castR||0))*pbv(p,'castF'))}
 // objetivo: el que elegiste tocándolo (o con Tab); si no, el rival más cercano que tengas enfrente
 function pickTarget(p){const E=enemiesOf(p).filter(e=>e&&!e.dead);if(p.tgt&&E.includes(p.tgt))return p.tgt;p.tgt=null;let best=null,bs=1e9;
   for(const e of E){const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||.01,f=(dx*p.dir.x+dz*p.dir.z)/d,s=d*(f>.3?1:1.8);if(s<bs){bs=s;best=e}}return best}
@@ -3458,19 +3486,19 @@ function zoneMark(x,z,r,col){const y=(groundAt(x,z)??0)+.05,g=new THREE.Group();
   const fill=new THREE.Mesh(new THREE.CircleGeometry(r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.scale.setScalar(.01);g.add(fill);
   scene.add(g);return {g,fill,ring,y}}
 function startCast(p,S,k){if(p.silT>0){floatTxt(p,'🤐 silenciado',0xc8b8ff,.7);return true}
-  const C=S.cast,T=castTimeOf(p,S,p._lv),tgt=C.tg==='self'?null:pickTarget(p);let tx=p.x+p.dir.x*4,tz=p.z+p.dir.z*4;
+  const C=perkC(S.cast,p._lv||1),T=castTimeOf(p,S,p._lv),tgt=C.tg==='self'?null:pickTarget(p);let tx=p.x+p.dir.x*4,tz=p.z+p.dir.z*4;
   if(C.tg==='zone'){if(C.self){tx=p.x;tz=p.z}else if(tgt){tx=tgt.x;tz=tgt.z}}
   if(tgt&&C.tg==='one'){const d=Math.hypot(tgt.x-p.x,tgt.z-p.z)||1;p.dir={x:(tgt.x-p.x)/d,z:(tgt.z-p.z)/d}}
-  p.cast={S,k,T,t:0,tgt,tx,tz,int:!!C.int&&!(pbv(p,'castF')<1),mk:C.tg==='zone'?zoneMark(tx,tz,C.r,C.col):null};
+  p.cast={S,k,T,t:0,tgt,tx,tz,C,int:!!C.int&&!(pbv(p,'castF')<1),mk:C.tg==='zone'?zoneMark(tx,tz,C.r,C.col):null};
   p.atk={w:C.pose||'castHold',s:C.pose||'castHold',n:1,sp:1};p.poseT=T+.3;p.hitT=-1;p.vx*=.3;p.vz*=.3;
   floatTxt(p,(p.cast.int?'✦ ':'🔒 ')+S.n,C.col,.8);return true}
 function castEnd(p){const c=p.cast;if(!c)return;if(c.mk)scene.remove(c.mk.g);p.cast=null;if(p.poseT>ATK_T)p.poseT=.05}
 function castBreak(p,msg,self){const c=p.cast;if(!c)return;castEnd(p);floatTxt(p,msg,self?0xcfd6e0:0xff7a7a,.8);for(let i=0;i<10;i++)spark(p.x+(R()-.5)*.8,p.y+1+R(),p.z+(R()-.5)*.8,0xaab4c8,.4);
   if(c.slot!=null&&p.kcd)p.kcd[c.slot]=self?Math.min(p.kcd[c.slot],1.2):p.kcd[c.slot]*.5;if(self&&c.cost)p.spv=Math.min(SP_MAX,(p.spv??0)+c.cost*.5)}
-function castFire(p){const c=p.cast,S=c.S,C=S.cast,k=c.k;castEnd(p);if(game.state!=='play'&&game.state!=='menu')return;
+function castFire(p){const c=p.cast,S=c.S,C=c.C||S.cast,k=c.k;castEnd(p);if(game.state!=='play'&&game.state!=='menu')return;
   p.atk={w:C.pose||'castHold',s:C.fx==='strike'?(C.s||'cross'):'castRel',n:2,sp:1};p.poseT=ATK_T;p.hitT=-1;
   const live=()=>game.state==='play',A0=()=>({dmg:C.dmg*k,kb:C.kb||.9,elem:C.elem,stun:C.stun,sil:C.sil,brk:C.brk,poison:C.poison});
-  if(C.tg==='self'){p.pct=Math.max(0,p.pct-C.heal*(p.C.mods.heal||1)*(.7+.3*k));if(C.grd)p.grd=grdMax(p);aura(p,C.col,1.3);floatTxt(p,'+'+Math.round(C.heal)+' ❤',0x9fffb0,.9);updateHud();return}
+  if(C.tg==='self'){p.pct=Math.max(0,p.pct-C.heal*(p.C.mods.heal||1)*(.7+.3*k));if(C.grd)p.grd=grdMax(p);if(C.cleanse)cleanse(p);aura(p,C.col,1.3);floatTxt(p,'+'+Math.round(C.heal)+' ❤',0x9fffb0,.9);updateHud();return}
   if(C.tg==='zone'&&C.field){const tx=c.tx,tz=c.tz;addField(p,C.field,tx,tz,C);shockwave(tx,(groundAt(tx,tz)??p.y)+.05,tz,C.col,C.r*2);return}
   if(C.tg==='zone'){const tx=C.self?p.x:c.tx,tz=C.self?p.z:c.tz,ty=groundAt(tx,tz)??p.y,mk=zoneMark(tx,tz,C.r,C.col);mk.fill.scale.setScalar(1);
     for(let i=0;i<(C.hits||1);i++)setTimeout(()=>{if(!live())return;shockwave(tx,ty+.05,tz,C.col,C.r*2.1);shake(.18);for(let j=0;j<22;j++){const a=R()*6.28,r=R()*C.r;spark(tx+Math.cos(a)*r,ty+.2+R()*2.2,tz+Math.sin(a)*r,j%3?C.col:0xffffff,.7)}
@@ -4374,6 +4402,7 @@ function useKit(p,i,nb){const e=(p.C.kit||[])[i];if(!e)return;p.kcd=p.kcd||[];if
   const lv=p.remote||p.cpu?1:skLv(c,id),S0=CAT[c][id],dur0=S0.dur,pw0=p.C.mods.pwr;p.C.mods.pwr=pw0*(1+.15*(lv-1));if(dur0)S0.dur=dur0*(1+.12*(lv-1));
   try{p._lv=lv;if(sl==='sp')useSpecial(p);else if(sl==='pw')usePower(p);else useActive(p,'dp')}finally{p._lv=1;p.C.mods.pwr=pw0;if(dur0)S0.dur=dur0}
   if(p.cast&&p.cast.slot==null){p.cast.slot=i;p.cast.cost=costOf(c,id)}
+  {const kd=skKind(c,S0);if(lv>=3&&(kd==='buff'||kd==='basic')&&p.kcd&&p.kcd[i]>0){if(kd==='buff'){cleanse(p);if(lv>=5)p.spv=Math.min(SP_MAX,(p.spv??0)+15)}else{setPB(p,'dmg',1.3,3);if(lv>=5)p.spv=Math.min(SP_MAX,(p.spv??0)+costOf(c,id)*.25)}}}
   p.kcd[i]=Math.max(.2,(p[sl+'Cd']||CAT[c][id].cd||1)*(1-.06*(lv-1)));(p.kcdM||(p.kcdM=[]))[i]=p.kcd[i];p[sl+'Cd']=0;p.kLast=i;updateHud()}
 function kitStep(p,inp,dt,ctrl,nb,edge){if(p.remote&&inp._kp!=null&&inp._kp!==p.kpage){p.kpage=inp._kp;buildBar(p)}const B0=buffOf(p),cdt=dt*(B0&&B0.cdBoost||1);p.kcd=p.kcd||[];for(let i=0;i<KIT_MAX;i++)if(p.kcd[i]>0)p.kcd[i]-=cdt;
   if(p.remote&&inp._bt!=null)p.bullet=inp._bt;if(edge('blt')&&isGun(p))cycleBullet(p);
@@ -4907,7 +4936,7 @@ function kitEditor(c,el_,h){const K=kitOf(c);if(CREATE.ks==null)CREATE.ks=Math.m
   h+='<div class="tabs">'+Object.keys(KF).map(t=>'<button class="tb kft'+(t===kf?' on':'')+'" data-t="'+t+'">'+KF[t]+'</button>').join('')+'</div>';
   const ids=Object.keys(CAT[kf]).sort((a,b)=>(owns(kf,b)-owns(kf,a))||((CAT[kf][a].price||0)-(CAT[kf][b].price||0)));
   h+='<div class="klist">'+ids.map(id=>{const it=CAT[kf][id],own=owns(kf,id),inK=K.indexOf(kf+':'+id),r=RAR[it.r||'comun'];
-    const lv=skLv(kf,id);return '<button class="kit-it'+(own?'':' lock')+(inK>=0?' on':'')+'" data-id="'+id+'" style="--rc:'+r.c+'"><b>'+(it.em||it.ico||'✦')+'</b><div><strong>'+it.n+(own?' <em class="klv">Nv '+lv+'/'+SK_MAX+'</em>':'')+'</strong><span>'+(it.d||'')+'</span><small>'+r.n+' · '+costOf(kitSlotOf(kf),id)+' SP · recarga '+(it.cd||0)+' s'+(inK>=0?' · en espacio '+(inK+1):'')+'</small></div>'+(own?'':'<i>🔒 '+(it.price||'?')+' pts</i>')+(own&&lv<SK_MAX?'<span class="kup" data-id="'+id+'">⬆ Mejorar · '+skUpCost(kf,id)+' pts</span>':own?'<span class="kup max">★ Máximo</span>':'')+'</button>'}).join('')+'</div><p class="mut tip">Cada nivel: +15% de poder, +12% de duración, −6% de recarga y −8% de tiempo de casteo.</p>';
+    const lv=skLv(kf,id);return '<button class="kit-it'+(own?'':' lock')+(inK>=0?' on':'')+'" data-id="'+id+'" style="--rc:'+r.c+'"><b>'+(it.em||it.ico||'✦')+'</b><div><strong>'+it.n+(own?' <em class="klv">Nv '+lv+'/'+SK_MAX+'</em>':'')+'</strong><span>'+(it.d||'')+'</span>'+(own?'<span class="kpk">Ahora (Nv '+lv+'): '+perkLine(kf,id,lv)+'</span>'+(lv<SK_MAX?'<span class="kpk nx">Al subir a Nv '+(lv+1)+': '+perkNext(kf,id,lv)+'</span>':''):'<span class="kpk nx">Bonus de nivel: Nv 3 ★ '+PERK_TXT[perkKey(kf,it)][0]+' · Nv 5 ★★ '+PERK_TXT[perkKey(kf,it)][1]+'</span>')+'<small>'+r.n+' · '+costOf(kitSlotOf(kf),id)+' SP · recarga '+(it.cd||0)+' s'+(inK>=0?' · en espacio '+(inK+1):'')+'</small></div>'+(own?'':'<i>🔒 '+(it.price||'?')+' pts</i>')+(own&&lv<SK_MAX?'<span class="kup" data-id="'+id+'">⬆ Mejorar · '+skUpCost(kf,id)+' pts</span>':own?'<span class="kup max">★ Máximo</span>':'')+'</button>'}).join('')+'</div><p class="mut tip">Cada nivel: +15% de poder, +12% de duración, −6% de recarga y −8% de tiempo de casteo. Además cada habilidad gana un bonus propio ★ en Nv 3 y ★★ en Nv 5.</p>';
   el_.innerHTML=h;wireCreate(el_);const ci=document.getElementById('cInfo');if(ci){ci.innerHTML=infoHTML();wireInfo(ci)}
   el_.querySelectorAll('.tabs .tb:not(.kft)').forEach(b=>b.onclick=()=>{CREATE.cat[CREATE.part]=b.dataset.t;renderCreate()});
   el_.querySelectorAll('.kslot').forEach(b=>b.onclick=()=>{CREATE.ks=+b.dataset.i;renderCreate()});
