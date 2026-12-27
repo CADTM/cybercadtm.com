@@ -2116,6 +2116,22 @@ function padInput(i){const g=PAD.list[i];if(!g)return null;const b=j=>!!(g.butto
   if(!p.C.kit){o.sp=o.sp||G.k1;o.pw=o.pw||G.k2;o.dp=o.dp||G.k3;o.cu=o.cu||G.k4}return o}}
 addEventListener('gamepadconnected',()=>padRead());
 
+
+// ---------- el piso se cuartea con poderes y golpes fuertes ----------
+const CRACKS=[];
+const T_crack=(()=>{const c=makeCanvas(128,128),x=c.getContext('2d');x.lineCap='round';
+  const br=(px,py,a,len,w,d)=>{if(d>4||len<4)return;let X=px,Y=py;x.lineWidth=w;x.beginPath();x.moveTo(X,Y);const n=4+(Math.random()*3|0);for(let i=0;i<n;i++){a+=(Math.random()-.5)*.7;X+=Math.cos(a)*len/n;Y+=Math.sin(a)*len/n;x.lineTo(X,Y);if(Math.random()<.35)br(X,Y,a+(Math.random()<.5?-1:1)*(.5+Math.random()*.6),len*.5,w*.6,d+1)}x.stroke()};
+  x.strokeStyle='rgba(18,14,10,.95)';for(let k=0;k<9;k++)br(64,64,k/9*6.28+Math.random()*.4,40+Math.random()*22,3.2,0);
+  x.strokeStyle='rgba(255,240,220,.18)';x.lineWidth=1;for(let k=0;k<9;k++){x.beginPath();x.arc(64,64,8+k*2,0,6.28);x.stroke()}
+  const gr=x.createRadialGradient(64,64,0,64,64,22);gr.addColorStop(0,'rgba(20,16,12,.7)');gr.addColorStop(1,'rgba(20,16,12,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+function floorCrack(x,z,size){if(!MAP||game.state==='menu')return;const y=groundAt(x,z);if(y==null)return;let fl=null;for(const f of (MAP.floats||[]))if(x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1)fl=f;
+  const yy=fl?fl.top:y;const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:T_crack,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  m.rotation.set(-Math.PI/2,0,R()*6.28);m.scale.setScalar(.2);m.position.set(x,yy+.02,z);m.renderOrder=2;scene.add(m);CRACKS.push({m,t:0,s:size});
+  if(CRACKS.length>14){const o=CRACKS.shift();scene.remove(o.m)}
+  for(let i=0;i<Math.round(6+size*3);i++){const a=R()*6.28,r=R()*size*.4;spark(x+Math.cos(a)*r,yy+.1+R()*.4,z+Math.sin(a)*r,0x9a8a7a,.45)}}
+function crackTick(dt){for(let i=CRACKS.length-1;i>=0;i--){const c=CRACKS[i];c.t+=dt;c.m.scale.setScalar(c.s*Math.min(1,.2+c.t*9));const k=c.t>7?Math.max(0,1-(c.t-7)/2):1;c.m.material.opacity=k;if(c.t>9||game.state==='menu'){scene.remove(c.m);CRACKS.splice(i,1)}}}
+{const sw0=shockwave;shockwave=function(x,y,z,col,size=4){sw0(x,y,z,col,size);if(size>=2.4&&game.state==='play')floorCrack(x,z,Math.min(4.2,size*.62))}}
+{const ad1=applyDmg;applyDmg=function(a,o,A){ad1(a,o,A);if(game.state==='play'&&o.ground&&(A.crit&&A.kb>=1.1||A.kb>=1.6||A.dmg>=16))floorCrack(o.x+(R()-.5)*.4,o.z+(R()-.5)*.4,A.dmg>=16||A.crit?1.6:1.2)}}
 // ===================== SALA DE PRUEBAS: prueba cualquier peleador contra un muñeco =====================
 const PRAC={on:false,who:'mine',dummy:'quieto',sp:true,cd:true,all:true,slot:0,tab:'sp',cls:'*',open:true,total:0,last:0,hits:0,log:[],max:0};
 function renderPractice(){const el_=document.getElementById('pracBody');const opts=[['mine','⭐ Tu peleador · '+save.char.name]].concat(Object.keys(PRESETS).map(k=>[k,PRESETS[k].name+' · '+(CAT.cls[PRESETS[k].cls]||{n:''}).n+' · '+(CAT.weapon[PRESETS[k].weapon]||{n:''}).n]));
@@ -2128,7 +2144,7 @@ function renderPractice(){const el_=document.getElementById('pracBody');const op
   el_.querySelectorAll('.pr-who').forEach(b=>b.onclick=()=>{PRAC.who=b.dataset.k;renderPractice()});el_.querySelectorAll('.pr-d').forEach(b=>b.onclick=()=>{PRAC.dummy=b.dataset.k;renderPractice()});
   el_.querySelectorAll('.pr-t').forEach(b=>b.onclick=()=>{PRAC[b.dataset.k]=!PRAC[b.dataset.k];renderPractice()});el_.querySelector('#prGo').onclick=startPractice;
   el_.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go))}
-function startPractice(){game.online=false;game.waves=false;clearMatch();selectMap('plaza');game.practice=true;PRAC.on=true;Object.assign(PRAC,{total:0,last:0,hits:0,log:[],max:0});
+function startPractice(){game.online=false;game.waves=false;clearMatch();selectMap(save.map&&MAPS[save.map]&&!['foso','tren'].includes(save.map)?save.map:'plaza');game.practice=true;PRAC.on=true;Object.assign(PRAC,{total:0,last:0,hits:0,log:[],max:0});
   const ch=PRAC.who==='mine'?save.char:{...PRESETS[PRAC.who]};
   const dum={...PRESETS[Object.keys(PRESETS)[1]],name:'Muñeco',cls:'novato',weapon:'punos',color:'#8a8a8a'};
   players=[makePlayer(0,ch,false),makePlayer(1,dum,PRAC.dummy!=='quieto')];const d=players[1];d.dummy=true;d.C={...d.C,maxHP:9999,name:'Muñeco de práctica'};d.lb.material.map=labelTex('🎯 Muñeco de práctica','#c8c8c8');d.lb.material.needsUpdate=true;
