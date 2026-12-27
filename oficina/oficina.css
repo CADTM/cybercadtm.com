@@ -1,0 +1,44 @@
+:root{color-scheme:dark;--bg:#070814;--pared:#262c52;--piso:#0f1226;--ink:#e8f1ff;--mu:#9aa6cc;--cy:#00f0ff;--rojo:#ff5a70;--amb:#ffb020;--ok:#3cffb4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1120px;margin:auto;padding-inline:16px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-block:22px 16px}
+h1{margin:0;font-size:clamp(28px,7vw,42px);line-height:1.05}h2{margin:0;font-size:19px;line-height:1.2}p{margin:0}
+#resumen{color:var(--mu);margin-top:6px;max-width:56ch}
+button{font:600 15px "Chakra Petch",system-ui,sans-serif;color:var(--ink);background:#171b38;border:1px solid var(--pared);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,.cuarto:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--cy);color:#04121a;border-color:var(--cy);font-size:17px;min-height:50px;padding-inline:24px}
+[hidden]{display:none!important}
+/* plano de la oficina: cuartos que comparten pared */
+#plano{border:6px solid var(--pared);border-radius:10px;overflow:hidden;background:var(--pared)}
+#cuartos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.cuarto{background:var(--piso);position:relative;text-align:start;border:0;border-radius:0;padding:0;color:var(--ink);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-height:0;font-weight:500}
+.cuarto .esc{display:block;flex:none;height:132px;background:linear-gradient(#171c3c 0 62%,#0b0d1d 62%)}
+.cuarto svg{width:100%;height:100%;display:block}
+.txt{padding:10px 12px 12px;display:block}
+.txt b{display:block;font-size:18px;color:var(--c)}
+.txt small{display:block;color:var(--mu);font-size:14px;line-height:1.35}
+.est{display:block;margin-top:8px;font-weight:600;font-size:15px}
+.subs{display:grid;gap:5px;margin-top:10px}
+.sub{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:7px;align-items:center;font-size:13.5px;line-height:1.25;color:var(--mu)}
+.sub svg{width:20px;height:18px}.sub em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.g3{color:var(--rojo)!important}.g2{color:var(--amb)!important}.g1{color:var(--mu)!important}.g0{color:var(--ok)!important}
+.sel::after{content:"";position:absolute;inset:0;border:3px solid var(--c);pointer-events:none}
+.dir{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);align-items:center}.dir .esc{height:140px}
+.dirTxt{padding:12px 16px}.dirTxt p{overflow-wrap:anywhere;color:var(--mu);margin:4px 0 12px;min-height:3em}
+.barra{height:10px;background:#1c2145;border-radius:5px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:var(--cy);transition:width .25s}
+.trab .cab{animation:cab .5s steps(2) infinite}.trab .pan{animation:pan .7s steps(2) infinite}.sub.on svg{animation:cab .35s steps(2) infinite}
+@keyframes cab{50%{transform:translateY(1px)}}@keyframes pan{50%{opacity:.55}}
+#reporte,#historial,.nota{margin-top:30px}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.vacio,.nota p{color:var(--mu);max-width:68ch}.nota h2,#historial h2{margin-bottom:8px}
+.h{padding:14px 0;border-top:1px solid var(--pared);display:grid;gap:4px}
+.h b{font-size:17px}.h .lug{color:var(--mu);font-size:14px;overflow-wrap:anywhere}.h code{font:13px/1.45 ui-monospace,Consolas,monospace;background:#11152d;border-radius:6px;padding:8px 10px;overflow-wrap:anywhere;color:#c5d2f5}
+.h button{justify-self:start;margin-top:6px}
+.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#hist{display:flex;align-items:flex-end;gap:6px;min-height:96px;overflow-x:auto}
+.r{flex:0 0 42px;text-align:center;font-size:13px;color:var(--mu)}.r i{display:block;border-radius:4px 4px 0 0;margin-bottom:4px}.r span{display:block;color:var(--ink);font-weight:600}
+footer{padding-block:34px;color:var(--mu)}
+@media(max-width:760px){#cuartos{grid-template-columns:repeat(2,minmax(0,1fr))}.cuarto .esc{height:104px}.pri{width:100%}.dir .esc{height:150px}.txt{padding:9px 9px 11px}.sub{font-size:13px;gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

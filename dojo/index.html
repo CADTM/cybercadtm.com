@@ -5573,7 +5573,7 @@ const NET={peer:null,conn:null,host:false,code:'',status:'',myPick:null,oppPick:
 const $n=id=>document.getElementById(id);
 function netUi(on){$n('netui').classList.toggle('on',on);}
 function netUiTick(){const st=$n('netStatus');if(st.textContent!==NET.status)st.textContent=NET.status;}
-function netLoad(cb){if(window.Peer)return cb();NET.status='Cargando…';const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+function netLoad(cb){if(window.Peer)return cb();NET.status='Cargando…';const s=document.createElement('script');s.integrity='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';s.crossOrigin='anonymous';s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
   s.onload=cb;s.onerror=()=>{NET.status='No se pudo cargar el modo en línea. Revisa tu internet.';};document.head.appendChild(s);}
 function netOpen(){scene='online';document.body.classList.remove('fight');NET.status='';$n('netHome').hidden=false;$n('netWait').hidden=true;netUi(true);}
 const NET_CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};

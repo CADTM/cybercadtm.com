@@ -1168,7 +1168,7 @@ function updateChange(){ updatePay(); }
 async function confirmSale(){
   const c=payCalc(), m=pay.metodo, btn=$('#confirm'), auth=needAuth(), er=$('#pay-err');
   if(auth){ if(pinBloqueado()){ er.textContent=bloqueoMsg(); er.hidden=false; return; }
-    const h=await hashPin(pay.auth||''); if(!pinHash()||h!==pinHash()){ fallo(); er.textContent=pinHash()?'PIN del Servidor incorrecto para autorizar el descuento.':'Para dar ese descuento, primero el Servidor debe crear un PIN.'; er.hidden=false; return; } okPin(); }
+    const h=await hashPin(pay.auth||'',pinHash()); if(!pinHash()||h!==pinHash()){ fallo(); er.textContent=pinHash()?'PIN del Servidor incorrecto para autorizar el descuento.':'Para dar ese descuento, primero el Servidor debe crear un PIN.'; er.hidden=false; return; } okPin(); }
   let recibido=c.total, cambio=0, pagos=null;
   if(m==='Efectivo'){ recibido=parseFloat(pay.recibido)||0; if(recibido<c.total) return; cambio=+(recibido-c.total).toFixed(2); }
   if(m==='Mixto'){ const ef=+Math.min(c.total,Math.max(0,parseFloat(pay.ef)||0)).toFixed(2); pagos={efectivo:ef,[pay.otro==='transferencia'?'transferencia':'tarjeta']:+(c.total-ef).toFixed(2)}; }
@@ -1347,7 +1347,7 @@ function openCancel(id,s){
   $('#cx-motivo').focus(); $('#cancel').onclick=()=>openTicket(id,s);
   $('#cxform').onsubmit=async e=>{ e.preventDefault(); const er=$('#cx-err');
     if(!isServ()){ if(pinBloqueado()){ er.textContent=bloqueoMsg(); er.hidden=false; return; }
-      const h=await hashPin($('#cx-pin').value); if(!pinHash()||h!==pinHash()){ fallo(); er.textContent=pinHash()?'PIN incorrecto.':'Primero el Servidor debe crear un PIN.'; er.hidden=false; return; } okPin(); }
+      const h=await hashPin($('#cx-pin').value,pinHash()); if(!pinHash()||h!==pinHash()){ fallo(); er.textContent=pinHash()?'PIN incorrecto.':'Primero el Servidor debe crear un PIN.'; er.hidden=false; return; } okPin(); }
     const motivo=$('#cx-motivo').value.trim();
     try{ await patch('ventas',id,{cancelada:{t:Date.now(),motivo,por:quien()}});
       for(const it of (s.items||[])){ if(!it.id) continue; const p=P(it.id); if(p) await patch('productos',p.id,{stock:(p.stock||0)+it.cant}); }
@@ -1584,10 +1584,13 @@ let ROL='cliente', CAJ=null, ROOM=null;
 const isServ=()=>ROL==='servidor';
 const pinHash=()=>S.data.config.seguridad?.pin||'';
 const cajerosActivos=()=>list('cajeros').filter(c=>!c.inactivo).sort(byName);
-async function hashPin(p){
-  const t='caja-jyp:'+p;
-  try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
-  catch(e){ let h=0; for(const c of t) h=(h*31+c.charCodeAt(0))|0; return 'h'+h; }
+/* PIN con sal propia y 200 mil vueltas (p2$sal$huella). Los PIN viejos siguen sirviendo hasta que los cambies. */
+const hx=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(p,ref){
+  if(ref&&!ref.startsWith('p2$')) return hx(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('caja-jyp:'+p)));
+  const sal=ref?ref.split('$')[1]:hx(crypto.getRandomValues(new Uint8Array(16)));
+  const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+  return 'p2$'+sal+'$'+hx(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(sal),iterations:200000,hash:'SHA-256'},b,256));
 }
 let LK=(()=>{ try{ return JSON.parse(localStorage.getItem('caja-pinlock')||'{}')||{}; }catch(e){ return {}; } })();
 const saveLK=()=>{ try{ localStorage.setItem('caja-pinlock',JSON.stringify(LK)); }catch(e){} };
@@ -1620,7 +1623,7 @@ function askPin(titulo,texto,hash,onOk){
   const er=$('#pin-try-err'); if(pinBloqueado()){ er.textContent=bloqueoMsg(); er.hidden=false; }
   $('#pin-try').focus(); $('#cancel').onclick=closeSheet;
   $('#pinin-form').onsubmit=async e=>{ e.preventDefault(); if(pinBloqueado()){ er.textContent=bloqueoMsg(); er.hidden=false; return; }
-    const h=await hashPin($('#pin-try').value);
+    const h=await hashPin($('#pin-try').value,hash);
     if(h===hash){ okPin(); closeSheet(); onOk(); }
     else { fallo(); er.textContent=pinBloqueado()?bloqueoMsg():`PIN incorrecto. Te quedan ${5-(LK.n||0)} intentos.`; er.hidden=false; $('#pin-try').value=''; $('#pin-try').focus(); } };
 }
@@ -1667,7 +1670,7 @@ function beepInit(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioCon
 function beep(ok=true){ if(!AC) return; try{ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.value=ok?1320:330; g.gain.value=.08; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(ok?.09:.2)); }catch(e){} }
 let zxP=null;
 function loadZXing(){ if(window.ZXing) return Promise.resolve(); if(zxP) return zxP;
-  zxP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; sc.onload=res; sc.onerror=()=>{ zxP=null; rej(new Error('zxing')); }; document.head.appendChild(sc); }); return zxP; }
+  zxP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.integrity='sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; sc.crossOrigin='anonymous'; sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; sc.onload=res; sc.onerror=()=>{ zxP=null; rej(new Error('zxing')); }; document.head.appendChild(sc); }); return zxP; }
 async function startCamera(video,onCode){
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
   video.srcObject=stream; try{ await video.play(); }catch(e){}
@@ -1843,7 +1846,7 @@ $('#cjform').onsubmit=async e=>{ e.preventDefault(); const er=$('#cj-err'), nomb
   if(!pinHash()){ er.textContent='Primero crea el PIN de Servidor (a la izquierda).'; er.hidden=false; return; }
   if(!/^\d{4,6}$/.test(pin)){ er.textContent='El PIN debe tener de 4 a 6 números.'; er.hidden=false; return; }
   if(list('cajeros').some(c=>c.nombre.toLowerCase()===nombre.toLowerCase())){ er.textContent='Ya hay un cajero con ese nombre.'; er.hidden=false; return; }
-  const h=await hashPin(pin); if(h===pinHash()){ er.textContent='Usa un PIN distinto al del Servidor.'; er.hidden=false; return; }
+  const h=await hashPin(pin); if(pinHash()&&await hashPin(pin,pinHash())===pinHash()){ er.textContent='Usa un PIN distinto al del Servidor.'; er.hidden=false; return; }
   er.hidden=true; put('cajeros',uid('u'),{nombre,pin:h,alta:Date.now()}).then(()=>{ e.target.reset(); bita('Cajero agregado',nombre); toast(`Cajero agregado: ${nombre}`); }).catch(()=>toast('No se pudo guardar.')); };
 $('#cajeros').onclick=e=>{ const t=e.target.closest('[data-cjt]'), d=e.target.closest('[data-cjd]');
   if(t){ const c=S.data.cajeros[t.dataset.cjt]; if(!c) return; patch('cajeros',t.dataset.cjt,{inactivo:!c.inactivo}).then(()=>bita(c.inactivo?'Cajero activado':'Cajero desactivado',c.nombre)).catch(()=>toast('No se pudo cambiar.')); }

@@ -417,7 +417,7 @@ body.cqmode #rxTray,body.cqmode #flagTray{bottom:auto;top:148px}
 <div class="modal" id="askModal"><div class="mbox"><h2 id="askTitle"></h2><div id="askText" style="margin-bottom:14px"></div><div class="row" style="justify-content:center"><button class="btn" id="askNo">No</button><button class="btn pri" id="askYes">Sí</button></div></div></div>
 <div class="modal" id="endModal"><div class="mbox"><h2 id="endTitle"></h2><div id="endText" style="margin-bottom:8px"></div><div id="endRate" style="margin-bottom:6px;font-size:14px;color:#ffcc4d;font-weight:700"></div><div id="endH2H" style="margin-bottom:12px;font-size:14px;font-weight:700"></div><div id="endSur"></div><div class="row" id="endExtra" style="justify-content:center;margin-bottom:10px"><button class="btn" id="endReplay">▶ Repetición</button><button class="btn" id="endCopy">📋 Copiar</button><button class="btn" id="endSnap">📸 Recuerdo</button></div><div class="row" style="justify-content:center"><button class="btn" id="endClose">Ver tablero</button><button class="btn pri" id="endNew">Revancha</button></div></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 (()=>{
 /* =================== MOTOR DE AJEDREZ =================== */
@@ -1098,7 +1098,7 @@ function gotAsk(P){if(!P||typeof P!=='object')return;const k=String(P.k||'');if(
 function blobB64(b){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>res('');fr.readAsDataURL(b);});}
 function myClips(){const out=[];for(const ak of Object.keys(AVC_DEF)){const M=CL.m[ak]||{};for(const[kind,arr]of Object.entries(M))for(const c of arr.filter(c=>!c.net).slice(0,3))out.push({ak,kind,c});}return out;}
 function clmStr(){const o={};for(const{ak,c}of myClips())(o[ak]=o[ak]||[]).push(String(c.id));return JSON.stringify(o);}
-async function netShareClips(){const r=NET.room;if(!r||!r.blob||NET.sharing)return;NET.sharing=true;try{NET.blobSent=NET.blobSent||new Set();const nick=(cfg.nick||AVATARS[cfg.me].n||'').slice(0,16);
+async function netShareClips(){const r=NET.room;if(!r||!r.blob||NET.sharing||!cfg.pair||NET.code!==cfg.pair)return; /* tus grabaciones solo viajan en la sala de pareja */NET.sharing=true;try{NET.blobSent=NET.blobSent||new Set();const nick=(cfg.nick||AVATARS[cfg.me].n||'').slice(0,16);
   for(const{ak,kind,c}of myClips()){const key='c'+c.id;if(NET.blobSent.has(key)||!c.blob||c.blob.size>600000)continue;const d=await blobB64(c.blob);if(!d||NET.room!==r)continue;
     const CH=24000,t=Math.ceil(d.length/CH);let ok=true;for(let i=0;i<t&&ok;i++)ok=r.blob(key+'_'+i+'_'+t,JSON.stringify({k:ak,n:nick,kind,m:c.blob.type||'audio/webm',i,t,d:d.slice(i*CH,(i+1)*CH)}));
     if(ok){NET.blobSent.add(key);NET.sentN=(NET.sentN||0)+1;renderNet();}}}finally{NET.sharing=false;}}
@@ -1642,7 +1642,7 @@ function onGamePeers(peers){const others=peers.filter(p=>!p.sameTab&&p.presence&
     if(av!==NET.oppAv){NET.oppAv=av;rb=true;}if(rb)placeAvatars();NET.oppNick=nk;}
   if(!had&&op){toast('¡'+NET.oppNick+' se conectó!');setTimeout(()=>mood(isCard()?'b':opp(NET.myColor),'happy',1600),300);setTimeout(()=>{if(NET.active&&VLINES[cfg.me]){VLAST[cfg.me]=0;talk(cfg.me,'hi');}},1800+(NET.role==='guest'?2200:0));}
   if(had&&!op)toast('Tu rival se desconectó');
-  if(NET.lobby&&NET.role==='host')NET.lobby.presence({open:op?null:{game:GAME,code:NET.code,nick:(cfg.nick||AVATARS[cfg.me].n).slice(0,16),av:cfg.me,color:NET.myColor}}).catch(()=>{});
+  if(NET.lobby&&NET.role==='host')NET.lobby.presence({open:op||NET.code===cfg.pair?null:{game:GAME,code:NET.code,nick:(cfg.nick||AVATARS[cfg.me].n).slice(0,16),av:cfg.me,color:NET.myColor}}).catch(()=>{});
   renderHUD();netSync();renderNet();}
 async function netJoin(code,role,color){if(!NET.ns){toast('En línea no disponible aquí');return;}
   await netLeave(true);
@@ -2859,7 +2859,8 @@ async function netLeave(silent){netCardOff();const r=NET.room;NET.unsubs.forEach
   if(r){try{await r.leave();}catch(_){}}
   if(was&&!silent){resetBoard();setCamSide(isAI()?human():'w');}renderNet();renderHUD();}
 function netRematch(){NET.gid++;resetBoard();netPublish();toast('Revancha enviada');}
-function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.random()*a.length|0];return c;}
+function codSeguro(n){const a='abcdefghjkmnpqrstuvwxyz23456789';return Array.from(crypto.getRandomValues(new Uint32Array(n)),x=>a[x%a.length]).join('');}
+function newCode(){return codSeguro(8);}
 function renderNet(){try{pairRender();const dm=$('netMore');if(dm&&!dm.dataset.t){dm.dataset.t=1;dm.open=!cfg.pair;}}catch(_){}try{distRender();}catch(_){}try{const mine=myClips().length,got=Object.values(CL.m).flatMap(o=>Object.values(o).flat()).filter(c=>c.net).length;$('clStat').innerHTML=`🎙️ Tus grabaciones: <b>${mine}</b>${NET.active?' · enviadas: <b>'+(NET.sentN||0)+'</b>':''} · De tu rival guardadas: <b>${got}</b>`;}catch(_){}try{$('notifOn').checked=!!cfg.notif&&window.Notification&&Notification.permission==='granted';}catch(_){}const box=$('netList');if(!box)return;
   $('netNo').style.display=NET.ns?'none':'';$('netYes').style.display=NET.ns?'':'none';
   $('netState').innerHTML=NET.active?(NET.oppHere?`🟢 Jugando contra <b>${esc(NET.oppNick)}</b> · sala <b>${NET.code.toUpperCase()}</b>`:`🟡 Esperando rival en la sala <b>${NET.code.toUpperCase()}</b> — compártele el código`):'⚪ Sin conectar';
@@ -2892,16 +2893,16 @@ function pairState(){if(!cfg.pair)return'none';if(NET.active&&NET.code===cfg.pai
 function pairConnect(quiet){if(!cfg.pair||!NET.ns)return;cfg.pairOn=true;save();if(NET.active&&NET.code===cfg.pair){if(!quiet)toast('Ya estás en la sala de pareja');return;}
   if(DIST.on)DIST.on=false;netJoin(cfg.pair,pairRole(),pairRole()==='host'?'w':'b').then(()=>{if(!quiet)toast('💑 Entraste a la sala de pareja · esperando a '+pairOther());renderNet();});}
 function pairAuto(){if(cfg.pair&&cfg.pairOn!==false&&NET.ns&&!NET.active)pairConnect(true);}
-function pairHash(){const m=/^#pareja-([a-z0-9]{6})$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);cfg.pair=m[1];cfg.pairOn=true;save();
+function pairHash(){const m=/^#pareja-([a-z0-9]{6,16})$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);cfg.pair=m[1];cfg.pairOn=true;save();
   setTimeout(()=>{toast('💑 ¡Quedaron enlazados! Ya no necesitan códigos');pairConnect(true);},300);return true;}
 addEventListener('hashchange',()=>{if(NET.ns)pairHash();});
 async function pairShare(){const txt='💑 Enlacémonos en Jupijedrez (solo una vez): '+pairLink();try{if(navigator.share){await navigator.share({title:'Jupijedrez',text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(txt);toast('Enlace copiado: mándaselo por WhatsApp');}catch(_){ask('💑 Enlace de pareja','Mándale este enlace: '+pairLink());}}
 function pairRender(){const box=$('pairBox');if(!box)return;const st=pairState(),o=pairOther();
   if(st==='none'){box.innerHTML=`<div style="font-weight:800;font-size:15px">💑 Sala de pareja</div><div style="font-size:13px;opacity:.85;margin:4px 0 8px">Enlázate <b>una sola vez</b> con ${o} y después se conectan solos cada vez que abran el juego, sin códigos.</div>
-    <div class="row" style="gap:6px"><button class="btn pri" id="pairNew">💑 Crear enlace</button><input class="txt" id="pairCode" maxlength="6" placeholder="o escribe su código" style="flex:1;min-width:120px;text-transform:uppercase"><button class="btn" id="pairJoin">Unir</button></div>`;
-    $('pairNew').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.random()*A.length|0];cfg.pair=c;cfg.pairOn=true;save();pairConnect(true);pairShare();pairRender();};
-    $('pairJoin').onclick=()=>{const c=$('pairCode').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length!==6){toast('El código de pareja tiene 6 letras');return;}cfg.pair=c;cfg.pairOn=true;save();pairConnect();pairRender();};return;}
+    <div class="row" style="gap:6px"><button class="btn pri" id="pairNew">💑 Crear enlace</button><input class="txt" id="pairCode" maxlength="16" placeholder="o escribe su código" style="flex:1;min-width:120px;text-transform:uppercase"><button class="btn" id="pairJoin">Unir</button></div>`;
+    $('pairNew').onclick=()=>{cfg.pair=codSeguro(12);cfg.pairOn=true;save();pairConnect(true);pairShare();pairRender();};
+    $('pairJoin').onclick=()=>{const c=$('pairCode').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<6){toast('Escribe el código de pareja completo');return;}cfg.pair=c;cfg.pairOn=true;save();pairConnect();pairRender();};return;}
   const same=st==='wait'&&(NET.others||[]).some(p=>p.presence&&p.presence.role===NET.role);const dot=same?`⚠️ ${o} está en la sala, pero los dos eligieron a ${AVATARS[cfg.me].n}. Uno cambie su avatar en 👤 Yo`:st==='on'?`🟢 Conectados: ${AVATARS[cfg.me].e} tú y ${esc(NET.oppNick||o)}`:st==='wait'?`🟡 En la sala, esperando a ${o}…`:'🔴 Sin conectar';
   box.innerHTML=`<div style="font-weight:800;font-size:15px">💑 Sala de pareja <span style="opacity:.6;font-size:12px">· ${cfg.pair.toUpperCase()}</span></div><div style="margin:4px 0 8px;font-size:14px">${dot}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${st==='off'?'<button class="btn pri" id="pairGo">💑 Conectar</button>':'<button class="btn" id="pairOff">Desconectar</button>'}<button class="btn" id="pairSh">📤 Mandar enlace</button><button class="btn" id="pairDel">Olvidar</button></div>
@@ -2913,32 +2914,49 @@ setInterval(()=>{try{if(cfg.pair&&cfg.pairOn!==false&&NET.ns&&!NET.active&&!DIST
 /* ---- transporte fuera de claude.ai: MQTT público (misma interfaz que la sala) ---- */
 const MQTT_LIB='https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js';
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
-function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});}
+const MQTT_SRI='sha384-ilRYg/zm2XqUafLvBoGVk40UfNRnvUkYMy+e/JPo4YgsFR6X9Q3jYEkqFQXquX4r';
+function loadScript(src,sri){return new Promise((ok,ko)=>{const sc=document.createElement('script');if(sri){sc.integrity=sri;sc.crossOrigin='anonymous';}sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});}
+/* Seguridad: limpia todo lo que llega de otros equipos (red, nube o archivos) para que un texto nunca se convierta en código */
+const limpiaTxt=s=>s.replace(/[<>"'`]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'´'}[c])).replace(/&(?=#|\w+;)/g,'＆');
+function limpiaRed(v,d=0){if(typeof v==='string')return limpiaTxt(v.length>3e6?v.slice(0,3e6):v);if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean')return v;if(!v||typeof v!=='object'||d>14)return null;
+  if(Array.isArray(v))return v.slice(0,20000).map(x=>limpiaRed(x,d+1));const o={};for(const k of Object.keys(v)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;o[limpiaTxt(k)]=limpiaRed(v[k],d+1);}return o;}
+/* Salas cifradas: el código de la sala genera la clave (AES-GCM) y el nombre del canal. En el servidor público solo se ve texto cifrado. */
+const RK=new Map();
+function roomKey(name){if(name==='lobby')return Promise.resolve({t:'lobby',k:null});if(!RK.has(name))RK.set(name,(async()=>{const te=new TextEncoder(),b=await crypto.subtle.importKey('raw',te.encode(name),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('jupijedrez-sala-v2'),iterations:250000,hash:'SHA-512'},b,384));
+  return{k:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),t:Array.from(bits.slice(32),x=>x.toString(16).padStart(2,'0')).join('')};})());return RK.get(name);}
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
+async function rEnc(k,s){if(!k)return s;const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(s))),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return u8b64(o);}
+async function rDec(k,s){if(!k)return s;const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)));}
 function mqttNS(){return new Promise(async res=>{
-  try{if(!window.mqtt)await loadScript(MQTT_LIB);}catch(e){return res(null);}
+  try{if(!window.mqtt)await loadScript(MQTT_LIB,MQTT_SRI);}catch(e){return res(null);}
   if(!window.mqtt)return res(null);
-  const BASE='cybercadtm/ajedrez3d/v1/';const myId=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
-  const online=new Set(),rooms=new Map(),dsubs=new Map();let client=null,bi=0,settled=false;
+  const BASE='cybercadtm/jupijedrez/v2/',VIEJO='cybercadtm/ajedrez3d/v1/r/';const myId=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
+  const online=new Set(),rooms=new Map(),byT=new Map(),dsubs=new Map();let client=null,bi=0,settled=false;
   const fireAll=()=>rooms.forEach(r=>r.fire());
-  function mkRoom(name){const r={name,me:{},others:new Map(),subs:new Set(),q:false,bsubs:new Set(),sentB:new Set()};
-    r.blob=(key,str,keep=true)=>{if(client&&client.connected){client.publish(BASE+'r/'+name+'/b/'+myId+'/'+key,str,{retain:keep,qos:keep?0:1});if(keep)r.sentB.add(key);return true;}return false;};
+  function mkRoom(name,K){const r={name,t:K.t,k:K.k,out:Promise.resolve(),inn:Promise.resolve(),me:{},others:new Map(),subs:new Set(),q:false,bsubs:new Set(),sentB:new Set()};
+    r.blob=(key,str,keep=true)=>{if(client&&client.connected){if(keep)r.sentB.add(key);r.send(BASE+'r/'+r.t+'/b/'+myId+'/'+key,str,{retain:keep,qos:keep?0:1});return true;}return false;};
+    r.send=(topic,str,o)=>{r.out=r.out.then(async()=>{const x=await rEnc(r.k,str);if(client&&!r.gone)client.publish(topic,x,o);}).catch(()=>{});};
     r.onBlob=f=>{r.bsubs.add(f);return()=>r.bsubs.delete(f);};
     r.peers=()=>[{peer:myId,isMe:true,sameTab:true,kind:'viewer',guest:false,by:null,presence:r.me},
       ...[...r.others].filter(([id])=>online.has(id)).map(([id,pr])=>({peer:id,isMe:false,sameTab:false,kind:'viewer',guest:false,by:null,presence:pr}))];
     r.fire=()=>{if(r.q)return;r.q=true;setTimeout(()=>{r.q=false;const ps=r.peers();r.subs.forEach(f=>{try{f({peers:ps,joined:[],left:[],updated:[]});}catch(_){}});},30);};
-    r.pub=()=>{if(client)client.publish(BASE+'r/'+name+'/p/'+myId,JSON.stringify(r.me),{retain:true,qos:1});};
+    r.pub=()=>{if(client)r.send(BASE+'r/'+r.t+'/p/'+myId,JSON.stringify(r.me),{retain:true,qos:1});};
     r.presence=async patch=>{const m=Object.assign({},r.me,patch);for(const k in patch)if(patch[k]===null)delete m[k];r.me=m;r.pub();r.fire();};
     r.onPeers=f=>{r.subs.add(f);r.fire();return()=>r.subs.delete(f);};
     r.connected=()=>!!(client&&client.connected);
-    r.leave=async()=>{if(client){client.publish(BASE+'r/'+name+'/p/'+myId,'',{retain:true,qos:1});for(const k of r.sentB)client.publish(BASE+'r/'+name+'/b/'+myId+'/'+k,'',{retain:true,qos:0});client.unsubscribe(BASE+'r/'+name+'/p/+');client.unsubscribe(BASE+'r/'+name+'/b/+/+');}rooms.delete(name);r.subs.clear();r.bsubs.clear();};
-    rooms.set(name,r);if(client){client.subscribe(BASE+'r/'+name+'/p/+',{qos:1});if(name!=='lobby')client.subscribe(BASE+'r/'+name+'/b/+/+',{qos:0});}return r;}
-  function onMsg(topic,buf){if(!topic.startsWith(BASE))return;const rest=topic.slice(BASE.length).split('/');
-    if(rest[0]==='r'&&rest[2]==='b'&&rest.length===5){const r=rooms.get(rest[1]);if(!r||rest[3]===myId)return;const t2=buf&&buf.length<400000?buf.toString():'';r.bsubs.forEach(f=>{try{f(rest[3],rest[4],t2);}catch(_){}});return;}
-    const txt=buf&&buf.length<8000?buf.toString():'';
+    r.wipe=q=>{client.publish(BASE+'r/'+r.t+'/p/'+myId,'',{retain:true,qos:q});for(const k of r.sentB)client.publish(BASE+'r/'+r.t+'/b/'+myId+'/'+k,'',{retain:true,qos:0});};
+    r.leave=async()=>{r.gone=true;if(client){r.wipe(1);client.unsubscribe(BASE+'r/'+r.t+'/p/+');client.unsubscribe(BASE+'r/'+r.t+'/b/+/+');}rooms.delete(name);byT.delete(r.t);r.subs.clear();r.bsubs.clear();};
+    rooms.set(name,r);byT.set(r.t,r);if(client){client.subscribe(BASE+'r/'+r.t+'/p/+',{qos:1});if(r.k){client.subscribe(BASE+'r/'+r.t+'/b/+/+',{qos:0});limpiaViejo(name);}}return r;}
+  /* borra del servidor público lo que versiones anteriores dejaron sin cifrar en esta sala (grabaciones y presencia) */
+  function limpiaViejo(name){const a=VIEJO+name+'/b/+/+',b=VIEJO+name+'/p/+';client.subscribe([a,b],{qos:0});setTimeout(()=>{try{client.unsubscribe([a,b]);}catch(_){}},20000);}
+  function onMsg(topic,buf,pk){if(topic.startsWith(VIEJO)){if(pk&&pk.retain&&buf&&buf.length)client.publish(topic,'',{retain:true,qos:0});return;}if(!topic.startsWith(BASE))return;const rest=topic.slice(BASE.length).split('/');
+    if(rest[0]==='r'&&rest[2]==='b'&&rest.length===5){const r=byT.get(rest[1]);if(!r||rest[3]===myId)return;const t1=buf&&buf.length<400000?buf.toString():'';r.inn=r.inn.then(async()=>{const t2=t1?await rDec(r.k,t1):'';r.bsubs.forEach(f=>{try{f(limpiaTxt(rest[3]),rest[4],t2);}catch(_){}});}).catch(()=>{});return;}
+    const txt=buf&&buf.length<16000?buf.toString():'';
     if(rest[0]==='d'&&rest.length===2){const set=dsubs.get(rest[1]);if(!set)return;let o=null;try{o=txt?JSON.parse(txt):null;}catch(_){}set.forEach(f=>{try{f(o);}catch(_){}});return;}
     if(rest[0]==='on'&&rest.length===2){const id=rest[1];if(id===myId)return;if(txt==='1')online.add(id);else online.delete(id);fireAll();return;}
-    if(rest[0]==='r'&&rest[2]==='p'&&rest.length===4){const r=rooms.get(rest[1]),id=rest[3];if(!r||id===myId)return;
-      if(!txt)r.others.delete(id);else{try{const o=JSON.parse(txt);if(o&&typeof o==='object'&&!Array.isArray(o))r.others.set(id,o);}catch(_){}}r.fire();}}
+    if(rest[0]==='r'&&rest[2]==='p'&&rest.length===4){const r=byT.get(rest[1]),id=rest[3];if(!r||id===myId||!/^[a-z0-9]{1,24}$/.test(id))return;
+      r.inn=r.inn.then(async()=>{if(!txt)r.others.delete(id);else{const o=limpiaRed(JSON.parse(await rDec(r.k,txt)));if(o&&typeof o==='object'&&!Array.isArray(o)&&(r.others.has(id)||r.others.size<200))r.others.set(id,o);}r.fire();}).catch(()=>{});}}
   function tryNext(){if(bi>=BROKERS.length){if(!settled){settled=true;res(null);}return;}
     const url=BROKERS[bi++];let ok=false;
     const c=mqtt.connect(url,{clientId:'cc_'+myId,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:6000,
@@ -2946,17 +2964,17 @@ function mqttNS(){return new Promise(async res=>{
     const to=setTimeout(()=>{if(!ok){try{c.end(true);}catch(_){}tryNext();}},7500);
     c.on('connect',()=>{c.publish(BASE+'on/'+myId,'1',{retain:true,qos:1});
       if(!ok){ok=true;clearTimeout(to);client=c;c.on('message',onMsg);c.subscribe(BASE+'on/+',{qos:1});
-        for(const r of rooms.values()){c.subscribe(BASE+'r/'+r.name+'/p/+',{qos:1});if(r.name!=='lobby')c.subscribe(BASE+'r/'+r.name+'/b/+/+',{qos:0});}
-        const lobby=mkRoom('lobby');
-        const ns=Object.assign(lobby,{via:'mqtt',join:async n=>rooms.get(n)||mkRoom(n),
+        for(const r of rooms.values()){c.subscribe(BASE+'r/'+r.t+'/p/+',{qos:1});if(r.k)c.subscribe(BASE+'r/'+r.t+'/b/+/+',{qos:0});}
+        const lobby=mkRoom('lobby',{t:'lobby',k:null});
+        const ns=Object.assign(lobby,{via:'mqtt',join:async n=>{const K=await roomKey(n);return rooms.get(n)||mkRoom(n,K);},
           dsub:(code,f)=>{let set=dsubs.get(code);if(!set){set=new Set();dsubs.set(code,set);if(client)client.subscribe(BASE+'d/'+code,{qos:1});}set.add(f);return()=>{set.delete(f);if(!set.size){dsubs.delete(code);if(client)client.unsubscribe(BASE+'d/'+code);}};},
           kick:()=>{if(client&&!client.connected){try{client.reconnect();}catch(_){}}},
           dpub:(code,o)=>{if(!client||!client.connected)return false;client.publish(BASE+'d/'+code,JSON.stringify(o),{retain:true,qos:1});return true;}});
         settled=true;res(ns);}
-      else{c.subscribe(BASE+'on/+',{qos:1});for(const r of rooms.values()){c.subscribe(BASE+'r/'+r.name+'/p/+',{qos:1});if(r.name!=='lobby')c.subscribe(BASE+'r/'+r.name+'/b/+/+',{qos:0});r.pub();}for(const k of dsubs.keys())c.subscribe(BASE+'d/'+k,{qos:1});
+      else{c.subscribe(BASE+'on/+',{qos:1});for(const r of rooms.values()){c.subscribe(BASE+'r/'+r.t+'/p/+',{qos:1});if(r.k)c.subscribe(BASE+'r/'+r.t+'/b/+/+',{qos:0});r.pub();}for(const k of dsubs.keys())c.subscribe(BASE+'d/'+k,{qos:1});
         if(window.NET&&NET.active&&mqttLost.t){toast('✅ Conexión recuperada · la partida sigue');}mqttLost.t=0;}});
     c.on('error',()=>{});c.on('close',()=>{fireAll();if(ok&&window.NET&&NET.active&&!mqttLost.t&&!document.hidden){mqttLost.t=Date.now();toast('🔌 Se fue la conexión · reconectando…');}});}
-  addEventListener('pagehide',()=>{if(client){try{for(const r of rooms.values())client.publish(BASE+'r/'+r.name+'/p/'+myId,'',{retain:true,qos:0});client.publish(BASE+'on/'+myId,'',{retain:true,qos:0});client.end();}catch(_){}}});
+  addEventListener('pagehide',()=>{if(client){try{for(const r of rooms.values())r.wipe(0);client.publish(BASE+'on/'+myId,'',{retain:true,qos:0});client.end();}catch(_){}}});
   tryNext();});}
 const mqttLost={t:0};
 function useNS(ns){if(ns)setTimeout(()=>{NET.ns=ns;distWatchAll();if(!pairHash())pairAuto();},400);if(!ns){$('netNo').innerHTML='No se pudo conectar al servidor en línea. Revisa tu internet y vuelve a abrir la página.';renderNet();return;}

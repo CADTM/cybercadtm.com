@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0f1c">
@@ -607,27 +609,46 @@ function vPortal(){
  ${db.props.map(p=>{const ok=['Disponible','Apartada'].includes(p.estado);return `<div class="row"><div class="av" style="${imgBg(p)};background-size:cover"></div><div class="grow"><div class="t">${esc(p.titulo)}</div><div class="m">${esc(p.colonia)} · <span class="chip st-${p.estado}" style="padding:1px 7px">${p.estado}</span>${!ok&&p.publicada?' · no se muestra por su estado':''}</div></div><label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu);cursor:pointer"><input type="checkbox" ${p.destacada?'checked':''} onchange="togP('${p.id}','destacada')" style="accent-color:var(--venta)">★</label><label style="display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;color:${enPortal(p)?'var(--ac)':'var(--mu)'}"><input type="checkbox" ${p.publicada?'checked':''} onchange="togP('${p.id}','publicada')" style="accent-color:var(--ac);width:18px;height:18px">Publicar</label></div>`}).join('')||'<div class="empty">Aún no tienes propiedades</div>'}</div>`;
 }
 /* ---------- Conexión con la web (GitHub Pages) ---------- */
+/* ---------- bóveda: la llave de GitHub va cifrada dos veces ----------
+   1) con tu PIN (AES-GCM + PBKDF2, 600 mil vueltas)  2) con una clave de este dispositivo que el navegador no deja copiar.
+   Así, aunque alguien copie lo guardado, no puede adivinar el PIN en otra computadora. */
+const devKey=crear=>new Promise((ok,ko)=>{const q=indexedDB.open('cyb-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>ko(q.error);
+  q.onsuccess=()=>{const d=q.result,g=d.transaction('k').objectStore('k').get('dev');g.onerror=()=>ko(g.error);g.onsuccess=async()=>{if(g.result)return ok(g.result);if(!crear)return ok(null);
+    try{const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const t=d.transaction('k','readwrite');t.objectStore('k').put(k,'dev');t.oncomplete=()=>ok(k);t.onerror=()=>ko(t.error)}catch(e){ko(e)}}}});
+let GHTOK='';
+const vB=u=>btoa(String.fromCharCode(...new Uint8Array(u))),vU=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),vR=n=>crypto.getRandomValues(new Uint8Array(n));
+async function vKey(pin,s){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function vSeal(t,pin){const s=vR(16),i=vR(12),j=vR(12),d=await devKey(true);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv:j},d,await crypto.subtle.encrypt({name:'AES-GCM',iv:i},await vKey(pin,s),new TextEncoder().encode(t)));return{s:vB(s),i:vB(i),j:vB(j),c:vB(c)}}
+async function vOpen(o,pin){const d=await devKey(false);if(!d)throw new Error('sin clave');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:vU(o.i)},await vKey(pin,vU(o.s)),await crypto.subtle.decrypt({name:'AES-GCM',iv:vU(o.j)},d,vU(o.c))))}
+const pinOK=p=>/^\d{6,12}$/.test(p)&&!/^(\d)\1+$/.test(p)&&!'01234567890123'.includes(p)&&!'98765432109876'.includes(p);
+function askPin(){modal(`<h3>🔒 Escribe tu PIN</h3><p style="color:var(--mu);font-size:13.5px">Abre tu token de GitHub para publicar. Se vuelve a cerrar al salir de la página.</p><label><span>PIN</span><input id="vPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label><p id="vMsg" style="color:var(--warn);font-size:13px;min-height:18px"></p><div class="mact"><button class="btn" onclick="closeModal()">Cancelar</button><span class="sp"></span><button class="btn pri" id="vGo">Abrir y publicar</button></div>`);
+ const go=async()=>{const g=ghCfg();$('#vGo').disabled=true;$('#vMsg').textContent='Verificando…';try{GHTOK=await vOpen(g.vault,$('#vPin').value);g.fail=0;localStorage.setItem(GHKEY,JSON.stringify(g));closeModal();publishWeb()}
+  catch(e){g.fail=(g.fail||0)+1;if(g.fail>=5||e.message==='sin clave'){delete g.vault;g.fail=0;localStorage.setItem(GHKEY,JSON.stringify(g));closeModal();render();toast('Borré el token de este dispositivo por seguridad. Pégalo otra vez.');return}localStorage.setItem(GHKEY,JSON.stringify(g));$('#vGo').disabled=false;$('#vPin').value='';$('#vMsg').textContent='PIN incorrecto. Quedan '+(5-g.fail)+' intentos.'}};
+ $('#vGo').onclick=go;$('#vPin').onkeydown=e=>{if(e.key==='Enter')go()};$('#vPin').focus()}
 function ghCfg(){try{return Object.assign({repo:'CADTM/cybercadtm.com',branch:'main',folder:'inmobiliaria',token:''},JSON.parse(localStorage.getItem(GHKEY)||'{}'))}catch(e){return{repo:'CADTM/cybercadtm.com',branch:'main',folder:'inmobiliaria',token:''}}}
 function siteURL(g){g=g||ghCfg();return g.repo.toLowerCase()==='cadtm/cybercadtm.com'?`https://cybercadtm.com/${g.folder}/`:`https://${g.repo.split('/')[0].toLowerCase()}.github.io/${g.repo.split('/')[1]}/${g.folder}/`}
 function ghCard(){const g=ghCfg(),lp=db.cfg.lastPub;
- return `<div class="card" style="margin-top:16px"><h3>🔗 Conexión con tu web <span class="cnt">${g.token?'conectado':'sin conectar'}</span></h3>
+ return `<div class="card" style="margin-top:16px"><h3>🔗 Conexión con tu web <span class="cnt">${g.vault?'protegido con PIN':g.token?'sin proteger':'sin conectar'}</span></h3>${g.token?'<div style="color:var(--warn);font-size:13.5px;margin-bottom:12px">⚠ Tu token está guardado sin cifrar. Escribe un PIN abajo y toca «Guardar conexión» para protegerlo.</div>':''}
  ${IS_WEB?'':`<div style="color:var(--warn);font-size:13.5px;margin-bottom:12px">⚠ Publicar directo solo funciona en la versión instalada desde <b>cybercadtm.com/${esc(g.folder)}/admin/</b>. Aquí puedes usar “Descargar portal”.</div>`}
  <div class="grid"><label><span>Repositorio</span><input id="gRe" value="${esc(g.repo)}"></label><label><span>Rama</span><input id="gBr" value="${esc(g.branch)}"></label>
  <label><span>Carpeta en tu web</span><input id="gFo" value="${esc(g.folder)}"></label>
- <label><span>Token de GitHub ${g.token?'(guardado ✓)':''}</span><input id="gTo" type="password" placeholder="${g.token?'•••••••• (déjalo vacío para conservarlo)':'github_pat_…'}" autocomplete="off"></label></div>
- <p style="color:var(--mu);font-size:12.5px;line-height:1.55;margin:10px 0 0">Crea el token en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--ac)">github.com/settings/personal-access-tokens/new</a> → <i>Only select repositories</i>: <b>${esc(g.repo)}</b> → <i>Permissions › Contents</i>: <b>Read and write</b>. Se guarda solo en este dispositivo y no va en los respaldos.</p>
- <div class="mact"><button class="btn" onclick="saveGh()">Guardar conexión</button>${g.token?'<button class="btn danger" onclick="forgetGh()">Desconectar</button>':''}<span class="sp"></span><a class="btn ghost" href="${siteURL(g)}" target="_blank" rel="noopener">Ver sitio ↗</a><button class="btn pri" onclick="publishWeb()">🚀 Publicar en la web</button></div>
+ <label><span>Token de GitHub ${g.vault||g.token?'(guardado ✓)':''}</span><input id="gTo" type="password" placeholder="${g.vault||g.token?'•••••••• (déjalo vacío para conservarlo)':'github_pat_…'}" autocomplete="off"></label>
+ <label><span>PIN para protegerlo (6 a 12 números)</span><input id="gPi" type="password" inputmode="numeric" maxlength="12" placeholder="Solo al guardar un token" autocomplete="new-password"></label></div>
+ <p style="color:var(--mu);font-size:12.5px;line-height:1.55;margin:10px 0 0">Crea el token en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--ac)">github.com/settings/personal-access-tokens/new</a> → <i>Only select repositories</i>: <b>${esc(g.repo)}</b> → <i>Permissions › Contents</i>: <b>Read and write</b>. Se guarda cifrado con tu PIN, solo en este dispositivo, y no va en los respaldos.</p>
+ <div class="mact"><button class="btn" onclick="saveGh()">Guardar conexión</button>${g.vault||g.token?'<button class="btn danger" onclick="forgetGh()">Desconectar</button>':''}<span class="sp"></span><a class="btn ghost" href="${siteURL(g)}" target="_blank" rel="noopener">Ver sitio ↗</a><button class="btn pri" onclick="publishWeb()">🚀 Publicar en la web</button></div>
  <div id="pubLog" class="mono" style="font-size:12px;color:var(--mu);margin-top:10px;white-space:pre-line">${lp?`Última publicación: ${new Date(lp.at).toLocaleString('es-MX')} · ${lp.n} propiedades`:''}</div></div>`}
-function saveGh(){const g=ghCfg();g.repo=$('#gRe').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'')||g.repo;g.branch=$('#gBr').value.trim()||'main';g.folder=$('#gFo').value.trim().replace(/^\/+|\/+$/g,'')||'inmobiliaria';const t=$('#gTo').value.trim();if(t)g.token=t;try{localStorage.setItem(GHKEY,JSON.stringify(g));toast('Conexión guardada')}catch(e){toast('No se pudo guardar')}render()}
-function forgetGh(){const g=ghCfg();g.token='';try{localStorage.setItem(GHKEY,JSON.stringify(g))}catch(e){}render();toast('Token borrado de este dispositivo')}
+async function saveGh(){const g=ghCfg();g.repo=$('#gRe').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'')||g.repo;g.branch=$('#gBr').value.trim()||'main';g.folder=$('#gFo').value.trim().replace(/^\/+|\/+$/g,'')||'inmobiliaria';const t=$('#gTo').value.trim()||g.token,p=$('#gPi').value;if(t){if(!pinOK(p)){toast('Crea un PIN de 6 a 12 números, que no sean seguidos ni repetidos');$('#gPi').focus();return}try{g.vault=await vSeal(t,p);g.fail=0;GHTOK=t}catch(e){toast('Este navegador no permite guardar el token de forma segura');return}}delete g.token;try{localStorage.setItem(GHKEY,JSON.stringify(g));toast('Conexión guardada')}catch(e){toast('No se pudo guardar')}render()}
+function forgetGh(){const g=ghCfg();delete g.token;delete g.vault;GHTOK='';try{localStorage.setItem(GHKEY,JSON.stringify(g))}catch(e){}render();toast('Token borrado de este dispositivo')}
 async function sha256(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20)}
 let publishing=false;
 async function publishWeb(){
  if(publishing)return;const g=ghCfg();const log=t=>{const e=$('#pubLog');if(e)e.textContent+=(e.textContent?'\n':'')+t};
- if(!g.token){toast('Primero guarda tu token de GitHub');$('#gTo')?.focus();return}
+ if(g.token){toast('Primero protege tu token con un PIN');$('#gPi')?.focus();return}
+ if(!g.vault){toast('Primero guarda tu token de GitHub');$('#gTo')?.focus();return}
  if(!db.props.some(enPortal)){toast('No hay propiedades publicadas (Disponibles o Apartadas)');return}
+ if(!GHTOK){askPin();return}
  publishing=true;$('#pubLog').textContent='';
- const api=async(path,opt={})=>{const r=await fetch('https://api.github.com/repos/'+g.repo+path,{method:opt.method||'GET',headers:{Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const err=new Error(`${r.status} ${m}`);err.status=r.status;throw err}return r.json()};
+ const api=async(path,opt={})=>{const r=await fetch('https://api.github.com/repos/'+g.repo+path,{method:opt.method||'GET',headers:{Authorization:'Bearer '+GHTOK,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const err=new Error(`${r.status} ${m}`);err.status=r.status;throw err}return r.json()};
  try{
   for(let intento=1;intento<=2;intento++){
    log('Conectando con '+g.repo+'…');
@@ -662,6 +683,8 @@ function previewPortal(){const o=document.createElement('div');o.id='pv';o.inner
 async function downloadPortal(){const h=portalHTML();if(!DL&&IS_WEB){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='index.html';document.body.appendChild(a);a.click();a.remove();toast('Portal descargado ✓');return}catch(e){}}if(DL){try{await DL.save({filename:'index.html',data:h});toast('Portal descargado ✓');return}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.message||e.code||e)))return}}copyText(h);toast('Copia el HTML y guárdalo como index.html')}
 
 /* ---------- AJUSTES ---------- */
+/* un respaldo pegado nunca puede traer código */
+const limpiaImp=v=>typeof v==='string'?v.replace(/[<>"'`]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'´'}[c])):Array.isArray(v)?v.map(limpiaImp):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>/^[\w-]{1,60}$/.test(k)&&k!=='__proto__').map(([k,x])=>[k,limpiaImp(x)])):v;
 function settings(){
  modal(`<h3>⚙ Ajustes</h3><div class="grid"><label><span>Nombre de la inmobiliaria</span><input id="sAg" value="${esc(db.cfg.agencia)}"></label><label><span>Comisión de venta por defecto (%)</span><input id="sCo" type="number" step="0.1" value="${db.cfg.comision}"></label></div>
  <div class="mact"><span class="sp"></span><button class="btn pri" id="sSave">Guardar</button></div>
@@ -670,7 +693,7 @@ function settings(){
  <div class="mact"><button class="btn" id="sExp">${ic('copy')}Copiar respaldo</button><button class="btn" id="sImp">Importar pegado</button><span class="sp"></span><button class="btn danger" id="sDemo">Datos de ejemplo</button><button class="btn danger" id="sClr">Borrar todo</button></div>`);
  $('#sSave').onclick=()=>{db.cfg.agencia=$('#sAg').value.trim()||'Inmobiliaria';db.cfg.comision=+$('#sCo').value||0;save();closeModal();render();toast('Ajustes guardados')};
  $('#sExp').onclick=()=>{const j=JSON.stringify(db);$('#sJson').value=j;copyText(j)};
- $('#sImp').onclick=()=>{try{const d=JSON.parse($('#sJson').value);if(!d.props||!d.clients)throw 0;db=d;['sales','contracts','payments','visits'].forEach(k=>db[k]=db[k]||[]);db.cfg=db.cfg||{agencia:'Inmobiliaria',comision:5};migrate();save();closeModal();render();toast('Respaldo importado ✓')}catch(e){toast('Ese texto no es un respaldo válido')}};
+ $('#sImp').onclick=()=>{try{const d=JSON.parse($('#sJson').value);if(!d.props||!d.clients)throw 0;db=limpiaImp(d);['sales','contracts','payments','visits'].forEach(k=>db[k]=db[k]||[]);db.cfg=db.cfg||{agencia:'Inmobiliaria',comision:5};migrate();save();closeModal();render();toast('Respaldo importado ✓')}catch(e){toast('Ese texto no es un respaldo válido')}};
  $('#sDemo').onclick=()=>askConfirm('Se reemplazarán tus datos actuales por los de ejemplo.',()=>demo(),'Reemplazar');
  $('#sClr').onclick=()=>askConfirm('Se borrarán todas las propiedades, clientes, ventas, contratos, pagos y citas.',()=>{db={cfg:db.cfg,props:[],clients:[],sales:[],contracts:[],payments:[],visits:[]}},'Borrar todo');
 }

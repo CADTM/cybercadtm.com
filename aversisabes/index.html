@@ -770,6 +770,10 @@ function onPeers(ch){const ps=ch.peers||[],me=ps.find(p=>p.sameTab);if(me)myPeer
 function updNet(){$('#netNote').textContent=room?(room.via==='mqtt'?'Crea una sala y comparte el código, o únete con el código que te pasen. Todos deben abrir cybercadtm.com/aversisabes desde su celular o compu.':'Crea una sala y comparte el código, o únete con el código que te pasen. Todos deben abrir esta misma página en Claude.'):'No se pudo conectar al servidor en línea. Revisa tu internet; mientras, puedes jugar en la misma pantalla o contra la compu.';
  $('#hostB').disabled=$('#joinB').disabled=!room}
 /* Fuera de Claude: salas en línea por MQTT (mismos servidores que Jupijedrez) */
+/* Seguridad: limpia todo lo que llega de otros equipos (red, nube o archivos) para que un texto nunca se convierta en código */
+const limpiaTxt=s=>s.replace(/[<>]/g,c=>c==='<'?'‹':'›').replace(/&(?=#|\w+;)/g,'＆');
+function limpiaRed(v,d=0){if(typeof v==='string')return limpiaTxt(v.length>3e6?v.slice(0,3e6):v);if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean')return v;if(!v||typeof v!=='object'||d>14)return null;
+  if(Array.isArray(v))return v.slice(0,20000).map(x=>limpiaRed(x,d+1));const o={};for(const k of Object.keys(v)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;o[limpiaTxt(k)]=limpiaRed(v[k],d+1);}return o;}
 function mqttRoom(){return new Promise(res=>{if(!window.mqtt){res(null);return}
  const BASE='cybercadtm/aversisabes/v1/p/',me='a'+Math.random().toString(36).slice(2,10),mine={},others=new Map(),subs=new Set();
  const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];let bi=0,client=null,done=false,pt=0;
@@ -780,7 +784,7 @@ function mqttRoom(){return new Promise(res=>{if(!window.mqtt){res(null);return}
   const c=mqtt.connect(url,{clientId:'avs_'+me,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:6000,will:{topic:BASE+me,payload:'',retain:true,qos:1}});
   const to=setTimeout(()=>{if(!ok){try{c.end(true)}catch(e){}next()}},7500);
   c.on('connect',()=>{c.subscribe(BASE+'+',{qos:1});if(!ok){ok=true;clearTimeout(to);client=c;
-   c.on('message',(t,b)=>{const id=t.slice(BASE.length);if(id===me)return;const x=b&&b.length<12000?b.toString():'';if(!x)others.delete(id);else{try{const o=JSON.parse(x);if(o&&typeof o==='object'&&!Array.isArray(o))others.set(id,o)}catch(e){}}fire()});
+   c.on('message',(t,b)=>{const id=t.slice(BASE.length);if(id===me)return;const x=b&&b.length<12000?b.toString():'';if(!x)others.delete(id);else{try{const o=limpiaRed(JSON.parse(x));if(o&&typeof o==='object'&&!Array.isArray(o)&&/^[a-z0-9]{1,24}$/.test(id)&&(others.has(id)||others.size<300))others.set(id,o)}catch(e){}}fire()});
    if(!done){done=true;res(api)}}pub()});c.on('error',()=>{})}
  addEventListener('pagehide',()=>{try{client&&client.publish(BASE+me,'',{retain:true,qos:0})}catch(e){}});
  next()})}

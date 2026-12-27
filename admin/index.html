@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#04050c">
@@ -156,8 +158,8 @@ footer b{color:var(--cy)}
         </ol>
       </details>
       <div class="row2">
-        <div><label>PIN (4 a 8 números)</label><input type="password" id="sPin" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
-        <div><label>Repite el PIN</label><input type="password" id="sPin2" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+        <div><label>PIN (6 a 12 números)</label><input type="password" id="sPin" inputmode="numeric" maxlength="12" autocomplete="new-password"></div>
+        <div><label>Repite el PIN</label><input type="password" id="sPin2" inputmode="numeric" maxlength="12" autocomplete="new-password"></div>
       </div>
       <button class="btn pri" id="sGo" style="width:100%;margin-top:18px">Verificar y entrar</button>
       <div class="msg" id="sMsg"></div>
@@ -278,9 +280,20 @@ function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('o
 /* ---------- cifrado de la llave con el PIN (AES-GCM + PBKDF2) ---------- */
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function keyFrom(pin,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function seal(token,pin){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await keyFrom(pin,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(token));return JSON.stringify({s:b64(salt),i:b64(iv),c:b64(ct)})}
-async function unseal(blob,pin){const o=JSON.parse(blob);const k=await keyFrom(pin,unb64(o.s));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},k,unb64(o.c));return dec.decode(pt)}
+/* ---------- bóveda: la llave de GitHub va cifrada dos veces ----------
+   1) con tu PIN (AES-GCM + PBKDF2, 600 mil vueltas)  2) con una clave de este dispositivo que el navegador no deja copiar.
+   Así, aunque alguien copie lo guardado, no puede adivinar el PIN en otra computadora. */
+const devKey=crear=>new Promise((ok,ko)=>{const q=indexedDB.open('cyb-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>ko(q.error);
+  q.onsuccess=()=>{const d=q.result,g=d.transaction('k').objectStore('k').get('dev');g.onerror=()=>ko(g.error);g.onsuccess=async()=>{if(g.result)return ok(g.result);if(!crear)return ok(null);
+    try{const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const t=d.transaction('k','readwrite');t.objectStore('k').put(k,'dev');t.oncomplete=()=>ok(k);t.onerror=()=>ko(t.error)}catch(e){ko(e)}}}});
+async function keyFrom(pin,salt,it){const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it||250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const aes=(k,iv)=>({name:'AES-GCM',iv}),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function seal(token,pin){const salt=rnd(16),iv=rnd(12),n=600000;let ct=await crypto.subtle.encrypt(aes(0,iv),await keyFrom(pin,salt,n),enc.encode(token));const o={v:2,n,s:b64(salt),i:b64(iv)};
+  try{const d=await devKey(true),j=rnd(12);ct=await crypto.subtle.encrypt(aes(0,j),d,ct);o.j=b64(j)}catch(e){}
+  o.c=b64(ct);return JSON.stringify(o)}
+async function unseal(blob,pin){const o=JSON.parse(blob);let ct=unb64(o.c);
+  if(o.j){const d=await devKey(false).catch(()=>null);if(!d){const e=new Error('este navegador perdió su clave; vuelve a pegar tu llave');e.name='SinClave';throw e}ct=await crypto.subtle.decrypt(aes(0,unb64(o.j)),d,ct)}
+  return dec.decode(await crypto.subtle.decrypt(aes(0,unb64(o.i)),await keyFrom(pin,unb64(o.s),o.n),ct))}
 
 /* ---------- GitHub ---------- */
 let TOKEN=null;
@@ -296,13 +309,14 @@ function drawPin(){const n=Math.max(4,pinBuf.length);$('#pinDots').innerHTML=Arr
 $('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 $('#pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(b.dataset.k)};
 addEventListener('keydown',e=>{if($('#lPin').classList.contains('hide')||$('#vLogin').classList.contains('hide'))return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('✓')});
-function press(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(k==='✓')tryPin();else if(pinBuf.length<8)pinBuf+=k;drawPin()}
+function press(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(k==='✓')tryPin();else if(pinBuf.length<12)pinBuf+=k;drawPin()}
 async function tryPin(){if(pinBuf.length<4)return;$('#pMsg').textContent='Verificando…';$('#pMsg').className='msg';
-  try{const t=await unseal(LS.get(K_AUTH),pinBuf);LS.del(K_TRY);await checkToken(t);enterApp()}
+  try{const pin=pinBuf,t=await unseal(LS.get(K_AUTH),pin);LS.del(K_TRY);await checkToken(t);if(!JSON.parse(LS.get(K_AUTH)).j)LS.set(K_AUTH,await seal(t,pin));enterApp();if(pin.length<6)toast('Tu PIN es corto. Toca «Olvidé mi PIN» y crea uno de 6 números o más.',6000)}
   catch(e){
     if(e.name==='OperationError'){const n=(+LS.get(K_TRY)||0)+1;LS.set(K_TRY,n);
       if(n>=5){LS.del(K_AUTH);LS.del(K_TRY);toast('5 intentos fallidos: borré la llave de este dispositivo.',4000);showLogin();return}
       $('#pMsg').textContent=`PIN incorrecto (${5-n} intentos restantes)`;$('#pinDots').classList.remove('err');void $('#pinDots').offsetWidth;$('#pinDots').classList.add('err')}
+    else if(e.name==='SinClave'){LS.del(K_AUTH);toast('Este navegador perdió su clave de seguridad. Pega tu llave otra vez.',5000);showLogin();return}
     else if(e.status===401){$('#pMsg').textContent='Tu llave de GitHub venció o fue revocada. Vuelve a configurarla.';LS.del(K_AUTH)}
     else $('#pMsg').textContent='No pude conectar con GitHub: '+e.message;
     TOKEN=null}
@@ -311,7 +325,7 @@ $('#forget').onclick=()=>{if(!confirmBox('¿Borrar la llave guardada en este dis
 function confirmBox(t){try{return window.confirm(t)}catch(e){return true}}
 $('#sGo').onclick=async()=>{const t=$('#sToken').value.trim(),p=$('#sPin').value,p2=$('#sPin2').value,m=$('#sMsg');m.className='msg';
   if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)){m.textContent='Esa no parece una llave de GitHub (empieza con github_pat_).';return}
-  if(!/^\d{4,8}$/.test(p)){m.textContent='El PIN debe tener de 4 a 8 números.';return}
+  if(!/^\d{6,12}$/.test(p)||/^(\d)\1+$/.test(p)||'01234567890123'.includes(p)||'98765432109876'.includes(p)){m.textContent='Usa de 6 a 12 números, que no sean seguidos ni repetidos.';return}
   if(p!==p2){m.textContent='Los dos PIN no coinciden.';return}
   m.textContent='Verificando con GitHub…';$('#sGo').disabled=true;
   try{await checkToken(t);LS.set(K_AUTH,await seal(t,p));$('#sToken').value=$('#sPin').value=$('#sPin2').value='';m.className='msg ok';m.textContent='¡Listo!';enterApp()}
@@ -502,7 +516,7 @@ $('#pGo').onclick=async()=>{
   }catch(e){st.textContent=e.status===401?'Tu llave venció: bloquea y vuelve a configurarla.':'No se pudo publicar: '+e.message;bar.style.width='0';$('#pGo').disabled=false}
 };
 
-showLogin();
+if(self!==top)document.body.textContent='Abre el panel directamente en cybercadtm.com/admin';else showLogin();
 </script>
 </body>
 </html>

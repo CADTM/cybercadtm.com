@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://cybercadtm.com https://*.cybercadtm.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070814">
+<title>Oficina de seguridad · cybercadtm</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="oficina.css">
+</head>
+<body>
+<header>
+  <div><h1>Oficina de seguridad</h1><p id="resumen">Los agentes están listos para su primera ronda.</p></div>
+  <button id="ronda" class="pri">Iniciar ronda</button>
+</header>
+<main>
+  <section id="plano" aria-label="Oficina">
+    <article id="director" class="cuarto dir"><div class="esc" id="dirEsc"></div><div class="dirTxt"><h2>Director</h2><p id="dirMsg">Reparte el trabajo y junta los reportes de los seis agentes.</p><div class="barra"><i id="barra"></i></div></div></article>
+    <div id="cuartos"></div>
+  </section>
+  <section id="reporte" aria-live="polite">
+    <div class="rh"><h2 id="repTit">Reporte</h2><button id="verTodo" hidden>Ver todos los agentes</button></div>
+    <div id="lista"><p class="vacio">Toca «Iniciar ronda». La primera descarga unos 25 MB porque lee todo tu código público; después solo revisa lo que cambió.</p></div>
+    <div class="acc"><button id="copiar" hidden>Copiar reporte para Claude</button><button id="okVer" hidden></button></div>
+  </section>
+  <section id="historial"><h2>Últimas rondas</h2><div id="hist"><p class="vacio">Aquí verás cómo cambian los pendientes con el tiempo.</p></div></section>
+  <section class="nota"><h2>Hasta dónde llega</h2><p>Los agentes leen tus repositorios públicos y tu sitio con reglas fijas: encuentran descuidos conocidos, no todo. No ven repositorios privados, el historial viejo de cambios ni las reglas de Firebase. Los reportes se guardan solo en este dispositivo.</p></section>
+</main>
+<footer>@cybercadtm</footer>
+<script src="reglas.js"></script>
+<script src="oficina.js"></script>
+</body>
+</html>
