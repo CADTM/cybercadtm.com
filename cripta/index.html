@@ -205,6 +205,7 @@
 <div id="help" class="panel">
   <div><b class="p1">P1</b> mover <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · saltar <kbd>Espacio</kbd> · golpe <kbd>F</kbd> · guardia <kbd>G</kbd> (un toque) · habilidades <kbd>1</kbd>–<kbd>5</kbd> · girar barra <kbd>X</kbd></div>
   <div>🎮 control (Steam Deck / Xbox): stick o cruceta moverse · <kbd>A</kbd> golpe · <kbd>B</kbd> saltar · <kbd>X</kbd> guardia · <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd> <kbd>LT</kbd> <kbd>RT</kbd> habilidades 1–5 · <kbd>View</kbd> girar barra · <kbd>L3</kbd> gesto · <kbd>R3</kbd> bala · stick derecho: ↔ girar cámara, ↑ siguiente objetivo · <kbd>Menú</kbd> rendirse / menú</div>
+  <div>🎯 precisión contra 💨 esquiva: si tu esquiva supera la precisión del rival, sus golpes físicos fallan más (mínimo 25% le atinan) · los críticos nunca fallan · la magia no se esquiva, la frena la defensa mágica</div>
   <div>🎤 órdenes por voz: <kbd>M</kbd> o el botón «Voz» · di el nombre de una habilidad, «bala de fuego», «arma lanza», «siguiente objetivo», «saludo»</div>
   <div>🎯 elegir objetivo: toca o haz clic sobre el enemigo, o <kbd>Tab</kbd> · durante un casteo, la guardia lo cancela (recuperas la mitad del SP)</div>
   <div><b class="p2">P2</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · saltar <kbd>Enter</kbd> · golpe <kbd>K</kbd> · guardia <kbd>L</kbd> (un toque) · habilidades <kbd>6</kbd>–<kbd>0</kbd> · girar barra <kbd>U</kbd></div>
@@ -3140,9 +3141,9 @@ function specFrom(ch){const cl=CAT.cls[ch.cls]||CAT.cls.asesino,wp=CAT.weapon[ch
   const hg=ch.hgt||1,bl=ch.bld||1;M.speed*=Math.pow(bl,-.35)*Math.pow(hg,-.2);M.weight+=(bl-1)*.6+(hg-1)*.3;M.dmg*=1+(bl-1)*.18;
     if(cl.pwr)M.pwr*=cl.pwr;if(cl.heal)M.heal*=cl.heal;if(cl.cdr)M.cdr*=cl.cdr;M.block+=(cl.block||0)+(wp.block||0);M.block=Math.min(.85,M.block);
   const ranged=!!wp.ranged,combo=ranged?(GRIP_COMBO[WGRIP[ch.weapon]]||[['jabW','jab'],['crossW','cross'],wp.ranged==='orb'?['hadoW','hado']:['upW','jab']]):(GRIP_COMBO[WGRIP[ch.weapon]]||DS.combo);
-  return monkApply(ch,refineApply(ch,masteryApply(ch,rpgSpec(ch,{kit:kitOf(ch),name:ch.name||'Peleador',role:cl.n+' · '+DS.n+' · '+wp.n,speed:cl.speed*M.speed*({fem:1.03,garnacho:1.04,angel:1.08,luis:1.04,ricardo:1.02,inge:.97,benja:.96,samuel:.97}[ch.body]||1),weight:cl.weight*({murillo:1.12,fem:.92,garnacho:.95,angel:.84,emmanuel:1.06,samuel:1.1,inge:1.08,benja:1.12,luis:.95}[ch.body]||1)+M.weight,
+  return combatApply(ch,monkApply(ch,refineApply(ch,masteryApply(ch,rpgSpec(ch,{kit:kitOf(ch),name:ch.name||'Peleador',role:cl.n+' · '+DS.n+' · '+wp.n,speed:cl.speed*M.speed*({fem:1.03,garnacho:1.04,angel:1.08,luis:1.04,ricardo:1.02,inge:.97,benja:.96,samuel:.97}[ch.body]||1),weight:cl.weight*({murillo:1.12,fem:.92,garnacho:.95,angel:.84,emmanuel:1.06,samuel:1.1,inge:1.08,benja:1.12,luis:.95}[ch.body]||1)+M.weight,
     atk:{range:wp.range*(DS.m.range||1)*(.9+.1*hg),dmg:8.5*cl.dmg*wp.dmg*M.dmg,kb:cl.kb*wp.kb*M.kb,cd:.36*cl.cd*wp.cd*M.atkcd,ranged:wp.ranged,multi:wp.multi,boom:wp.boom,lifesteal:wp.lifesteal||0},
-    combo,mods:M,cls:ch.cls,pas:ch.pas||[],sp:ch.sp,pw:ch.pw,dp:ch.dp,cu:ch.cu,weapon:ch.weapon}))));}
+    combo,mods:M,cls:ch.cls,pas:ch.pas||[],sp:ch.sp,pw:ch.pw,dp:ch.dp,cu:ch.cu,weapon:ch.weapon})))));}
 
 // ---------- piezas sobre el modelo del Dojo ----------
 let OUTMATS=[],PART=null;   // PART: a qué parte del cuerpo pertenece la pieza (para resaltarla en el creador)
@@ -3515,6 +3516,28 @@ PRESETS.paladin=preset('Paladín de la aurora','garnacho','paladin',{color:'#e8d
 const SK_MAX=5;const skLv=(c,id)=>Math.max(1,Math.min(SK_MAX,(save.skLv||{})[c+':'+id]||1));const skUpCost=(c,id)=>{const it=CAT[c][id];return Math.round(Math.max(50,(it.price||60))*.6*skLv(c,id))};
 function skUp(c,id){if(skLv(c,id)>=SK_MAX){toast('Ya está al nivel máximo');return false}const cost=skUpCost(c,id);if(save.pts<cost){toast('Te faltan '+(cost-save.pts)+' pts');return false}
   save.pts-=cost;(save.skLv||(save.skLv={}))[c+':'+id]=skLv(c,id)+1;persist();toast(CAT[c][id].n+' → nivel '+skLv(c,id));return true}
+// ===================== PRECISIÓN, ESQUIVA, CRÍTICOS Y DEFENSA MÁGICA (al estilo Ragnarok) =====================
+// HIT (precisión) contra FLEE (esquiva): si tu esquiva supera la precisión del rival, sus golpes físicos fallan más.
+// Los críticos nunca fallan por esquiva. La magia no se esquiva, pero la frena la defensa mágica (sube sola con Espíritu).
+STATS.des={n:'Destreza',em:'🎯',d:'+3 de precisión (para no fallar contra rivales que esquivan), +2% de daño a distancia y −1% de tiempo de casteo por punto'};
+ST_EM.des='🎯';
+Object.assign(STATS.agi,{d:'+2% de velocidad, +3 de esquiva (los golpes físicos de rivales con poca precisión fallan más) y −1% de tiempo de casteo por punto'});
+Object.assign(STATS.esp,{d:'+4% de poder de habilidades, +2.5% de ataque mágico, +1.5% de defensa mágica, −2.5% de tiempo de casteo y +0.4 SP/s por punto'});
+for(const [k,v] of Object.entries({novato:1,asesino:2,caballero:2,mago:2,monje:2,arquero:5,sabio:1,pistolero:5,paladin:2,mercante:2}))if(CLS_BASE[k])CLS_BASE[k].des=(CLS_BASE[k].des||0)+v;
+function combatApply(ch,C){const SP=statParts(ch),st=SP.tot;
+  C.hit=Math.round((st.des||0)*3+(st.agi||0)*.5);
+  C.flee=Math.round((st.agi||0)*3+(SP.flee||0)*100+Math.max(0,(C.dodge||0)-(st.agi||0)*.01-(SP.flee||0))*100);C.dodge=0;
+  // defensa mágica: 5% base contra cualquier magia + Espíritu + algo de Vitalidad y de la defensa del equipo
+  let idef=0;for(const s of SLOTS){const x=CAT[s]&&CAT[s][ch[s]];if(x&&x.st&&x.st.def>0)idef+=x.st.def}
+  C.mdef=Math.min(.6,.05+(st.esp||0)*.015+(st.vit||0)*.003+idef*.01);
+  if(C.atk&&C.atk.ranged)C.atk.dmg*=1+(st.des||0)*.02;C.castR=Math.min(.6,(C.castR||0)+(st.des||0)*.01);return C}
+const hitChance=(a,o)=>{const HIT=(a.C.hit||0)+(a.spheres||0)*5,FLEE=(o.C.flee||0)+pbAdd(o,'dodge')*100+(o.steelT>0?-999:0);return Math.max(.25,Math.min(1,1-Math.max(0,FLEE-HIT)*.02))};
+function hitRoll(a,o,A,fromNet,dx,dz){if(!a||!a.C||A.thorn||a===o)return true;
+  if(!A.magic&&!fromNet&&(a.critNext||R()<(a.C.critC||0))){A._crit=1;return true}   // el crítico nunca falla
+  if(A.magic)return true;                                                           // la magia no se esquiva
+  if(R()<hitChance(a,o))return true;
+  floatTxt(o,'¡falló!',0x7dffe0,.6);o.vx+=-dz*2.2;o.vz+=dx*2.2;for(let i=0;i<5;i++)spark(o.x,o.y+1+R(),o.z,0x7dffe0,.35);return false}
+function magicCut(o,A){if(!A.magic)return;A.dmg*=1-(o.C.mdef||0)-(o.furyT>0?.25:0);if(A.elem){const r=(o.C.res||{})[A.elem]||0;A.dmg*=1-r*.5}A.dmg=Math.max(.5,A.dmg)}
 // ===================== BONUS POR NIVEL DE CADA HABILIDAD =====================
 // Todas: +15% de poder, +12% de duración y −6% de recarga por nivel (las de casteo, además −8% de casteo).
 // Y cada habilidad gana un bonus propio en Nv 3 y en Nv 5, según cómo funciona.
@@ -3583,7 +3606,7 @@ function zoneMark(x,z,r,col){const y=(groundAt(x,z)??0)+.05,g=new THREE.Group();
   const ring=new THREE.Mesh(new THREE.RingGeometry(r-.2,r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;g.add(ring);
   const fill=new THREE.Mesh(new THREE.CircleGeometry(r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.scale.setScalar(.01);g.add(fill);
   scene.add(g);return {g,fill,ring,y}}
-function startCast(p,S,k){if(p.silT>0){floatTxt(p,'🤐 silenciado',0xc8b8ff,.7);return true}
+function startCast(p,S,k){if(p.steelT>0){floatTxt(p,'🛡 Cuerpo de acero: sin habilidades',0xb8c4d0,.7);return true}if(p.silT>0){floatTxt(p,'🤐 silenciado',0xc8b8ff,.7);return true}
   const C=perkC(S.cast,p._lv||1),T=castTimeOf(p,S,p._lv),tgt=C.tg==='self'?null:pickTarget(p);let tx=p.x+p.dir.x*4,tz=p.z+p.dir.z*4;
   if(C.tg==='zone'){if(C.self){tx=p.x;tz=p.z}else if(tgt){tx=tgt.x;tz=tgt.z}}
   if(tgt&&C.tg==='one'){const d=Math.hypot(tgt.x-p.x,tgt.z-p.z)||1;p.dir={x:(tgt.x-p.x)/d,z:(tgt.z-p.z)/d}}
@@ -3595,7 +3618,7 @@ function castBreak(p,msg,self){const c=p.cast;if(!c)return;castEnd(p);floatTxt(p
   if(c.slot!=null&&p.kcd)p.kcd[c.slot]=self?Math.min(p.kcd[c.slot],1.2):p.kcd[c.slot]*.5;if(self&&c.cost)p.spv=Math.min(SP_MAX,(p.spv??0)+c.cost*.5)}
 function castFire(p){const c=p.cast,S=c.S,C=c.C||S.cast,k=c.k;castEnd(p);if(game.state!=='play'&&game.state!=='menu')return;
   p.atk={w:C.pose||'castHold',s:C.fx==='strike'?(C.s||'cross'):'castRel',n:2,sp:1};p.poseT=ATK_T;p.hitT=-1;
-  const live=()=>game.state==='play',A0=()=>({dmg:C.dmg*k,kb:C.kb||.9,elem:C.elem,stun:C.stun,sil:C.sil,brk:C.brk,poison:C.poison});
+  const live=()=>game.state==='play',A0=()=>({magic:!['strike','arrow','bullet'].includes(C.fx),dmg:C.dmg*k,kb:C.kb||.9,elem:C.elem,stun:C.stun,sil:C.sil,brk:C.brk,poison:C.poison});
   if(C.tg==='self'){p.pct=Math.max(0,p.pct-C.heal*(p.C.mods.heal||1)*(.7+.3*k));if(C.grd)p.grd=grdMax(p);if(C.cleanse)cleanse(p);aura(p,C.col,1.3);floatTxt(p,'+'+Math.round(C.heal)+' ❤',0x9fffb0,.9);updateHud();return}
   if(C.tg==='zone'&&C.field){const tx=c.tx,tz=c.tz;addField(p,C.field,tx,tz,C);shockwave(tx,(groundAt(tx,tz)??p.y)+.05,tz,C.col,C.r*2);return}
   if(C.tg==='zone'){const tx=C.self?p.x:c.tx,tz=C.self?p.z:c.tz,ty=groundAt(tx,tz)??p.y,mk=zoneMark(tx,tz,C.r,C.col);mk.fill.scale.setScalar(1);
@@ -4360,7 +4383,7 @@ const T_arrow=(()=>{const c=makeCanvas(48,12),g=c.getContext('2d');const gr=g.cr
   g.fillStyle=gr;g.fillRect(0,3,40,6);g.fillStyle='#6b4a22';g.fillRect(8,5,30,2);g.fillStyle='#eef8e8';g.beginPath();g.moveTo(47,6);g.lineTo(38,1);g.lineTo(38,11);g.fill();g.fillStyle='#e8e0c8';g.fillRect(6,2,4,8);return new THREE.CanvasTexture(c)})();
 const T_orb=(()=>{const c=makeCanvas(48,48),g=c.getContext('2d');const gr=g.createRadialGradient(24,24,0,24,24,24);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,'#bfe8ff');gr.addColorStop(.6,'rgba(90,150,255,.8)');gr.addColorStop(1,'rgba(40,60,220,0)');g.fillStyle=gr;g.fillRect(0,0,48,48);return new THREE.CanvasTexture(c)})();
 const shotMul=p=>{const B=buffOf(p);return {life:p.C.mods.shot*(B&&B.shot||1),dmg:p.C.mods.shotDmg*(B&&B.shot||1)}};
-function weaponShot(p,fin){const A=p.C.atk,sm=shotMul(p),a0=Math.atan2(p.dir.z,p.dir.x);let D={dmg:A.dmg*(fin?1.4:1)*sm.dmg*pbv(p,'hawk'),kb:A.kb*(fin?1.3:.8),normal:1};if(isGun(p))D=bulletD(p,D);
+function weaponShot(p,fin){const A=p.C.atk,sm=shotMul(p),a0=Math.atan2(p.dir.z,p.dir.x);let D={dmg:A.dmg*(fin?1.4:1)*sm.dmg*pbv(p,'hawk'),kb:A.kb*(fin?1.3:.8),normal:1};if(isGun(p))D=bulletD(p,D);if(A.ranged==='orb')D.magic=1;
   if(A.ranged==='sniper'){muzzle(p,0);shoot(p,a0,D._tex||T_bullet,[2.6,.2,1],62,.3*sm.life*pbv(p,'hawkL'),D,D._boom?1:0);shake(.12);sfx('sniper');return}
   if(A.ranged==='gatling'){const n=(A.burst||6)+(fin?3:0),gap=A.gap||70;p.fireT=n*gap/1000+.25;setPB(p,'spd',A.slowF||.55,p.fireT);
     for(let i=0;i<n;i++)setTimeout(()=>{if(game.state!=='play'||p.dead)return;const aa=Math.atan2(p.dir.z,p.dir.x)+(R()-.5)*(A.spread||.12);muzzle(p,i%2);shoot(p,aa,D._tex||T_bullet,[1,.14,1],34,.34*sm.life*pbv(p,'hawkL'),{...D,kb:D.kb*.5},D._boom&&i%3===0?1:0)},i*gap);return}
@@ -4381,9 +4404,9 @@ function resolveAttack(p){const A=p.C.atk,o=oppOf(p),a=p.atk||{};
   if(!any&&!a.sp&&!a.radial&&/^spear/.test(WGRIP[p.ch&&p.ch.weapon]||'')&&SPEAR_THR.test(a.s||'')){const a0=Math.atan2(p.dir.z,p.dir.x);shoot(p,a0,T_pierce,[1.7,.36,1],22,.2,{dmg:A.dmg*.6*(fin?1.3:1),kb:A.kb*.5,normal:1});return}
   if(!any&&!a.radial){const sx=p.x+p.dir.x*A.range*.7,sz=p.z+p.dir.z*A.range*.7;spark(sx,p.y+1.3,sz,0x9fd8ff,.35)}}
 function hit(a,o,dx,dz,A,fromNet){if(game.online&&!fromNet){if(a&&a.remote)return;if(o.remote&&!(o.inv>0||o.dead))netSend({t:'hit',dx,dz,A})}if(o.inv>0||o.dead)return;const n=Math.hypot(dx,dz)||1;dx/=n;dz/=n;
-  A={...A};{const dg=(o.C.dodge||0)+pbAdd(o,'dodge');if(dg>0&&!A.thorn&&R()<dg){floatTxt(o,'esquiva',0x7dffe0,.6);o.vx+=-dz*2.2;o.vz+=dx*2.2;for(let i=0;i<5;i++)spark(o.x,o.y+1+R(),o.z,0x7dffe0,.35);return}}
+  A={...A};if(!hitRoll(a,o,A,fromNet,dx,dz))return;
   castOnHit(o,A,a);combatHit(a,o,A);if(a&&a.C)A.dmg*=stDmg(a);const Ba=buffOf(a),Bo=buffOf(o);if(Ba&&Ba.dmg)A.dmg*=Ba.dmg;if(Bo&&Bo.take){A.dmg*=Bo.take;if(Bo.take<1)A.kb*=Bo.take}
-  A.dmg*=o.C.mods.take;A.dmg*=pbv(a,'dmg')*pbv(o,'take')*(lowOn(a)?1.25:1)*(lowOn(o)?.8:1);if(a.fxOn&&a.fxOn.poison){A.dmg*=1.15;const S=o.st||(o.st={});S.poison=Math.max(S.poison||0,4)}if(a.critNext||(!fromNet&&R()<(a.C.critC||0))){A.dmg*=1.6*((a.C.rx&&a.C.rx.crit)||1);a.critNext=false;A.crit=1;critFx(a,o,dx,dz,A)}const arm=o.armorT>0||!!(A.normal&&o.C.rx&&o.C.rx.armorNormal);if(o.armorT>0){A.dmg*=.8;A.kb*=.3}o.noHit=0;if(o.C.mods.take<1)A.kb*=.5+o.C.mods.take*.5;const blk=o.C.mods.block||0;
+  A.dmg*=o.C.mods.take;magicCut(o,A);A.dmg*=pbv(a,'dmg')*pbv(o,'take')*(lowOn(a)?1.25:1)*(lowOn(o)?.8:1);if(a.fxOn&&a.fxOn.poison){A.dmg*=1.15;const S=o.st||(o.st={});S.poison=Math.max(S.poison||0,4)}if(A._crit){A.dmg*=1.6*((a.C.rx&&a.C.rx.crit)||1);a.critNext=false;A.crit=1;critFx(a,o,dx,dz,A)}const arm=o.armorT>0||!!(A.normal&&o.C.rx&&o.C.rx.armorNormal);if(o.armorT>0){A.dmg*=.8;A.kb*=.3}o.noHit=0;if(o.C.mods.take<1)A.kb*=.5+o.C.mods.take*.5;const blk=o.C.mods.block||0;
   if(o.shieldHP>0){const ab=Math.min(o.shieldHP,A.dmg);o.shieldHP-=ab;A.dmg-=ab;spark(o.x-dx*.4,o.y+1.4,o.z-dz*.4,0x9fe8ff,.9);if(o.shieldHP<=0){o.shieldT=0;floatTxt(o,'escudo roto',0x9fe8ff,.7)}}
   A.kb*=pbv(a,'kbm');
   const hx=o.x-dx*.2,hz=o.z-dz*.2,hy=o.y+1.4;
@@ -4462,7 +4485,7 @@ function onHitPassives(a,o,A){
   const Ph=pasK(o,'onHit');if(Ph&&pasReady(o,Ph)){setPB(o,'take',Ph.take,Ph.dur);if(Ph.armor)o.armorT=Math.max(o.armorT||0,Ph.dur);pasFire(o,Ph)}}
 // dopas activas (teclas 3 y 4)
 function useActive(p,slot){const id=p.C[slot],S=CAT.dp[id];if(!S)return;p[slot+'Cd']=S.cd*CDR(p);if(S.dur&&(S.em||S.ico))(p.fxOn||(p.fxOn={}))['dp_'+id]={em:S.em||S.ico,t:S.dur};
-  if(castActive(p,S)||furiaUse(p,S)||buffActive(p,S)||supportActive(p,S)||rpgActive(p,S)||newActive(p,S)){updateHud();return}
+  if(castActive(p,S)||furiaUse(p,S)||aceroUse(p,S)||buffActive(p,S)||supportActive(p,S)||rpgActive(p,S)||newActive(p,S)){updateHud();return}
   if(S.act==='armor'){p.armorT=S.dur;aura(p,S.col,1.1);floatTxt(p,S.n,S.col)}
   else if(S.act==='berserk'){p.armorT=S.dur;setPB(p,'dmg',1.35,S.dur);setPB(p,'spd',1.15,S.dur);p.lsT=S.dur;p.buff=null;aura(p,S.col,1.6);shake(.15);floatTxt(p,S.n,S.col)}
   else if(S.act==='burrow'){floatTxt(p,S.n,S.col,.8);p.burT=S.dur;p.inv=Math.max(p.inv,S.dur+.15);shockwave(p.x,p.y+.05,p.z,S.col,2.6);for(let i=0;i<16;i++)spark(p.x+(R()-.5),p.y+R()*1.2,p.z+(R()-.5),0xd8b47a,.6)}
@@ -4520,6 +4543,7 @@ function useKit(p,i,nb){const e=(p.C.kit||[])[i];if(!e)return;p.kcd=p.kcd||[];if
   if(sl==='sp'&&(p.poseT>0||!nb))return;if(sl==='pw'&&!nb)return;
   if(CAT[c][id].cast&&p.silT>0){floatTxt(p,'🤐 silenciado',0xc8b8ff,.6);return}
   if(id==='asura'&&!(p.furyT>0)){floatTxt(p,'Golpe Asura: sólo en Furia',0xff9a3a,.7);return}
+  if(id==='cuerpoAcero'&&(p.spheres||0)<4){floatTxt(p,'Cuerpo de acero: necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.7);return}
   if(id==='furia'&&(p.spheres||0)<4){floatTxt(p,'Furia: necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.7);return}
   const prev=p.C[sl];p.C[sl]=id;if(!pay(p,sl)){p.C[sl]=prev;return}
   const lv=p.remote||p.cpu?1:skLv(c,id),S0=CAT[c][id],dur0=S0.dur,pw0=p.C.mods.pwr;p.C.mods.pwr=pw0*(1+.15*(lv-1));if(dur0)S0.dur=dur0*(1+.12*(lv-1));
@@ -4785,10 +4809,10 @@ function crackTick(dt){for(let i=CRACKS.length-1;i>=0;i--){const c=CRACKS[i];c.t
 Object.assign(CAT.cls.monje,{d:'Artes marciales a mano limpia: combos agresivos y rápido. Poca vida, pero su equipo de defensa le rinde 50% más y lo hace resistente a golpes y magia. Al pegar junta esferas de energía; con 4 entra en Furia y desata el Golpe Asura.',
   speed:5.4,dmg:1.12,cd:.82,combo:[['jabW','jab'],['crossW','cross'],['hookW','hook'],['chamber','highkick']]});
 Object.assign(CAT.cls.monje.kit,{weapon:'punos',sp:'cienPunos',pw:'asura',dp:'furia'});
-CLS_BASE.monje={agi:5,fue:5,vit:0};
-CAT.dp.furia={n:'Furia',cls:'monje',d:'Necesita 4 esferas de energía. Por 12 s: +30% de ataque, −25% de daño recibido y +10% de velocidad. Sólo en Furia puedes lanzar el Golpe Asura.',r:'comun',free:1,cd:20,ico:'🔥',em:'🔥',dur:12,col:0xff5a2a,act:'furia'};
+CLS_BASE.monje={agi:5,fue:5,vit:0,des:2};
+CAT.dp.furia={n:'Furia',cls:'monje',d:'Consume tus 4 esferas de energía. Por 12 s: +30% de ataque, −25% de daño físico, −25% de daño mágico y +10% de velocidad. Sólo en Furia puedes lanzar el Golpe Asura.',r:'comun',free:1,cd:20,ico:'🔥',em:'🔥',dur:12,col:0xff5a2a,act:'furia'};
 CAT.cu&&CAT.cu!==CAT.dp&&(CAT.cu.furia=CAT.dp.furia);
-Object.assign(CAT.pw.asura,{free:1,d:'Sólo en Furia. Gastas todo tu SP y tus 4 esferas: el daño es tu SP × la vida que le queda al rival × la vida que te queda a ti. Se corta si te pegan. · Casteo 0.7 s (individual) · se interrumpe'});
+Object.assign(CAT.pw.asura,{free:1,d:'Sólo en Furia. Gastas todo tu SP: daño = tu ataque × (8 + SP ÷ 10) + 25 + 15 por nivel (como en Ragnarok). Termina la Furia y no recuperas SP por 6 s. Se corta si te pegan. · Casteo 0.7 s (individual) · se interrumpe'});
 CAT.pw.asura.cast.t=.7;
 function monkApply(ch,C){if(ch.cls!=='monje')return C;C.maxHP=Math.round((C.maxHP||100)*.85);
   // la defensa del equipo vale 50% más y se vuelve resistencia física y mágica
@@ -4803,15 +4827,20 @@ function monkTick(dt){for(const p of players){if(!p)continue;const n=p.ch&&p.ch.
     if(!p.sphS){if(!n)continue;p.sphS=[0,1,2,3].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T_sphere,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(.34,.34,1);scene.add(s);return s})}
     const t=performance.now()/1000;p.sphS.forEach((s,i)=>{s.visible=i<n;if(!s.visible)return;const a=t*2.6+i*Math.PI/2;s.position.set(p.x+Math.cos(a)*.75,p.y+1.25+Math.sin(t*3+i)*.12,p.z+Math.sin(a)*.75);const k=p.furyT>0?1.3:1;s.scale.set(.34*k,.34*k,1)});
     if(p.furyT>0){p.furyT-=dt;if(R()<.5)spark(p.x+(R()-.5)*.8,p.y+.2+R()*1.8,p.z+(R()-.5)*.8,R()<.5?0xff5a2a:0xffb04a,.4);if(p.furyT<=0)floatTxt(p,'Furia terminó',0xcfd6e0,.6)}
-    if(p.spBlockT>0)p.spBlockT-=dt}}
+    if(p.spBlockT>0)p.spBlockT-=dt;if(p.steelT>0){p.steelT-=dt;if(R()<.3)spark(p.x+(R()-.5)*.9,p.y+.3+R()*1.6,p.z+(R()-.5)*.9,0xd8e0ea,.35);if(p.steelT<=0)floatTxt(p,'Cuerpo de acero terminó',0xcfd6e0,.6)}}}
 function _fu(){}
 
 {const sc1=startCast;startCast=function(p,S,k){if(S!==CAT.pw.asura)return sc1(p,S,k);if(!(p.furyT>0)){floatTxt(p,'Golpe Asura: sólo en Furia',0xff9a3a,.7);return true}
-  const spAll=(p.spv??0)+(S.cost||0),r=sc1(p,S,k);if(p.cast&&p.cast.S===S){const o=p.cast.tgt||pickTarget(p),rem=q=>q?Math.max(0,maxHP(q)-q.pct)/maxHP(q):0;
-    const dmg=30+spAll*(1+rem(o))*(1+rem(p))*.35;p.cast.C={...p.cast.C,dmg:dmg/Math.max(.5,k||1)};p.spv=0;p.spheres=0;p.spBlockT=6;p.furyT=.01;floatTxt(p,'💥 ASURA · '+Math.round(dmg),0xff7a2a,1)}return r}}
+  const spAll=(p.spv??0)+(S.cost||0),r=sc1(p,S,k);if(p.cast&&p.cast.S===S){
+    const lv=p._lv||1,atk=(p.C.atk.dmg||8)*pbv(p,'dmg'),dmg=atk*(8+spAll/10)+25+15*lv;p.cast.C={...p.cast.C,dmg:dmg/Math.max(.5,k||1)};p.spv=0;p.spheres=0;p.spBlockT=6;p.furyT=.01;floatTxt(p,'💥 ASURA · '+Math.round(dmg),0xff7a2a,1)}return r}}
 {const ad2=applyDmg;applyDmg=function(a,o,A){ad2(a,o,A);if(a&&a!==o&&a.ch&&a.ch.cls==='monje'&&!A.thorn&&game.state==='play')monkGain(a)}}
+CAT.dp.cuerpoAcero={n:'Cuerpo de acero',cls:'monje',d:'Consume tus 4 esferas. Por 30 s recibes 75% menos daño (físico y mágico), pero caminas 40% más lento, atacas 25% más lento, no esquivas y no puedes usar ninguna habilidad activa (las pasivas siguen solas).',r:'raro',price:160,cd:40,ico:'🛡',em:'🛡',dur:30,col:0xb8c4d0,act:'acero'};
+function aceroUse(p,S){if(S.act!=='acero')return false;if((p.spheres||0)<4){floatTxt(p,'Necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.8);return true}
+  p.spheres=0;p.steelT=S.dur;setPB(p,'take',.25,S.dur);setPB(p,'spd',.6,S.dur);aura(p,S.col,1.5);floatTxt(p,'🛡 ¡CUERPO DE ACERO!',S.col,1);sfx('anvil');return true}
+{const sa1=startAttack;startAttack=function(p){sa1(p);if(p.steelT>0)p.cd=(p.cd||0)*1.33}}
+{const py0=pay;pay=function(p,slot){if(p.steelT>0){if((p.noSpT||0)<performance.now()){p.noSpT=performance.now()+900;floatTxt(p,'🛡 Cuerpo de acero: sin habilidades',0xb8c4d0,.8)}return false}return py0(p,slot)}}
 function furiaUse(p,S){if(S.act!=='furia')return false;if((p.spheres||0)<4){floatTxt(p,'Necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.8);p.dpCd=.5;return true}
-  p.furyT=S.dur;setPB(p,'dmg',1.3,S.dur);setPB(p,'take',.75,S.dur);setPB(p,'spd',1.1,S.dur);aura(p,S.col,1.5);floatTxt(p,'🔥 ¡FURIA!',S.col,1);shake(.15);sfx('boom');return true}
+  p.spheres=0;p.furyT=S.dur;setPB(p,'dmg',1.3,S.dur);setPB(p,'take',.75,S.dur);setPB(p,'spd',1.1,S.dur);aura(p,S.col,1.5);floatTxt(p,'🔥 ¡FURIA!',S.col,1);shake(.15);sfx('boom');return true}
 
 // ---------- los muros de alrededor del escenario también se destruyen, poco a poco (aguantan muchísimo) ----------
 const WALL_HP=260,_wm=new THREE.Matrix4().makeScale(0,0,0),_wc=new THREE.Color(),_wo=new THREE.Object3D();
@@ -5072,7 +5101,7 @@ function equipped(cat,id,c=save.char){if(cat==='pas')return c.pas.includes(id);i
 // tabla de status: actual → con la pieza
 function statsRows(a,b){const A=specFrom(a),B=specFrom(b),pct=v=>Math.round(v*100);
   const spR=c=>5+(c.pas||[]).reduce((s,id)=>s+((CAT.pas[id]||{}).k==='regenSP'?CAT.pas[id].v:0),0),hpR=c=>(c.pas||[]).reduce((s,id)=>s+((CAT.pas[id]||{}).k==='regen'?CAT.pas[id].v:0),0)+B.mods.regen*0;
-  const rows=[['Vida máx',A.maxHP,B.maxHP,0],['Resistencia',A.staMax||100,B.staMax||100,0],['Esquivar',A.dodge,B.dodge,'%b'],['Velocidad',A.speed,B.speed,1],['Daño',A.atk.dmg,B.atk.dmg,1],['Empuje',A.atk.kb,B.atk.kb,2],['Alcance',A.atk.range,B.atk.range,2],['Defensa',2-A.mods.take,2-B.mods.take,'%'],
+  const rows=[['Vida máx',A.maxHP,B.maxHP,0],['Resistencia',A.staMax||100,B.staMax||100,0],['Esquiva',A.flee||0,B.flee||0,0],['Precisión',A.hit||0,B.hit||0,0],['Velocidad',A.speed,B.speed,1],['Daño',A.atk.dmg,B.atk.dmg,1],['Empuje',A.atk.kb,B.atk.kb,2],['Alcance',A.atk.range,B.atk.range,2],['Defensa',2-A.mods.take,2-B.mods.take,'%'],
     ['Peso',A.weight,B.weight,2],['Poder',A.mods.pwr,B.mods.pwr,'%'],['Recarga',2-A.mods.cdr,2-B.mods.cdr,'%'],['Bloqueo',A.mods.block,B.mods.block,'%b'],['SP por s',spR(a),spR(b),1],['Regenera %/s',hpR(a)+A.mods.regen,hpR(b)+B.mods.regen,1]];
   return rows.map(([n,x,y,f])=>{const fm=v=>f==='%'?pct(v)+'%':f==='%b'?pct(v)+'%':v.toFixed(f);const d=y-x,cl=Math.abs(d)<1e-6?'':d>0?' up':' dn';
     const w=n==='Peso'?'':Math.max(4,Math.min(100,n==='Vida máx'||n==='Resistencia'?y/3:n==='Esquivar'?y*200:(f==='%'||f==='%b'?y*60:n==='Velocidad'?y*14:n==='Daño'?y*7:n==='SP por s'?y*5:n==='Regenera %/s'?y*25:y*45)));
@@ -5160,7 +5189,7 @@ function renderCreate(){const c=save.char,el_=document.getElementById('createBod
     h+='<h4>Mejora tus stats</h4><p class="mut tip">Cada punto cuesta más que el anterior. Siguiente punto: <b>'+cost+' pts</b> · tienes '+save.pts+' pts.</p>';
     const SPp=statParts(c);h+='<p class="mut tip">Tu profesión y disciplina te dan un bonus base; el equipo de la tienda compensa lo que te falte.</p>';h+=Object.keys(STATS).map(k=>'<div class="strow"><span class="se">'+STATS[k].em+'</span><div><b>'+STATS[k].n+' <em>'+SPp.tot[k]+'</em></b><small class="stsrc">comprados '+st[k]+'/'+STAT_MAX+(SPp.base[k]?' · base +'+SPp.base[k]:'')+(SPp.it[k]?' · equipo '+(SPp.it[k]>0?'+':'')+SPp.it[k]:'')+'</small><small>'+STATS[k].d+'</small><span class="sbar"><i style="width:'+(st[k]/STAT_MAX*100)+'%"></i></span></div><button class="stp" data-k="'+k+'"'+(st[k]>=STAT_MAX||save.pts<cost?' disabled':'')+'>+</button></div>').join('');
     h+='<div class="row2"><button id="stReset" class="pt">Reiniciar stats (te regresa los puntos)</button></div>';
-    h+='<h4>Tu personaje</h4><p class="mut">❤ Vida máxima <b>'+C0.maxHP+'</b> · 💛 resistencia <b>'+C0.staMax+'</b> · 🛡 guardia <b>'+C0.grdMax+'</b> · esquivar '+Math.round(C0.dodge*100)+'% · daño '+ELEM[C0.elem].em+' '+ELEM[C0.elem].n+'</p>';
+    h+='<h4>Tu personaje</h4><p class="mut">❤ Vida máxima <b>'+C0.maxHP+'</b> · 💛 resistencia <b>'+C0.staMax+'</b> · 🛡 guardia <b>'+C0.grdMax+'</b> · 🎯 precisión <b>'+(C0.hit||0)+'</b> · 💨 esquiva <b>'+(C0.flee||0)+'</b> · 🔮 defensa mágica <b>'+Math.round((C0.mdef||0)*100)+'%</b> · crítico '+Math.round((C0.critC||0)*100)+'% · daño '+ELEM[C0.elem].em+' '+ELEM[C0.elem].n+'</p>';
     const rs=Object.keys(C0.res).filter(e=>C0.res[e]>0);h+='<p class="mut">Resistencias: '+(rs.length?rs.map(e=>ELEM[e].em+' '+Math.round(C0.res[e]*100)+'%').join(' · '):'ninguna (consíguelas con armaduras y accesorios)')+'</p>';
     const AS=activeSets(c);h+='<h4>Conjuntos de equipo</h4>'+Object.keys(SETS).map(id=>{const S=SETS[id],n=setCount(c,S),tot=Object.keys(S.pieces).length;return '<div class="setrow'+(n>=2?' on':'')+'"><b>'+S.em+' '+S.n+' <em>'+n+'/'+tot+'</em></b>'+S.b.map(b=>'<small class="'+(n>=b[0]?'ok':'')+'">'+b[0]+' piezas: '+b[1]+'</small>').join('')+'</div>'}).join('');
     el_.innerHTML=h;wireCreate(el_);const ci=document.getElementById('cInfo');if(ci){ci.innerHTML=infoHTML();wireInfo(ci)}

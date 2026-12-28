@@ -14,6 +14,7 @@ a=s.index('<div id="help" class="panel">');b=s.index('<div id="flash"></div>')
 s=s[:a]+'''<div id="help" class="panel">
   <div><b class="p1">P1</b> mover <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · saltar <kbd>Espacio</kbd> · golpe <kbd>F</kbd> · guardia <kbd>G</kbd> (un toque) · habilidades <kbd>1</kbd>–<kbd>5</kbd> · girar barra <kbd>X</kbd></div>
   <div>🎮 control (Steam Deck / Xbox): stick o cruceta moverse · <kbd>A</kbd> golpe · <kbd>B</kbd> saltar · <kbd>X</kbd> guardia · <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd> <kbd>LT</kbd> <kbd>RT</kbd> habilidades 1–5 · <kbd>View</kbd> girar barra · <kbd>L3</kbd> gesto · <kbd>R3</kbd> bala · stick derecho: ↔ girar cámara, ↑ siguiente objetivo · <kbd>Menú</kbd> rendirse / menú</div>
+  <div>🎯 precisión contra 💨 esquiva: si tu esquiva supera la precisión del rival, sus golpes físicos fallan más (mínimo 25% le atinan) · los críticos nunca fallan · la magia no se esquiva, la frena la defensa mágica</div>
   <div>🎤 órdenes por voz: <kbd>M</kbd> o el botón «Voz» · di el nombre de una habilidad, «bala de fuego», «arma lanza», «siguiente objetivo», «saludo»</div>
   <div>🎯 elegir objetivo: toca o haz clic sobre el enemigo, o <kbd>Tab</kbd> · durante un casteo, la guardia lo cancela (recuperas la mitad del SP)</div>
   <div><b class="p2">P2</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · saltar <kbd>Enter</kbd> · golpe <kbd>K</kbd> · guardia <kbd>L</kbd> (un toque) · habilidades <kbd>6</kbd>–<kbd>0</kbd> · girar barra <kbd>U</kbd></div>
