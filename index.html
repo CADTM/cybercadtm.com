@@ -964,42 +964,7 @@ function demoDojo(st,card){
 
 // 06 SOLO PVP — duelos 1 vs 1
 function demoCripta(st,card){
-  st.innerHTML=`<canvas></canvas><a class="hud tl mono" href="https://cybercadtm.com/cripta/" style="pointer-events:auto;text-decoration:none">▶ <b>JUGAR AHORA</b></a><div class="hud tr mono">K.O. <b class="ko">0</b></div><div class="hud bl mono">clic en una baldosa para moverte</div>`;
-  const cv=$('canvas',st),N=8,tiles=new Set();
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const d=Math.abs(i-3.5)+Math.abs(j-3.5);if(d<5&&!(d>3&&Math.random()<.3))tiles.add(i+','+j)}
-  const runes=new Set([...tiles].filter(()=>Math.random()<.12));
-  const tl=[...tiles].map(k=>k.split(',').map(Number)).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
-  const P={x:3,y:3,tx:3,ty:3},E={x:6,y:2,tx:6,ty:2,t:0};let ko=0,idle=4,parts=[],ox=0,oy=0,A=10,B=5;
-  const emb=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),s:rnd(.02,.08),c:Math.random()<.5?'#a66bff':'#00f0ff'}));
-  cv.onclick=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const a=(mx-ox)/A,b=(my-oy)/B,i=Math.floor((a+b)/2),j=Math.floor((b-a)/2);if(tiles.has(i+','+j)){P.tx=i;P.ty=j;idle=0}};
-  addLoop(card,(dt,t)=>{
-    const f=fit(cv),x=f.x,w=f.w,h=f.h;
-    const bg=x.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.7);bg.addColorStop(0,'#1a0c33');bg.addColorStop(1,'#030209');x.fillStyle=bg;x.fillRect(0,0,w,h);
-    for(const e of emb){e.y-=e.s*dt;if(e.y<0){e.y=1;e.x=Math.random()}x.globalAlpha=.5*Math.sin(e.y*3.14);x.fillStyle=e.c;x.fillRect(e.x*w,e.y*h,2,2)}x.globalAlpha=1;
-    const tw=Math.min(w*.92/N,h*.78/(N/2+.7));A=tw/2;B=tw/4;ox=w/2;oy=h/2-N*B-tw*.2+Math.sin(t*.8)*4;
-    const p=(i,j,z=0)=>[ox+(i-j)*A,oy+(i+j)*B-z];
-    const T=tw*.55;
-    for(const [i,j] of tl){
-      const z=Math.sin(t*1.4+i*.7+j*.4)*2.5;const q=(a,b)=>p(a,b,z);
-      const fr=[q(i+1,j),q(i+1,j+1)],fl=[q(i,j+1),q(i+1,j+1)];
-      if(!tiles.has((i+1)+','+j)){const g=x.createLinearGradient(0,fr[0][1],0,fr[0][1]+T);g.addColorStop(0,'#2a1a4a');g.addColorStop(1,'rgba(10,5,20,0)');x.fillStyle=g;x.beginPath();x.moveTo(...fr[0]);x.lineTo(...fr[1]);x.lineTo(fr[1][0],fr[1][1]+T);x.lineTo(fr[0][0],fr[0][1]+T);x.fill()}
-      if(!tiles.has(i+','+(j+1))){const g=x.createLinearGradient(0,fl[0][1],0,fl[0][1]+T);g.addColorStop(0,'#3a2563');g.addColorStop(1,'rgba(10,5,20,0)');x.fillStyle=g;x.beginPath();x.moveTo(...fl[0]);x.lineTo(...fl[1]);x.lineTo(fl[1][0],fl[1][1]+T);x.lineTo(fl[0][0],fl[0][1]+T);x.fill()}
-      x.beginPath();[q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1)].forEach((pt,n)=>n?x.lineTo(...pt):x.moveTo(...pt));x.closePath();
-      x.fillStyle=(i+j)%2?'#1c1433':'#221940';x.fill();x.strokeStyle='rgba(166,107,255,.35)';x.lineWidth=1;x.stroke();
-      if(runes.has(i+','+j)){const c=q(i+.5,j+.5);x.strokeStyle=`rgba(255,43,214,${.4+.4*Math.sin(t*3+i)})`;x.beginPath();x.ellipse(c[0],c[1],A*.4,B*.4,0,0,7);x.stroke()}
-      if(i===P.tx&&j===P.ty&&(Math.abs(P.x-P.tx)+Math.abs(P.y-P.ty))>.05){const c=q(i+.5,j+.5);x.strokeStyle='#00f0ff';x.beginPath();x.ellipse(c[0],c[1],A*.6,B*.6,0,0,7);x.stroke()}
-    }
-    // IA y movimiento
-    idle+=dt;if(idle>3){P.tx=Math.round(E.x);P.ty=Math.round(E.y)}
-    const mv=(o,sp)=>{const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>.01){const s=Math.min(d,sp*dt);o.x+=dx/d*s;o.y+=dy/d*s}};
-    mv(P,3.2);E.t-=dt;if(E.t<=0){const [i,j]=pick(tl);E.tx=i;E.ty=j;E.t=rnd(1.2,2.2)}mv(E,1.4);
-    if(Math.hypot(P.x-E.x,P.y-E.y)<.6){ko++;$('.ko',st).textContent=ko;const c=p(E.x+.5,E.y+.5,20);for(let k=0;k<24;k++)parts.push({x:c[0],y:c[1],vx:rnd(-150,150),vy:rnd(-150,100),l:1});const far=tl.filter(([i,j])=>Math.hypot(i-P.x,j-P.y)>3);const [i,j]=pick(far.length?far:tl);E.x=E.tx=i;E.y=E.ty=j;E.t=1}
-    const draw=(o,col,body)=>{const z=10+Math.sin(t*3+(body?0:1))*3;const g=p(o.x+.5,o.y+.5);x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(g[0],g[1],A*.35,B*.35,0,0,7);x.fill();const c=p(o.x+.5,o.y+.5,z+tw*.25);x.shadowColor=col;x.shadowBlur=20;x.fillStyle=col;
-      if(body){x.beginPath();x.moveTo(c[0],c[1]-tw*.35);x.lineTo(c[0]+tw*.16,c[1]);x.lineTo(c[0],c[1]+tw*.18);x.lineTo(c[0]-tw*.16,c[1]);x.closePath();x.fill();x.fillStyle='#fff';x.fillRect(c[0]-2,c[1]-tw*.1,4,4)}
-      else{x.beginPath();x.arc(c[0],c[1],tw*.16,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(c[0]-tw*.05,c[1]-tw*.02,2,0,7);x.arc(c[0]+tw*.05,c[1]-tw*.02,2,0,7);x.fill()}x.shadowBlur=0};
-    if(P.x+P.y<E.x+E.y){draw(P,'#00f0ff',1);draw(E,'#a66bff',0)}else{draw(E,'#a66bff',0);draw(P,'#00f0ff',1)}
-    parts=parts.filter(q=>(q.l-=dt*1.5)>0);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;x.globalAlpha=q.l;x.fillStyle=Math.random()<.5?'#a66bff':'#ff2bd6';x.fillRect(q.x,q.y,3,3)}x.globalAlpha=1;
-  });
+  st.innerHTML=`<a href="https://cybercadtm.com/solopvp/" style="position:absolute;inset:0;display:block;pointer-events:auto"><img src="solopvp/img/portada.gif" alt="Un asesino pelea contra un ninja mientras un mago lanza una bola de fuego" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:18% center;display:block"></a><a class="hud tl mono" href="https://cybercadtm.com/solopvp/" style="pointer-events:auto;text-decoration:none">▶ <b>VER EL JUEGO</b></a>`;
 }
 
 // 07 MONITOR DE CONTENEDORES — andenes D1–D14
@@ -1377,7 +1342,7 @@ const APPS=[
   {id:'tarima',n:'Tarima Perfecta',s:'Arcade 3D de paletizado',cat:'juegos',ac:'#ffb020',url:'https://tarima-perfecta.cybercadtm.com',d:'Acomoda cajas en una tarima de 48×40 con gravedad real, patrones de estiba y etiquetas hacia afuera. Haz clic para soltar más rápido.',t:['3D','Gravedad real'],f:demoTarima},
   {id:'dojo',n:'Dojo de Entrenamiento',s:'Pelea 1 vs 1 en 3D',cat:'juegos',ac:'#00f0ff',url:'https://cybercadtm.com/dojo/',d:'Fel, R. Murillo, Emmanuel, Jesús ICT, Benja, Angelito y Garnacho en 3D: arcade, VS CPU y en línea desde tu teléfono: combos encadenados, aguante, aturdimiento y súper de remate en el almacén y el patio de contenedores. Instálalo como app.',t:['3D','Combos','Instalable'],f:demoDojo},
   {id:'aversisabes',n:'¿A ver si sabes…?',s:'Dados y preguntas en 3D',cat:'juegos',ac:'#e0397a',wide:1,url:'https://cybercadtm.com/aversisabes/',d:'Tira el dado sobre el tablero 3D y contesta más de 7,400 preguntas de cultura general, música, películas, idiomas, mitología, libros (con citas y frases célebres), programación y matemáticas, con imagen, explicación y voz. Elige tablero (clásico, montaña, pirámide, zodiaco, nave o castillo) y ficha (robot, dino, gato, ajolote, pirata o mago); juega por equipos o en línea con QR, y rétate en la ronda relámpago y el reto del día. Toca una respuesta.',t:['3D','7,400+ preguntas','Voz','En línea'],f:demoTrivia},
-  {id:'cripta',n:'Solo PVP',s:'Duelos 1 vs 1 en 3D',cat:'juegos',ac:'#a66bff',url:'https://cybercadtm.com/cripta/',d:'Solo PVP: arma tu peleador en 3D desde plebeyo hasta leyenda con profesiones, artes marciales, armas elementales, invocaciones y una barra de 10 habilidades. Duelos contra la CPU o en línea, y el Foso de las Oleadas: 100 niveles con jefes cada 10. Cofres y ollas con vida, SP, comida y veneno. Instálalo como app.',t:['3D','En línea','RPG'],f:demoCripta},
+  {id:'cripta',n:'Solo PVP',s:'Duelos 1 vs 1 en 3D',cat:'juegos',ac:'#a66bff',url:'https://cybercadtm.com/solopvp/',d:'Solo PVP: 11 profesiones (asesino, ninja, mago, monje, pistolero y más), cada una con su historia, su escenario y habilidades básicas, intermedias y superiores. Clones, magia elemental, armas de fuego, duelos contra la CPU o en línea y el Foso de las Oleadas. Entra a su página para conocer a los peleadores y lanzar el juego.',t:['3D','En línea','Anime'],f:demoCripta},
   {id:'montacargas',n:'Panel de Montacargas',s:'Control y checklist',cat:'almacen',ac:'#ffb020',url:'https://almacen.cybercadtm.com/cliente/',d:'Status de montacargas y cargadores, baterías, insumos y el checklist diario de seguridad.',t:['Baterías','Checklist'],f:demoMonta},
   {id:'taller',n:'Taller Virtual',s:'Mi Razzer 300RR en 3D',cat:'vida',ac:'#ff3c4e',wide:1,url:'https://cybercadtm.com/taller/',d:'Mi moto en 3D ajustada a mis fotos: toca una pieza y ves dónde está, qué revisar y el paso a paso. Lleva el kilometraje, las piezas dañadas y la bitácora de servicios, que actualizo desde mi panel.',t:['3D','Mantenimiento','Bitácora'],f:demoTaller},
   {id:'pos',n:'Caja Jugos y Pays',s:'Punto de venta instalable',cat:'vida',ac:'#ff6b5e',wide:1,url:'https://cybercadtm.com/caja/',d:'Punto de venta completo: cobro con descuentos, pago mixto y fiado, cajeros con PIN y corte a ciegas, inventario con fotos y código de barras, reportes, sorteo tipo tragamonedas, ticket por WhatsApp y respaldo. Se instala en el celular o la computadora. Pruébalo: toca productos y cobra.',t:['Instalable','Cajeros con PIN','Sorteo','Fiado'],f:demoPOS},

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solo PVP · Duelos 1 vs 1 en 3D · cybercadtm</title>
+<meta name="description" content="Solo PVP: arma tu peleador en 3D y gana duelos 1 vs 1. 11 profesiones, 15 escenarios, clones, magia elemental, armas de fuego y duelos en línea. Gratis en el navegador e instalable.">
+<meta property="og:title" content="Solo PVP · Duelos 1 vs 1 en 3D">
+<meta property="og:description" content="Asesinos, ninjas, magos, monjes y más. Arma tu peleador y gana el duelo. Gratis en el navegador.">
+<meta property="og:image" content="https://cybercadtm.com/solopvp/img/og.jpg">
+<meta property="og:url" content="https://cybercadtm.com/solopvp/">
+<meta name="theme-color" content="#120a22">
+<link rel="icon" href="../cripta/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Bangers&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0716;--bg2:#140c26;--tx:#f1ecff;--mu:#a89cc8;--ac:#ff4fd8;--ac2:#4fe0ff;--gd:#ffd25a;--ln:rgba(255,255,255,.09);--play:'#ff4fd8'}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--tx);font-family:'Chakra Petch',system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.manga{font-family:'Bangers','Impact',sans-serif;letter-spacing:.04em;font-weight:400}
+/* barra */
+nav.top{position:sticky;top:0;z-index:50;background:rgba(11,7,22,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+nav.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand b{font-family:'Bangers','Impact','Arial Black',sans-serif;font-size:24px;letter-spacing:.06em;background:linear-gradient(90deg,var(--gd),var(--ac));-webkit-background-clip:text;color:transparent}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+.links a{padding:7px 11px;border-radius:9px;text-decoration:none;font-size:14px;color:var(--mu);white-space:nowrap}
+.links a:hover,.links a.on{color:#fff;background:rgba(255,255,255,.07)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font:700 15px 'Chakra Petch',system-ui,sans-serif;padding:12px 22px;border-radius:12px;color:#14081e;background:linear-gradient(135deg,var(--gd),#ff8a3a 55%,var(--ac));box-shadow:0 6px 24px rgba(255,79,216,.35);transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 10px 30px rgba(255,79,216,.5)}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
+/* portada */
+.hero{position:relative;min-height:calc(100vh - 60px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:0;background:#120a22 url(img/portada.gif) center/cover no-repeat;z-index:-2;transform:scale(1.04)}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,rgba(11,7,22,.15),rgba(11,7,22,.92) 75%),linear-gradient(180deg,rgba(11,7,22,.2),var(--bg) 96%)}
+.hero .in{text-align:center;padding:60px 20px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--ac2);background:rgba(79,224,255,.1);border:1px solid rgba(79,224,255,.3);padding:5px 12px;border-radius:99px}
+.hero h1{font-family:'Bangers','Impact','Arial Black',sans-serif;font-weight:400;font-size:clamp(64px,13vw,170px);line-height:.9;letter-spacing:.03em;margin:18px 0 10px;
+  background:linear-gradient(180deg,#fff7c2 10%,#ffb04a 50%,#ff4fd8 90%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #2a0c3a) drop-shadow(0 0 30px rgba(255,79,216,.45));transform:skew(-6deg)}
+.hero p.lead{font-size:clamp(17px,2.2vw,22px);max-width:720px;margin:0 auto 26px;color:#e6defa}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.chip{background:rgba(20,12,38,.7);border:1px solid var(--ln);padding:10px 16px;border-radius:14px;min-width:120px}
+.chip b{display:block;font-size:26px;font-family:'Bangers','Impact','Arial Black',sans-serif;letter-spacing:.05em;color:var(--gd)}
+.chip span{font-size:12px;color:var(--mu)}
+.scroll{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mu);animation:bob 1.6s infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+/* secciones */
+section{padding:84px 0;position:relative}
+section.alt{background:linear-gradient(180deg,var(--bg),var(--bg2) 30%,var(--bg2) 70%,var(--bg))}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.sh h2{font-family:'Bangers','Impact','Arial Black',sans-serif;font-weight:400;font-size:clamp(40px,6vw,64px);letter-spacing:.04em;line-height:1;transform:skew(-4deg)}
+.sh h2 i{font-style:normal;color:var(--ac)}
+.sh p{color:var(--mu);max-width:560px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+/* historia */
+.story{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:start}
+.chap{border:1px solid var(--ln);border-radius:16px;margin-bottom:12px;background:rgba(255,255,255,.025);overflow:hidden}
+.chap button{width:100%;text-align:left;background:none;border:0;color:#fff;font:700 18px 'Chakra Petch',system-ui,sans-serif;padding:16px 18px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.chap button .n{font-family:'Bangers','Impact','Arial Black',sans-serif;font-size:22px;color:var(--gd);width:32px}
+.chap button::after{content:'+';margin-left:auto;font-size:22px;color:var(--ac);transition:transform .25s}
+.chap.op button::after{transform:rotate(45deg)}
+.chap .bd{max-height:0;overflow:hidden;transition:max-height .4s;color:#d8cff0;padding:0 18px 0 62px}
+.chap.op .bd{max-height:260px;padding-bottom:18px}
+.panel{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--ln);background:#140c26;aspect-ratio:4/5}
+.panel img{position:absolute;bottom:0;height:88%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.burst{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.09) 0 4deg,transparent 4deg 9deg),radial-gradient(circle at 50% 45%,var(--c,#ff4fd8) 0,transparent 62%);opacity:.9}
+.burst::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,7,22,.85))}
+.quote{position:absolute;left:16px;right:16px;bottom:16px;font-size:15px;font-style:italic;z-index:2}
+/* personajes */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.fb{background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--mu);padding:8px 14px;border-radius:99px;cursor:pointer;font:600 13px 'Chakra Petch',system-ui,sans-serif}
+.fb.on{background:var(--ac);color:#14081e;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.pc{--c:#ff4fd8;position:relative;border-radius:18px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;background:#170e2c;border:1px solid var(--ln);transition:transform .25s,box-shadow .25s,border-color .25s;text-align:left;color:#fff;font:inherit;padding:0}
+.pc:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 18px 40px -10px var(--c);border-color:var(--c)}
+.pc .burst{transition:transform 6s linear}.pc:hover .burst{transform:rotate(25deg) scale(1.3)}
+.pc img{position:absolute;bottom:56px;left:50%;height:76%;transform:translateX(-50%);transition:transform .3s;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.pc:hover img{transform:translateX(-50%) scale(1.07)}
+.pc .nm{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 12px;background:linear-gradient(0deg,rgba(11,7,22,.96),rgba(11,7,22,.6) 70%,transparent);z-index:2}
+.pc .nm b{display:block;font-family:'Bangers','Impact','Arial Black',sans-serif;font-size:28px;letter-spacing:.05em;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.pc .nm span{font-size:12px;color:var(--mu)}
+.pc .tg{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2)}
+.pc .em{position:absolute;top:8px;right:10px;font-size:24px;z-index:2}
+.pc.hide{display:none}
+/* ficha (modal) */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,12,.78);backdrop-filter:blur(6px)}
+.modal.op{display:flex;animation:fi .25s}
+@keyframes fi{from{opacity:0}}
+.sheet{--c:#ff4fd8;width:min(1040px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#130b24;border:1px solid var(--c);border-radius:22px;display:grid;grid-template-columns:360px 1fr;box-shadow:0 0 60px -10px var(--c);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.92) translateY(20px)}}
+.sheet .art{position:relative;min-height:480px;border-radius:21px 0 0 21px;overflow:hidden}
+.sheet .art img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:90%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
+.sheet .art .big{position:absolute;top:14px;left:16px;z-index:2;font-family:'Bangers','Impact','Arial Black',sans-serif;font-size:56px;letter-spacing:.05em;line-height:.95;text-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.sheet .art .big small{display:block;font:600 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:0;color:#fff;opacity:.85}
+.sheet .info{padding:22px 24px 26px;min-width:0}
+.x{position:sticky;top:0;float:right;background:rgba(255,255,255,.08);border:0;color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;z-index:3}
+.tagl{font-size:20px;font-style:italic;color:#fff;margin:2px 0 12px;padding-right:40px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.meta span{font-size:12px;background:rgba(255,255,255,.06);border:1px solid var(--ln);padding:4px 10px;border-radius:99px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin-bottom:16px;overflow-x:auto}
+.tabs button{background:none;border:0;color:var(--mu);font:600 14px 'Chakra Petch',system-ui,sans-serif;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:#fff;border-color:var(--c)}
+.tp{display:none}.tp.on{display:block;animation:fi .25s}
+.tp p{color:#ddd3f4;margin-bottom:10px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:13px}
+.bar .tr{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),#fff);border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar b{text-align:right}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pl ul{list-style:none;display:grid;gap:7px}
+.pl li{font-size:14px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border-left:3px solid}
+.pl .ok li{border-color:#5cffb0}.pl .no li{border-color:#ff6a6a}
+.pl h4,.skh{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);margin:4px 0 8px}
+.sk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:16px}
+.sk div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--ln);font-size:13px}
+.sk div b{display:block;font-size:14px;margin-bottom:3px}
+.sk div em{font-style:normal;font-size:11px;color:var(--c);margin-left:6px;font-weight:700}
+.sk div span{color:#cfc5e8}
+.tierB{color:#5cffb0}.tierI{color:#4fe0ff}.tierS{color:#ffd25a}
+.wl{display:grid;gap:8px}.wl div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13px}.wl b{font-size:14px}
+.dif{letter-spacing:2px;color:var(--gd)}
+/* modos */
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mode{position:relative;padding:22px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--ln);overflow:hidden;transition:transform .2s,border-color .2s}
+.mode:hover{transform:translateY(-4px);border-color:var(--ac)}
+.mode .ic{font-size:36px}.mode h3{font-size:20px;margin:8px 0 6px}.mode p{color:var(--mu);font-size:14px}
+.mode::before{content:'';position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(var(--mc,#ff4fd8),transparent 70%);opacity:.35}
+/* mapas */
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.map{border-radius:16px;overflow:hidden;background:#140c26;border:1px solid var(--ln);transition:transform .2s}
+.map:hover{transform:translateY(-4px)}
+.map .im{aspect-ratio:16/9;background:#0e0a1a center/cover;position:relative}
+.map .im span{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2)}
+.map .tx{padding:12px 14px}.map h3{font-size:17px}.map p{font-size:13px;color:var(--mu)}
+/* sistemas */
+.stabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.sp{display:none}.sp.on{display:block;animation:fi .3s}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td,.tbl th{padding:11px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+.tbl th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.tbl td:first-child{white-space:nowrap;font-weight:700}
+.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.c2{padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--ln)}
+.c2 b{display:block;font-size:16px;margin-bottom:4px}.c2 p{font-size:13px;color:#cfc5e8}
+.boxf{padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(255,79,216,.12),rgba(79,224,255,.08));border:1px solid rgba(255,79,216,.3);margin-top:14px}
+/* controles / instalar */
+kbd{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;border-radius:7px;background:#241640;border:1px solid #4a3a6e;border-bottom-width:3px;font:600 13px 'Chakra Petch',system-ui,sans-serif;margin:1px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ctl div{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--ln);font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.steps{counter-reset:s;display:grid;gap:10px}
+.steps li{list-style:none;counter-increment:s;padding:14px 16px 14px 58px;position:relative;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--ln);font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:'Bangers','Impact','Arial Black',sans-serif;font-size:20px;background:var(--ac);color:#14081e}
+.steps li small{display:block;color:var(--mu);font-size:13px;margin-top:3px}
+/* faq y final */
+.final{text-align:center;padding:90px 20px;position:relative;overflow:hidden}
+.final h2{font-family:'Bangers','Impact','Arial Black',sans-serif;font-weight:400;font-size:clamp(44px,8vw,90px);letter-spacing:.04em;line-height:1;transform:skew(-5deg);background:linear-gradient(180deg,#fff7c2,#ff4fd8);-webkit-background-clip:text;color:transparent}
+.final p{color:var(--mu);margin:12px auto 26px;max-width:560px}
+footer{border-top:1px solid var(--ln);padding:26px 0 40px;color:var(--mu);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer b{color:#fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:12px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:60;display:none}
+@media(max-width:860px){.story{grid-template-columns:1fr}.sheet{grid-template-columns:1fr}.sheet .art{min-height:340px;border-radius:21px 21px 0 0}.pl{grid-template-columns:1fr}.bar{grid-template-columns:120px 1fr 50px}.links{display:none}.fab{display:inline-flex}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.pc .nm b{font-size:22px}section{padding:60px 0}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#inicio"><img src="../cripta/icon-192.png" alt=""><b>SOLO PVP</b></a>
+  <div class="links">
+    <a href="#historia">Historia</a><a href="#personajes">Personajes</a><a href="#modos">Modos</a><a href="#mapas">Escenarios</a><a href="#sistemas">Cómo funciona</a><a href="#controles">Controles</a><a href="#instalar">Instalar</a>
+  </div>
+  <a class="btn sm" href="https://cybercadtm.com/cripta/">▶ Jugar</a>
+</div></nav>
+
+<header class="hero" id="inicio">
+  <div class="bg" role="img" aria-label="Un asesino pelea contra un ninja mientras un mago lanza una bola de fuego"></div>
+  <div class="in">
+    <span class="kicker">Duelos 1 vs 1 · 3D · gratis en el navegador</span>
+    <h1>SOLO PVP</h1>
+    <p class="lead">Empieza como novato con una camisa prestada y conviértete en leyenda. Elige tu profesión, forja tus armas, domina los elementos… y gana el duelo.</p>
+    <div class="cta">
+      <a class="btn" href="https://cybercadtm.com/cripta/">⚔ ¡JUGAR AHORA!</a>
+      <a class="btn ghost" href="#personajes">Conoce a los peleadores</a>
+    </div>
+    <div class="chips">
+      <div class="chip"><b>11</b><span>profesiones</span></div>
+      <div class="chip"><b>15</b><span>escenarios</span></div>
+      <div class="chip"><b id="nsk">130+</b><span>habilidades</span></div>
+      <div class="chip"><b>1 vs 1</b><span>en línea con código</span></div>
+      <div class="chip"><b>0 $</b><span>gratis e instalable</span></div>
+    </div>
+  </div>
+  <div class="scroll">▼ desliza</div>
+</header>
+
+<section id="historia"><div class="wrap">
+  <div class="sh rv"><h2>LA <i>HISTORIA</i></h2><p>El mundo se rompió en islas que flotan sobre el vacío. En cada una hay una arena… y un campeón esperándote.</p></div>
+  <div class="story">
+    <div id="chaps" class="rv"></div>
+    <div class="panel rv" style="--c:#7a3aff"><div class="burst"></div><img src="img/personajes/novato.webp" alt="El novato"><div class="quote">«Todos empiezan aquí. Nadie se queda aquí.»</div></div>
+  </div>
+</div></section>
+
+<section id="personajes" class="alt"><div class="wrap">
+  <div class="sh rv"><h2>LOS <i>PELEADORES</i></h2><p>Toca a un peleador para ver su historia, sus datos, sus habilidades básicas, intermedias y superiores, sus armas, sus bondades y sus debilidades.</p></div>
+  <div class="filters rv" id="filt" style="margin-bottom:18px">
+    <button class="fb on" data-f="todos">Todos</button><button class="fb" data-f="cuerpo">⚔ Cuerpo a cuerpo</button><button class="fb" data-f="distancia">🏹 Distancia</button><button class="fb" data-f="magia">✨ Magia</button><button class="fb" data-f="tanque">🛡 Tanque</button><button class="fb" data-f="sigilo">🥷 Sigilo</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="legend rv"><span><b class="tierB">●</b> Básica</span><span><b class="tierI">●</b> Intermedia</span><span><b class="tierS">●</b> Superior</span><span>Dificultad: <span class="dif">★☆☆☆</span> fácil · <span class="dif">★★★★</span> experto</span></div>
+</div></section>
+
+<section id="modos"><div class="wrap">
+  <div class="sh rv"><h2>MODOS DE <i>JUEGO</i></h2><p>Pelea contra la CPU, contra un amigo en el mismo teclado o contra cualquiera en línea con un código.</p></div>
+  <div class="modes" id="modes"></div>
+</div></section>
+
+<section id="mapas" class="alt"><div class="wrap">
+  <div class="sh rv"><h2>LOS <i>ESCENARIOS</i></h2><p>Cada profesión tiene su casa. Con «🏠 La casa de cada peleador» peleas en el escenario de tu rival; casi todo se rompe, los pisos se cuartean y algunos se hunden.</p></div>
+  <div class="maps" id="maps"></div>
+</div></section>
+
+<section id="sistemas"><div class="wrap">
+  <div class="sh rv"><h2>CÓMO <i>FUNCIONA</i></h2><p>Lo que hay detrás de cada golpe: elementos, estados, stats, precisión contra esquiva y la forja del herrero.</p></div>
+  <div class="stabs rv" id="stabs">
+    <button class="fb on" data-s="el">🔥 Elementos y combos</button><button class="fb" data-s="es">💫 Estados</button><button class="fb" data-s="st">📊 Stats</button><button class="fb" data-s="hf">🎯 Precisión y esquiva</button><button class="fb" data-s="eq">⚒ Equipo y herrero</button><button class="fb" data-s="gn">📚 Habilidades para todos</button>
+  </div>
+  <div class="sp on rv" data-s="el">
+    <table class="tbl"><tr><th>Combo</th><th>Qué pasa</th></tr>
+      <tr><td>💧 Mojado + ⚡ Rayo</td><td>La electricidad hace <b>×1.5</b> de daño.</td></tr>
+      <tr><td>❄ Congelado + ⚡ Rayo</td><td>La electricidad hace <b>×1.6</b> de daño.</td></tr>
+      <tr><td>💧 Mojado + 🔥 Fuego</td><td>El fuego hace menos daño (<b>×0.6</b>): el agua lo apaga.</td></tr>
+      <tr><td>🏜 Arena movediza + 🔥 Fuego</td><td>Muy lento y el fuego te hace <b>×1.4</b>.</td></tr>
+      <tr><td>🔥 Quemado · ☠ Veneno · 🩸 Desangrado</td><td>Siguen haciendo daño mientras dure el efecto.</td></tr>
+      <tr><td>🧱 Muro de fuego</td><td>No te deja pasar: te empuja hacia atrás y te deja quemado.</td></tr>
+    </table>
+    <div class="boxf">💡 <b>Combo del mago:</b> primero moja o congela el piso, luego tira electricidad. Los campos en el piso (agua, hielo, arena y muro de fuego) duran unos segundos.</div>
+  </div>
+  <div class="sp" data-s="es"><div class="cards2">
+    <div class="c2"><b>💫 Aturdido</b><p>No te mueves ni atacas. La Vitalidad lo acorta 2.5% por punto. Con Aguante, Defensa de acero o Cuerpo de acero no te aturden.</p></div>
+    <div class="c2"><b>💤 Dormido</b><p>No haces nada hasta que se acaba o te pegan. El golpe que te despierta hace <b>+25%</b>. El Espíritu lo acorta 2.5% por punto; la máscara ninja y el amuleto lo resisten.</p></div>
+    <div class="c2"><b>❄ Congelado</b><p>Te frena muchísimo. Si te cae un rayo, te hace ×1.6.</p></div>
+    <div class="c2"><b>🔇 Silencio</b><p>No puedes usar habilidades por un rato (el sabio es el experto).</p></div>
+    <div class="c2"><b>💨 Esquivando</b><p>Evasión perfecta y Paso fantasma esquivan los próximos golpes físicos, hasta los críticos. La magia sí entra.</p></div>
+    <div class="c2"><b>🪵 Sustitución</b><p>El próximo golpe le pega a un tronco y apareces detrás de quien te atacó, con tu siguiente golpe crítico.</p></div>
+  </div></div>
+  <div class="sp" data-s="st"><table class="tbl" id="stt"><tr><th>Stat</th><th>Qué hace por punto</th></tr></table>
+    <div class="boxf">⚔ <b>Velocidad de ataque (ASPD):</b> 200 − 100 × el tiempo entre golpes. La Agilidad (+1.5%) y la Destreza (+0.5%) la suben.<br>🏃 <b>Velocidad de movimiento:</b> la Agilidad la sube 2% por punto y la armadura pesada la baja hasta 10%.</div></div>
+  <div class="sp" data-s="hf"><div class="cards2">
+    <div class="c2"><b>🎯 Precisión contra 💨 esquiva</b><p>Entre más esquiva tenga tu rival, más difícil es que alguien sin precisión le pegue. Sube Destreza para no fallar.</p></div>
+    <div class="c2"><b>💥 Los críticos nunca fallan</b><p>Por mucha esquiva que tenga el rival, un crítico siempre entra.</p></div>
+    <div class="c2"><b>✨ La magia no se esquiva</b><p>Pero la Defensa mágica la reduce. Quien sube ataque mágico desarrolla también defensa mágica.</p></div>
+    <div class="c2"><b>🟣 Esferas del monje</b><p>Cada esfera le da +5 de precisión. La Furia las consume para el Golpe Asura.</p></div>
+  </div></div>
+  <div class="sp" data-s="eq"><div class="cards2">
+    <div class="c2"><b>👕 Ropa · 🛡 Armaduras · ⚔ Armería · 💍 Accesorios</b><p>Cada sección del creador tiene su propio cuarto 3D: la Sastrería, la Sala de Armaduras, la Armería y la Joyería.</p></div>
+    <div class="c2"><b>⚒ El herrero</b><p>Lleva tu arma o tu equipo a su yunque y súbelo de +0 a +10. La forja se ve en vivo.</p></div>
+    <div class="c2"><b>🏪 Mercado</b><p>Cada arma conseguida es única y se puede pasar a otro jugador con un código.</p></div>
+    <div class="c2"><b>🧩 Juegos de equipo</b><p id="sets"></p></div>
+  </div></div>
+  <div class="sp" data-s="gn"><div class="sk" id="gen"></div></div>
+</div></section>
+
+<section id="controles" class="alt"><div class="wrap">
+  <div class="sh rv"><h2>LOS <i>CONTROLES</i></h2><p>Se juega con teclado, con la pantalla táctil, con control (Steam Deck, Xbox o PlayStation) y hasta con la voz.</p></div>
+  <div class="stabs rv" id="ctabs"><button class="fb on" data-s="kb">⌨ Teclado</button><button class="fb" data-s="tc">📱 Táctil</button><button class="fb" data-s="pd">🎮 Control</button><button class="fb" data-s="vz">🎤 Voz</button></div>
+  <div class="sp on" data-s="kb"><div class="ctl">
+    <div>Moverte <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><div>Saltar <kbd>Espacio</kbd></div><div>Golpe <kbd>F</kbd></div><div>Guardia <kbd>G</kbd></div>
+    <div>Habilidades <span><kbd>1</kbd>–<kbd>5</kbd></span></div><div>Girar la barra de habilidades <kbd>X</kbd></div><div>Tipo de bala (pistolero) <kbd>B</kbd></div><div>Elegir objetivo <kbd>Tab</kbd></div>
+    <div>Órdenes por voz <kbd>M</kbd></div><div>Girar cámara <span><kbd>Q</kbd><kbd>E</kbd></span></div><div>Vista 2D / 3D <kbd>V</kbd></div><div>Revancha / Menú <span><kbd>R</kbd><kbd>Esc</kbd></span></div>
+    <div>Jugador 2 <span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · <kbd>K</kbd> <kbd>L</kbd> <kbd>Enter</kbd> · <kbd>6</kbd>–<kbd>0</kbd></span></div>
+  </div></div>
+  <div class="sp" data-s="tc"><div class="ctl">
+    <div>Moverte <span>palanca a la izquierda</span></div><div>Golpe, salto y guardia <span>botones a la derecha</span></div><div>Habilidades <span>la barra de abajo</span></div><div>Elegir objetivo <span>toca al enemigo</span></div><div>Herramientas <span>botón ⚙ (se esconde en la pelea)</span></div>
+  </div></div>
+  <div class="sp" data-s="pd"><div class="ctl">
+    <div>Moverte <span>stick o cruceta</span></div><div>Golpe <kbd>A</kbd></div><div>Saltar <kbd>B</kbd></div><div>Guardia <kbd>X</kbd></div><div>Habilidades 1–5 <span><kbd>Y</kbd><kbd>LB</kbd><kbd>RB</kbd><kbd>LT</kbd><kbd>RT</kbd></span></div><div>Girar la barra <kbd>View</kbd></div><div>Gesto · bala <span><kbd>L3</kbd><kbd>R3</kbd></span></div><div>Cámara y objetivo <span>stick derecho</span></div><div>Menú <kbd>Menú</kbd></div>
+  </div></div>
+  <div class="sp" data-s="vz"><div class="cards2">
+    <div class="c2"><b>🎤 Activa la voz</b><p>Presiona <kbd>M</kbd> o el botón «Voz» y habla.</p></div>
+    <div class="c2"><b>«Kage Bunshin», «Bomba de humo»…</b><p>Di el nombre de una habilidad y se lanza.</p></div>
+    <div class="c2"><b>«Arma lanza», «arma kunai»</b><p>Cambias de arma en plena pelea.</p></div>
+    <div class="c2"><b>«Bala de fuego», «siguiente objetivo», «saludo»</b><p>Más órdenes para el pistolero, para apuntar y para presumir.</p></div>
+  </div></div>
+</div></section>
+
+<section id="instalar"><div class="wrap">
+  <div class="sh rv"><h2>INSTÁLALO <i>GRATIS</i></h2><p>No necesitas tienda de apps: se instala desde el navegador y queda con su propio ícono, en pantalla completa.</p></div>
+  <div class="stabs rv" id="itabs"><button class="fb on" data-s="pc">💻 Computadora</button><button class="fb" data-s="an">🤖 Android</button><button class="fb" data-s="ip">🍎 iPhone / iPad</button><button class="fb" data-s="sd">🎮 Steam Deck</button></div>
+  <div class="sp on" data-s="pc"><ol class="steps"><li>Abre <b>cybercadtm.com/cripta</b> en Chrome o Edge.</li><li>Toca el ícono de instalar en la barra de direcciones (una pantallita con flecha) o el menú ⋮ → <b>Instalar Solo PVP</b>.<small>En Edge: menú ⋯ → Aplicaciones → Instalar este sitio como aplicación.</small></li><li>Listo: lo abres desde el escritorio o el menú de inicio como cualquier juego.</li></ol></div>
+  <div class="sp" data-s="an"><ol class="steps"><li>Abre <b>cybercadtm.com/cripta</b> en Chrome.</li><li>Menú ⋮ → <b>Agregar a la pantalla principal</b> → <b>Instalar</b>.</li><li>Aparece el ícono de Solo PVP con tus apps. Se juega en horizontal y en pantalla completa.</li></ol></div>
+  <div class="sp" data-s="ip"><ol class="steps"><li>Abre <b>cybercadtm.com/cripta</b> en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadro con flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.<small>Gíralo en horizontal para jugar mejor.</small></li></ol></div>
+  <div class="sp" data-s="sd"><ol class="steps"><li>Mantén presionado el botón de encendido → <b>Cambiar al escritorio</b>.</li><li>Abre <b>Discover</b> e instala <b>Google Chrome</b> (si no lo tienes).</li><li>En Chrome entra a <b>cybercadtm.com/cripta</b> y en el menú ⋮ elige <b>Instalar Solo PVP</b>.<small>Si no aparece: ⋮ → Guardar y compartir → Crear acceso directo, con «Abrir como ventana».</small></li><li>Abre <b>Steam</b> en el escritorio → <b>Juegos</b> → <b>Añadir un juego que no es de Steam</b> y elige <b>Solo PVP</b>.</li><li>Regresa al <b>Modo de juego</b>. En las opciones del juego → Controlador, usa la plantilla <b>Gamepad</b>: el juego reconoce los botones solo (A golpe, B salto, X guardia, Y y gatillos para habilidades).</li></ol></div>
+</div></section>
+
+<div class="final">
+  <div class="burst" style="--c:#7a1e6a;opacity:.5"></div>
+  <div style="position:relative">
+    <h2>¿LISTO PARA EL DUELO?</h2>
+    <p>Arma tu peleador, elige tu escenario y demuestra quién manda. Gratis, sin descargas y con tu progreso guardado en tu dispositivo.</p>
+    <a class="btn" href="https://cybercadtm.com/cripta/">⚔ ¡JUGAR AHORA!</a>
+  </div>
+</div>
+<footer><div class="wrap"><span>Solo PVP · hecho en Tijuana por <b>@cybercadtm</b></span><span><a href="https://cybercadtm.com/">← Volver al laboratorio de apps</a></span></div></footer>
+<a class="btn fab" href="https://cybercadtm.com/cripta/">▶ Jugar</a>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const DATA=/*DATA*/;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#nsk').textContent=DATA.nskills+'';
+// historia
+$('#chaps').innerHTML=DATA.hist.map((h,i)=>`<div class="chap${i?'':' op'}"><button><span class="n">${i+1}</span>${esc(h[0])}</button><div class="bd">${esc(h[1])}</div></div>`).join('');
+$$('.chap button').forEach(b=>b.onclick=()=>{const c=b.parentNode,o=c.classList.contains('op');$$('.chap').forEach(x=>x.classList.remove('op'));if(!o)c.classList.add('op')});
+// tarjetas de personajes
+const dif=n=>'★'.repeat(n)+'☆'.repeat(4-n);
+$('#grid').innerHTML=DATA.cls.map(c=>`<button class="pc rv" data-id="${c.id}" data-r="${c.roles.join(' ')}" style="--c:${c.color}"><div class="burst"></div><span class="tg">${esc(c.r)}${c.price?' · '+c.price+' pts':' · gratis'}</span><span class="em">${c.em}</span><img src="img/personajes/${c.id}.webp" alt="${esc(c.nm)}" loading="lazy"><div class="nm"><b>${esc(c.nm)}</b><span>${esc(c.rol)} · <span class="dif">${dif(c.dif)}</span></span></div></button>`).join('');
+$$('#filt .fb').forEach(b=>b.onclick=()=>{$$('#filt .fb').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;$$('.pc').forEach(p=>p.classList.toggle('hide',f!=='todos'&&!p.dataset.r.split(' ').includes(f)))});
+// ficha
+const MAX={hp:320,spd:9.2,aspd:190,dmg:15.5,flee:65,hit:22};
+function sheet(id){const c=DATA.cls.find(x=>x.id===id),s=c.spec,S=$('#sheet');S.style.setProperty('--c',c.color);
+  const bar=(l,v,max,fmt)=>`<div class="bar"><span>${l}</span><div class="tr"><i data-w="${Math.max(4,Math.min(100,v/max*100))}"></i></div><b>${fmt||v}</b></div>`;
+  const tiers=[[1,'Básicas','tierB'],[2,'Intermedias','tierI'],[3,'Superiores','tierS']];
+  const skills=tiers.map(([t,n,cl])=>c.skills[t]&&c.skills[t].length?`<div class="skh"><b class="${cl}">●</b> ${n}</div><div class="sk">${c.skills[t].map(k=>`<div><b>${k.em} ${esc(k.n)}<em>${k.k}${k.cast?' · casteo':''}</em></b><span>${esc(k.d)}</span></div>`).join('')}</div>`:'').join('')||'<p>El novato usa las habilidades para todos (ve «Cómo funciona → Habilidades para todos»).</p>';
+  const base=Object.entries(c.base).filter(([k])=>DATA.stats[k]).map(([k,v])=>`${DATA.stats[k].em} ${DATA.stats[k].n} +${v}`).join(' · ');
+  S.innerHTML=`<div class="art"><div class="burst"></div><div class="big">${esc(c.nm)}<small>${esc(c.rol)}</small></div><img src="img/personajes/${c.id}.webp" alt="${esc(c.nm)}"></div>
+  <div class="info"><button class="x" aria-label="Cerrar">×</button><p class="tagl">«${esc(c.tag)}»</p>
+   <div class="meta"><span>${c.em} ${esc(c.r)}</span><span>${c.price?c.price+' pts':'Gratis'}</span><span>🏠 ${esc(c.homeN)}</span><span>Dificultad <b class="dif">${dif(c.dif)}</b></span></div>
+   <div class="tabs"><button class="on" data-t="h">📜 Historia</button><button data-t="d">📊 Datos</button><button data-t="s">✨ Habilidades</button><button data-t="w">⚔ Armas</button><button data-t="b">⚖ Bondades</button></div>
+   <div class="tp on" data-t="h"><p>${esc(c.hist)}</p><p><b>Estilo de pelea:</b> ${esc(c.estilo)}</p><p><b>Su casa:</b> ${esc(c.homeN)}. Pelear ahí es pelear con ventaja.</p></div>
+   <div class="tp" data-t="d"><div class="bars">${bar('❤ Vida',s.hp,MAX.hp)}${bar('🏃 Velocidad (m/s)',s.spd,MAX.spd)}${bar('⚔ Velocidad de ataque',s.aspd-140,MAX.aspd-140,'ASPD '+s.aspd)}${bar('💥 Daño por golpe',s.dmg,MAX.dmg)}${bar('💨 Esquiva',s.flee,MAX.flee)}${bar('🎯 Precisión',s.hit,MAX.hit)}</div>
+     <p style="margin-top:14px;font-size:13px;color:var(--mu)">Con el equipo inicial y sin puntos de stats. ${base?'<br>Bonus base de la profesión: '+esc(base):''}</p></div>
+   <div class="tp" data-t="s">${skills}</div>
+   <div class="tp" data-t="w"><div class="wl">${c.weapons.length?c.weapons.map(w=>`<div><b>${esc(w.n)}</b> · <span style="color:var(--mu)">${esc(w.d)}</span></div>`).join(''):'<div>Puños, patadas y lo que encuentre.</div>'}</div></div>
+   <div class="tp" data-t="b"><div class="pl"><div class="ok"><h4>✅ Bondades</h4><ul>${c.pros.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div><div class="no"><h4>⚠ Debilidades</h4><ul>${c.contras.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div></div>
+     <h4 class="skh" style="margin-top:16px">💡 Consejos</h4><ul class="steps">${c.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+   <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="https://cybercadtm.com/cripta/">⚔ Jugar con ${esc(c.nm)}</a><button class="btn sm ghost" data-nav="-1">◀</button><button class="btn sm ghost" data-nav="1">▶</button></div>
+  </div>`;
+  $$('.tabs button',S).forEach(b=>b.onclick=()=>{$$('.tabs button',S).forEach(x=>x.classList.toggle('on',x===b));$$('.tp',S).forEach(p=>p.classList.toggle('on',p.dataset.t===b.dataset.t));if(b.dataset.t==='d')fill()});
+  const fill=()=>requestAnimationFrame(()=>$$('.tr i',S).forEach(i=>i.style.width=i.dataset.w+'%'));
+  $('.x',S).onclick=close;$$('[data-nav]',S).forEach(b=>b.onclick=()=>{const L=DATA.cls,i=L.findIndex(x=>x.id===id);sheet(L[(i+(+b.dataset.nav)+L.length)%L.length].id)});
+  $('#modal').classList.add('op');document.body.style.overflow='hidden';S.scrollTop=0;history.replaceState(null,'','#'+id)}
+function close(){$('#modal').classList.remove('op');document.body.style.overflow='';history.replaceState(null,'','#personajes')}
+$$('.pc').forEach(p=>p.onclick=()=>sheet(p.dataset.id));
+$('#modal').onclick=e=>{if(e.target.id==='modal')close()};
+addEventListener('keydown',e=>{if(!$('#modal').classList.contains('op'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight'||e.key==='ArrowLeft')$(`[data-nav="${e.key==='ArrowRight'?1:-1}"]`).click()});
+// modos
+const MODES=[['🤖','Duelo contra la CPU','Elige rival o deja que sea al azar. La CPU lee tus golpes, se cubre, esquiva y usa sus habilidades.','#ff4fd8'],['🌐','En línea con código','Crea una sala, pasa el código y pelea 1 vs 1 con quien sea, desde el teléfono o la computadora. Sube tu rango.','#4fe0ff'],['👥','Dos jugadores','Dos en el mismo teclado: uno con WASD y otro con las flechas.','#ffd25a'],['🌊','Oleadas','Aguanta oleadas de enemigos y jefes en el Foso de las Oleadas.','#5cffb0'],['🎯','Sala de pruebas','Muñeco de práctica con todas las habilidades organizadas por profesión, medidor de daño y DPS.','#ff8a3a'],['🛠','Crea tu peleador','Cuerpo, estética, ropa, armaduras, armas, accesorios, estilo de pelea, stats y barra de 10 habilidades.','#b46bff'],['⚒','Herrero y mercado','Refina tu arma de +0 a +10 en la fragua y pasa tus armas únicas a otros jugadores con un código.','#ffb04a'],['🏅','Misiones y cofres','Misiones diarias, cofres que se abren por horas y puntos por jugar para comprar profesiones y equipo.','#e84a9a']];
+$('#modes').innerHTML=MODES.map(m=>`<div class="mode rv" style="--mc:${m[3]}"><div class="ic">${m[0]}</div><h3>${m[1]}</h3><p>${m[2]}</p></div>`).join('');
+// mapas
+$('#maps').innerHTML=DATA.maps.map(m=>`<div class="map rv"><div class="im" style="background-image:url(img/mapas/${m.id}.webp)">${m.home.length?`<span>🏠 Casa de ${esc(m.home.join(', '))}</span>`:''}</div><div class="tx"><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p></div></div>`).join('');
+// sistemas
+$('#stt').innerHTML+=Object.values(DATA.stats).map(s=>`<tr><td>${s.em} ${esc(s.n)}</td><td>${esc(s.d)}</td></tr>`).join('');
+$('#sets').innerHTML=Object.values(DATA.sets).map(s=>`${s.em} <b style="display:inline;font-size:14px">${esc(s.n)}</b>: ${s.b.map(b=>b[0]+' piezas '+esc(b[1])).join(' · ')}`).join('<br>');
+$('#gen').innerHTML=DATA.gen.map(k=>`<div><b>${k.em} ${esc(k.n)}<em style="color:var(--ac)">${k.k}</em></b><span>${esc(k.d)}</span></div>`).join('');
+for(const g of ['#stabs','#ctabs','#itabs']){const box=$(g),sec=box.parentNode;$$('.fb',box).forEach(b=>b.onclick=()=>{$$('.fb',box).forEach(x=>x.classList.toggle('on',x===b));$$(':scope > .sp',sec).forEach(p=>p.classList.toggle('on',p.dataset.s===b.dataset.s))})}
+// aparecer al hacer scroll y menú activo
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(e=>io.observe(e));
+const secs=$$('section[id]'),lk=$$('.links a');addEventListener('scroll',()=>{let cur='';for(const s of secs)if(s.getBoundingClientRect().top<120)cur=s.id;lk.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+// abrir ficha desde el enlace (#ninja, #mago…)
+const h=location.hash.slice(1);if(DATA.cls.some(c=>c.id===h))setTimeout(()=>sheet(h),300);
+</script>
+</body>
+</html>
