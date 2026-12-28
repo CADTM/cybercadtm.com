@@ -448,6 +448,78 @@ Object.assign(PROP_KIND,{biombo:{r:.5,h:1.7,hp:12,col:0xf0e6d0},faro:{r:.3,h:1.3
 const CLS_HOME={novato:'plaza',caballero:'coliseo',paladin:'patio',mago:'cripta',sabio:'galeria',asesino:'bodega',mercante:'obra',pistolero:'tren',monje:'templo',arquero:'bosque'};
 for(const [c,id] of Object.entries(CLS_HOME))if(MAPS[id])(MAPS[id].homeOf=MAPS[id].homeOf||[]).push(c);
 
+// ---------- EL MERCADO (casa del mercante) y LA ALDEA OCULTA (casa del ninja) ----------
+Object.assign(PROP_KIND,{fuente:{r:1.15,h:1.5,hp:90,col:0xd8c8b0},puesto:{r:.85,h:2.3,hp:40,col:0xb8863a},canasta:{r:.32,h:.5,hp:8,col:0xc8a060},carreta:{r:.8,h:1.2,hp:34,col:0x8a5a32},bambu:{r:.35,h:3.2,hp:16,col:0x7aa84a},farolRojo:{r:.25,h:1.6,hp:10,col:0xd8402a}});
+{const pm2=propMesh;propMesh=function(kind){if(kind==='fuente'){const g=new THREE.Group(),st=M({color:0xd8c8b0,roughness:1});const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,.5,18),st);bowl.position.y=.25;g.add(bowl);
+    const w=new THREE.Mesh(new THREE.CircleGeometry(.95,18),new THREE.MeshStandardMaterial({color:0x4aa8e8,roughness:.1,metalness:.3}));w.rotation.x=-Math.PI/2;w.position.y=.48;g.add(w);const c=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,1.1,8),st);c.position.y=1;g.add(c);
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(.45,.3,.15,12),st);top.position.y=1.5;g.add(top);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}if(!['puesto','canasta','carreta','bambu','farolRojo'].includes(kind))return pm2(kind);const g=new THREE.Group(),wood=M({color:0x7a5232,roughness:1});
+  const fruit=(par,x,y,z,n)=>{const cols=[0xff4a2a,0xffb02a,0x7ad83a,0xffe04a,0xb02aff,0xff7a9a];for(let i=0;i<n;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.08+R()*.04,8,6),M({color:cols[(R()*cols.length)|0],roughness:.6}));f.position.set(x+(R()-.5)*.5,y+R()*.08,z+(R()-.5)*.3);par.add(f)}};
+  if(kind==='puesto'){const st=[0xd8402a,0x2a8ad8,0x3aa84a,0xe8a02a][(R()*4)|0];
+    for(const [x,z] of [[-.75,-.45],[.75,-.45],[-.75,.45],[.75,.45]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.1,6),wood);p.position.set(x,1.05,z);g.add(p)}
+    const cnt=new THREE.Mesh(new THREE.BoxGeometry(1.6,.7,.8),wood);cnt.position.y=.35;g.add(cnt);fruit(g,0,.75,0,14);
+    const aw=canvasT(32,8,(c)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#f4ead8':'#'+st.toString(16).padStart(6,'0');c.fillRect(i*4,0,4,8)}});
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,1.2),M({map:aw,roughness:1}));roof.position.set(0,2.15,.1);roof.rotation.x=.18;g.add(roof);
+    for(let i=0;i<6;i++){const fl=new THREE.Mesh(new THREE.ConeGeometry(.08,.16,3),M({color:i%2?0xf4ead8:st}));fl.position.set(-.75+i*.3,1.98,.72);fl.rotation.x=Math.PI;g.add(fl)}}
+  else if(kind==='canasta'){const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.22,.32,10,1,true),M({color:0xc8a060,roughness:1,side:THREE.DoubleSide}));b.position.y=.16;g.add(b);fruit(g,0,.3,0,7)}
+  else if(kind==='carreta'){const bed=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.9),wood);bed.position.y=.55;g.add(bed);for(const z of [-.45,.45]){const s=new THREE.Mesh(new THREE.BoxGeometry(1.5,.35,.06),wood);s.position.set(0,.75,z);g.add(s)}
+    for(const z of [-.5,.5]){const w=new THREE.Mesh(new THREE.TorusGeometry(.32,.06,6,14),M({color:0x4a3220}));w.position.set(-.2,.34,z);g.add(w)}for(let i=0;i<5;i++){const sk=new THREE.Mesh(new THREE.SphereGeometry(.2,7,5),M({color:0xc8a878,roughness:1}));sk.scale.set(1.3,.8,1);sk.position.set(-.5+i*.25,.78,(R()-.5)*.4);g.add(sk)}
+    const h=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.1,5),wood);h.rotation.z=Math.PI/2+.2;h.position.set(1.2,.6,0);g.add(h)}
+  else if(kind==='bambu'){const gm=M({color:0x7aa84a,roughness:.7}),jm=M({color:0x5a8a32});for(let k=0;k<3;k++){const bx=(R()-.5)*.4,bz=(R()-.5)*.4,h=2.4+R()*1.2;
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,h,7),gm);c.position.set(bx,h/2,bz);g.add(c);for(let y=.5;y<h;y+=.55){const j=new THREE.Mesh(new THREE.TorusGeometry(.07,.015,4,10),jm);j.rotation.x=Math.PI/2;j.position.set(bx,y,bz);g.add(j)}
+      for(let i=0;i<3;i++){const lf=new THREE.Mesh(new THREE.ConeGeometry(.06,.5,3),M({color:0x5aa83a}));lf.position.set(bx+.15,h-.2-i*.3,bz);lf.rotation.z=-1.1;g.add(lf)}}}
+  else{const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,1.2,6),M({color:0x2a1a12}));pole.position.y=.6;g.add(pole);
+    const lan=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:0xff5a3a}));lan.scale.y=1.3;lan.position.y=1.35;g.add(lan);for(const y of [1.07,1.63]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.05,8),M({color:0x1a1210}));r.position.y=y;g.add(r)}}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}}
+// el Mercado: plaza de piedra con puestos de colores, papel picado, carretas y canastas de fruta
+(function(){const W=24,D=20,g=new THREE.Group(),m={id:'mercado',name:'El Mercado',desc:'Plaza de puestos de colores con papel picado, carretas y canastas: todo se rompe y vuela fruta. Casa del mercante.',W,D,group:g,floats:[]};
+  m.H=gridArr(W,D,(x,z)=>x===0||z===0||x===W-1||z===D-1?1.2:0);m.PH=gridArr(W,D,0);
+  const cob=canvasT(32,32,(c)=>{c.fillStyle='#8a7a66';c.fillRect(0,0,32,32);for(let y=0;y<4;y++)for(let x=0;x<4;x++){c.fillStyle=['#c8b49a','#bca88e','#d2bea2','#b49e84'][(x+y*3)%4];c.fillRect(x*8+(y%2)*4+1,y*8+1,6,6)}});cob.magFilter=THREE.NearestFilter;
+  const mTop=M({map:cob,roughness:1}),wall=M({color:0xe8c89a,roughness:1}),wallTop=M({color:0xb0603a,roughness:1});
+  buildColumns(m,g,{mats:{floor:[mSide,mSide,mTop,mSide,mSide,mSide],wall:[wall,wall,wallTop,wall,wall,wall],rock:mRock},kind:(x,z,yb)=>yb+.5<=-1?'rock':m.H[x][z]>=1?'wall':'floor',bottom:()=>-2.5});
+  // fachadas de colores al fondo, papel picado colgando y una fuente
+  const cols=[0xe86a4a,0x4ab8e8,0xf4c84a,0x8ad86a,0xe84a9a,0xffffff];for(let i=0;i<6;i++){const h=3+R()*2,b=new THREE.Mesh(new THREE.BoxGeometry(4,h,2),M({color:cols[i],roughness:1}));b.position.set(2+i*4,h/2,-1.5);g.add(b);
+    for(const x of [-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(.7,.9,.05),M({color:0x2a3a5a}));w.position.set(2+i*4+x,h-1.2,-.48);g.add(w)}}
+  for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(2,3.4,4),M({color:cols[(i+2)%6],roughness:1}));b.position.set(-1.6,1.7,2+i*4);g.add(b)}
+  const papel=[];for(let r=0;r<4;r++){const z=3+r*4.5;const line=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,W,4),M({color:0x222222}));line.rotation.z=Math.PI/2;line.position.set(W/2,3.4,z);g.add(line);
+    for(let i=0;i<22;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(.55,.6),new THREE.MeshStandardMaterial({color:cols[(i+r)%5],side:THREE.DoubleSide,roughness:1}));f.position.set(1+i*1.03,3.05-Math.sin(i/21*Math.PI)*.35,z);g.add(f);papel.push(f)}}
+
+  plight(g,0xffe0b0,.9,44,W/2,13,D/2);plight(g,0xffb070,.7,14,W/2,3,D/2);
+  m.spawn=[{x:W/2-6,z:D/2+2,col:'#ff6a5a'},{x:W/2+6,z:D/2+2,col:'#5aa8ff'}];m.center=new THREE.Vector3(W/2,.5,D/2);m.preview={x:W/2,z:D/2+3.5};m.ground=gridGround(m);
+  m.update=(dt,t)=>{papel.forEach((f,i)=>{f.rotation.x=Math.sin(t*2+i*.7)*.35})};
+  g.visible=false;scene.add(g);MAPS.mercado=m;
+  addProps(m,[['fuente',W/2,D/2],['puesto',3.5,3.5],['puesto',8,3],['puesto',W-8,3],['puesto',W-3.5,3.5],['puesto',3,D-3.5],['puesto',W-3,D-3.5],['carreta',W/2-4,D-3],['carreta',W/2+4.5,3.6],
+    ['canasta',6,6],['canasta',W-6,6.5],['canasta',5,D-6],['canasta',W-5,D-6.5],['sacos',W/2-1,4],['barril',2.5,D/2],['barril',W-2.5,D/2],['caja',W/2+2,D-3]]);})();
+// la Aldea Oculta: plataforma de madera en la noche, bambú, faroles rojos y luna llena
+(function(){const W=24,D=22,g=new THREE.Group(),m={id:'aldea',name:'La Aldea Oculta',desc:'Noche de luna llena entre bambú y faroles rojos, sobre una plataforma de madera. Casa del ninja.',W,D,group:g,floats:[]};
+  const deck=(x,z)=>x>=8&&x<=15&&z>=3&&z<=6;
+  m.H=gridArr(W,D,(x,z)=>x===0||z===0||x===W-1||z===D-1?1.1:deck(x,z)?.6:0);m.PH=gridArr(W,D,0);
+  const planks=canvasT(32,32,(c)=>{for(let y=0;y<32;y+=4){c.fillStyle=(y/4)%2?'#5a3e2a':'#654630';c.fillRect(0,y,32,4);c.fillStyle='#3a2618';c.fillRect(0,y+3,32,1);c.fillRect(((y*7)%28),y,1,3)}});planks.magFilter=THREE.NearestFilter;
+  const mTop=M({map:planks,roughness:1}),fence=M({color:0x2a1e18,roughness:1}),fTop=M({color:0x1a1210});
+  buildColumns(m,g,{mats:{floor:[mSide,mSide,mTop,mSide,mSide,mSide],deck:[fence,fence,mTop,fence,fence,fence],wall:[fence,fence,fTop,fence,fence,fence],rock:mRock},kind:(x,z,yb)=>yb+.5<=-1?'rock':m.H[x][z]>=1?'wall':deck(x,z)?'deck':'floor',bottom:()=>-2.5});
+  // luna, pagodas, tejados y niebla
+  const moonM=new THREE.Mesh(new THREE.CircleGeometry(3.2,32),new THREE.MeshBasicMaterial({color:0xfff4d8,fog:false}));moonM.position.set(W/2-4,14,-14);g.add(moonM);
+  const halo=new THREE.Mesh(new THREE.CircleGeometry(5,32),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.18,depthWrite:false,fog:false}));halo.position.copy(moonM.position).add(new THREE.Vector3(0,0,-.1));g.add(halo);
+  const roofM=M({color:0x2a2a3a,roughness:.8}),wallM=M({color:0xe8e0cc,roughness:1}),beam=M({color:0x6a2a1e});
+  const pagoda=(x,z,lv,s)=>{for(let i=0;i<lv;i++){const y=i*1.6*s;const b=new THREE.Mesh(new THREE.BoxGeometry(2.2*s*(1-i*.15),1.2*s,2.2*s*(1-i*.15)),wallM);b.position.set(x,y+.6*s,z);g.add(b);
+      const r=new THREE.Mesh(new THREE.ConeGeometry(2.4*s*(1-i*.13),.7*s,4),roofM);r.position.set(x,y+1.5*s,z);r.rotation.y=Math.PI/4;g.add(r)}};
+  pagoda(4,-4,4,1.2);pagoda(W-3,-5,3,1.1);pagoda(-4,D/2-2,2,1.2);pagoda(-5,D-5,2,1.1);
+  for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(3,1.6,2.5),wallM);h.position.set(-2.5,.8,1+i*3);g.add(h);const r=new THREE.Mesh(new THREE.ConeGeometry(2.3,.9,4),roofM);r.position.set(-2.5,2.05,1+i*3);r.rotation.y=Math.PI/4;r.scale.z=1.2;g.add(r)}
+  // dojo en la plataforma: techo sobre pilares
+  for(const [x,z] of [[8.3,3.3],[15.7,3.3],[8.3,6.7],[15.7,6.7]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,2.6,8),beam);p.position.set(x,1.9,z);g.add(p)}
+  const dr=new THREE.Mesh(new THREE.ConeGeometry(5.6,1.2,4),roofM);dr.position.set(12,3.8,5);dr.rotation.y=Math.PI/4;dr.scale.set(1.05,1,.55);g.add(dr);
+  const lanterns=[];for(let i=0;i<8;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0xff4a2a}));l.scale.y=1.3;l.position.set(8.6+i*.95,3.05,6.9);g.add(l);lanterns.push(l)}
+  const L1=plight(g,0xff6a3a,1.2,12,12,2.6,6),L2=plight(g,0xff6a3a,.9,12,5,1.8,D-4),L3=plight(g,0xff6a3a,.9,12,W-5,1.8,D-4);plight(g,0x8aa8ff,.9,46,W/2-4,14,-6);starfield(g,W/2,D/2,380,0xd8e4ff);
+  const leaves=new THREE.BufferGeometry(),N=70,la=new Float32Array(N*3);for(let i=0;i<N;i++){la[i*3]=R()*W;la[i*3+1]=R()*6;la[i*3+2]=R()*D}leaves.setAttribute('position',new THREE.BufferAttribute(la,3));
+  g.add(new THREE.Points(leaves,new THREE.PointsMaterial({color:0x9ad86a,size:.1,transparent:true,opacity:.8,depthWrite:false})));
+  m.spawn=[{x:W/2-6,z:D/2+3,col:'#ff6a5a'},{x:W/2+6,z:D/2+3,col:'#5aa8ff'}];m.center=new THREE.Vector3(W/2,.5,D/2);m.preview={x:W/2,z:D/2+3};m.ground=gridGround(m);
+  m.update=(dt,t)=>{const a=leaves.attributes.position.array;for(let i=0;i<N;i++){a[i*3+1]-=dt*.5;a[i*3]+=Math.sin(t+i)*dt*.6;if(a[i*3+1]<0){a[i*3+1]=6;a[i*3]=R()*W}}leaves.attributes.position.needsUpdate=true;
+    lanterns.forEach((l,i)=>l.position.y=3.05+Math.sin(t*1.5+i)*.04);[L1,L2,L3].forEach((l,i)=>l.intensity=1+Math.sin(t*6+i*2)*.12)};
+  g.visible=false;scene.add(g);MAPS.aldea=m;
+  addProps(m,[['bambu',2.5,D-3],['bambu',4,D-2.5],['bambu',W-2.5,D-3],['bambu',W-4.2,D-2.4],['bambu',2.5,9],['bambu',W-2.5,10],['farolRojo',6,D-5],['farolRojo',W-6,D-5],['farolRojo',3,4],['farolRojo',W-3,4],
+    ['faro',7,12],['faro',W-7,12],['biombo',12,D-3,Math.PI],['jarron',9,4.5],['jarron',15,4.5]]);})();
+CLS_HOME.mercante='mercado';CLS_HOME.ninja='aldea';
+for(const id in MAPS)delete MAPS[id].homeOf;for(const [c,id] of Object.entries(CLS_HOME))if(MAPS[id])(MAPS[id].homeOf=MAPS[id].homeOf||[]).push(c);
+
 // lo de adentro del escenario aguanta menos que antes (los muros de alrededor aguantan muchísimo)
 for(const k in PROP_KIND)if(k!=='cofre')PROP_KIND[k].hp=Math.max(4,Math.round(PROP_KIND[k].hp*.6));for(const id in MAPS)for(const q of (MAPS[id].props||[]))if(q.kind!=='cofre'){q.max=PROP_KIND[q.kind].hp;q.hp=q.max}
 // cofres y ollas con premios en todos los escenarios
@@ -455,7 +527,7 @@ for(const id in MAPS){const mp=MAPS[id];if(!mp.ground||!mp.center||id==='tren')c
   for(let a=0,tries=0;out.length<3&&tries<60;tries++){a+=2.39;const r=3.2+(tries%5)*.9,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,g=mp.ground(x,z);if(g==null||Math.abs(g-g0)>.3)continue;
     if((mp.spawn||[]).some(s=>Math.hypot(s.x-x,s.z-z)<2.2)||out.some(o=>Math.hypot(o[1]-x,o[2]-z)<2)||(mp.props||[]).some(o=>Math.hypot(o.x-x,o.z-z)<1.2))continue;out.push([out.length===0?'cofre':'olla',x,z])}
   addProps(mp,out)}
-const MAP_ORDER=['plaza','patio','obra','galeria','templo','bosque','coliseo','cripta','infierno','ring','bodega','tren','foso'];
+const MAP_ORDER=['plaza','mercado','aldea','patio','obra','galeria','templo','bosque','coliseo','cripta','infierno','ring','bodega','tren','foso'];
 function selectMap(id){MAP=MAPS[id]||MAPS.cripta;for(const k in MAPS)MAPS[k].group.visible=(MAPS[k]===MAP);
   floats=MAP.floats;SPAWN[0]={...MAP.spawn[0]};SPAWN[1]={...MAP.spawn[1]};CENTER.copy(MAP.center);
   moon.target.position.copy(CENTER);moon.position.set(CENTER.x-14,24,CENTER.z+10);

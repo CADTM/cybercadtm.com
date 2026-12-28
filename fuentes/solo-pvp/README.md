@@ -10,7 +10,7 @@ cp -r fuentes/solo-pvp/* /home/claude/arena3d/
 cd /home/claude/arena3d && python3 build.py && node --check /tmp/a.js   # genera index.html
 ```
 
-`build.py` junta `v1.html` + `r3chunk.js` + `maps.js` + `game3.js` + `net.js` + `touch.js` en un solo `index.html`.
+`build.py` junta `v1.html` + `r3chunk.js` + `maps.js` + `game3.js, mod5.js` + `net.js` + `touch.js` en un solo `index.html`.
 
 ## Probar
 
