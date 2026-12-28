@@ -464,7 +464,7 @@ function rpgActive(p,S){const a=S.act||'';
 
 
 // ---------- guardado (en este navegador) ----------
-const SAVE_KEY='criptaArena.save.v1';
+const SAVE_KEY='criptaArena.save.v1';setTimeout(()=>{if(!save.homeSet){save.homeSet=1;save.map='auto';persist()}},0);
 const save={pts:0,playSec:0,owned:{},chests:0,pending:0,rival:'murillo',map:'plaza',vsCpu:true,char:preset('Fel','fel','novato',{})};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.char={...save.char,...(s.char||{})}}}catch(e){}
 // migración: piezas que ya no existen vuelven al kit de su clase
@@ -2336,7 +2336,7 @@ function renderPractice(){const el_=document.getElementById('pracBody');const op
   el_.querySelectorAll('.pr-who').forEach(b=>b.onclick=()=>{PRAC.who=b.dataset.k;renderPractice()});el_.querySelectorAll('.pr-d').forEach(b=>b.onclick=()=>{PRAC.dummy=b.dataset.k;renderPractice()});
   el_.querySelectorAll('.pr-t').forEach(b=>b.onclick=()=>{PRAC[b.dataset.k]=!PRAC[b.dataset.k];renderPractice()});el_.querySelector('#prGo').onclick=startPractice;
   el_.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go))}
-function startPractice(){game.online=false;game.waves=false;clearMatch();selectMap(save.map&&MAPS[save.map]&&!['foso','tren'].includes(save.map)?save.map:'plaza');game.practice=true;PRAC.on=true;Object.assign(PRAC,{total:0,last:0,hits:0,log:[],max:0});
+function startPractice(){game.online=false;game.waves=false;clearMatch();selectMap((m=>['foso','tren'].includes(m)?'plaza':m)(pickMap('own')));game.practice=true;PRAC.on=true;Object.assign(PRAC,{total:0,last:0,hits:0,log:[],max:0});
   const ch=PRAC.who==='mine'?save.char:{...PRESETS[PRAC.who]};
   const dum={...PRESETS[Object.keys(PRESETS)[1]],name:'Muñeco',cls:'novato',weapon:'punos',color:'#8a8a8a'};
   players=[makePlayer(0,ch,false),makePlayer(1,dum,PRAC.dummy!=='quieto')];const d=players[1];d.dummy=true;d.C={...d.C,maxHP:9999,name:'Muñeco de práctica'};d.lb.material.map=labelTex('🎯 Muñeco de práctica','#c8c8c8');d.lb.material.needsUpdate=true;
@@ -2458,8 +2458,10 @@ function waveTick(dt){if(!game.waves){const e=document.getElementById('waveHud')
 function mobInput(p,inp){p.mobT=(p.mobT||0)-1/60;if(p.mobT<=0){p.mobT=.45+R()*.6;p.mobLazy=R()<p.lazyK}
   if(p.mobLazy)inp={...inp,atk:false,sp:false,pw:false,dp:false,cu:false,def:false};if(WAVE.n<4)inp={...inp,sp:false,pw:false,dp:false,cu:false};return inp}
 
-function startGame(){game.online=false;game.waves=false;game.practice=false;clearMatch();selectMap(save.map);
-  const rv=save.rival==='random'?PRESETS[Object.keys(PRESETS)[(R()*Object.keys(PRESETS).length)|0]]:PRESETS[save.rival]||PRESETS.murillo;
+function homeMap(cls){const id=CLS_HOME[cls]||'plaza';return MAPS[id]?id:'plaza'}
+function pickMap(ctx,rv){if(save.map!=='auto'&&MAPS[save.map])return save.map;return homeMap(ctx==='duel'&&rv?rv.cls:save.char.cls)}
+function startGame(){game.online=false;game.waves=false;game.practice=false;clearMatch();
+  const rv=save.rival==='random'?PRESETS[Object.keys(PRESETS)[(R()*Object.keys(PRESETS).length)|0]]:PRESETS[save.rival]||PRESETS.murillo;selectMap(pickMap('duel',rv));
   players=[makePlayer(0,save.char,false),makePlayer(1,rv,save.vsCpu)];
   game.winner=null;game.state='play';game.matchSec=0;showScreen(null);document.getElementById('over').classList.remove('show');document.body.classList.remove('inmenu');buildHud();flash('¡A PELEAR!')}
 function rematch(){if(game.state==='play'){askSurrender();return}if(game.waves){startWaves(WAVE.from||0);return}if(game.practice){startPractice();return}if(game.online){if(NET.host)netStart();else toast('El anfitrión inicia la revancha');return}startGame()}
@@ -2472,7 +2474,7 @@ window.__dbg={keys,scene,PRAC,floorDamage:(...a)=>floorDamage(...a),pillarDamage
 let previewP=null;
 function refreshPreview(){if(game.state!=='menu')return;players.forEach(removePlayer);previewP=makePlayer(0,previewChar(),false);players=[previewP]}
 function openMenu(scr='main'){game.waves=false;game.practice=false;if(game.online){netSend({t:'left'});game.online=false}clearMatch();game.state='menu';document.getElementById('over').classList.remove('show');document.getElementById('hud').innerHTML='';
-  selectMap(save.map);document.body.classList.add('inmenu');refreshPreview();showScreen(scr)}
+  selectMap(pickMap('own'));document.body.classList.add('inmenu');refreshPreview();showScreen(scr)}
 function showScreen(id){if(id!=='create'){if(CREATE.hots)CREATE.hots.style.display='none';if(CREATE.try){CREATE.try=null;CREATE.sel=null;if(game.state==='menu')setTimeout(refreshPreview,0)}}const ci_=document.getElementById('cInfo');if(ci_)ci_.style.display=id==='create'&&!IS_TOUCH&&innerWidth>=900?'block':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('show',s.id==='scr-'+id));document.getElementById('menu').classList.toggle('show',!!id);
   if(id==='main')renderMain();if(id==='create')renderCreate();if(id==='shop')renderShop();if(id==='chest')renderChest();if(id==='play')renderPlay();if(id==='support')renderSupport();if(id==='online')renderOnline();if(id==='practice')renderPractice();if(id==='herrero')renderHerrero()}
 function renderMain(){document.getElementById('mainSub').innerHTML='<b>'+save.char.name+'</b> · '+CAT.cls[save.char.cls].n+' · '+CAT.weapon[save.char.weapon].n+'<br><span class="mut">'+save.pts+' puntos · '+fmtTime(save.playSec)+' jugados · siguiente cofre a las '+chestHour(save.chests+1)+' h</span>'}
@@ -2726,10 +2728,10 @@ function renderChest(){const k=save.chests+1,next=chestHour(k)*3600,el_=document
     '<div class="prog"><i style="width:'+pct+'%"></i></div><p>'+fmtTime(save.playSec)+' de '+chestHour(k)+' h para el cofre #'+k+(save.pending?' · <b>¡ya está listo! aparece en tu próxima pelea</b>':'')+'</p>'+
     '<table class="tbl"><tr><th>Cofre</th><th>Horas jugadas</th><th>Rareza</th></tr>'+[1,2,3,4,5,6].map(i=>'<tr class="'+(i<=save.chests?'done':'')+'"><td>#'+i+'</td><td>'+chestHour(i)+' h</td><td>'+(i===1?'Raro / Épico':i===2?'Raro / Épico / Legendario (poco)':i===3?'Épico / Legendario':'Épico o Legendario')+'</td></tr>').join('')+'</table>'}
 function renderPlay(){const el_=document.getElementById('playBody');
-  el_.innerHTML='<h4>Arena</h4><div class="grid">'+MAP_ORDER.map(id=>'<button class="it'+(save.map===id?' sel':'')+'" data-map="'+id+'" style="--rc:#e8b45a"><b>'+MAPS[id].name+'</b><span>'+MAPS[id].desc+'</span></button>').join('')+'</div>'+
+  el_.innerHTML='<h4>Arena</h4><div class="grid"><button class="it'+(save.map==='auto'?' sel':'')+'" data-map="auto" style="--rc:#7dffb0"><b>🏠 La casa de cada peleador</b><span>Peleas en el escenario de tu rival, según su estilo de pelea (en la sala de pruebas, en el tuyo).</span></button>'+MAP_ORDER.map(id=>'<button class="it'+(save.map===id?' sel':'')+'" data-map="'+id+'" style="--rc:#e8b45a"><b>'+MAPS[id].name+'</b><span>'+MAPS[id].desc+(MAPS[id].homeOf?' <i class="hm">🏠 Casa de: '+MAPS[id].homeOf.map(c=>CAT.cls[c]?CAT.cls[c].n:c).join(', ')+'</i>':'')+'</span></button>').join('')+'</div>'+
     '<h4>Rival</h4><div class="grid">'+Object.keys(PRESETS).concat(['random']).map(id=>{const P=PRESETS[id];return '<button class="it'+(save.rival===id?' sel':'')+'" data-rv="'+id+'" style="--rc:#6bb6ff"><b>'+(P?P.name:'Aleatorio')+'</b><span>'+(P?CAT.cls[P.cls].n+' · '+CAT.weapon[P.weapon].n+' · '+CAT.torso[P.torso].n:'Un rival al azar')+'</span></button>'}).join('')+'</div>'+
     '<div class="row2"><label><input type="checkbox" id="vsCpu"'+(save.vsCpu?' checked':'')+'> El rival lo controla la CPU (desmárcalo para 2 jugadores)</label></div>';
-  el_.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{save.map=b.dataset.map;persist();selectMap(save.map);renderPlay()});
+  el_.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{save.map=b.dataset.map;persist();selectMap(pickMap('own'));renderPlay()});
   el_.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{save.rival=b.dataset.rv;persist();renderPlay()});
   el_.querySelector('#vsCpu').onchange=e=>{save.vsCpu=e.target.checked;persist()}}
 // apoyo: el creador pone su enlace de donación y reparte códigos de canje

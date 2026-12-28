@@ -69,8 +69,8 @@ function remoteInput(p){const n=p.rin;if(!n)return NOIN;const {fx,fz,rx,rz}=camA
 function netCorrect(p,dt){const s=p.snap;if(!s)return;const e=Math.hypot(s.x-p.x,s.y-p.y,s.z-p.z);
   if(e>2.2||p.dead){p.x=s.x;p.y=s.y;p.z=s.z}else{const k=Math.min(1,dt*12);p.x+=(s.x-p.x)*k;p.y+=(s.y-p.y)*k;p.z+=(s.z-p.z)*k}
   p.vx=s.vx;p.vz=s.vz;if(Math.abs(s.vy-p.vy)>3)p.vy=s.vy;if(p.poseT<=0)p.dir={x:s.dx,z:s.dz}}
-function netStart(){if(!NET.on||!NET.host||!NET.rchar){toast('Falta que se conecte tu rival');return}const msg={t:'start',map:save.map,host:save.char,guest:NET.rchar};netSend(msg);startOnline(msg.map,msg.host,msg.guest)}
-function startOnline(map,hc,gc){clearMatch();save.map=Object.hasOwn(MAPS,map)?map:'cripta';selectMap(save.map);game.online=true;
+function netStart(){if(!NET.on||!NET.host||!NET.rchar){toast('Falta que se conecte tu rival');return}const msg={t:'start',map:save.map==='auto'?homeMap(save.char.cls):save.map,host:save.char,guest:NET.rchar};netSend(msg);startOnline(msg.map,msg.host,msg.guest)}
+function startOnline(map,hc,gc){clearMatch();const mp=Object.hasOwn(MAPS,map)?map:'cripta';selectMap(mp);game.online=true;
   players=[makePlayer(0,hc,false),makePlayer(1,gc,false)];players[1-NET.me].remote=true;
   game.winner=null;game.state='play';game.matchSec=0;showScreen(null);document.getElementById('over').classList.remove('show');document.body.classList.remove('inmenu');buildHud();
   flash(NET.me===0?'¡A PELEAR! (tú eres P1)':'¡A PELEAR! (tú eres P2)')}
@@ -79,7 +79,7 @@ function renderOnline(){const el_=document.getElementById('onlineBody');if(!el_)
     '<div class="row2"><button id="nHost" class="pt on">Crear sala</button></div><h4>Unirme a una sala</h4><div class="row2"><input id="nCode" maxlength="8" placeholder="CÓDIGO" style="text-transform:uppercase;width:150px;font:700 18px Inter;letter-spacing:4px;text-align:center"><button id="nJoin" class="pt">Unirme</button></div>'}
   else{if(NET.host&&NET.code)h+='<div class="code">'+NET.code+'</div><p class="mut">Código de tu sala · tu rival entra en <b>Jugar en línea → Unirme</b>.</p>';
     if(NET.on&&NET.rchar)h+='<p>Rival: <b>'+NET.rname+'</b> · '+(CAT.cls[NET.rchar.cls]?CAT.cls[NET.rchar.cls].n:'')+' · '+((DISC[NET.rchar.disc]||{}).n||'')+'</p>';
-    if(NET.host)h+='<h4>Arena</h4><div class="grid">'+MAP_ORDER.map(id=>'<button class="it'+(save.map===id?' sel':'')+'" data-map="'+id+'" style="--rc:#e8b45a"><b>'+MAPS[id].name+'</b></button>').join('')+'</div>'+
+    if(NET.host)h+='<h4>Arena</h4><div class="grid"><button class="it'+(save.map==='auto'?' sel':'')+'" data-map="auto" style="--rc:#7dffb0"><b>🏠 Tu casa</b></button>'+MAP_ORDER.map(id=>'<button class="it'+(save.map===id?' sel':'')+'" data-map="'+id+'" style="--rc:#e8b45a"><b>'+MAPS[id].name+'</b></button>').join('')+'</div>'+
       '<div class="row2"><button id="nStart" class="pt on"'+(NET.on&&NET.rchar?'':' disabled')+'>¡Empezar pelea!</button></div>';
     h+='<div class="row2"><button id="nLeave" class="pt">Salir de la sala</button></div>'}
   h+='<p id="netSt" class="mut">'+(NET.status||'')+'</p><p class="mut tip">Controles: los mismos de P1 (WASD, F, G, espacio, 1–4) o los botones táctiles. Funciona mejor con buena señal; la pelea la calcula cada quien desde su lado.</p>';
@@ -87,5 +87,5 @@ function renderOnline(){const el_=document.getElementById('onlineBody');if(!el_)
   if(q('#nHost'))q('#nHost').onclick=netHost;if(q('#nJoin'))q('#nJoin').onclick=()=>netJoin(q('#nCode').value);
   if(q('#nCode'))q('#nCode').onkeydown=e=>{if(e.key==='Enter')netJoin(e.target.value)};
   if(q('#nStart'))q('#nStart').onclick=netStart;if(q('#nLeave'))q('#nLeave').onclick=()=>{netReset();netStatus('');renderOnline()};
-  el_.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{save.map=b.dataset.map;persist();selectMap(save.map);renderOnline()})}
+  el_.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{save.map=b.dataset.map;persist();selectMap(pickMap('own'));renderOnline()})}
 window.NET=NET;

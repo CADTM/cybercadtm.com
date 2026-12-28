@@ -230,6 +230,7 @@ tcss="""  canvas{touch-action:none}
   .sheet .src{display:flex;flex-wrap:wrap;gap:4px}.sheet i,.lg{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px}.b0{background:rgba(180,190,205,.18);color:#d8e0ea}.b1{background:rgba(255,210,122,.2);color:#ffd27a}.b2{background:rgba(125,255,176,.16);color:#9fffc4}
   .stbars{display:grid;gap:4px;margin:6px 0}.sbx{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;align-items:center;font:600 12px Inter}.sbx .bar{display:flex;height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.sbx .bar u{display:block;height:100%}.sbx u.b0{background:#9aa6b8}.sbx u.b1{background:#ffd27a}.sbx u.b2{background:#7dffb0}
   #hud .card.broke .tn::after{content:' 👕✖';color:#ffb06a}
+  .it .hm{display:block;font-style:normal;color:#7dffb0;font-size:10.5px;margin-top:2px}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}
   #castUI .cbar i{display:block;height:6px;margin-top:2px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(160,200,255,.6);overflow:hidden}
