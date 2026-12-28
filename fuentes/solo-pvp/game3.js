@@ -473,7 +473,7 @@ let RAW_CHAR=null;try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null')
   delete c.outfit;delete c.acc;if(save.map==='laberinto')save.map='coliseo';if(!PRESETS[save.rival]&&save.rival!=='random')save.rival='murillo';})();
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 const ownsCls=c=>c==='novato'||!!save.owned['cls:'+c];
-const owns=(cat,id)=>{const it=CAT[cat]&&CAT[cat][id];if(!it)return false;if(save.owned[cat+':'+id])return true;if(it.cls&&cat!=='cls')return !!(it.free&&ownsCls(it.cls));return !!it.free};
+let owns=(cat,id)=>{const it=CAT[cat]&&CAT[cat][id];if(!it)return false;if(save.owned[cat+':'+id])return true;if(it.cls&&cat!=='cls')return !!(it.free&&ownsCls(it.cls));return !!it.free};
 const chestHour=k=>k*(k+1)/2;   // 1 h, 3 h, 6 h, 10 h, 15 h…
 
 // ---------- datos del modelo y de combate a partir del personaje ----------
@@ -2484,7 +2484,7 @@ const PARTS={general:{n:'General',cats:['cls']},head:{n:'Cabeza',cats:['head','f
 const PART_CAM={general:{h:2.3,y:1.2},head:{h:.95,y:2.12},torso:{h:1.45,y:1.55},arms:{h:1.7,y:1.45},legs:{h:1.45,y:.62},stats:{h:2.3,y:1.2},look:{h:1.6,y:1.6},pose:{h:2.2,y:1.2},skills:{h:2.3,y:1.2}};
 const CREATE={part:'general',cat:{},yaw:.45,drag:null,hots:null,sel:null,try:null};
 const inCreate=()=>game.state==='menu'&&document.getElementById('scr-create').classList.contains('show');
-const isGear=c=>c==='weapon'||c==='hair'||SLOTS.includes(c);
+const isGear=c=>c==='weapon'||c==='off'||c==='hair'||SLOTS.includes(c);
 function menuCam(){const k=inCreate()?PART_CAM[CREATE.part]:PART_CAM.general;let h=k.h,y=k.y,side=1.3*h/2.5;
   const pn=document.querySelector('.scr.side.show');
   if(pn){const r=pn.getBoundingClientRect();

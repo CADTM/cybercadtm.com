@@ -40,7 +40,7 @@ const R3={ok:true,models:new Map(),T:THREE,scene:new THREE.Scene()};
 """+chunk+"""
 return {r3Build,pose3,r3Apply,PZ,FEL_POSES,R3,guardOf,blockOf,relP,STYLE,mixP,ease,r3Eyes,r3Face,r3Part,r3Mat,rbGeo,tick(){frame++}};})(THREE);
 """
-game=open('game3.js').read()+'\n'+open('mod5.js').read()+'\n'+open('net.js').read()+'\n'+open('touch.js').read();maps=open('maps.js').read()
+game=open('game3.js').read()+'\n'+open('mod5.js').read()+'\n'+open('mod6.js').read()+'\n'+open('net.js').read()+'\n'+open('touch.js').read();maps=open('maps.js').read()
 newkey="""addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code))e.preventDefault();
   if(!keys[e.code]){if(e.code==='KeyQ')rotate(-1);if(e.code==='KeyE')rotate(1);if(e.code==='KeyV')toggleView();if(e.code==='KeyC')toggleCam();if(e.code==='KeyR'&&game.state!=='menu')rematch();if(e.code==='Escape'&&game.state!=='menu'){if(game.state==='play')askSurrender();else openMenu('main')}}
   keys[e.code]=true});"""
@@ -231,6 +231,8 @@ tcss="""  canvas{touch-action:none}
   .stbars{display:grid;gap:4px;margin:6px 0}.sbx{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;align-items:center;font:600 12px Inter}.sbx .bar{display:flex;height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.sbx .bar u{display:block;height:100%}.sbx u.b0{background:#9aa6b8}.sbx u.b1{background:#ffd27a}.sbx u.b2{background:#7dffb0}
   #hud .card.broke .tn::after{content:' 👕✖';color:#ffb06a}
   #roomTip{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(16,12,22,.82);border:1px solid #e8b45a;border-radius:12px;padding:8px 16px;color:#fff;z-index:40;text-align:center;transition:opacity .9s;pointer-events:none}#roomTip b{display:block;color:#ffd27a;font-size:15px}#roomTip span{font-size:12px;opacity:.85}#roomTip.out{opacity:0}
+  #toast6{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#2a1430;border:1px solid #ff6a9a;color:#fff;padding:9px 16px;border-radius:12px;z-index:80;opacity:0;transition:.25s;pointer-events:none;font-weight:600}#toast6.on{opacity:1;transform:translateX(-50%)}
+  .tile .only6{position:absolute;left:4px;bottom:4px;font-size:9.5px;background:rgba(0,0,0,.72);padding:1px 5px;border-radius:6px;color:#ffd27a;max-width:92%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tile.lock6{opacity:.55;filter:grayscale(.6)}.tile .hand6{position:absolute;right:4px;top:4px;font-size:11px}.tile{position:relative}
   .it .hm{display:block;font-style:normal;color:#7dffb0;font-size:10.5px;margin-top:2px}
   #castUI{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #castUI .cbar{position:absolute;left:0;top:0;min-width:120px;text-align:center;font:800 11px Inter;color:#eaf4ff;text-shadow:0 1px 3px #000}

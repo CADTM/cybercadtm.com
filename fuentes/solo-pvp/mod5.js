@@ -239,7 +239,7 @@ function mannequin(g,x,z,ry,over,skinCol){const ch=preset('Maniquí','fel',over.
   w.position.y=.18;ped.add(w);return ped}
 function weaponRack(g,x,z,ry,list){const r=new THREE.Group();r.position.set(x,0,z);r.rotation.y=ry;g.add(r);const board=new THREE.Mesh(new THREE.BoxGeometry(2.9,2.4,.1),M({color:0x5a3a22,roughness:1}));board.position.y=1.5;r.add(board);for(const y of [.5,2.5]){const bar=new THREE.Mesh(new THREE.BoxGeometry(2.9,.08,.16),M({color:0xc8963a,metalness:.6,roughness:.4}));bar.position.set(0,y,.08);r.add(bar)}
   list.forEach((w,i)=>{const fake={arm:{f:{hand:new THREE.Group(),fo:new THREE.Group()},n:{hand:new THREE.Group(),fo:new THREE.Group()}},mats:[]};OUTMATS=fake.mats;try{weaponModel(fake,w)}catch(e){return}
-    const hold=new THREE.Group();hold.add(fake.arm.f.hand);hold.scale.setScalar(MSCALE*1.25);hold.rotation.z=Math.PI/2;hold.position.set(-1.2+i*.34,1.05,.12);r.add(hold)});return r}
+    const hold=new THREE.Group();hold.add(fake.arm.f.hand);const gr=WGRIP[w],lng=gr==='spear'||gr==='staff2'||gr==='gun2'||gr==='gunL';hold.scale.setScalar(MSCALE*(lng?.75:1.25));hold.rotation.z=lng?Math.PI:Math.PI/2;hold.position.set(-1.2+i*.34,1.05,.12);r.add(hold)});return r}
 function roomShell(id,floorCol,wallCol,trim){const W=12,D=12,g=new THREE.Group(),m={id,name:ROOM_INFO[id].n,desc:ROOM_INFO[id].tip,W,D,group:g,floats:[],room:1};
   m.H=gridArr(W,D,0);m.PH=gridArr(W,D,0);m.ground=gridGround(m);const cx=W/2,cz=D/2;
   const fl=new THREE.Mesh(new THREE.CircleGeometry(6,40),M({color:floorCol,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.position.set(cx,0,cz);fl.receiveShadow=true;g.add(fl);
@@ -263,7 +263,7 @@ const ROOM_BUILD={
     const tl=[];for(const a of [Math.PI*1.05,Math.PI*1.45,Math.PI*1.85]){const x=cx+Math.cos(a)*5.6,z=cz+Math.sin(a)*5.6;const f=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,8),new THREE.MeshBasicMaterial({color:0xffa040}));f.position.set(x,2.1,z);g.add(f);tl.push(plight(g,0xff9a4a,.8,6,x,2.2,z))}
     m.update=(dt,t)=>{peds.forEach((p,i)=>p.rotation.y+=dt*.2*(i%2?1:-1));tl.forEach((l,i)=>l.intensity=.8+Math.sin(t*9+i*2)*.12)};return m},
   armeria(){const {m,g,cx,cz}=roomShell('armeria',0x5a4a3a,0x6a5a4a,0xc8963a);
-    const sets=[['espadaLarga','espadaEscudo','hacha','hachaDoble','lanza','lanzaEscudo','ninjato','kusarigama'],['dagas','katares','kunai','baston','baculo','baculoArcano','cetro','punos'],['arco','arcoElfico','revolveres','escopeta','rifle','pistolasDobles','shuriken','francotirador']];
+    const sets=[['espadaLarga','claymore','katana','mandoble','espadaFlamigera','gladius','cimitarra','sableTrueno'],['alabarda','naginata','tridente','lanzaDragon','lanzaCorta','lanza','hachaDoble','guadana'],['dagaCurva','estilete','colmilloHielo','katarJamadhar','kunaiSello','ninjato','arcoElfico','rifle']];
     const racks=sets.map((L,i)=>{const [x,z,ry]=ringPos(cx,cz,i,3,3.7);return weaponRack(g,x,z,ry,L.filter(w=>CAT.weapon[w]))});
     const anv=new THREE.Mesh(new THREE.BoxGeometry(.7,.35,.35),M({color:0x3a3a40,metalness:.7,roughness:.4}));anv.position.set(cx+2.6,.6,cz-1.6);g.add(anv);const st=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,.45,8),M({color:0x4a3a2a}));st.position.set(cx+2.6,.22,cz-1.6);g.add(st);
     const fo=new THREE.Mesh(new THREE.BoxGeometry(1.2,1,1),M({color:0x5a4a44,roughness:1}));fo.position.set(cx-3.2,.5,cz+2.2);g.add(fo);const glow=new THREE.Mesh(new THREE.PlaneGeometry(.7,.4),new THREE.MeshBasicMaterial({color:0xff7a2a}));glow.position.set(cx-2.59,.5,cz+2.2);glow.rotation.y=Math.PI/2;g.add(glow);
