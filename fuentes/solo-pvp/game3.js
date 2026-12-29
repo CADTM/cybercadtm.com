@@ -2519,9 +2519,9 @@ function thumbInit(){if(TH.r)return;TH.r=new THREE.WebGLRenderer({antialias:true
   TH.r.outputEncoding=THREE.sRGBEncoding;TH.r.toneMapping=THREE.ACESFilmicToneMapping;TH.r.toneMappingExposure=1.15;
   TH.scene=new THREE.Scene();TH.scene.add(new THREE.HemisphereLight(0xffffff,0x3a4050,1.05));const dl=new THREE.DirectionalLight(0xfff4e0,1.1);dl.position.set(4,6,5);TH.scene.add(dl);
   TH.cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100)}
-const thumbChar=(cat,id)=>{const c=save.char;let ch={...c,head:'ninguno',face:'ninguno',back:'ninguno',neck:'ninguno',arm:'ninguno',weapon:'punos'};
+let thumbChar=(cat,id)=>{const c=save.char;let ch={...c,head:'ninguno',face:'ninguno',back:'ninguno',neck:'ninguno',arm:'ninguno',weapon:'punos'};
   if(cat==='cls')ch={...c,...CAT.cls[id].kit,cls:id,color:CAT.cls[id].color};else ch[cat]=id;if(cat==='back')ch.torso=c.torso;return ch};
-const thumbKey=(cat,id)=>{const c=save.char;return cat+':'+id+':'+c.body+':'+c.color+':'+c.hairColor+':'+(cat==='head'||cat==='face'?c.hair:'')+':'+(cat==='cls'?'':c.torso+c.legs)};
+let thumbKey=(cat,id)=>{const c=save.char;return cat+':'+id+':'+c.body+':'+c.color+':'+c.hairColor+':'+(cat==='head'||cat==='face'?c.hair:'')+':'+(cat==='cls'?'':c.torso+c.legs)};
 function thumbURL(cat,id){const k=thumbKey(cat,id);if(TH.cache[k])return TH.cache[k];if(!TH.wait[k]){TH.wait[k]=1;TH.q.push([cat,id,k])}return null}
 function thumbRender(cat,id){thumbInit();const ch=thumbChar(cat,id),def=defFrom(ch);const M=DOJO.r3Build(def);dressModel(M,def);for(const m of M.mats)m.toneMapped=false;
   const w=new THREE.Group();w.add(M.root);M.root.visible=true;w.scale.setScalar(MSCALE);TH.scene.add(w);const G={...DOJO.guardOf({def})};G.hw=0;G.by=0;DOJO.r3Apply(M,G);

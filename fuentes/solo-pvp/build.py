@@ -40,7 +40,7 @@ const R3={ok:true,models:new Map(),T:THREE,scene:new THREE.Scene()};
 """+chunk+"""
 return {r3Build,pose3,r3Apply,PZ,FEL_POSES,R3,guardOf,blockOf,relP,STYLE,mixP,ease,r3Eyes,r3Face,r3Part,r3Mat,rbGeo,tick(){frame++}};})(THREE);
 """
-game=open('game3.js').read()+'\n'+open('mod5.js').read()+'\n'+open('mod6.js').read()+'\n'+open('mod7.js').read()+'\n'+open('net.js').read()+'\n'+open('touch.js').read();maps=open('maps.js').read()
+game=open('game3.js').read()+'\n'+open('mod5.js').read()+'\n'+open('mod6.js').read()+'\n'+open('mod7.js').read()+'\n'+open('mod8.js').read()+'\n'+open('net.js').read()+'\n'+open('touch.js').read();maps=open('maps.js').read()
 newkey="""addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code))e.preventDefault();
   if(!keys[e.code]){if(e.code==='KeyQ')rotate(-1);if(e.code==='KeyE')rotate(1);if(e.code==='KeyV')toggleView();if(e.code==='KeyC')toggleCam();if(e.code==='KeyR'&&game.state!=='menu')rematch();if(e.code==='Escape'&&game.state!=='menu'){if(game.state==='play')askSurrender();else openMenu('main')}}
   keys[e.code]=true});"""
