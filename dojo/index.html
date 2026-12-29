@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-28 · ANATOMÍA: CUELLO CON GROSOR REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al «cuello de palito»; de frente medía ~45% del ancho de la cabeza y ahora ~70%, como un cuello de verdad (esternocleidomastoideos, hueco de la garganta y base hacia los trapecios se conservan, sólo con su volumen real; NKX). El cuello del polo, el cuello redondo de Fel y Luis, los audífonos de Fel, la cadenita, el cuello de camisa de Jesús y Samuel y la manzana de Adán se ajustaron al nuevo grosor para que nada se atraviese. Sin geometría nueva; no cambia estaturas, tiempos, daño ni alcance.
 // 2026-12-27 · POSES CON ARTICULACIONES REALES: FAMILIA DEL UPPERCUT (todos los humanos y la Sombra; se nota sobre todo en el UPPERCUT de Fel, el Uppercut/Gazelle y los uppercuts fuertes y agachados): adiós al «brazo de victoria» por arriba de la cabeza y al uppercut que en el impacto se veía como un recto estirado. Ahora el codo se queda doblado ~90°, el antebrazo casi vertical y el puño sube por debajo hasta la barbilla del rival, con el brazo a la altura del hombro, rodillas que empujan desde abajo y la columna que sube un poco flexionada (sin echarse para atrás). El ajuste del alcance real (IK) prefiere el codo doblado y sólo lo estira si de verdad no llega, y ya que pegó sigue subiendo doblado; los especiales que suben (Shoryuken y Shin Shoryuken de Ricardo, Crow Bites y Second Shell de Fel) conservan el puño arriba de la cabeza. Sólo visual: mismos tiempos, daño, zonas de golpe y alcance (probado a 50–130 px: conecta igual).
 // 2026-12-26 · RENDIMIENTO Y NIVEL DE DETALLE (LOD) EN CALIDAD GRÁFICA BAJA (todos los humanos, la Sombra y los dummies): en BAJA cada peleador se arma con menos segmentos en la cabeza esculpida, la barba, el pelo (casco), la pelvis, los ojos y párpados, orejas, cejas y labios, brazos, antebrazos, piernas, mangas y piezas redondas (esferas, cápsulas y cilindros), y sin contorno de tinta en piezas diminutas (botones, pasadores, remaches); el lienzo 3D también se pinta a menor resolución. Cachés de geometría aparte para BAJA, y al cambiar la calidad en Opciones el modelo se rearma solo. MEDIA y ALTA quedan exactamente igual. Sin cambiar tiempos, daño ni zonas de golpe.
 // 2026-12-25 (2) · GIRO DE CADERA Y HOMBRO EN GOLPES FUERTES Y REACCIÓN DE CARNE Y ROPA AL RECIBIR GOLPE (todos los humanos y la Sombra): CADENA CINÉTICA — en puños y patadas la cadera arranca primero (llega antes del impacto) y los hombros la siguen con retraso, la alcanzan justo al pegar con un poco de sobre-giro en los fuertes, y en los fuertes el hombro carga tantito hacia atrás antes de soltar (la cadera se recupera más lento que los hombros). CARNE Y ROPA — al recibir un golpe la zona que recibe se hunde en la dirección del golpe y de ahí se abren ondas amortiguadas que se apagan en ~½ s: en la cara la mejilla (vibra rápido), en el cuerpo pecho y panza con la playera y el chaleco (onda más amplia y lenta), en el bajo arriba de la rodilla; según la fuerza del golpe y más floja en la panza de Jesús y Benja, más firme en Fel, Angelito y Samuel. Todo en el vertex shader (mismo campo para la pieza y su contorno de tinta), sin geometría nueva; apagado en calidad gráfica baja. Sin cambiar tiempos, daño ni zonas de golpe.
@@ -1870,6 +1871,7 @@ function r3Lips(d,h,w,c,L,look,mode){const T=R3.T,gp=new T.Group(),H=h*1.35,W=w*
   const K=R3.HD||(R3.HD=new Map());if(!K.has('lipln'))K.set('lipln',new T.SphereGeometry(1,10,6));
   const ln=new T.Mesh(K.get('lipln'),r3Mat(0x3a1814,L));ln.scale.set(d*.3,H*.12,W*.44);ln.position.set(-.05,sm*H*.15,0);gp.add(ln);   // línea de la boca
   return gp;}
+const NKX=1.22;   // grosor real del cuello: ~70% del ancho de la cabeza de frente (antes ~45%, se veía cuello de palito)
 // cuello con anatomía: esternocleidomastoideos en V (de detrás de la oreja al esternón), hueco de la garganta, nuca recta y base que se abre hacia los trapecios
 function r3NeckGeo(r,h){const M=R3.HD||(R3.HD=new Map()),k='k'+r+'/'+h;if(M.has(k))return M.get(k);
   const T=R3.T,g=new T.CylinderGeometry(r,r,h,r3S(22,8),r3S(8,3)),P=g.attributes.position,G=(a,b,w)=>Math.exp(-((a-b)*(a-b))/(2*w*w));
@@ -2400,7 +2402,7 @@ function r3Build(def){
     const radio=r3Box(2.5,7,5,C.strap,L,0);radio.position.set(15.6,30,-8);spine.add(radio);
     const zip=r3Box(.8,34,1.2,0x8f9a2a,L,0,.2);zip.position.set(14.9,19,0);spine.add(zip);
     const hem=r3Box(29.4,2,25.4,0x9fbf22,L,0,.6);hem.position.y=2;spine.add(hem);
-    const nec=new T.Mesh(new T.TorusGeometry(6.6,1.6,8,18),r3Mat(C.shirt,L));nec.rotation.x=Math.PI/2;nec.position.y=DIM.torso-.5;spine.add(nec);
+    const nec=new T.Mesh(new T.TorusGeometry(6.6*NKX,1.6,8,18),r3Mat(C.shirt,L));nec.rotation.x=Math.PI/2;nec.position.y=DIM.torso-.5;spine.add(nec);
   }else if(isRic){   // polo azul marino de Fisher & Paykel: cuello, botones, playera negra abajo, logo blanco y «Generación V»
     const shirt=r3Box(30,DIM.torso,25,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const chest=r3Sph(12,C.shirt,L,1);chest.scale.set(.66,.78,1.12);chest.position.set(5,31,0);spine.add(chest);
@@ -2415,7 +2417,7 @@ function r3Build(def){
     const chest=r3Sph(11.5,C.shirt,L,1);chest.scale.set(.62,.75,1.1);chest.position.set(5,32,0);spine.add(chest);
     const plk=r3Box(.6,DIM.torso-4,2.4,0x16223f,L,0,.3);plk.position.set(14.8,DIM.torso/2,0);spine.add(plk);
     for(let i=0;i<5;i++){const b=r3Sph(.75,0x8a96b0,L,0);b.position.set(15.2,6+i*8,0);spine.add(b);}
-    for(const z of[-1,1]){const col=r3Box(6,1.4,7,C.shirt,L,1,.4);col.position.set(9,DIM.torso+.5,z*6.5);col.rotation.x=z*.5;col.rotation.z=-.3;spine.add(col);}
+    for(const z of[-1,1]){const col=r3Box(6,1.4,7,C.shirt,L,1,.4);col.position.set(9,DIM.torso+.5,z*6.5*NKX);col.rotation.x=z*.5;col.rotation.z=-.3;spine.add(col);}
     const pk=r3Box(.8,7,7,0x16223f,L,0,.4);pk.position.set(15,30,-6.2);spine.add(pk);const pen=r3Cyl(.6,5,0xdcdcdc,L,0);pen.position.set(15.3,34,-4.8);spine.add(pen);
     const logo=r3Box(.5,2.2,6,0xe8eef8,L,0,.2);logo.position.set(15.1,33,5.5);spine.add(logo);
   }else if(isLui){   // suéter negro de cuello redondo, panzita y resorte abajo
@@ -2424,7 +2426,7 @@ function r3Build(def){
     const chest=r3Sph(12,C.shirt,L,1);chest.scale.set(.7,.8,1.15);chest.position.set(6,33,0);spine.add(chest);
     const hem=r3Box(32,4,27,0x16181f,L,0,1);hem.position.y=2;spine.add(hem);                                            // resorte
     for(let i=-3;i<=3;i++){const rb=r3Box(.5,3.6,.6,0x262a34,L,0,.2);rb.position.set(16.2,2,i*3.6);spine.add(rb);}
-    const crew=new T.Mesh(new T.TorusGeometry(6.6,1.5,6,16),r3Mat(0x16181f,L));crew.rotation.x=Math.PI/2;crew.position.y=DIM.torso+.5;spine.add(crew);   // cuello redondo
+    const crew=new T.Mesh(new T.TorusGeometry(6.6*NKX,1.5,6,16),r3Mat(0x16181f,L));crew.rotation.x=Math.PI/2;crew.position.y=DIM.torso+.5;spine.add(crew);   // cuello redondo
     for(let i=0;i<4;i++){const wr=r3Box(.5,.5,14,0x262a34,L,0,.2);wr.position.set(17.2,26+i*5,0);wr.rotation.x=.04*(i%2?1:-1);spine.add(wr);}  // arrugas del tejido
   }else if(isInge){
     const shirt=r3Box(31,DIM.torso,26,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
@@ -2434,7 +2436,7 @@ function r3Build(def){
     for(let i=0;i<5;i++){const bn=r3Sph(.75,0xf8f8f8,L,0);bn.position.set(i<2?16.4:17.6+(i-2)*.9,44-i*9,0);spine.add(bn);}
     const logo=r3Box(.6,2.4,6,0x2c3a5c,L,0,.3);logo.position.set(15.9,40,-7);spine.add(logo);
     const pk=r3Box(.8,7,7,0xd9e1e9,L,.5,.6);pk.position.set(15.9,35,7);spine.add(pk);
-    for(const z of[-5,5]){const cl=r3Box(6,3,6,C.shirt,L,.8,.8);cl.position.set(8,DIM.torso+1,z);cl.rotation.x=z>0?.5:-.5;spine.add(cl);}
+    for(const z of[-5,5]){const cl=r3Box(6,3,6,C.shirt,L,.8,.8);cl.position.set(8,DIM.torso+1,z*NKX);cl.rotation.x=z>0?.5:-.5;spine.add(cl);}
   }else if(isGar){   // polo marino, chaleco neón arriba y negro abajo con bolsa de cierre, walkie naranja
     const shirt=r3Box(27,DIM.torso,22,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const up=r3Box(29.5,20,24.5,C.vest,L);up.position.y=35;spine.add(up);
@@ -2490,16 +2492,16 @@ function r3Build(def){
   }else{const t=r3Cap(12,DIM.torso-22,C.shirt,L);t.position.y=DIM.torso/2;spine.add(t);const dot=r3Sph(4,C.dark,L,0);dot.position.set(11,32,0);spine.add(dot);}
   if(isHum)r3TorsoShape(spine,tor0,def.look);
   {const pc=isMur?[6.2,30,25]:isEmm?[5.9,29,24]:isBen?[5.9,31,26]:isRic?[5.9,30,25]:isGar||isAng?[5.2,27,22]:null;   // cuello del polo: [radio del cuello, ancho y fondo de la playera]
-    if(pc){const G=r3CollarGeo(pc[0],pc[1],pc[2],W),cm=r3Mat(C.shirt,L),cg=new T.Group();cg.position.y=DIM.torso;
+    if(pc){const G=r3CollarGeo(+(pc[0]*NKX).toFixed(2),pc[1],pc[2],W),cm=r3Mat(C.shirt,L),cg=new T.Group();cg.position.y=DIM.torso;
       cg.add(new T.Mesh(G.g,cm),new T.Mesh(G.ink,R3.inkMat));
       if(isEmm)cg.add(new T.Mesh(G.pip,r3Mat(0xeeeeea,L)));                                          // vivo blanco en la orilla (polo negro de Emmanuel)
       else cg.add(new T.Mesh(G.pip,r3Mat(new T.Color(C.shirt).multiplyScalar(.62).getHex(),L)));      // costura de la orilla
       spine.add(cg);}}
   spine.add(neck);neck.position.y=DIM.torso;
   if(isHum&&!isInge){const tr=r3Part(r3TrapGeo(W),C.shirt,L,.9);tr.position.set(-1,DIM.torso-3,0);spine.add(tr);}   // trapecios: pendiente del cuello al hombro
-  const nk=isHum?r3Part(r3NeckGeo(isMur?6.2:isEmm||isInge||isBen||isLui||isRic?5.9:isSam?5.4:5.2,DIM.neck+4),C.skin,L,1.2):r3Cyl(5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
-  if(isFel){const hp=new T.Mesh(new T.TorusGeometry(8,2,8,18),r3Mat(C.dark,L));hp.rotation.x=Math.PI/2;hp.rotation.y=-.25;hp.position.y=1;neck.add(hp);
-    for(const z of[-8,8]){const cup=r3Cyl(3.6,3,C.dark,L,1);cup.rotation.x=Math.PI/2;cup.position.set(1,1,z);neck.add(cup);}}
+  const nk=isHum?r3Part(r3NeckGeo(+((isMur?6.2:isEmm||isInge||isBen||isLui||isRic?5.9:isSam?5.4:5.2)*NKX).toFixed(2),DIM.neck+4),C.skin,L,1.2):r3Cyl(5.2,DIM.neck+4,C.skin,L);nk.position.y=DIM.neck/2;neck.add(nk);
+  if(isFel){const hp=new T.Mesh(new T.TorusGeometry(8*NKX,2,8,18),r3Mat(C.dark,L));hp.rotation.x=Math.PI/2;hp.rotation.y=-.25;hp.position.y=1;neck.add(hp);
+    for(const z of[-8*NKX,8*NKX]){const cup=r3Cyl(3.6,3,C.dark,L,1);cup.rotation.x=Math.PI/2;cup.position.set(1,1,z);neck.add(cup);}}
   neck.add(head);head.position.y=DIM.neck;
   const HP=HEADP[def.look];let sk;if(HP){sk=r3Part(r3HeadGeo(HP),C.skin,L,1.1);sk.children[0].material.vertexColors=true;}else{sk=r3Sph(12,C.skin,L);sk.scale.set(.95,1.12,.92);sk.position.y=12;}head.add(sk);
   if(isFel){
@@ -2525,7 +2527,7 @@ function r3Build(def){
       const ear=r3Ear(2.8,C.skin,L,z>0?1:-1);ear.position.set(-.6,12,z>0?12:-12);head.add(ear);}
     const nose=r3Part(r3NoseGeo(3.8,4.6,3.4),C.skin,L,.4);nose.position.set(12.2,10.8,0);nose.rotation.z=.12;head.add(nose);
     const lip=r3Lips(1.2,1.1,4.2,0x6e4034,L,def.look);lip.position.set(12.1,6.6,0);head.add(lip);
-    const chain=new T.Mesh(new T.TorusGeometry(7.2,.45,5,16),r3Mat(0xd9dde2,L));chain.rotation.x=Math.PI/2;chain.position.y=1;neck.add(chain);
+    const chain=new T.Mesh(new T.TorusGeometry(7.2*NKX,.45,5,16),r3Mat(0xd9dde2,L));chain.rotation.x=Math.PI/2;chain.position.y=1;neck.add(chain);
   }
   if(isInge){
     head.add(r3Hair('inge',HAIRC.inge.c,L,def.xmas));   // rizos
@@ -2649,7 +2651,7 @@ function r3Build(def){
     lids=[];for(const z of[-1,1]){const g=new T.Group();g.position.set(E[0]+.62,E[1]+E[2]/2+.35,z*(isFel?4.6:4.8));
       const b=r3Box(1.5,lh,3.9,lc,L,0,.5);b.position.y=-lh/2;g.add(b);const ls=r3Box(1.6,.45,4,0x241812,L,0,.2);ls.position.y=-lh+.2;g.add(ls);
       g.scale.y=.001;g.visible=false;head.add(g);lids.push(g);}
-    if(isFel){const ad=r3Box(1.6,2.4,2,C.skin,L,0,.6);ad.position.set(4.6,-1,0);neck.add(ad);}}                                  // manzana de Adán
+    if(isFel){const ad=r3Box(1.6,2.4,2,C.skin,L,0,.6);ad.position.set(4.6*NKX,-1,0);neck.add(ad);}}                                  // manzana de Adán
   // boca móvil: cavidad oscura metida en la cara + dientes de arriba + labio inferior que baja; cerrada = invisible
   let mouth=null;
   if(isHum){const MA=isFel?[11.4,6.4,3.6,2.4]:isMur?[13,6,3.8,2.4]:isInge?[12.5,4.9,3.6,2.4]:isEmm?[12.9,6.3,3.6,2.4]:isBen?[12.1,6.1,3.8,1.8]:[11.6,6.1,3.6,2.4];
@@ -5640,11 +5642,6 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
-</html>
-</body></html>
-</body></html>
-</body></html>
-</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
