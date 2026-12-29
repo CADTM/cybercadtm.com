@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Almacén Digital · Montacargas, andenes y paletizado · cybercadtm</title>
+<meta name="description" content="Almacén Digital: checklist de montacargas en el celular, panel del supervisor en tiempo real, monitor de contenedores, calculadora de tarimas, control de empacado y etiquetas QR para racks. Gratis, instalable y sin internet.">
+<meta property="og:title" content="Almacén Digital · Del papel al celular">
+<meta property="og:description" content="Checklist de montacargas, panel en tiempo real, andenes, tarimas, empacado y etiquetas QR. Herramientas hechas desde el piso del almacén.">
+<meta property="og:image" content="https://cybercadtm.com/almacen/img/og.jpg">
+<meta property="og:url" content="https://cybercadtm.com/almacen/">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--bg2:#0c1220;--card:#0f1728;--tx:#eef2fa;--mu:#94a0b8;--am:#ffb020;--am2:#ff7a1a;--cy:#22d3ee;--ok:#34d399;--bad:#f43f5e;--ln:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+h1,h2,h3{font-family:'Barlow Condensed',Inter,sans-serif;line-height:1.05;letter-spacing:.01em}
+h2{font-size:clamp(34px,4.6vw,56px);font-weight:800;margin-bottom:14px}
+h2 em{font-style:normal;color:var(--am)}
+h3{font-size:24px;font-weight:700}
+.kick{display:inline-flex;align-items:center;gap:8px;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--am);margin-bottom:14px}
+.kick::before{content:'';width:22px;height:2px;background:var(--am)}
+.lead{font-size:18px;color:var(--mu);max-width:720px}
+/* cinta de seguridad */
+.tape{height:8px;background:repeating-linear-gradient(-45deg,var(--am) 0 14px,#111 14px 28px)}
+/* barra */
+nav.top{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+nav.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--am),var(--am2));color:#111;font:800 18px 'Barlow Condensed'}
+.brand b{font:800 23px 'Barlow Condensed';letter-spacing:.04em}
+.brand b span{color:var(--am)}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+.links a{padding:7px 11px;border-radius:9px;text-decoration:none;font-size:14px;color:var(--mu);white-space:nowrap}
+.links a:hover,.links a.on{color:#fff;background:rgba(255,255,255,.07)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font:700 15px Inter,sans-serif;padding:13px 22px;border-radius:12px;color:#111;background:linear-gradient(135deg,var(--am),var(--am2));box-shadow:0 8px 26px rgba(255,140,30,.3);transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,140,30,.45)}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:10px}
+/* portada */
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:70px 0 60px}
+.hero .bg{position:absolute;inset:0;background:url(img/monitor.jpg) center/cover;z-index:-2;opacity:.35;filter:saturate(.8);transform:scale(1.05)}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(1000px 500px at 75% 40%,transparent,rgba(7,11,20,.7) 60%),linear-gradient(90deg,var(--bg) 25%,rgba(7,11,20,.55) 65%,rgba(7,11,20,.8)),linear-gradient(0deg,var(--bg),transparent 40%)}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(46px,7vw,92px);font-weight:800;margin-bottom:18px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--am),var(--am2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin-bottom:28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.phone{justify-self:center;width:min(270px,70vw);aspect-ratio:9/19.5;border-radius:38px;padding:10px;background:linear-gradient(160deg,#2a3348,#0c1220);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset;position:relative;animation:flt 6s ease-in-out infinite}
+.phone::before{content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);width:80px;height:20px;border-radius:12px;background:#05070d;z-index:2}
+.phone .scr{width:100%;height:100%;border-radius:30px;overflow:hidden;background:#05070d}
+.phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top}
+@keyframes flt{50%{transform:translateY(-10px)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:50px}
+.stat{background:rgba(15,23,40,.8);border:1px solid var(--ln);border-radius:16px;padding:18px 20px;backdrop-filter:blur(6px)}
+.stat b{display:block;font:800 40px 'Barlow Condensed';color:var(--am);line-height:1}
+.stat span{font-size:14px;color:var(--mu)}
+/* secciones */
+section{padding:90px 0;position:relative}
+section.alt{background:var(--bg2);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.head{margin-bottom:40px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:24px;position:relative;overflow:hidden}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.3)}
+.card p{color:var(--mu);font-size:15px;margin-top:6px}
+.card.bad .ic{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.35)}
+.card.good .ic{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:stretch}
+.vs .arrow{display:grid;place-items:center;font:800 40px 'Barlow Condensed';color:var(--am)}
+.col h3{margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.col h3 small{font:700 11px 'JetBrains Mono';letter-spacing:.14em;padding:4px 8px;border-radius:6px}
+.col.antes h3 small{background:rgba(244,63,94,.15);color:#fda4af}.col.ahora h3 small{background:rgba(52,211,153,.15);color:#6ee7b7}
+.col ul{list-style:none;display:grid;gap:10px}
+.col li{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px 12px 42px;position:relative;font-size:15px}
+.col li::before{position:absolute;left:14px;top:11px;font-size:16px}
+.col.antes li::before{content:'✕';color:var(--bad)}.col.ahora li::before{content:'✓';color:var(--ok)}
+/* montacargas */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.feat.rev .txt{order:2}
+.shot{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#000;position:relative}
+.shot .bar{display:flex;gap:6px;padding:9px 12px;background:#151c2c;border-bottom:1px solid var(--ln)}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:#3a4357}.shot .bar i:first-child{background:#f43f5e}.shot .bar i:nth-child(2){background:var(--am)}.shot .bar i:nth-child(3){background:var(--ok)}
+.shot .bar span{margin-left:10px;font:500 11px 'JetBrains Mono';color:var(--mu)}
+.checks{list-style:none;display:grid;gap:12px;margin-top:22px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px}
+.checks li b{color:#fff}
+.checks li i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,176,32,.14);color:var(--am);font-style:normal;font-weight:700;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 16px}
+.tabs button{font:600 14px Inter;padding:9px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--mu);cursor:pointer}
+.tabs button.on{color:#111;background:var(--am);border-color:var(--am)}
+.tabimg{transition:opacity .25s}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+.mod{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.mod b{display:block;font:700 19px 'Barlow Condensed';margin-bottom:3px}
+.mod span{font-size:13.5px;color:var(--mu)}
+/* flujo */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:24px;position:relative}
+.step::before{counter-increment:s;content:'0' counter(s);font:800 38px 'Barlow Condensed';color:rgba(255,176,32,.14);position:absolute;top:8px;right:16px}
+.step .who{font:700 11px 'JetBrains Mono';letter-spacing:.14em;color:var(--cy);text-transform:uppercase}
+.step h3{margin:8px 0 6px}
+.step p{color:var(--mu);font-size:14.5px}
+.step:not(:last-child)::after{content:'→';position:absolute;right:-14px;top:50%;transform:translateY(-50%);font:800 22px Inter;color:var(--am);z-index:2}
+/* herramientas */
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.tool{background:var(--card);border:1px solid var(--ln);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.tool:hover{transform:translateY(-4px);border-color:rgba(255,176,32,.45)}
+.tool .im{aspect-ratio:16/9;overflow:hidden;background:#000;border-bottom:1px solid var(--ln)}
+.tool .im img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .5s}
+.tool:hover .im img{transform:scale(1.04)}
+.tool .bd{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tool .bd p{color:var(--mu);font-size:15px}
+.tool .tag{font:700 11px 'JetBrains Mono';letter-spacing:.14em;color:var(--am);text-transform:uppercase}
+.tool .ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;align-items:center}
+.pill{font:600 12px Inter;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--ln);color:var(--mu)}
+.tool .ft .btn{margin-left:auto}
+.tool.wide{grid-column:1/-1;flex-direction:row}
+.tool.wide .im{flex:1.3;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--ln)}
+.tool.wide .bd{flex:1}
+/* piloto */
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.plan .wk{font:700 12px 'JetBrains Mono';letter-spacing:.14em;color:var(--am)}
+.note{margin-top:28px;padding:18px 20px;border-radius:14px;border:1px dashed rgba(255,176,32,.4);background:rgba(255,176,32,.06);color:#f5deb3;font-size:15px}
+.final{text-align:center}
+.final .lead{margin:0 auto 28px}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--ln);padding:34px 0 50px;color:var(--mu);font-size:14px}
+footer .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer a{color:var(--am);text-decoration:none}
+/* animación al entrar */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+/* modo presentación */
+#pres{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;gap:8px;align-items:center}
+#pres .cnt{display:none;font:700 13px 'JetBrains Mono';background:rgba(15,23,40,.9);border:1px solid var(--ln);padding:9px 12px;border-radius:10px}
+body.presenting #pres .cnt{display:block}
+body.presenting nav.top{display:none}
+body.presenting section,body.presenting .hero{min-height:100vh;display:flex;align-items:center}
+body.presenting section>.wrap,body.presenting .hero>.wrap{width:100%}
+html:has(body.presenting){scroll-padding-top:0}
+@media(max-width:960px){
+  .hero .wrap,.feat{grid-template-columns:1fr}.feat.rev .txt{order:0}
+  .phone{display:none}
+  .stats,.g4,.mods,.flow,.plan{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}.vs .arrow{transform:rotate(90deg)}
+  .tools{grid-template-columns:1fr}.tool.wide{flex-direction:column}.tool.wide .im{aspect-ratio:16/9;border-right:0;border-bottom:1px solid var(--ln)}
+  .step::after{display:none}
+  section{padding:70px 0}
+}
+@media(max-width:560px){#pres{display:none}.stats,.g4,.mods,.flow,.plan,.g2{grid-template-columns:1fr}.links{display:none}#pres .btn span{display:none}}
+@media print{nav.top,#pres{display:none}.rv{opacity:1;transform:none}body{background:#fff;color:#111}section.alt{background:#f5f5f5}.card,.tool,.step,.mod,.col li,.stat{background:#fff;color:#111;border-color:#ddd}.lead,.card p,.tool .bd p,.step p,.mod span{color:#444}section,.hero{break-inside:avoid;padding:30px 0}.hero .bg,.hero::after{display:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#inicio"><span class="ico">A</span><b>ALMACÉN <span>DIGITAL</span></b></a>
+  <div class="links">
+    <a href="#reto">El reto</a><a href="#montacargas">Montacargas</a><a href="#flujo">Cómo funciona</a><a href="#herramientas">Herramientas</a><a href="#beneficios">Beneficios</a><a href="#piloto">Piloto</a>
+  </div>
+</div></nav>
+<div class="tape"></div>
+
+<header class="hero" id="inicio">
+  <div class="bg"></div>
+  <div class="wrap">
+    <div class="rv">
+      <div class="kick">Materiales · Logística · Almacén</div>
+      <h1>Del papel <br>al celular, <em>en tiempo real.</em></h1>
+      <p class="lead">Herramientas hechas desde el piso del almacén para el trabajo de todos los días: el checklist de montacargas, el panel del supervisor, los contenedores en andenes, el conteo por tarima, el empacado por delivery y las etiquetas de racks.</p>
+      <div class="cta">
+        <a class="btn" href="#montacargas">▶ Ver el panel de montacargas</a>
+        <a class="btn ghost" href="#herramientas">Todas las herramientas</a>
+      </div>
+    </div>
+    <div class="phone rv" aria-hidden="true"><div class="scr"><img src="img/checklist-movil.jpg" alt=""></div></div>
+  </div>
+  <div class="wrap">
+    <div class="stats rv">
+      <div class="stat"><b>6</b><span>herramientas listas para usar</span></div>
+      <div class="stat"><b>17</b><span>puntos de seguridad en el checklist diario</span></div>
+      <div class="stat"><b>$0</b><span>sin licencias ni servidores de pago</span></div>
+      <div class="stat"><b>Offline</b><span>funcionan sin internet y se instalan en el celular</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="reto" class="alt">
+  <div class="wrap">
+    <div class="head rv"><div class="kick">El reto</div><h2>Lo que hoy se hace <em>a mano</em></h2><p class="lead">Mucha información importante del turno vive en hojas sueltas y en la memoria de las personas. Cuando hace falta, llega tarde o no llega.</p></div>
+    <div class="vs">
+      <div class="col antes rv"><h3>Antes <small>PAPEL</small></h3><ul>
+        <li>Checklists de montacargas en papel que se mojan, se pierden o se llenan al final del turno.</li>
+        <li>El supervisor se entera de una falla cuando alguien se la reporta en persona.</li>
+        <li>El horómetro y el mantenimiento se llevan en una libreta o en un Excel aparte.</li>
+        <li>Las cajas por tarima se cuentan y se suman a mano.</li>
+        <li>Las etiquetas de racks se capturan una por una.</li>
+      </ul></div>
+      <div class="arrow">→</div>
+      <div class="col ahora rv"><h3>Ahora <small>DIGITAL</small></h3><ul>
+        <li>Cada operador hace su checklist en el celular en menos de un minuto.</li>
+        <li>Las fallas aparecen en el panel del supervisor al momento.</li>
+        <li>Cada unidad lleva horómetro, batería y aviso de mantenimiento cada 250 horas.</li>
+        <li>La calculadora cuenta cajas, piezas y batches, y genera el PDF.</li>
+        <li>Toda la serie de etiquetas con QR sale lista para imprimir.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="montacargas">
+  <div class="wrap">
+    <div class="feat">
+      <div class="txt rv">
+        <div class="kick">La herramienta principal</div>
+        <h2>Panel de <em>montacargas</em></h2>
+        <p class="lead">Dos apps que trabajan juntas: la del <b>operador</b>, para el checklist en el celular, y la del <b>supervisor</b>, que recibe todo y muestra el estado de la flota.</p>
+        <ul class="checks">
+          <li><i>1</i><div><b>Checklist diario de 17 puntos.</b> Se toca cada punto para marcar Bien, Falla o N/A. Lleva horómetro, batería, turno y quién lo hizo.</div></li>
+          <li><i>2</i><div><b>Tiempo real.</b> Lo que guarda el operador llega solo al panel del supervisor. Si no hay señal, se guarda y se envía al volver.</div></li>
+          <li><i>3</i><div><b>Pendientes del día.</b> Muestra qué unidades no tienen checklist y qué andenes y pasillos faltan por revisar, además de las fallas abiertas y el mantenimiento vencido.</div></li>
+          <li><i>4</i><div><b>Reportes listos.</b> Reporte diario o por rango de fechas, para imprimir, guardar en PDF o mandar por correo.</div></li>
+        </ul>
+      </div>
+      <div class="rv">
+        <div class="shot"><div class="bar"><i></i><i></i><i></i><span>Panel del supervisor</span></div><img class="tabimg" id="tabImg" src="img/panel.jpg" alt="Panel del supervisor con pendientes del día, estado de la flota y carga de baterías"></div>
+        <div class="tabs" role="tablist">
+          <button class="on" data-img="panel.jpg" data-t="Panel del supervisor">Panel</button>
+          <button data-img="unidades.jpg" data-t="Montacargas: horómetro, batería y mantenimiento">Unidades</button>
+          <button data-img="cargadores.jpg" data-t="Cargadores">Cargadores</button>
+          <button data-img="checklist.jpg" data-t="App del operador: checklist diario">Checklist</button>
+          <button data-img="reportes.jpg" data-t="Reporte diario imprimible">Reportes</button>
+        </div>
+      </div>
+    </div>
+    <div class="mods rv">
+      <div class="mod"><b>🚜 Montacargas</b><span>Ficha, foto, horómetro, batería y mantenimiento de cada unidad.</span></div>
+      <div class="mod"><b>🔌 Cargadores</b><span>Revisiones y estatus de cada cargador y a qué unidades da servicio.</span></div>
+      <div class="mod"><b>🦺 Arneses</b><span>Inspección de arneses y equipo de protección.</span></div>
+      <div class="mod"><b>📦 Insumos</b><span>Consumibles con alerta cuando hay que reponer.</span></div>
+      <div class="mod"><b>📻 Escáneres y radios</b><span>Quién tiene cada equipo y en qué estado está.</span></div>
+      <div class="mod"><b>🛣️ Pasillos y andenes</b><span>Revisión diaria de pasillos y andenes.</span></div>
+      <div class="mod"><b>⚠️ Fallas</b><span>Registro de fallas abiertas hasta que se cierran.</span></div>
+      <div class="mod"><b>🏷️ Etiquetas QR</b><span>Etiquetas para las unidades y el equipo.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="flujo" class="alt">
+  <div class="wrap">
+    <div class="head rv"><div class="kick">Cómo funciona</div><h2>Del montacargas <em>al reporte</em></h2><p class="lead">No hace falta instalar nada en las computadoras de la empresa. Se abre desde el navegador y se puede instalar como app en el celular.</p></div>
+    <div class="flow">
+      <div class="step rv"><div class="who">Operador</div><h3>Hace su checklist</h3><p>Al iniciar el turno abre la app en su celular, elige su montacargas y marca los 17 puntos.</p></div>
+      <div class="step rv"><div class="who">Automático</div><h3>Se envía al instante</h3><p>El checklist viaja al panel. Si no hay señal, queda pendiente y se manda solo en cuanto vuelve.</p></div>
+      <div class="step rv"><div class="who">Supervisor</div><h3>Ve todo en un panel</h3><p>Ve qué falta, qué unidad tiene falla, cuánta batería le queda a cada una y cuándo toca mantenimiento.</p></div>
+      <div class="step rv"><div class="who">Reporte</div><h3>Imprime o manda</h3><p>Saca el reporte del día o de la semana en PDF, impreso o por correo, con quién lo hizo y a qué hora.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:34px">
+      <div class="shot rv"><div class="bar"><i></i><i></i><i></i><span>App del operador</span></div><img src="img/checklist.jpg" alt="Checklist diario de 17 puntos" loading="lazy"></div>
+      <div class="shot rv"><div class="bar"><i></i><i></i><i></i><span>Reporte del supervisor</span></div><img src="img/reportes.jpg" alt="Reporte diario de montacargas y cargadores" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="herramientas">
+  <div class="wrap">
+    <div class="head rv"><div class="kick">Herramientas</div><h2>Más apps para <em>el día a día</em></h2><p class="lead">Cada una resuelve un trabajo concreto del almacén. Todas se abren en el navegador, se pueden instalar en el celular y guardan los datos en el mismo equipo.</p></div>
+    <div class="tools">
+      <article class="tool wide rv">
+        <div class="im"><img src="img/monitor.jpg" alt="Monitor 3D del patio con naves, andenes y contenedores" loading="lazy"></div>
+        <div class="bd"><div class="tag">Andenes y patio</div><h3>Monitor de contenedores</h3>
+          <p>El patio en 3D, con las naves, los andenes D1 a D14, la caseta y los racks. Cada contenedor muestra si está disponible, pendiente por descargar o en espera de salida, y el reporte del día se arma solo.</p>
+          <div class="ft"><span class="pill">3D</span><span class="pill">Inventario</span><span class="pill">Reporte del día</span><a class="btn sm" href="https://cybercadtm.com/monitor/" target="_blank" rel="noopener">Abrir demo ↗</a></div></div>
+      </article>
+      <article class="tool rv">
+        <div class="im"><img src="img/tarimas.jpg" alt="Calculadora de tarimas" loading="lazy"></div>
+        <div class="bd"><div class="tag">Paletizado</div><h3>Calculadora de tarimas</h3>
+          <p>Se escanea el número de parte y el batch, y cuenta cajas y piezas por tarima, agrupadas por destino y delivery. Genera PDF y tickets para impresora térmica.</p>
+          <div class="ft"><span class="pill">Escáner</span><span class="pill">PDF</span><a class="btn sm" href="https://tarimas.cybercadtm.com" target="_blank" rel="noopener">Abrir ↗</a></div></div>
+      </article>
+      <article class="tool rv">
+        <div class="im"><img src="img/empacado.jpg" alt="Control de empacado por delivery" loading="lazy"></div>
+        <div class="bd"><div class="tag">Exportación</div><h3>Control de empacado</h3>
+          <p>Deliveries por destino, con los pallets armados en 3D sobre la base de 48×40 según el acomodo real de cada caja. Da el peso por caja y por pallet, el andén, el contenedor y un reporte en hoja carta.</p>
+          <div class="ft"><span class="pill">Pallets 3D</span><span class="pill">Pesos</span><a class="btn sm" href="https://cybercadtm.com/empacado/" target="_blank" rel="noopener">Abrir ↗</a></div></div>
+      </article>
+      <article class="tool rv">
+        <div class="im"><img src="img/etiquetas.jpg" alt="Etiquetas de racks con código QR" loading="lazy"></div>
+        <div class="bd"><div class="tag">Ubicaciones</div><h3>Etiquetas de racks</h3>
+          <p>Genera en serie las etiquetas de ubicación (tipo, pasillo, bahía y nivel) con código QR, listas para imprimir o para descargar en CSV.</p>
+          <div class="ft"><span class="pill">QR</span><span class="pill">CSV</span><a class="btn sm" href="https://cybercadtm.com/etiquetas-racks/" target="_blank" rel="noopener">Abrir ↗</a></div></div>
+      </article>
+      <article class="tool rv">
+        <div class="im"><img src="img/tarima-perfecta.jpg" alt="Juego Tarima Perfecta" loading="lazy"></div>
+        <div class="bd"><div class="tag">Capacitación</div><h3>Tarima Perfecta</h3>
+          <p>Un juego en 3D para practicar el acomodo de cajas en la tarima: patrones de estiba, etiquetas hacia afuera y cajas frágiles o urgentes.</p>
+          <div class="ft"><span class="pill">Juego 3D</span><span class="pill">Estiba</span><a class="btn sm" href="https://tarima-perfecta.cybercadtm.com" target="_blank" rel="noopener">Jugar ↗</a></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="beneficios" class="alt">
+  <div class="wrap">
+    <div class="head rv"><div class="kick">Beneficios</div><h2>Qué gana <em>el área</em></h2></div>
+    <div class="grid g3">
+      <div class="card good rv"><div class="ic">🛡️</div><h3>Más seguridad</h3><p>Una unidad con falla se ve en el panel desde el primer checklist del turno, antes de que alguien la use.</p></div>
+      <div class="card good rv"><div class="ic">⏱️</div><h3>Información al momento</h3><p>El supervisor ve el estado de la flota sin esperar a que le lleguen las hojas.</p></div>
+      <div class="card good rv"><div class="ic">🧾</div><h3>Trazabilidad</h3><p>Cada registro queda con fecha, hora, turno, horómetro y el nombre de quien lo hizo.</p></div>
+      <div class="card good rv"><div class="ic">📄</div><h3>Menos papel</h3><p>Los reportes se generan solos y se guardan en PDF o se mandan por correo.</p></div>
+      <div class="card good rv"><div class="ic">📶</div><h3>Funciona sin señal</h3><p>Se puede usar en zonas del almacén sin internet; lo pendiente se envía después.</p></div>
+      <div class="card good rv"><div class="ic">💲</div><h3>Costo cero</h3><p>No hay licencias que pagar. Se hospeda gratis y corre en los celulares que ya se tienen.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card rv"><div class="ic">🔒</div><h3>Datos y seguridad</h3><p>Los datos se guardan en cada dispositivo y se pueden respaldar en JSON o CSV. La sincronización en tiempo real es opcional, usa una clave del almacén y puede pasar a una base de datos que la empresa controle. Las demos de esta página no tienen datos reales.</p></div>
+      <div class="card rv"><div class="ic">📱</div><h3>Instalable</h3><p>En Android o iPhone se abre el enlace y se elige «Agregar a pantalla de inicio». Queda como una app más, con su ícono, y abre sin barra del navegador.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="piloto">
+  <div class="wrap">
+    <div class="head rv"><div class="kick">Propuesta</div><h2>Un piloto <em>de 4 semanas</em></h2><p class="lead">Empezar en pequeño, medir y decidir con datos.</p></div>
+    <div class="plan">
+      <div class="card rv"><div class="wk">SEMANA 1</div><h3>Instalar</h3><p>Dar de alta las unidades y los cargadores, e instalar la app en los celulares de los operadores de un turno.</p></div>
+      <div class="card rv"><div class="wk">SEMANAS 2 Y 3</div><h3>Usar en paralelo</h3><p>Hacer el checklist en la app y en papel para comparar y ajustar los puntos y los nombres.</p></div>
+      <div class="card rv"><div class="wk">SEMANA 4</div><h3>Revisar</h3><p>Comparar checklists completos, fallas detectadas y tiempo invertido contra el papel.</p></div>
+      <div class="card rv"><div class="wk">DESPUÉS</div><h3>Decidir</h3><p>Si funciona, extenderlo a los demás turnos y sumar el monitor de andenes y la calculadora.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt final">
+  <div class="wrap rv">
+    <div class="kick">Pruébalo</div>
+    <h2>Ábrelo en tu celular <em>ahora</em></h2>
+    <p class="lead">El checklist del operador y el panel del supervisor están listos para probarse.</p>
+    <div class="cta">
+      <a class="btn" href="https://almacen.cybercadtm.com/cliente/" target="_blank" rel="noopener">📱 Checklist del operador</a>
+      <a class="btn ghost" href="https://almacen.cybercadtm.com/servidor/" target="_blank" rel="noopener">🖥️ Panel del supervisor</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>Almacén Digital · hecho por <a href="https://cybercadtm.com/">@cybercadtm</a></span><a href="https://cybercadtm.com/#apps">← Ver todas mis apps</a></div></footer>
+
+<div id="pres"><span class="cnt" id="presCnt">1 / 1</span><button class="btn sm" id="presBtn" title="Pantalla completa; avanza con las flechas o la barra espaciadora">▶ <span>Presentar</span></button></div>
+
+<script>
+// Animación al entrar
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+// Pestañas del panel
+const tabImg=document.getElementById('tabImg'),tabBar=tabImg.previousElementSibling.querySelector('span');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  tabImg.style.opacity=0;setTimeout(()=>{tabImg.src='img/'+b.dataset.img;tabImg.alt=b.dataset.t;tabBar.textContent=b.dataset.t;tabImg.onload=()=>tabImg.style.opacity=1},180);
+});
+['unidades.jpg','cargadores.jpg'].forEach(f=>{const i=new Image();i.src='img/'+f});
+// Enlace activo en la barra
+const links=[...document.querySelectorAll('.links a')];
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>so.observe(s));
+// Modo presentación: pantalla completa y flechas para avanzar
+const slides=[...document.querySelectorAll('header.hero,section')],cnt=document.getElementById('presCnt'),pb=document.getElementById('presBtn');
+let presenting=false;
+function cur(){let best=0,bd=1e9;slides.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<bd){bd=d;best=i}});return best}
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:'smooth'});cnt.textContent=(i+1)+' / '+slides.length}
+function setPres(on){presenting=on;document.body.classList.toggle('presenting',on);pb.innerHTML=on?'✕ <span>Salir</span>':'▶ <span>Presentar</span>';
+  document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
+  if(on){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}go(cur())}
+  else if(document.fullscreenElement){document.exitFullscreen()}}
+pb.onclick=()=>setPres(!presenting);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&presenting)setPres(false)});
+document.addEventListener('keydown',e=>{if(!presenting)return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur()+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur()-1)}
+  else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(slides.length-1)}});
+addEventListener('scroll',()=>{if(presenting)cnt.textContent=(cur()+1)+' / '+slides.length},{passive:true});
+</script>
+</body>
+</html>
