@@ -709,10 +709,33 @@ function pack(items, u){
     const orders = [base0.slice().sort((p,q)=>(q.h-p.h)||(q.a*q.b-p.a*p.b)), base0.slice().sort((p,q)=>(q.a*q.b-p.a*p.b)||(q.h-p.h)), base0];
     let bestRun = null;
     for (const o of orders) for (const r0 of [0,1]) for (const bl of [0,1]) { const R = run(o, r0, bl); if (!bestRun || R.cost < bestRun.cost - .01) bestRun = R; }
+    // también prueba bloques: cada modelo en sus propias columnas (como se arma en piso) y los bloques lado a lado
+    if (groups.length <= 3) {
+      const opts = groups.map(G => { const n = G.list.length, hs = G.list.map(b=>b.h).sort((p,q)=>q-p), out = [];
+        for (const [w,d] of [[G.a,G.b],[G.b,G.a]]) for (let nx=1; nx<=4; nx++) for (let nz=1; nz<=4; nz++) { const c = nx*nz; if (c > n) continue; const s = Math.ceil(n/c);
+          if (nx*w > AX+.01 || nz*d > AZ+.01) continue; out.push({G, w, d, nx, nz, c, s, W:nx*w, D:nz*d, H:hs.slice(0,s).reduce((t,v)=>t+v,0)}); }
+        return out; });
+      const combos = [[]]; for (const o of opts) { const nxt = []; for (const c of combos) for (const x of o) nxt.push([...c, x]); combos.length = 0; combos.push(...nxt); }
+      for (const cb of combos) for (const dir of [0,1]) {
+        let off = 0; const pl = [];
+        for (const B of cb) {
+          const list = B.G.list.slice(); let k = 0;
+          const colH = new Array(B.c).fill(0);
+          for (let lay=0; lay<B.s && k<list.length; lay++) for (let ci=0; ci<B.c && k<list.length; ci++) { const bx = list[k++]; const ix = ci % B.nx, iz = Math.floor(ci / B.nx);
+            const x0 = (dir ? 0 : off) + ix*B.w, z0 = (dir ? off : 0) + iz*B.d;
+            pl.push({x0, x1:x0+B.w, z0, z1:z0+B.d, y0:colH[ci], y1:colH[ci]+bx.h, g:bx.g, h:bx.h}); colH[ci] += bx.h; }
+          off += dir ? B.D : B.W;
+        }
+        const fx = Math.max(...pl.map(q=>q.x1)), fz = Math.max(...pl.map(q=>q.z1));
+        if (fx > AX+.01 || fz > AZ+.01) continue;
+        const cost = (Math.max(0,fx-PX) + Math.max(0,fz-PZ))*10 + Math.max(...pl.map(q=>q.y1));
+        if (cost < bestRun.cost - .01) bestRun = {placed:pl, cost};
+      }
+    }
     const placed = bestRun.placed;
     const mx = (Math.min(...placed.map(q=>q.x0)) + Math.max(...placed.map(q=>q.x1)))/2, mz = (Math.min(...placed.map(q=>q.z0)) + Math.max(...placed.map(q=>q.z1)))/2;
     for (const q of placed) boxes.push({x:(q.x0+q.x1)/2-mx, y:q.y0+q.h/2, z:(q.z0+q.z1)/2-mz, sx:q.x1-q.x0-.2, sy:q.h, sz:q.z1-q.z0-.2, g:q.g});
-    base = Math.max(...placed.map(q=>q.y1)); layers = new Set(placed.map(q=>Math.round(q.y0))).size;
+    base = Math.max(...placed.map(q=>q.y1)); layers = Math.max(...placed.map(q => 1 + placed.filter(o => o !== q && o.y1 <= q.y0 + .5 && o.x0 < q.x1-.01 && o.x1 > q.x0+.01 && o.z0 < q.z1-.01 && o.z1 > q.z0+.01).length));
     groups.length = 0;
   }
   for (const G of groups) {
