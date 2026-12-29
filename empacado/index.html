@@ -702,7 +702,7 @@ function pack(items, u){
         placed.push({x0:best.x, x1:best.x+best.w, z0:best.z, z1:best.z+best.d, y0:best.rest, y1:best.rest+bx.h, g:bx.g, h:bx.h});
       }
       const fx = Math.max(...placed.map(q=>q.x1)) - Math.min(...placed.map(q=>q.x0)), fz = Math.max(...placed.map(q=>q.z1)) - Math.min(...placed.map(q=>q.z0));
-      const cost = (Math.max(0,fx-PX) + Math.max(0,fz-PZ))*10 + Math.max(...placed.map(q=>q.y1));
+      const cost = (Math.max(0,fx-PX) + Math.max(0,fz-PZ))*8 + Math.max(...placed.map(q=>q.y1));
       return {placed, cost};
     }
     // prueba varios órdenes (más altas primero, base más grande primero, como se capturó) y la orientación de la primera caja
@@ -728,7 +728,7 @@ function pack(items, u){
         }
         const fx = Math.max(...pl.map(q=>q.x1)), fz = Math.max(...pl.map(q=>q.z1));
         if (fx > AX+.01 || fz > AZ+.01) continue;
-        const cost = (Math.max(0,fx-PX) + Math.max(0,fz-PZ))*10 + Math.max(...pl.map(q=>q.y1));
+        const cost = (Math.max(0,fx-PX) + Math.max(0,fz-PZ))*8 + Math.max(...pl.map(q=>q.y1));
         if (cost < bestRun.cost - .01) bestRun = {placed:pl, cost};
       }
     }
