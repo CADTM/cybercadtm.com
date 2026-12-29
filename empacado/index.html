@@ -294,6 +294,7 @@ if (!S.seedTW) { if (!S.dest.includes('TW')) S.dest.push('TW'); S.seedTW = 1; }
 if (!S.seedTR) { if (!S.dest.includes('TR')) S.dest.push('TR'); S.seedTR = 1; }
 if (!S.seed3) { if (!modelOf('181102676')) S.models.push({id:'181102676', desc:'', l:32, w:18, h:19, u:'in', pc:3, pat:''}); S.seed3 = 1; }
 if (!S.seed676b) { const m676 = modelOf('181102676'); if (m676 && (m676.pc||0) < 3) { m676.pc = 3; m676.pat = ''; } S.seed676b = 1; }
+if (!S.seed676c) { (S.rows||[]).forEach(r=>(r.pals||[]).forEach(p=>(p.items||[]).forEach(it=>{ if (it.m==='181102676' && (parseInt(it.pc,10)||0) < 3) it.pc = 3; }))); S.seed676c = 1; }
 const mTxt = id => { const m = modelOf(id); return id ? id + (m?.desc ? ' ('+m.desc+')' : '') : ''; };
 const conv = (v,from,to) => from===to ? v : Math.round((to==='in' ? v/2.54 : v*2.54)*10)/10;
 delete S.box;
