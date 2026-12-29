@@ -235,7 +235,7 @@ footer{text-align:center;padding:24px 16px 32px;color:var(--mute);font-size:14px
 <div class="bulk" id="bulk" hidden><b id="bCount">0 seleccionados</b><button type="button" id="bAll">Todos</button><select id="bSt" aria-label="Cambiar estatus"><option value="">Estatus…</option><option value="0">Empacando</option><option value="1">Listo</option><option value="2">Cargado</option></select><select id="bDock" aria-label="Cambiar andén"></select><button type="button" class="pri" id="bApply" style="width:auto;margin:0">Aplicar</button><button type="button" id="bCancel">Cancelar</button></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button type="button" id="undo">Deshacer</button></div>
 <div id="print" aria-hidden="true"></div>
-<script type="application/json" id="state">{"dest":["IN","HK","JP","FR","CN","SE","MX","CO","BR","DE","KR","CL","GB","NZ"],"rows":[],"models":[{"id":"181102675","desc":"","l":32,"w":18,"h":36,"u":"in","pc":3},{"id":"181102639-03","desc":"","l":30,"w":21,"h":24,"u":"in","pc":3,"pat":""},{"id":"181102676","desc":"","l":32,"w":18,"h":19,"u":"in","pc":2,"pat":""}],"lastU":"in","seed2":1,"seedHK":1,"seed3":1,"seedFlags2":1}</script>
+<script type="application/json" id="state">{"dest":["IN","HK","JP","FR","CN","SE","MX","CO","BR","DE","KR","CL","GB","NZ"],"rows":[],"models":[{"id":"181102675","desc":"","l":32,"w":18,"h":36,"u":"in","pc":3},{"id":"181102639-03","desc":"","l":30,"w":21,"h":24,"u":"in","pc":3,"pat":""},{"id":"181102676","desc":"","l":32,"w":18,"h":19,"u":"in","pc":3,"pat":""}],"lastU":"in","seed2":1,"seedHK":1,"seed3":1,"seedFlags2":1}</script>
 <script>
 {
 const TPL = document.documentElement.outerHTML;
@@ -292,7 +292,8 @@ if (!S.seedAU) { if (!S.dest.includes('AU')) S.dest.push('AU'); S.seedAU = 1; }
 if (!S.seedPL) { if (!S.dest.includes('PL')) S.dest.push('PL'); S.seedPL = 1; }
 if (!S.seedTW) { if (!S.dest.includes('TW')) S.dest.push('TW'); S.seedTW = 1; }
 if (!S.seedTR) { if (!S.dest.includes('TR')) S.dest.push('TR'); S.seedTR = 1; }
-if (!S.seed3) { if (!modelOf('181102676')) S.models.push({id:'181102676', desc:'', l:32, w:18, h:19, u:'in', pc:2, pat:''}); S.seed3 = 1; }
+if (!S.seed3) { if (!modelOf('181102676')) S.models.push({id:'181102676', desc:'', l:32, w:18, h:19, u:'in', pc:3, pat:''}); S.seed3 = 1; }
+if (!S.seed676b) { const m676 = modelOf('181102676'); if (m676 && (m676.pc||0) < 3) { m676.pc = 3; m676.pat = ''; } S.seed676b = 1; }
 const mTxt = id => { const m = modelOf(id); return id ? id + (m?.desc ? ' ('+m.desc+')' : '') : ''; };
 const conv = (v,from,to) => from===to ? v : Math.round((to==='in' ? v/2.54 : v*2.54)*10)/10;
 delete S.box;
