@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-29 · PARECIDO DE LAS CARAS: BARBA DE R. MURILLO COMO EN SU FOTO: adiós al «casco» de barba negra que le tapaba de las mejillas a la boca. Ahora es barba recortada (nueva forma 'trim' de r3BeardGeo): línea de mejilla en diagonal que baja de la patilla a la comisura, mejillas limpias, bigote unido al candado, boca libre (se le ven los labios y los dientes al gritar), más delgada (0.85 en vez de 1.5), se adelgaza hacia la orilla para no dejar escalón y color café muy oscuro en vez de negro. Misma geometría compartida y mismo número de vértices (sin costo extra); su retrato y los demás personajes no cambian.
 // 2026-12-28 · ANATOMÍA: CUELLO CON GROSOR REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al «cuello de palito»; de frente medía ~45% del ancho de la cabeza y ahora ~70%, como un cuello de verdad (esternocleidomastoideos, hueco de la garganta y base hacia los trapecios se conservan, sólo con su volumen real; NKX). El cuello del polo, el cuello redondo de Fel y Luis, los audífonos de Fel, la cadenita, el cuello de camisa de Jesús y Samuel y la manzana de Adán se ajustaron al nuevo grosor para que nada se atraviese. Sin geometría nueva; no cambia estaturas, tiempos, daño ni alcance.
 // 2026-12-27 · POSES CON ARTICULACIONES REALES: FAMILIA DEL UPPERCUT (todos los humanos y la Sombra; se nota sobre todo en el UPPERCUT de Fel, el Uppercut/Gazelle y los uppercuts fuertes y agachados): adiós al «brazo de victoria» por arriba de la cabeza y al uppercut que en el impacto se veía como un recto estirado. Ahora el codo se queda doblado ~90°, el antebrazo casi vertical y el puño sube por debajo hasta la barbilla del rival, con el brazo a la altura del hombro, rodillas que empujan desde abajo y la columna que sube un poco flexionada (sin echarse para atrás). El ajuste del alcance real (IK) prefiere el codo doblado y sólo lo estira si de verdad no llega, y ya que pegó sigue subiendo doblado; los especiales que suben (Shoryuken y Shin Shoryuken de Ricardo, Crow Bites y Second Shell de Fel) conservan el puño arriba de la cabeza. Sólo visual: mismos tiempos, daño, zonas de golpe y alcance (probado a 50–130 px: conecta igual).
 // 2026-12-26 · RENDIMIENTO Y NIVEL DE DETALLE (LOD) EN CALIDAD GRÁFICA BAJA (todos los humanos, la Sombra y los dummies): en BAJA cada peleador se arma con menos segmentos en la cabeza esculpida, la barba, el pelo (casco), la pelvis, los ojos y párpados, orejas, cejas y labios, brazos, antebrazos, piernas, mangas y piezas redondas (esferas, cápsulas y cilindros), y sin contorno de tinta en piezas diminutas (botones, pasadores, remaches); el lienzo 3D también se pinta a menor resolución. Cachés de geometría aparte para BAJA, y al cambiar la calidad en Opciones el modelo se rearma solo. MEDIA y ALTA quedan exactamente igual. Sin cambiar tiempos, daño ni zonas de golpe.
@@ -1790,6 +1791,11 @@ function r3BeardGeo(p,kind,th){const M=R3.HD||(R3.HD=new Map()),k='b'+kind+th+JS
   const T=R3.T,g=new T.SphereGeometry(12*p.r,r3S(56),r3S(42)),P=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(0,10,0),d=new T.Vector3();
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);r3SculptPt(p,v);const x=v.x,y=v.y,az=Math.abs(v.z);
     const hole=y>5.1&&y<7.3&&az<3.4&&x>7;
+    if(kind==='trim'){const cheek=az<4.2?9.3:Math.min(12.4,9.1+(az-4.2)*.46),sb=x>-1.2&&x<2.6&&y<14.2;                       // barba recortada: línea de mejilla en diagonal patilla→comisura
+      const mh=y>4.9&&y<7.6&&az<3.7&&x>7;                                                              // boca libre (labios y dientes se ven)
+      const k2=!mh&&x>-3&&(y<cheek||sb)&&(y<8.5||x>-1.2);
+      const f=sb?1:Math.min(1,Math.max(.35,(cheek-y)/1.1));                                               // se adelgaza hacia la orilla (degradado, sin escalón)
+      d.copy(v).sub(c);const L2=d.length();v.copy(c).addScaledVector(d,k2?(L2+th*f)/L2:(L2-.35)/L2);P.setXYZ(i,v.x,v.y,v.z);continue;}
     const keep=kind==='scalp'?(x<7.5&&y>14.2-Math.max(0,-x)*.5)||(x<-3&&y>6):!hole&&(kind==='full'?x>-3&&(y<9.4||(az>9&&y<14&&x<5)):kind==='candado'?x>4&&((y<9.2&&az<4.6)||(y<4.8&&az<6.2)):x>5&&y<4.8&&az<4.2);
     d.copy(v).sub(c);const L=d.length();
     if(keep)v.copy(c).addScaledVector(d,(L+th)/L);else v.copy(c).addScaledVector(d,.8);
@@ -2517,7 +2523,7 @@ function r3Build(def){
   }
   if(isMur){
     head.add(r3Hair('murillo',HAIRC.murillo.c,L,def.xmas));   // corte degradado con textura arriba
-    const beard=r3Part(r3BeardGeo(HEADP.murillo,'full',1.5),C.hair,L,.7);head.add(beard);                                // barba
+    const beard=r3Part(r3BeardGeo(HEADP.murillo,'trim',.85),0x231915,L,.45);head.add(beard);                              // barba recortada (como en su foto): mejillas limpias, bigote unido, boca visible
     
     
     for(const z of[-4.8,4.8]){r3Eye(head,L,z,{x:11.5,y:13.6,h:2.2,w:3.4,ih:2,iy:13.5,ic:0x1e130e,hl:1,cov:0.27},C.skin);   // ojo real
@@ -5642,6 +5648,8 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
+</html>
+</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
