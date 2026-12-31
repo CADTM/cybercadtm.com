@@ -230,7 +230,7 @@ footer{text-align:center;padding:24px 16px 32px;color:var(--mute);font-size:14px
   </section>
 </main>
 <footer>@cybercadtm</footer>
-<div class="vmodal" id="vmodal" hidden><div class="vmp" role="dialog" aria-modal="true" aria-labelledby="vmTitle"><div class="vmh"><h2 id="vmTitle"></h2><button type="button" id="vmClose">Cerrar</button></div><div class="vtabs" id="vmTabs"></div><div class="v3 lg" id="v3modal"><div class="vz"><button type="button" data-zoom=".85" aria-label="Acercar">+</button><button type="button" data-zoom="1.18" aria-label="Alejar">−</button></div></div><p class="hint" id="vmInfo"></p><p class="hint">Arrastra de lado a lado para girar la pallet.</p></div></div>
+<div class="vmodal" id="vmodal" hidden><div class="vmp" role="dialog" aria-modal="true" aria-labelledby="vmTitle"><div class="vmh"><h2 id="vmTitle"></h2><button type="button" id="vmClose">Cerrar</button></div><div class="vtabs" id="vmTabs"></div><div class="v3 lg" id="v3modal"><div class="vz"><button type="button" data-zoom=".85" aria-label="Acercar">+</button><button type="button" data-zoom="1.18" aria-label="Alejar">−</button></div></div><div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" id="vmAlt" hidden>Otro acomodo</button></div><p class="hint" id="vmInfo"></p><p class="hint">Arrastra de lado a lado para girar la pallet.</p></div></div>
 <div class="vmodal" id="wmodal" hidden><div class="vmp" role="dialog" aria-modal="true" aria-labelledby="wTitle"><div class="vmh"><h2 id="wTitle">Pesar pallets</h2><button type="button" class="pri" id="wClose" style="width:auto;margin:0">Guardar y cerrar</button></div><p class="hint">Escribe el peso en kg y presiona Enter para pasar al siguiente pallet.</p><div id="wList"></div></div></div>
 <div class="bulk" id="bulk" hidden><b id="bCount">0 seleccionados</b><button type="button" id="bAll">Todos</button><select id="bSt" aria-label="Cambiar estatus"><option value="">Estatus…</option><option value="0">Empacando</option><option value="1">Listo</option><option value="2">Cargado</option></select><select id="bDock" aria-label="Cambiar andén"></select><button type="button" class="pri" id="bApply" style="width:auto;margin:0">Aplicar</button><button type="button" id="bCancel">Cancelar</button></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button type="button" id="undo">Deshacer</button></div>
@@ -314,6 +314,8 @@ const noDim = r => isAir(r) && !r.dimP;
 const bwOf = p => { const n = pc(p), a = Array.isArray(p.bw) ? p.bw.slice(0,n) : []; while (a.length<n) a.push(null); return a; };
 const bwMissing = (r,p) => isAir(r) && bwOf(p).some(v=>!v);
 const palPend = (r,p) => !p.kg;
+const palDone = (r,p) => !!p.kg || (isAir(r) && pc(p) > 0 && bwOf(p).every(v=>v));
+const autoSt = r => { if (!r || r.st==2) return; r.st = (r.pals||[]).length && r.pals.every(p=>palDone(r,p)) ? 1 : 0; };
 const hasBw = (r,p) => isAir(r) && bwOf(p).some(v=>v);
 const bwTxt = p => bwOf(p).map((v,i)=>v?`${i+1}) ${fmt(v)}`:'').filter(Boolean).join(' · ');
 const boxModels = p => p.items.flatMap(it=>Array.from({length:parseInt(it.c,10)||0},()=>it.m||dims(it)));
@@ -487,8 +489,8 @@ $('f').addEventListener('submit', e => {
   if (er) { $('err').textContent = er; return; }
   S.lastU = unit;
   const rec = {del, dest:cur, via, dimP: via==='A' && $('dimP').checked, u:unit, pals, dock:$('dock').value, cont:$('cont').value.trim().toUpperCase(), st:+$('st').value};
-  if (editId) { Object.assign(S.rows.find(r=>r.id===editId), rec); }
-  else { view = 'hoy'; newId = Date.now().toString(36); S.rows.unshift({id:newId, ts:Date.now(), ...rec}); }
+  if (editId) { const er0 = S.rows.find(r=>r.id===editId); (rec.pals||[]).forEach((p,i)=>{ const o = er0.pals&&er0.pals[i]; if (o && o.alt!=null && JSON.stringify(o.items)===JSON.stringify(p.items)) p.alt = o.alt; }); Object.assign(er0, rec); autoSt(er0); }
+  else { view = 'hoy'; newId = Date.now().toString(36); rec.st = 0; S.rows.unshift({id:newId, ts:Date.now(), ...rec}); autoSt(S.rows[0]); }
   resetForm(); render(); persist(); $('del').focus();
 });
 $('cancel').onclick = resetForm;
@@ -540,7 +542,7 @@ const rowVals = r => [dname(r.dest), r.del, r.via==='M'?'Marítimo':'Aéreo', (r
 function table(sep){
   const q = v => sep===',' && /[",\n]/.test(String(v)) ? '"'+String(v).replace(/"/g,'""')+'"' : String(v);
   const H = ['Destino','Delivery','Envío','Pallet','Cajas','Modelo de caja','Largo','Ancho','Alto','Unidad','Pallet largo','Pallet ancho','Pallet alto','Peso pallet kg','Pesos por caja kg','Andén','Caja/Contenedor','Estatus','Registrado'];
-  const B = S.rows.flatMap(r => (r.pals||[]).flatMap((p,i) => p.items.map((it,j) => [dname(r.dest), r.del, r.via==='M'?'Marítimo':'Aéreo', 'P'+(i+1), it.c, mTxt(it.m), it.l, it.w, it.h, U(r), ...(j===0 && !noDim(r) ? (P=>[fmt(hToU(P.L,U(r))), fmt(hToU(P.W,U(r))), fmt(hToU(P.total,U(r)))])(pack(p.items,U(r))) : ['','','']), j===0&&true&&p.kg?p.kg:'', j===0&&isAir(r)&&bwOf(p).some(v=>v)?bwOf(p).map(v=>v??'').join(' / '):'', dockTxt(r.dock), r.cont||'', ST[r.st], new Date(r.ts).toLocaleString('es-MX')])));
+  const B = S.rows.flatMap(r => (r.pals||[]).flatMap((p,i) => p.items.map((it,j) => [dname(r.dest), r.del, r.via==='M'?'Marítimo':'Aéreo', 'P'+(i+1), it.c, mTxt(it.m), it.l, it.w, it.h, U(r), ...(j===0 && !noDim(r) ? (P=>[fmt(hToU(P.L,U(r))), fmt(hToU(P.W,U(r))), fmt(hToU(P.total,U(r)))])(pack(p.items,U(r),p.alt)) : ['','','']), j===0&&true&&p.kg?p.kg:'', j===0&&isAir(r)&&bwOf(p).some(v=>v)?bwOf(p).map(v=>v??'').join(' / '):'', dockTxt(r.dock), r.cont||'', ST[r.st], new Date(r.ts).toLocaleString('es-MX')])));
   return [H, ...B].map(a=>a.map(q).join(sep)).join('\n');
 }
 async function getDl(){ try { return window.claude?.use ? await claude.use('downloads') : null; } catch(e) { return null; } }
@@ -566,7 +568,7 @@ async function thumbs(rows){
     for (const r of rows) {
       out[r.id] = [];
       for (const [i,p] of (r.pals||[]).entries()) {
-        const P = await tv.set(p.items, U(r)); tv.theta = .75; tv.dist *= .82; tv.draw();
+        const P = await tv.set(p.items, U(r), p.alt); tv.theta = .75; tv.dist *= .82; tv.draw();
         out[r.id].push({img: tv.r.domElement.toDataURL('image/jpeg', .85), cap: `P${i+1} · ${nf(pc(p))} caja${pc(p)===1?'':'s'} · ${P.layers} cama${P.layers>1?'s':''}${noDim(r)?'':` · ${fmt(hToU(P.L,U(r)))}×${fmt(hToU(P.W,U(r)))}×${fmt(hToU(P.total,U(r)))} ${U(r)}`}`});
       }
     }
@@ -668,8 +670,8 @@ function pattern(l, w, n){
   }
   return best;
 }
-function pack(items, u){
-  const boxes = [], f = u==='in' ? 2.54 : 1; let base = 0, over = false, layers = 0;
+function pack(items, u, alt){
+  const boxes = [], f = u==='in' ? 2.54 : 1; let base = 0, over = false, layers = 0, alts = 1, altI = 0;
   const groups = [];
   items.forEach((it, g) => {
     const c = parseInt(it.c,10)||0, l = num(it.l)*f, w = num(it.w)*f, h = num(it.h)*f;
@@ -707,8 +709,8 @@ function pack(items, u){
     }
     // prueba varios órdenes (más altas primero, base más grande primero, como se capturó) y la orientación de la primera caja
     const orders = [base0.slice().sort((p,q)=>(q.h-p.h)||(q.a*q.b-p.a*p.b)), base0.slice().sort((p,q)=>(q.a*q.b-p.a*p.b)||(q.h-p.h)), base0];
-    let bestRun = null;
-    for (const o of orders) for (const r0 of [0,1]) for (const bl of [0,1]) { const R = run(o, r0, bl); if (!bestRun || R.cost < bestRun.cost - .01) bestRun = R; }
+    let bestRun = null; const cands = [];
+    for (const o of orders) for (const r0 of [0,1]) for (const bl of [0,1]) { const R = run(o, r0, bl); cands.push(R); if (!bestRun || R.cost < bestRun.cost - .01) bestRun = R; }
     // también prueba bloques: cada modelo en sus propias columnas (como se arma en piso) y los bloques lado a lado
     if (groups.length <= 3) {
       const opts = groups.map(G => { const n = G.list.length, hs = G.list.map(b=>b.h).sort((p,q)=>q-p), out = [];
@@ -729,10 +731,19 @@ function pack(items, u){
         const fx = Math.max(...pl.map(q=>q.x1)), fz = Math.max(...pl.map(q=>q.z1));
         if (fx > AX+.01 || fz > AZ+.01) continue;
         const cost = (Math.max(0,fx-PX) + Math.max(0,fz-PZ))*8 + Math.max(...pl.map(q=>q.y1));
-        if (cost < bestRun.cost - .01) bestRun = {placed:pl, cost};
+        cands.push({placed:pl, cost}); if (cost < bestRun.cost - .01) bestRun = {placed:pl, cost};
       }
     }
-    const placed = bestRun.placed;
+    // acomodos posibles: misma base (no sobresalen más que el mejor), sin repetir espejos ni giros; el mejor primero
+    const ovOf = pl => { const fx = Math.max(...pl.map(q=>q.x1)) - Math.min(...pl.map(q=>q.x0)), fz = Math.max(...pl.map(q=>q.z1)) - Math.min(...pl.map(q=>q.z0)); return Math.max(0,fx-PX) + Math.max(0,fz-PZ); };
+    const sigOf = pl => { const X0 = Math.min(...pl.map(q=>q.x0)), X1 = Math.max(...pl.map(q=>q.x1)), Z0 = Math.min(...pl.map(q=>q.z0)), Z1 = Math.max(...pl.map(q=>q.z1)); const out = [];
+      for (const sw of [0,1]) for (const mxr of [0,1]) for (const mzr of [0,1]) out.push(pl.map(q => { let a0 = mxr ? X1-q.x1 : q.x0-X0, a1 = mxr ? X1-q.x0 : q.x1-X0, b0 = mzr ? Z1-q.z1 : q.z0-Z0, b1 = mzr ? Z1-q.z0 : q.z1-Z0; if (sw) [a0,a1,b0,b1] = [b0,b1,a0,a1]; return [a0,a1,b0,b1,q.y0,q.h].map(v=>Math.round(v)).join(','); }).sort().join('|'));
+      return out.sort()[0]; };
+    const bestOv = ovOf(bestRun.placed), seen = new Set(), opts = [];
+    for (const c of cands.slice().sort((p,q)=>p.cost-q.cost)) { if (ovOf(c.placed) > bestOv + .01 || c.cost > bestRun.cost + 30) continue; const k = sigOf(c.placed); if (seen.has(k)) continue; seen.add(k); opts.push(c); if (opts.length >= 6) break; }
+    if (!opts.length) opts.push(bestRun);
+    alts = opts.length; altI = ((parseInt(alt,10)||0) % alts + alts) % alts;
+    const placed = opts[altI].placed;
     const mx = (Math.min(...placed.map(q=>q.x0)) + Math.max(...placed.map(q=>q.x1)))/2, mz = (Math.min(...placed.map(q=>q.z0)) + Math.max(...placed.map(q=>q.z1)))/2;
     for (const q of placed) boxes.push({x:(q.x0+q.x1)/2-mx, y:q.y0+q.h/2, z:(q.z0+q.z1)/2-mz, sx:q.x1-q.x0-.2, sy:q.h, sz:q.z1-q.z0-.2, g:q.g});
     base = Math.max(...placed.map(q=>q.y1)); layers = Math.max(...placed.map(q => 1 + placed.filter(o => o !== q && o.y1 <= q.y0 + .5 && o.x0 < q.x1-.01 && o.x1 > q.x0+.01 && o.z0 < q.z1-.01 && o.z1 > q.z0+.01).length));
@@ -763,10 +774,10 @@ function pack(items, u){
   for (const b of boxes) { x0 = Math.min(x0, b.x-b.sx/2-.1); x1 = Math.max(x1, b.x+b.sx/2+.1); z0 = Math.min(z0, b.z-b.sz/2-.1); z1 = Math.max(z1, b.z+b.sz/2+.1); }
   const fx = x1-x0, fz = z1-z0; if (fx > PX+1 || fz > PZ+1) over = true;
   const L = Math.max(fx,fz), W = Math.min(fx,fz);
-  return {boxes, height: base, total: base ? base + PH : 0, over, layers, L, W};
+  return {boxes, height: base, total: base ? base + PH : 0, over, layers, L, W, alts, altI};
 }
-const palH = (p,u) => pack(p.items||[], u).total;
-const palDim = (p,u) => { const P = pack(p.items||[], u); if (!P.total) return '—'; const c = v => fmt(hToU(v,u)); return `${c(P.L)} × ${c(P.W)} × ${c(P.total)} ${u}`; };
+const palH = (p,u) => pack(p.items||[], u, p.alt).total;
+const palDim = (p,u) => { const P = pack(p.items||[], u, p.alt); if (!P.total) return '—'; const c = v => fmt(hToU(v,u)); return `${c(P.L)} × ${c(P.W)} × ${c(P.total)} ${u}`; };
 
 let THREEp = null;
 function three(){ if (!THREEp) THREEp = window.THREE ? Promise.resolve(window.THREE) : loadJs('vendor/three-0.128.0.min.js').then(()=>window.THREE); return THREEp; }
@@ -823,10 +834,10 @@ class Viewer {
   zoom(f){ this.dist = Math.min(1400, Math.max(150, this.dist*f)); this.draw(); }
   size(){ if (!this.r) return; const w = this.el.clientWidth, h = this.el.clientHeight; if (!w||!h) return; this.r.setSize(w,h,false); this.r.domElement.style.width='100%'; this.r.domElement.style.height='100%'; this.cam.aspect = w/h; this.cam.updateProjectionMatrix(); this.draw(); }
   draw(){ if (!this.r) return; const c = this.cam, ph = .5; c.position.set(Math.sin(this.theta)*Math.cos(ph)*this.dist, this.ty + Math.sin(ph)*this.dist, Math.cos(this.theta)*Math.cos(ph)*this.dist); c.lookAt(0, this.ty, 0); this.r.render(this.s, c); }
-  async set(items, u){
+  async set(items, u, alt){
     await this.ready; if (!this.T) return; const T = this.T;
     while (this.boxes.children.length) this.boxes.remove(this.boxes.children[0]);
-    const P = pack(items, u), B = P.boxes.slice(0, 900);
+    const P = pack(items, u, alt), B = P.boxes.slice(0, 900);
     for (const b of B) {
       const key = [b.sx,b.sy,b.sz].join('x');
       const geo = this.geo[key] || (this.geo[key] = {m:new T.BoxGeometry(b.sx-.4, b.sy-.3, b.sz-.4), e:new T.EdgesGeometry(new T.BoxGeometry(b.sx-.4, b.sy-.3, b.sz-.4))});
@@ -868,10 +879,11 @@ function openViz(r){
 function showMp(){
   $('vmTabs').innerHTML = mr.pals.map((p,i)=>`<button type="button" aria-pressed="${i===mp}" data-vp="${i}">P${i+1}</button>`).join('');
   const p = mr.pals[mp];
-  mv.set(p.items, U(mr)).then(P => { if (P) $('vmInfo').textContent = vinfo(P, p.items, U(mr)) + (true ? ` · peso ${p.kg?kgf(p.kg):'pendiente'}` : ''); });
+  mv.set(p.items, U(mr), p.alt).then(P => { if (!P) return; $('vmInfo').textContent = vinfo(P, p.items, U(mr)) + (true ? ` · peso ${p.kg?kgf(p.kg):'pendiente'}` : ''); const b = $('vmAlt'); b.hidden = !(P.alts > 1); b.textContent = `Otro acomodo · ${P.altI+1} de ${P.alts}`; });
 }
 $('vmTabs').addEventListener('click', e => { const b = e.target.closest('[data-vp]'); if (b) { mp = +b.dataset.vp; showMp(); } });
 $('vmClose').onclick = () => { $('vmodal').hidden = true; };
+$('vmAlt').onclick = () => { const p = mr && mr.pals[mp]; if (!p) return; p.alt = (parseInt(p.alt,10)||0) + 1; const P = pack(p.items||[], U(mr), p.alt); p.alt = P.altI; showMp(); render(); persist(); };
 $('vmodal').addEventListener('click', e => { if (e.target.id==='vmodal') $('vmodal').hidden = true; });
 addEventListener('keydown', e => { if (e.key==='Escape' && !$('vmodal').hidden) $('vmodal').hidden = true; });
 document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => { const v = b.closest('#vmodal') ? mv : fv; v?.zoom(+b.dataset.zoom); });
@@ -898,6 +910,7 @@ function wSave(inp){
   const p = r.pals[+inp.dataset.i], v = num(inp.value), b = inp.dataset.b;
   if (b==='p') { p.kg = v; const ok = inp.nextElementSibling; if (ok) ok.textContent = v ? '✓' : ''; }
   else { const a = bwOf(p); a[+b] = v; p.bw = a; }
+  autoSt(r);
   wDirty = true;
   try { localStorage.setItem(LSK, JSON.stringify(S)); const W = JSON.parse(localStorage.getItem(WK)||'{}'); W[r.id] = r.pals.map(x=>({kg:x.kg??null, bw:x.bw||[]})); localStorage.setItem(WK, JSON.stringify(W)); } catch(e) {}
 }
