@@ -51,6 +51,7 @@ nav.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
 .hero .bg{position:absolute;inset:0;background:url(img/monitor.jpg) center/cover;z-index:-2;opacity:.35;filter:saturate(.8);transform:scale(1.05)}
 .hero::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(1000px 500px at 75% 40%,transparent,rgba(7,11,20,.7) 60%),linear-gradient(90deg,var(--bg) 25%,rgba(7,11,20,.55) 65%,rgba(7,11,20,.8)),linear-gradient(0deg,var(--bg),transparent 40%)}
 .hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+.hero .wrap.blk{display:block}
 .hero h1{font-size:clamp(46px,7vw,92px);font-weight:800;margin-bottom:18px}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--am),var(--am2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{margin-bottom:28px}
@@ -64,6 +65,13 @@ nav.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
 .stat{background:rgba(15,23,40,.8);border:1px solid var(--ln);border-radius:16px;padding:18px 20px;backdrop-filter:blur(6px)}
 .stat b{display:block;font:800 40px 'Barlow Condensed';color:var(--am);line-height:1}
 .stat span{font-size:14px;color:var(--mu)}
+.apps{margin-top:26px;background:rgba(15,23,40,.85);border:1px solid var(--ln);border-radius:18px;padding:18px;backdrop-filter:blur(6px)}
+.apps-h{font-size:12px;letter-spacing:.18em;color:var(--am);margin-bottom:12px}
+.apps-g{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.apps-g a{display:flex;flex-direction:column;gap:2px;text-decoration:none;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--ln);transition:.15s}
+.apps-g a:hover{border-color:var(--am);background:rgba(255,176,32,.08);transform:translateY(-2px)}
+.apps-g span{font-size:22px}.apps-g b{font-size:13.5px;line-height:1.25}.apps-g small{font-size:11.5px;color:var(--mu)}
+@media(max-width:1100px){.apps-g{grid-template-columns:repeat(4,1fr)}}@media(max-width:560px){.apps-g{grid-template-columns:repeat(2,1fr)}}
 /* secciones */
 section{padding:90px 0;position:relative}
 section.alt{background:var(--bg2);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
@@ -166,7 +174,7 @@ html:has(body.presenting){scroll-padding-top:0}
 <nav class="top"><div class="wrap">
   <a class="brand" href="#inicio"><span class="ico">A</span><b>ALMACÉN <span>DIGITAL</span></b></a>
   <div class="links">
-    <a href="#reto">El reto</a><a href="#montacargas">Montacargas</a><a href="#flujo">Cómo funciona</a><a href="#herramientas">Herramientas</a><a href="#beneficios">Beneficios</a><a href="#piloto">Piloto</a>
+    <a href="#apps">Apps</a><a href="#reto">El reto</a><a href="#montacargas">Montacargas</a><a href="#flujo">Cómo funciona</a><a href="#herramientas">Herramientas</a><a href="#beneficios">Beneficios</a><a href="#piloto">Piloto</a>
   </div>
 </div></nav>
 <div class="tape"></div>
@@ -185,12 +193,24 @@ html:has(body.presenting){scroll-padding-top:0}
     </div>
     <div class="phone rv" aria-hidden="true"><div class="scr"><img src="img/checklist-movil.jpg" alt=""></div></div>
   </div>
-  <div class="wrap">
+  <div class="wrap blk">
     <div class="stats rv">
       <div class="stat"><b>6</b><span>herramientas listas para usar</span></div>
       <div class="stat"><b>17</b><span>puntos de seguridad en el checklist diario</span></div>
       <div class="stat"><b>$0</b><span>sin licencias ni servidores de pago</span></div>
       <div class="stat"><b>Offline</b><span>funcionan sin internet y se instalan en el celular</span></div>
+    </div>
+    <div class="apps rv" id="apps">
+      <div class="apps-h mono">ACCESO DIRECTO A LAS APPS</div>
+      <div class="apps-g">
+        <a href="https://almacen.cybercadtm.com/cliente/" target="_blank" rel="noopener"><span>📱</span><b>Checklist del operador</b><small>Montacargas</small></a>
+        <a href="https://almacen.cybercadtm.com/servidor/" target="_blank" rel="noopener"><span>🖥️</span><b>Panel del supervisor</b><small>Montacargas</small></a>
+        <a href="https://cybercadtm.com/monitor/" target="_blank" rel="noopener"><span>🚛</span><b>Monitor de contenedores</b><small>Andenes y patio</small></a>
+        <a href="https://tarimas.cybercadtm.com" target="_blank" rel="noopener"><span>🧮</span><b>Calculadora de tarimas</b><small>Paletizado</small></a>
+        <a href="https://cybercadtm.com/empacado/" target="_blank" rel="noopener"><span>📦</span><b>Control de empacado</b><small>Exportación</small></a>
+        <a href="https://cybercadtm.com/etiquetas-racks/" target="_blank" rel="noopener"><span>🏷️</span><b>Etiquetas de racks</b><small>Ubicaciones QR</small></a>
+        <a href="https://tarima-perfecta.cybercadtm.com" target="_blank" rel="noopener"><span>🎮</span><b>Tarima Perfecta</b><small>Capacitación</small></a>
+      </div>
     </div>
   </div>
 </header>
@@ -291,7 +311,7 @@ html:has(body.presenting){scroll-padding-top:0}
       <article class="tool rv">
         <div class="im"><img src="img/empacado.jpg" alt="Control de empacado por delivery" loading="lazy"></div>
         <div class="bd"><div class="tag">Exportación</div><h3>Control de empacado</h3>
-          <p>Deliveries por destino, con los pallets armados en 3D sobre la base de 48×40 según el acomodo real de cada caja. Da el peso por caja y por pallet, el andén, el contenedor y un reporte en hoja carta.</p>
+          <p>Deliveries por destino, con los pallets armados en 3D sobre la base de 48×40 según el acomodo real de cada caja. El estatus cambia solo de Empacando a Listo según los pesos, y también da el andén, el contenedor y un reporte en hoja carta.</p>
           <div class="ft"><span class="pill">Pallets 3D</span><span class="pill">Pesos</span><a class="btn sm" href="https://cybercadtm.com/empacado/" target="_blank" rel="noopener">Abrir ↗</a></div></div>
       </article>
       <article class="tool rv">
