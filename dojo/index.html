@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-30 · ROPA: CAMISA RAYADA DE JESÚS DE VERDAD: adiós a la camisa blanca lisa con 5 palitos de caja en el pecho; ahora toda la camisa (pecho, panza, espalda, cintura, hombros, mangas, codos, antebrazos y la bolsa) lleva rayas finas azules pintadas en el shader (sin geometría nueva): raya principal + hilo fino intermedio, cuenta entera de rayas alrededor de cada pieza (sin costura), en el espacio del hueso que la carga para que sigan la tela al girar y estirar el brazo, se abren sobre la panza como tela estirada, con antialias (fwidth) y tono promedio azul claro cuando se ven chiquitas (sin moiré en celular). Los trajes de color y la ropa sucia siguen funcionando.
 // 2026-12-29 · PARECIDO DE LAS CARAS: BARBA DE R. MURILLO COMO EN SU FOTO: adiós al «casco» de barba negra que le tapaba de las mejillas a la boca. Ahora es barba recortada (nueva forma 'trim' de r3BeardGeo): línea de mejilla en diagonal que baja de la patilla a la comisura, mejillas limpias, bigote unido al candado, boca libre (se le ven los labios y los dientes al gritar), más delgada (0.85 en vez de 1.5), se adelgaza hacia la orilla para no dejar escalón y color café muy oscuro en vez de negro. Misma geometría compartida y mismo número de vértices (sin costo extra); su retrato y los demás personajes no cambian.
 // 2026-12-28 · ANATOMÍA: CUELLO CON GROSOR REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al «cuello de palito»; de frente medía ~45% del ancho de la cabeza y ahora ~70%, como un cuello de verdad (esternocleidomastoideos, hueco de la garganta y base hacia los trapecios se conservan, sólo con su volumen real; NKX). El cuello del polo, el cuello redondo de Fel y Luis, los audífonos de Fel, la cadenita, el cuello de camisa de Jesús y Samuel y la manzana de Adán se ajustaron al nuevo grosor para que nada se atraviese. Sin geometría nueva; no cambia estaturas, tiempos, daño ni alcance.
 // 2026-12-27 · POSES CON ARTICULACIONES REALES: FAMILIA DEL UPPERCUT (todos los humanos y la Sombra; se nota sobre todo en el UPPERCUT de Fel, el Uppercut/Gazelle y los uppercuts fuertes y agachados): adiós al «brazo de victoria» por arriba de la cabeza y al uppercut que en el impacto se veía como un recto estirado. Ahora el codo se queda doblado ~90°, el antebrazo casi vertical y el puño sube por debajo hasta la barbilla del rival, con el brazo a la altura del hombro, rodillas que empujan desde abajo y la columna que sube un poco flexionada (sin echarse para atrás). El ajuste del alcance real (IK) prefiere el codo doblado y sólo lo estira si de verdad no llega, y ya que pegó sigue subiendo doblado; los especiales que suben (Shoryuken y Shin Shoryuken de Ricardo, Crow Bites y Second Shell de Fel) conservan el puño arriba de la cabeza. Sólo visual: mismos tiempos, daño, zonas de golpe y alcance (probado a 50–130 px: conecta igual).
@@ -1731,8 +1732,24 @@ function r3ImpVS(sh){if(!R3IMP.P.value){const T=R3.T;R3IMP.P.value=new T.Vector4
 function r3ImpM(m){m.onBeforeCompile=r3ImpVS;m.customProgramCacheKey=()=>'r3imp';return m;}
 function r3Mat(c,list){const m=new R3.T.MeshToonMaterial({color:c,gradientMap:R3.grad});
   m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};sh.uniforms.uRefl={value:m.userData.refl||0};sh.uniforms.uMetal={value:m.userData.metal||0};sh.uniforms.uKey={value:R3.keyV||new R3.T.Vector3(0,.5,.8)};sh.uniforms.uOcc=m.userData.occS||R3.occ0S||(R3.occ0S={value:new Float32Array(44)});sh.uniforms.uBand=m.userData.occB||R3.occ0B||(R3.occ0B={value:new Float32Array(16)});sh.uniforms.uNoBand={value:m.userData.noBand?1:0};m.userData.sh=sh;
-    sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);r3ImpVS(sh);};
-  m.customProgramCacheKey=()=>'r3rim4';list.push(m);return m;}
+    sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);
+    if(m.userData.str)r3StripeSh(sh,m.userData.str);r3ImpVS(sh);};
+  m.customProgramCacheKey=()=>m.userData.str?'r3rim4s':'r3rim4';list.push(m);return m;}
+// tela rayada (camisa de Jesús): rayas en el espacio del hueso que carga la pieza (torso, cadera, brazo, antebrazo) → siguen la tela al moverse y se abren sobre la panza;
+// cuenta entera de rayas alrededor del eje (sin costura), raya principal + hilo fino intermedio, antialias con fwidth y tono promedio cuando la raya ya es más chica que un pixel
+const R3STRV=`#include <begin_vertex>
+  vStrP=(uStrM*vec4(transformed,1.)).xyz;`;
+const R3STRF=`#include <color_fragment>
+  { float sa=atan(vStrP.z,vStrP.x-uStrP.y)/6.2831853*uStrP.x;
+    float sw=min(fwidth(sa),fwidth(fract(sa+.5)));
+    float sf=fract(sa),sd=min(sf,1.-sf),sd2=abs(sf-.5);
+    float sl=1.-smoothstep(uStrP.z-sw,uStrP.z+sw,sd);
+    float sl2=(1.-smoothstep(uStrP.z*.35-sw,uStrP.z*.35+sw,sd2))*.45;
+    float sm=max(sl,sl2);sm=mix(sm,uStrP.z*2.+uStrP.z*.7*.45,smoothstep(.3,.7,sw));
+    diffuseColor.rgb*=mix(vec3(1.),uStrC,sm*uStrP.w); }`;
+function r3StripeSh(sh,st){sh.uniforms.uStrM={value:st.M};sh.uniforms.uStrP={value:st.P};sh.uniforms.uStrC={value:st.C};
+  sh.vertexShader='uniform mat4 uStrM;\nvarying vec3 vStrP;\n'+sh.vertexShader.replace('#include <begin_vertex>',R3STRV);
+  sh.fragmentShader='varying vec3 vStrP;\nuniform vec4 uStrP;\nuniform vec3 uStrC;\n'+sh.fragmentShader.replace('#include <color_fragment>',R3STRF);}
 function r3Part(geo,c,list,ink=1.6,sz=null){const T=R3.T,gp=new T.Group(),m=new T.Mesh(geo,r3Mat(c,list));gp.add(m);
   if(ink&&R3.lod<1){if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox;if(Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)<4.5)ink=0;}   // LOD bajo: sin contorno en piezas diminutas (botones, pasadores, remaches)
   if(ink){const o=new T.Mesh(geo,R3.inkMat);geo.computeBoundingBox();const b=geo.boundingBox,s=new T.Vector3();b.getSize(s);
@@ -2437,7 +2454,6 @@ function r3Build(def){
   }else if(isInge){
     const shirt=r3Box(31,DIM.torso,26,C.shirt,L);shirt.position.y=DIM.torso/2;spine.add(shirt);
     const belly=r3Sph(13,C.shirt,L,1.2);belly.scale.set(.75,1,1.05);belly.position.set(7,15,0);spine.add(belly);      // panza
-    for(let i=-2;i<=2;i++){const st=r3Box(.5,22,.6,C.refl,L,0,.2);st.position.set(15.8,36,i*4.6);spine.add(st);}       // rayas
     const plk=r3Box(.8,44,2.4,0xd4dce4,L,0,.3);plk.position.set(17.2,24,0);spine.add(plk);
     for(let i=0;i<5;i++){const bn=r3Sph(.75,0xf8f8f8,L,0);bn.position.set(i<2?16.4:17.6+(i-2)*.9,44-i*9,0);spine.add(bn);}
     const logo=r3Box(.6,2.4,6,0x2c3a5c,L,0,.3);logo.position.set(15.9,40,-7);spine.add(logo);
@@ -2758,6 +2774,13 @@ function r3Build(def){
   for(const s of['n','f']){const q=new T.Object3D();q.position.y=-DIM.fore-7;arm[s].fo.add(q);probes.push(q);
     const k=new T.Object3D();k.position.set(4,0,0);leg[s].sh.add(k);probes.push(k);}
   for(const p of[[-14,-8,0],[14,-8,0],[-14,DIM.torso,0]]){const q=new T.Object3D();q.position.set(...p);(p[1]>0?spine:hips).add(q);probes.push(q);}
+  if(isInge&&!def.shadow){root.updateMatrixWorld(true);   // camisa rayada: cada pieza de la camisa recibe la matriz pieza→hueso y cuántas rayas caben alrededor
+    const BN=new Map([[spine,[26,2]],[hips,[26,0]]]);for(const s of['n','f']){BN.set(arm[s].up,[10,0]);BN.set(arm[s].fo,[9,0]);}
+    const SC=new T.Color(0x6a8fca).multiply(new T.Color(1/.894,1/.922,1/.949)),inv=new T.Matrix4(),hx=[C.shirt,0xd9e1e9];
+    root.traverse(o=>{if(!o.isMesh||!o.material||L.indexOf(o.material)<0||o.material.userData.str||hx.indexOf(o.material.color.getHex())<0)return;
+      let b=o.parent;while(b&&!BN.has(b))b=b.parent;if(!b)return;const[n,cx]=BN.get(b);
+      const M=new T.Matrix4().multiplyMatrices(inv.copy(b.matrixWorld).invert(),o.matrixWorld);
+      o.material.userData.str={M,P:new T.Vector4(n,cx,.1,1),C:SC};o.material.extensions={derivatives:true};});}
   if(isHum&&!def.shadow){const sk=new T.Color(C.skin);for(const m of L){const c=m.color;if(Math.abs(c.r-sk.r)+Math.abs(c.g-sk.g)+Math.abs(c.b-sk.b)<.09)m.userData.skin=1;}}   // piel: manos, cara, brazos
   if(def.xmas&&isHum){const hg=new T.Group();hg.position.set(-1,23,0);hg.rotation.z=.3;head.add(hg);   // gorro de Santa
     const brim=new T.Mesh(new T.TorusGeometry(12.6,2.6,8,20),r3Mat(0xf4f4f4,L));brim.rotation.x=Math.PI/2;hg.add(brim);
@@ -5648,8 +5671,6 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
-</html>
-</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
