@@ -19,7 +19,7 @@ for id in ORDER:
       'spec':c['spec'],'base':c['base'],'weapons':c['weapons'],'skills':sk,'desc':c['d']})
 names={k:FL[k]['nm'] for k in FL}
 maps=[]
-for k in ['plaza','mercado','aldea','bodega','coliseo','cripta','templo','bosque','galeria','patio','tren','obra','ring','infierno','foso']:
+for k in ['plaza','mercado','aldea','bodega','coliseo','cripta','templo','bosque','galeria','patio','tren','obra','ring','torneo','infierno','foso']:
     m=d['maps'][k];maps.append({'id':k,'n':m['n'],'d':m['d'],'home':[names.get(h,h) for h in m['home']]})
 gen=[{'n':g['n'],'d':g['d'],'em':g['em'],'k':{'sp':'Especial','pw':'Poder','dp':'Apoyo'}[g['cat']]} for g in d['general']]
 DATA={'cls':cls,'maps':maps,'gen':gen,'stats':d['stats'],'sets':d['sets'],'hist':HIST,'nskills':sum(len(c['skills']) for c in d['cls'].values())+len(d['general'])}

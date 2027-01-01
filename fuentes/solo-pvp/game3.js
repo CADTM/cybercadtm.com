@@ -343,7 +343,7 @@ const STAT_MAX=20;
 const statSpent=c=>Object.values(c.stats||{}).reduce((a,b)=>a+b,0);
 const statCost=c=>20+statSpent(c)*6;
 
-// ---------- bonus base por profesión y disciplina (estilo Ragnarok) + stats del equipo de compra ----------
+// ---------- bonus base por profesión y disciplina + stats del equipo de compra ----------
 const CLS_BASE={novato:{vit:2,fue:2,def:1,agi:1,esp:1},asesino:{agi:6,fue:2,vit:1,flee:.05},caballero:{vit:6,def:4,fue:2},mago:{esp:7,def:1,matk:1},
   monje:{vit:3,agi:4,fue:3},arquero:{agi:5,fue:3,esp:1},sabio:{esp:6,def:2,vit:2},pistolero:{agi:4,fue:4,vit:1}};
 const DISC_BASE={estilista:{agi:2,fue:1},peekaboo:{vit:2,fue:2},callejero:{fue:2,vit:1},karate:{fue:2,def:1},taekwondo:{agi:3},lucha:{vit:2,def:2},
@@ -829,7 +829,7 @@ const SK_NEW={sp:{
   estocadaVeloz:{n:'Estocada veloz',cls:'caballero',d:'Te lanzas hacia adelante con una estocada que atraviesa.',r:'comun',free:1,cd:4.5,cost:22,em:'➶',g:{t:'dash',w:'s1LungeW',s:'s1Lunge',mul:1.6,kbm:1.3,v:15,range:1.9,col:0xffe2a8}},
   lanzaSagrada:{n:'Lanza sagrada',cls:'paladin',d:'Embestida de lanza con luz: aturde medio segundo.',r:'comun',free:1,cd:5,cost:25,em:'✝',g:{t:'dash',w:'s1LungeW',s:'s1Lunge',mul:1.7,kbm:1.2,v:14,range:2.1,stun:.5,col:0xfff0a0}},
   cruzada:{n:'Cruzada',cls:'paladin',d:'Saltas y caes con la lanza: onda sagrada al aterrizar.',r:'raro',price:110,cd:8,cost:35,em:'⚜',g:{t:'leap',r:2.4,dmg:9,col:0xfff0a0,stun:.5}},
-  mammonita:{n:'Mammonita',cls:'mercante',d:'Hachazo pagado con tus ahorros: daño enorme.',r:'comun',free:1,cd:5,cost:30,em:'💰',g:{t:'strike',w:'s1DescW',s:'s1Desc',mul:2.3,kbm:1.3,range:1.8,stun:.35,col:0xffd23a}},
+  mammonita:{n:'Hachazo de oro',cls:'mercante',d:'Hachazo pagado con tus ahorros: daño enorme.',r:'comun',free:1,cd:5,cost:30,em:'💰',g:{t:'strike',w:'s1DescW',s:'s1Desc',mul:2.3,kbm:1.3,range:1.8,stun:.35,col:0xffd23a}},
   hachazo:{n:'Hachazo partidor',cls:'mercante',d:'Golpe de arriba que parte la guardia.',r:'raro',price:80,cd:6,cost:28,em:'🪓',g:{t:'strike',w:'s2OverW',s:'s2Over',mul:1.9,kbm:1.5,range:1.9,gbreak:1,col:0xe8b84a}},
   cortesCruzados:{n:'Cortes cruzados',cls:'asesino',d:'Dos tajos en X rapidísimos.',r:'raro',price:90,cd:4.5,cost:24,em:'✖',g:{t:'multi',n:2,dmg:6,gap:120,w:'dgXW',s:'dgX',col:0xd8c8ff}},
   rayoCadena:{n:'Rayo en cadena',cls:'mago',d:'Un rayo veloz que electrocuta.',r:'raro',price:100,cd:4,cost:26,em:'⚡',g:{t:'proj',n:1,dmg:11,spd:30,tex:'orb',sc:[1.4,1.4,1],elem:'electro',col:0x9fd8ff}},
@@ -884,7 +884,7 @@ PRESETS.paladin=preset('Paladín de la aurora','garnacho','paladin',{color:'#e8d
 const SK_MAX=5;const skLv=(c,id)=>Math.max(1,Math.min(SK_MAX,(save.skLv||{})[c+':'+id]||1));const skUpCost=(c,id)=>{const it=CAT[c][id];return Math.round(Math.max(50,(it.price||60))*.6*skLv(c,id))};
 function skUp(c,id){if(skLv(c,id)>=SK_MAX){toast('Ya está al nivel máximo');return false}const cost=skUpCost(c,id);if(save.pts<cost){toast('Te faltan '+(cost-save.pts)+' pts');return false}
   save.pts-=cost;(save.skLv||(save.skLv={}))[c+':'+id]=skLv(c,id)+1;persist();toast(CAT[c][id].n+' → nivel '+skLv(c,id));return true}
-// ===================== PRECISIÓN, ESQUIVA, CRÍTICOS Y DEFENSA MÁGICA (al estilo Ragnarok) =====================
+// ===================== PRECISIÓN, ESQUIVA, CRÍTICOS Y DEFENSA MÁGICA =====================
 // HIT (precisión) contra FLEE (esquiva): si tu esquiva supera la precisión del rival, sus golpes físicos fallan más.
 // Los críticos nunca fallan por esquiva. La magia no se esquiva, pero la frena la defensa mágica (sube sola con Espíritu).
 STATS.des={n:'Destreza',em:'🎯',d:'+3 de precisión (para no fallar contra rivales que esquivan), +2% de daño a distancia y −1% de tiempo de casteo por punto'};
@@ -955,7 +955,7 @@ const SK_CAST={sp:{
   granCruz:{n:'Gran cruz',cls:'paladin',d:'Cruz sagrada a tu alrededor, 2 golpes que aturden. No se interrumpe.',r:'raro',price:120,cd:9,cost:34,em:'✚',cast:{t:1.2,int:0,tg:'zone',self:1,r:2.5,dmg:9,hits:2,gap:260,stun:.35,col:0xfff0a0,pose:'castUp'}}},
  pw:{
   lluviaMeteoros:{n:'Lluvia de meteoros',cls:'mago',d:'Castea largo y caen 4 meteoros en la zona. Si te pegan, se corta.',r:'epico',price:240,cd:16,cost:55,em:'☄',cast:{t:2.4,int:1,tg:'zone',r:3.2,dmg:11,hits:4,gap:300,elem:'quemar',col:0xff5a2a,pose:'castUp'}},
-  asura:{n:'Golpe Asura',cls:'monje',d:'Juntas todo tu chi y caes sobre el elegido con un golpe gigante. Se corta si te pegan.',r:'epico',price:220,cd:18,cost:60,em:'💥',cast:{t:1.5,int:1,tg:'one',dmg:38,col:0xffb06a,fx:'strike',range:7.5,pose:'crossW',w:'crossW',s:'cross'}},
+  asura:{n:'Puño del Vacío',cls:'monje',d:'Juntas todo tu chi y caes sobre el elegido con un golpe gigante. Se corta si te pegan.',r:'epico',price:220,cd:18,cost:60,em:'💥',cast:{t:1.5,int:1,tg:'one',dmg:38,col:0xffb06a,fx:'strike',range:7.5,pose:'crossW',w:'crossW',s:'cross'}},
   exorcismo:{n:'Exorcismo',cls:'sabio',d:'Gran círculo sagrado (no se interrumpe): daña, corta casteos y silencia 3 s.',r:'epico',price:200,cd:16,cost:50,em:'📿',cast:{t:1.8,int:0,tg:'zone',r:3,dmg:8,hits:2,gap:400,sil:3,brk:1,col:0xe8d8ff,pose:'castUp'}},
   sanacionDivina:{n:'Sanación divina',cls:'paladin',d:'Te curas 40 y recuperas la guardia. No se interrumpe.',r:'raro',price:150,cd:18,cost:45,em:'🌟',cast:{t:1.4,int:0,tg:'self',heal:40,grd:1,col:0xfff0a0,pose:'castUp'}}},
  dp:{
@@ -1910,7 +1910,7 @@ const kitSlotOf=c=>c==='sp'?'sp':c==='pw'?'pw':'dp';
 function useKit(p,i,nb){const e=(p.C.kit||[])[i];if(!e)return;p.kcd=p.kcd||[];if((p.kcd[i]||0)>0)return;const c=kitCat(e),id=kitId(e),sl=kitSlotOf(c);
   if(sl==='sp'&&(p.poseT>0||!nb))return;if(sl==='pw'&&!nb)return;
   if(CAT[c][id].cast&&p.silT>0){floatTxt(p,'🤐 silenciado',0xc8b8ff,.6);return}
-  if(id==='asura'&&!(p.furyT>0)){floatTxt(p,'Golpe Asura: sólo en Furia',0xff9a3a,.7);return}
+  if(id==='asura'&&!(p.furyT>0)){floatTxt(p,'Puño del Vacío: sólo en Furia',0xff9a3a,.7);return}
   if(id==='cuerpoAcero'&&(p.spheres||0)<4){floatTxt(p,'Cuerpo de acero: necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.7);return}
   if(id==='furia'&&(p.spheres||0)<4){floatTxt(p,'Furia: necesitas 4 esferas ('+(p.spheres||0)+'/4)',0xffc06a,.7);return}
   const prev=p.C[sl];p.C[sl]=id;if(!pay(p,sl)){p.C[sl]=prev;return}
@@ -2171,16 +2171,16 @@ function floorCrack(x,z,size){if(!MAP||game.state==='menu')return;const y=ground
 function crackTick(dt){for(let i=CRACKS.length-1;i>=0;i--){const c=CRACKS[i];c.t+=dt;c.m.scale.setScalar(c.s*Math.min(1,.2+c.t*9));const k=c.t>7?Math.max(0,1-(c.t-7)/2):1;c.m.material.opacity=k;if(c.t>9||game.state==='menu'){scene.remove(c.m);CRACKS.splice(i,1)}}}
 {const sw0=shockwave;shockwave=function(x,y,z,col,size=4){sw0(x,y,z,col,size);if(size>=2.4&&game.state==='play')floorCrack(x,z,Math.min(4.2,size*.62))}}
 {const ad1=applyDmg;applyDmg=function(a,o,A){ad1(a,o,A);if(game.state==='play'&&o.ground&&(A.crit&&A.kb>=1.1||A.kb>=1.6||A.dmg>=16))floorCrack(o.x+(R()-.5)*.4,o.z+(R()-.5)*.4,A.dmg>=16||A.crit?1.6:1.2)}}
-// ===================== MONJE: mano limpia, esferas de energía, Furia y Golpe Asura =====================
+// ===================== MONJE: mano limpia, esferas de energía, Furia y Puño del Vacío =====================
 // Pelea con los puños (daño neutro), combos agresivos y rápido; poca vida, pero el equipo de defensa le rinde 50% más
 // y le da resistencia contra golpes y magia. Al pegar junta esferas de energía (hasta 4) que giran a su alrededor.
-Object.assign(CAT.cls.monje,{d:'Artes marciales a mano limpia: combos agresivos y rápido. Poca vida, pero su equipo de defensa le rinde 50% más y lo hace resistente a golpes y magia. Al pegar junta esferas de energía; con 4 entra en Furia y desata el Golpe Asura.',
+Object.assign(CAT.cls.monje,{d:'Artes marciales a mano limpia: combos agresivos y rápido. Poca vida, pero su equipo de defensa le rinde 50% más y lo hace resistente a golpes y magia. Al pegar junta esferas de energía; con 4 entra en Furia y desata el Puño del Vacío.',
   speed:5.4,dmg:1.12,cd:.82,combo:[['jabW','jab'],['crossW','cross'],['hookW','hook'],['chamber','highkick']]});
 Object.assign(CAT.cls.monje.kit,{weapon:'punos',sp:'cienPunos',pw:'asura',dp:'furia'});
 CLS_BASE.monje={agi:5,fue:5,vit:0,des:2};
-CAT.dp.furia={n:'Furia',cls:'monje',d:'Consume tus 4 esferas de energía. Por 12 s: +30% de ataque, −25% de daño físico, −25% de daño mágico y +10% de velocidad. Sólo en Furia puedes lanzar el Golpe Asura.',r:'comun',free:1,cd:20,ico:'🔥',em:'🔥',dur:12,col:0xff5a2a,act:'furia'};
+CAT.dp.furia={n:'Furia',cls:'monje',d:'Consume tus 4 esferas de energía. Por 12 s: +30% de ataque, −25% de daño físico, −25% de daño mágico y +10% de velocidad. Sólo en Furia puedes lanzar el Puño del Vacío.',r:'comun',free:1,cd:20,ico:'🔥',em:'🔥',dur:12,col:0xff5a2a,act:'furia'};
 CAT.cu&&CAT.cu!==CAT.dp&&(CAT.cu.furia=CAT.dp.furia);
-Object.assign(CAT.pw.asura,{free:1,d:'Sólo en Furia. Gastas todo tu SP: daño = tu ataque × (8 + SP ÷ 10) + 25 + 15 por nivel (como en Ragnarok). Termina la Furia y no recuperas SP por 6 s. Se corta si te pegan. · Casteo 0.7 s (individual) · se interrumpe'});
+Object.assign(CAT.pw.asura,{free:1,d:'Sólo en Furia. Gastas todo tu SP: daño = tu ataque × (8 + SP ÷ 10) + 25 + 15 por nivel. Termina la Furia y no recuperas SP por 6 s. Se corta si te pegan. · Casteo 0.7 s (individual) · se interrumpe'});
 CAT.pw.asura.cast.t=.7;
 function monkApply(ch,C){if(ch.cls!=='monje')return C;C.maxHP=Math.round((C.maxHP||100)*.85);
   // la defensa del equipo vale 50% más y se vuelve resistencia física y mágica
@@ -2198,7 +2198,7 @@ function monkTick(dt){for(const p of players){if(!p)continue;const n=p.ch&&p.ch.
     if(p.spBlockT>0)p.spBlockT-=dt;if(p.steelT>0){p.steelT-=dt;if(R()<.3)spark(p.x+(R()-.5)*.9,p.y+.3+R()*1.6,p.z+(R()-.5)*.9,0xd8e0ea,.35);if(p.steelT<=0)floatTxt(p,'Cuerpo de acero terminó',0xcfd6e0,.6)}}}
 function _fu(){}
 
-{const sc1=startCast;startCast=function(p,S,k){if(S!==CAT.pw.asura)return sc1(p,S,k);if(!(p.furyT>0)){floatTxt(p,'Golpe Asura: sólo en Furia',0xff9a3a,.7);return true}
+{const sc1=startCast;startCast=function(p,S,k){if(S!==CAT.pw.asura)return sc1(p,S,k);if(!(p.furyT>0)){floatTxt(p,'Puño del Vacío: sólo en Furia',0xff9a3a,.7);return true}
   const spAll=(p.spv??0)+(S.cost||0),r=sc1(p,S,k);if(p.cast&&p.cast.S===S){
     const lv=p._lv||1,atk=(p.C.atk.dmg||8)*pbv(p,'dmg'),dmg=atk*(8+spAll/10)+25+15*lv;p.cast.C={...p.cast.C,dmg:dmg/Math.max(.5,k||1)};p.spv=0;p.spheres=0;p.spBlockT=6;p.furyT=.01;floatTxt(p,'💥 ASURA · '+Math.round(dmg),0xff7a2a,1)}return r}}
 {const ad2=applyDmg;applyDmg=function(a,o,A){ad2(a,o,A);if(a&&a!==o&&a.ch&&a.ch.cls==='monje'&&!A.thorn&&game.state==='play')monkGain(a)}}
