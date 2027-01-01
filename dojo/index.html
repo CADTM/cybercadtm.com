@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2026-12-31 · ILUMINACIÓN Y MATERIALES: CADA TELA Y LA PIEL RESPONDEN A LA LUZ COMO EN LA VIDA REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel y Ricardo): adiós a que polo, chaleco, pantalón y botas se vieran como el mismo plástico liso. En el shader, sin geometría nueva: el polo y las playeras con tejido de piqué (puntitos del punto de algodón) y pelusa que aclara la tela en las orillas a contraluz; el CHALECO NEÓN de malla (hoyitos en panal) y pigmento fluorescente que brilla y no se apaga en la sombra (Murillo, Emmanuel, Benja, Angelito, Garnacho y Fel); los JEANS de Garnacho con sarga diagonal, hilo blanco de la trama y deslavado en muslos y rodillas; pantalón de trabajo/carga con lona cruzada; caqui y pantalón de vestir (Jesús, Samuel, Ricardo) lisos con brillo suave de tela planchada; BOTAS Y ZAPATOS de cuero con brillo (más pulido en los zapatos de Jesús); PIEL con brillo suave y amplio de la luz principal (frente, nariz, pómulos, nudillos) que no parece plástico. Patrón en el espacio de cada pieza (sigue la ropa al moverse), con antialias: de lejos se funde en el tono promedio, sin parpadeo. La Sombra conserva su look.
 // 2026-12-30 · ROPA: CAMISA RAYADA DE JESÚS DE VERDAD: adiós a la camisa blanca lisa con 5 palitos de caja en el pecho; ahora toda la camisa (pecho, panza, espalda, cintura, hombros, mangas, codos, antebrazos y la bolsa) lleva rayas finas azules pintadas en el shader (sin geometría nueva): raya principal + hilo fino intermedio, cuenta entera de rayas alrededor de cada pieza (sin costura), en el espacio del hueso que la carga para que sigan la tela al girar y estirar el brazo, se abren sobre la panza como tela estirada, con antialias (fwidth) y tono promedio azul claro cuando se ven chiquitas (sin moiré en celular). Los trajes de color y la ropa sucia siguen funcionando.
 // 2026-12-29 · PARECIDO DE LAS CARAS: BARBA DE R. MURILLO COMO EN SU FOTO: adiós al «casco» de barba negra que le tapaba de las mejillas a la boca. Ahora es barba recortada (nueva forma 'trim' de r3BeardGeo): línea de mejilla en diagonal que baja de la patilla a la comisura, mejillas limpias, bigote unido al candado, boca libre (se le ven los labios y los dientes al gritar), más delgada (0.85 en vez de 1.5), se adelgaza hacia la orilla para no dejar escalón y color café muy oscuro en vez de negro. Misma geometría compartida y mismo número de vértices (sin costo extra); su retrato y los demás personajes no cambian.
 // 2026-12-28 · ANATOMÍA: CUELLO CON GROSOR REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós al «cuello de palito»; de frente medía ~45% del ancho de la cabeza y ahora ~70%, como un cuello de verdad (esternocleidomastoideos, hueco de la garganta y base hacia los trapecios se conservan, sólo con su volumen real; NKX). El cuello del polo, el cuello redondo de Fel y Luis, los audífonos de Fel, la cadenita, el cuello de camisa de Jesús y Samuel y la manzana de Adán se ajustaron al nuevo grosor para que nada se atraviese. Sin geometría nueva; no cambia estaturas, tiempos, daño ni alcance.
@@ -1717,6 +1718,15 @@ const R3RIM=`
       vec3 H=normalize(uKey+vd);float sp=pow(max(dot(normal,H),0.),42.);
       outgoingLight=mix(outgoingLight,outgoingLight*(.45+.9*up),uMetal*.7)+vec3(1.,.98,.94)*sp*uMetal*.95;
     }
+    if(uFab>.5||uSkin>.5){                                                                    // materiales: cómo responde cada tela y la piel a la luz
+      vec3 H=normalize(uKey+vd);float nh=max(dot(normal,H),0.),lit=clamp(dot(normal,uKey)*.5+.5,0.,1.);
+      if(uSkin>.5)outgoingLight+=vec3(1.,.9,.82)*(pow(nh,14.)*.11+pow(nh,60.)*.08)*(.55+.45*up);    // piel: brillo suave y amplio (no plástico)
+      if(uFab>.5&&uFab<1.5||uFab>3.5&&uFab<5.5)outgoingLight+=mix(diffuseColor.rgb,vec3(.9,.92,1.),.35)*smoothstep(.5,1.,fr)*(uFab>4.5?.07:.13)*(.5+.5*lit);   // pelusa del algodón a contraluz
+      if(uFab>4.5&&uFab<5.5)outgoingLight+=vec3(1.)*pow(nh,10.)*.035;                          // tela planchada: brillo suave
+      if(uFab>1.5&&uFab<2.5){outgoingLight=outgoingLight*.9+diffuseColor.rgb*vFabK*(.2+.08*fr);}   // neón fluorescente: brilla aun en la sombra
+      if(uFab>2.5&&uFab<3.5)outgoingLight+=diffuseColor.rgb*smoothstep(.55,1.,fr)*.08;         // mezclilla
+      if(uFab>5.5){float g=uFab>6.5?1.:.6;outgoingLight+=vec3(1.,.96,.9)*(pow(nh,30.)*.6*g+pow(nh,6.)*.07)*(.6+.4*up)+vec3(.75,.85,1.)*smoothstep(.6,.95,fr)*.12*g;}   // cuero
+    }
   }
   #include <output_fragment>`;
 // reacción de carne y ropa al recibir golpe: onda amortiguada en el vertex shader (sin geometría nueva) — hundimiento en el punto del golpe y ondas que se abren desde ahí; mismo campo para la pieza y su contorno de tinta
@@ -1729,11 +1739,35 @@ const R3IMPV=`
 function r3ImpVS(sh){if(!R3IMP.P.value){const T=R3.T;R3IMP.P.value=new T.Vector4(0,0,0,1);R3IMP.D.value=new T.Vector4(0,0,0,0);R3IMP.W.value=new T.Vector4(0,0,0,0);}
   sh.uniforms.uImpP=R3IMP.P;sh.uniforms.uImpD=R3IMP.D;sh.uniforms.uImpW=R3IMP.W;
   sh.vertexShader='uniform vec4 uImpP;\nuniform vec4 uImpD;\nuniform vec4 uImpW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+R3IMPV);}
+// patrón de cada tela en el espacio de la pieza (sigue la ropa): piqué, malla del chaleco, sarga de mezclilla, lona; con antialias (se funde al tono promedio de lejos)
+const R3FABV=`#include <begin_vertex>
+  vFabP=transformed*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));vFabN=objectNormal;vFabV=normalize(normalMatrix*objectNormal).z;`;
+const R3FABF=`#include <color_fragment>
+  float vFabK=1.;
+  if(uFab>.5&&uFab<4.5){ vec3 an=abs(vFabN);vec2 fp=an.x>an.y&&an.x>an.z?vFabP.zy:(an.y>an.z?vFabP.xz:vFabP.xy);
+    float aa=max(length(fwidth(vFabP)),.0001),fm=0.;
+    if(uFab<1.5){ vec2 c=fp*1.35;float h=fract(sin(dot(floor(c),vec2(12.9898,78.233)))*43758.5453);
+      float k=1.-smoothstep(.18,.5,length(fract(c)-.5));fm=((k-.45)*.16+(h-.5)*.08)*(1.-smoothstep(.3,.75,aa*1.35)); }
+    else if(uFab<2.5){ vec2 c=fp*vec2(.62,.72);c.x+=.5*mod(floor(c.y),2.);float d=length(fract(c)-.5),w=aa*.7;
+      float hole=1.-smoothstep(.22-w,.22+w,d),far=smoothstep(.35,.8,aa*.7);fm=mix(-hole*.24,-.036,far);vFabK=mix(1.-hole*.35,.95,far); }
+    else if(uFab<3.5){ float t=fract((fp.x*.7+fp.y)*.8),fw=aa*.8;float ln=smoothstep(.45-fw,.45+fw,t)*(1.-smoothstep(.8-fw,.8+fw,t));
+      float h=fract(sin(dot(floor(fp*vec2(1.6,1.2)),vec2(12.9898,78.233)))*43758.5453);float far=smoothstep(.35,.8,fw);
+      fm=mix((ln-.35)*.24+step(.88,h)*.14,.0,far);
+      vec3 q=vFabP*.09;float n=.5+.25*sin(q.x*2.1+q.y*1.3+q.z*1.7)+.25*sin(q.y*3.3-q.x*1.1+q.z*.7);
+      float fr0=clamp(vFabV,0.,1.);
+      diffuseColor.rgb=mix(diffuseColor.rgb*.86,diffuseColor.rgb*1.3+vec3(.04,.055,.08),clamp(n*.55+fr0*fr0*.6-.2,0.,1.)); }
+    else { vec2 c=fp*1.1;float fw=aa*1.1,far=smoothstep(.35,.8,fw);float a1=abs(fract(c.x+c.y)-.5),a2=abs(fract(c.x-c.y)-.5);
+      fm=mix((smoothstep(.1,.3,a1)-smoothstep(.1,.3,a2))*.06,0.,far); }
+    diffuseColor.rgb*=1.+fm; }`;
+function r3FabSh(sh,m){sh.uniforms.uFab={value:m.userData.fab||0};
+  sh.vertexShader='varying vec3 vFabP;\nvarying vec3 vFabN;\nvarying float vFabV;\n'+sh.vertexShader.replace('#include <begin_vertex>',R3FABV);
+  sh.fragmentShader='varying vec3 vFabP;\nvarying vec3 vFabN;\nvarying float vFabV;\nuniform float uFab;\n'+sh.fragmentShader.replace('#include <color_fragment>',R3FABF);}
 function r3ImpM(m){m.onBeforeCompile=r3ImpVS;m.customProgramCacheKey=()=>'r3imp';return m;}
 function r3Mat(c,list){const m=new R3.T.MeshToonMaterial({color:c,gradientMap:R3.grad});
   m.onBeforeCompile=sh=>{sh.uniforms.uSkin={value:m.userData.skin?1:0};sh.uniforms.uRim={value:m.userData.rim??1};sh.uniforms.uRefl={value:m.userData.refl||0};sh.uniforms.uMetal={value:m.userData.metal||0};sh.uniforms.uKey={value:R3.keyV||new R3.T.Vector3(0,.5,.8)};sh.uniforms.uOcc=m.userData.occS||R3.occ0S||(R3.occ0S={value:new Float32Array(44)});sh.uniforms.uBand=m.userData.occB||R3.occ0B||(R3.occ0B={value:new Float32Array(16)});sh.uniforms.uNoBand={value:m.userData.noBand?1:0};m.userData.sh=sh;
     sh.fragmentShader='uniform vec4 uOcc[11];\nuniform vec4 uBand[4];\nuniform float uNoBand;\nuniform float uSkin;\nuniform float uRim;\nuniform float uRefl;\nuniform float uMetal;\nuniform vec3 uKey;\n'+sh.fragmentShader.replace('#include <output_fragment>',R3RIM);
-    if(m.userData.str)r3StripeSh(sh,m.userData.str);r3ImpVS(sh);};
+    r3FabSh(sh,m);if(m.userData.str)r3StripeSh(sh,m.userData.str);r3ImpVS(sh);};
+  m.extensions={derivatives:true};
   m.customProgramCacheKey=()=>m.userData.str?'r3rim4s':'r3rim4';list.push(m);return m;}
 // tela rayada (camisa de Jesús): rayas en el espacio del hueso que carga la pieza (torso, cadera, brazo, antebrazo) → siguen la tela al moverse y se abren sobre la panza;
 // cuenta entera de rayas alrededor del eje (sin costura), raya principal + hilo fino intermedio, antialias con fwidth y tono promedio cuando la raya ya es más chica que un pixel
@@ -2782,6 +2816,13 @@ function r3Build(def){
       const M=new T.Matrix4().multiplyMatrices(inv.copy(b.matrixWorld).invert(),o.matrixWorld);
       o.material.userData.str={M,P:new T.Vector4(n,cx,.1,1),C:SC};o.material.extensions={derivatives:true};});}
   if(isHum&&!def.shadow){const sk=new T.Color(C.skin);for(const m of L){const c=m.color;if(Math.abs(c.r-sk.r)+Math.abs(c.g-sk.g)+Math.abs(c.b-sk.b)<.09)m.userData.skin=1;}}   // piel: manos, cara, brazos
+  if(isHum&&!def.shadow){const near=(m,h,k)=>{const c=new T.Color(h).multiplyScalar(k||1),d=m.color;return Math.abs(c.r-d.r)+Math.abs(c.g-d.g)+Math.abs(c.b-d.b)<.03;};   // materiales: qué tela es cada pieza
+    const neon=isMur||isEmm||isBen||isAng||isGar||isFel,dress=isInge||isSam||isRic,pf=isGar?3:dress?5:4;
+    for(const m of L){if(m.userData.skin||m.userData.refl||m.userData.metal||m.userData.fab)continue;
+      if(neon&&near(m,C.vest))m.userData.fab=2;
+      else if([1,.9,.92].some(k=>near(m,C.pants,k)))m.userData.fab=pf;
+      else if(near(m,C.shirt)||C.sleeve!==C.skin&&near(m,C.sleeve))m.userData.fab=isInge?5:1;
+      else if(!isLui&&near(m,C.boot))m.userData.fab=isInge||isSam||isRic?7:6;}}
   if(def.xmas&&isHum){const hg=new T.Group();hg.position.set(-1,23,0);hg.rotation.z=.3;head.add(hg);   // gorro de Santa
     const brim=new T.Mesh(new T.TorusGeometry(12.6,2.6,8,20),r3Mat(0xf4f4f4,L));brim.rotation.x=Math.PI/2;hg.add(brim);
     const cone=new T.Mesh(new T.ConeGeometry(12.2,22,16),r3Mat(0xc0141e,L));cone.position.set(-3,11,0);cone.rotation.z=.35;hg.add(cone);
@@ -5671,6 +5712,8 @@ function loop(t){acc+=Math.min(100,t-last);last=t;const st=1000/60/(scene==='fig
 try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
+</html>
+</body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
 // instalar como app (Android/Chrome/Edge); en iPhone: Compartir → Agregar a inicio
