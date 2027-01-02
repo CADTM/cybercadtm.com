@@ -104,6 +104,7 @@ body.padedit .dpad,body.padedit .btns{outline:2px dashed #ffd166;outline-offset:
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>
 // MEJORAS 3D:
+// 2027-01-01 · MOVIMIENTO CREÍBLE: ACCIÓN SUPERPUESTA Y SEGUIMIENTO (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel, Ricardo y la Sombra): adiós a que todo el cuerpo llegara a la pose al mismo tiempo como muñeco de una pieza; fuera de los golpes (guardia, caminar, correr, cubrirse, recibir, saltar y el regreso a la guardia después de cada golpe) cada articulación tiene su propio resorte (SPR): tronco y hombro llegan primero, el codo después y la muñeca al último con un rebote chiquito al frenar, y la cabeza se asienta con inercia; firmeza por persona (SPRL: Fel, Samuel y Murillo firmes y controlados; Garnacho, Jesús y Benja más flojos y aguados); al cubrirse o recibir los resortes se endurecen para que se lea rápido; PESO AL CAER de un salto: la cabeza, el tronco y los antebrazos siguen bajando un instante (más en los pesados). Sin geometría nueva; durante los golpes se usa el suavizado de siempre, así que hitboxes, alcance y lo que conecta no cambian.
 // 2026-12-31 · ILUMINACIÓN Y MATERIALES: CADA TELA Y LA PIEL RESPONDEN A LA LUZ COMO EN LA VIDA REAL (todos los humanos: Fel, Murillo, Emmanuel, Jesús, Benja, Angelito, Garnacho, Luis, Samuel y Ricardo): adiós a que polo, chaleco, pantalón y botas se vieran como el mismo plástico liso. En el shader, sin geometría nueva: el polo y las playeras con tejido de piqué (puntitos del punto de algodón) y pelusa que aclara la tela en las orillas a contraluz; el CHALECO NEÓN de malla (hoyitos en panal) y pigmento fluorescente que brilla y no se apaga en la sombra (Murillo, Emmanuel, Benja, Angelito, Garnacho y Fel); los JEANS de Garnacho con sarga diagonal, hilo blanco de la trama y deslavado en muslos y rodillas; pantalón de trabajo/carga con lona cruzada; caqui y pantalón de vestir (Jesús, Samuel, Ricardo) lisos con brillo suave de tela planchada; BOTAS Y ZAPATOS de cuero con brillo (más pulido en los zapatos de Jesús); PIEL con brillo suave y amplio de la luz principal (frente, nariz, pómulos, nudillos) que no parece plástico. Patrón en el espacio de cada pieza (sigue la ropa al moverse), con antialias: de lejos se funde en el tono promedio, sin parpadeo. La Sombra conserva su look.
 // 2026-12-30 · ROPA: CAMISA RAYADA DE JESÚS DE VERDAD: adiós a la camisa blanca lisa con 5 palitos de caja en el pecho; ahora toda la camisa (pecho, panza, espalda, cintura, hombros, mangas, codos, antebrazos y la bolsa) lleva rayas finas azules pintadas en el shader (sin geometría nueva): raya principal + hilo fino intermedio, cuenta entera de rayas alrededor de cada pieza (sin costura), en el espacio del hueso que la carga para que sigan la tela al girar y estirar el brazo, se abren sobre la panza como tela estirada, con antialias (fwidth) y tono promedio azul claro cuando se ven chiquitas (sin moiré en celular). Los trajes de color y la ropa sucia siguen funcionando.
 // 2026-12-29 · PARECIDO DE LAS CARAS: BARBA DE R. MURILLO COMO EN SU FOTO: adiós al «casco» de barba negra que le tapaba de las mejillas a la boca. Ahora es barba recortada (nueva forma 'trim' de r3BeardGeo): línea de mejilla en diagonal que baja de la patilla a la comisura, mejillas limpias, bigote unido al candado, boca libre (se le ven los labios y los dientes al gritar), más delgada (0.85 en vez de 1.5), se adelgaza hacia la orilla para no dejar escalón y color café muy oscuro en vez de negro. Misma geometría compartida y mismo número de vértices (sin costo extra); su retrato y los demás personajes no cambian.
@@ -3408,6 +3409,13 @@ function r3Breath(f){if(f.def.static)return 0;const B=BREATH[f.def.look]||BREATH
 function r3BuildLOD(def,lo){const K=['HD','RB','KG','HG'],sv={};
   if(lo){for(const k of K){sv[k]=R3[k];R3[k]=R3['lo'+k]||(R3['lo'+k]=new Map());}R3.lod=.55;}
   try{const M=r3Build(def);M.lo=lo;return M;}finally{if(lo){for(const k of K){R3['lo'+k]=R3[k];R3[k]=sv[k];}R3.lod=1;}}}
+// ===== MOVIMIENTO CREÍBLE: ACCIÓN SUPERPUESTA Y SEGUIMIENTO =====
+// fuera de los golpes (guardia, caminar, correr, cubrirse, recibir, saltar y el regreso a la guardia) cada articulación tiene su propio resorte:
+// el tronco y el hombro llegan primero, el codo después y la muñeca al último, con un rebote chiquito al frenar; la cabeza se asienta con inercia.
+// Sólo es visual: durante un golpe se usa el suavizado de siempre (el puño/pie que conecta no cambia).
+const SPR={sp:[.16,.64],hd:[.12,.38],hw:[.12,.38],aFu:[.2,.62],aNu:[.2,.62],aFx:[.18,.6],aNx:[.18,.6],aFf:[.13,.43],aNf:[.13,.43],wrF:[.09,.3],wrN:[.09,.3]};   // [rigidez, amortiguación]
+const SPRL={fel:[1.25,1.1,.7],murillo:[1.1,1.05,1.1],samuel:[1.2,1.05,.8],ricardo:[1.1,1,.9],luis:[1,1,1],emmanuel:[1,.95,1],angel:[1.1,.95,.8],garnacho:[.8,.8,1.2],inge:[.85,.85,1.2],benja:[.75,.85,1.1],dummy:[1,1,1]};   // por persona: entrenados firmes, Garnacho/Jesús/Benja más flojos · [3] peso al caer
+function r3SprOn(f){return !f.move&&!f.npcPose&&!(f.down>0)&&!f.mount&&!f.thrown&&!f.throwing&&!f.swap&&!f.juggle&&!(f.crumple>0)&&!(f.dodge&&f.dodge.roll)&&!f.def.static&&!(f.victory>0)&&!(f.lose>0)&&!(f.ikT&&f.ikT.w>.02);}
 function draw3D(f){
   const def=f.def,lo=Q()===0;let M=R3.models.get(def);if(M&&!!M.lo!==lo){R3.scene.remove(M.root);for(const m of M.mats)m.dispose();R3.models.delete(def);M=null;}   // cambió la calidad gráfica: se rearma con su nivel de detalle
   if(!M){M=r3BuildLOD(def,lo);if(def.shadow){const tc=new R3.T.Color(def.tint);for(const m of M.mats){m.color.lerp(tc,def.tintK);if(m.emissive){m.emissive.set('#3a0a5a');m.emissiveIntensity=.35;}}}R3.models.set(def,M);}
@@ -3429,7 +3437,12 @@ function draw3D(f){
   tgt.hw=tgt.hw||0;tgt.by=tgt.by||0;for(const k of['pvF','pvN','shF','shN'])tgt[k]=tgt[k]||0;tgt.hx=tgt.hx||0;tgt.hz=tgt.hz||0;
   tgt.stab=f.def.static||f.hitstun>0||f.down>0||f.koed||f.juggle||f.crumple>0||f.thrown||f.dizzy>0||f.flA&&f.flT<34||f.victory>0?0:1;   // nivelar la mirada sólo cuando está en control
   if(!M.cur||M.lastF!==f){M.cur={...tgt};M.lastF=f;}
-  const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move?.46:f.hitstun>0||f.dodge?.5:.28)*Math.min(1,fightSpeed()+.12)/Math.pow(bw,.35);for(const k in tgt){let d=tgt[k]-M.cur[k];if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;}
+  const bw=BODY(f).w,a=f.down>0&&f.downT<26?Math.min(.72,.22+.06*f.downT):f.walking&&f.ground&&!f.move||f.dash&&f.dash.run?.9:(f.move?.46:f.hitstun>0||f.dodge?.5:.28)*Math.min(1,fightSpeed()+.12)/Math.pow(bw,.35);const V=M.vel||(M.vel={}),spOn=r3SprOn(f),fs=Math.min(1,fightSpeed()+.12),SL=SPRL[def.look]||SPRL.dummy,sk=(f.blockstun>0||f.blocking||f.hitstun>0?1.8:1)*fs*fs/Math.pow(bw,.35);
+  if(spOn&&M.air&&f.ground){const w=Math.min(1.3,Math.sqrt(bw))*SL[2];V.hd=(V.hd||0)+.07*w;V.sp=(V.sp||0)-.05*w;V.aFf=(V.aFf||0)+.09*w;V.aNf=(V.aNf||0)+.09*w;V.aFu=(V.aFu||0)-.06*w;V.aNu=(V.aNu||0)-.06*w;}   // peso al caer: la cabeza y los antebrazos siguen bajando un instante
+  M.air=!f.ground;
+  for(const k in tgt){let d=tgt[k]-M.cur[k];const S=spOn&&SPR[k];
+    if(S&&isFinite(d)){let v=(isFinite(V[k])?V[k]:0)*(1-Math.min(.95,S[1]*SL[1]*fs))+S[0]*SL[0]*sk*d;v=Math.max(-.3,Math.min(.3,v));M.cur[k]+=v;V[k]=v;continue;}   // seguimiento: cada articulación con su resorte (las de la punta llegan después y rebotan tantito)
+    if(k==='hy'||k==='sy'){d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;M.cur[k]+=d*a;if(!f.move&&Math.abs(M.cur[k])>Math.PI)M.cur[k]-=Math.sign(M.cur[k])*Math.PI*2;}else M.cur[k]+=d*a;V[k]=d*a;}
   M.cur.br=r3Breath(f);
   r3Apply(M,M.cur);
   if(f.ikT&&f.ikT.w>.02&&f.ikT.o&&f.ikT.o.headG){const P=r3IK(f,M,f.ikT);if(P){const w=Math.min(1,f.ikT.w),Q={...M.cur};for(const k of['aFu','aFf','aFx','aNu','aNf','aNx','sp'])if(P[k]!=null)Q[k]=(M.cur[k]||0)+(P[k]-(M.cur[k]||0))*w;r3Apply(M,Q);}}
@@ -5713,6 +5726,7 @@ try{crtApply();}catch(e){}
 requestAnimationFrame(loop);
 </script>
 </html>
+</body></html>
 </body>
 <button id="instalar" hidden style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;border-radius:10px;border:2px solid #f0a53a;background:rgba(5,6,12,.85);color:#f0a53a;font:16px 'Russo One',sans-serif">INSTALAR</button>
 <script>
